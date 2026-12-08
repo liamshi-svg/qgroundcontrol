@@ -4,6 +4,7 @@
 #include <QtCore/QCoreApplication>
 #include <QtCore/QFileInfo>
 #include <QtGui/QImage>
+#include <QtGui/QGuiApplication>
 #include <QtMultimedia/QVideoFrame>
 #include <QtMultimedia/QVideoSink>
 #include <QtQuick/QQuickItem>
@@ -21,7 +22,7 @@ VideoReceiver::~VideoReceiver() = default;
 
 QString VideoReceiver::recordingComment()
 {
-    return QStringLiteral("%1 %2").arg(QCoreApplication::applicationName(), QCoreApplication::applicationVersion());
+    return QStringLiteral("%1 %2").arg(QGuiApplication::applicationDisplayName(), QCoreApplication::applicationVersion());
 }
 
 QString VideoReceiver::fileExtension(FileFormat format)

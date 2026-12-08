@@ -21,9 +21,13 @@ set(QGC_APP_NAME
     "QGroundControl"
     CACHE STRING "Application name"
 )
+set(QGC_APP_DISPLAY_NAME
+    "TTGROUNDCONTROL"
+    CACHE STRING "Application display name"
+)
 string(TIMESTAMP _copyright_year "%Y")
 set(QGC_APP_COPYRIGHT
-    "Copyright (c) ${_copyright_year} QGroundControl. All rights reserved."
+    "Copyright (c) ${_copyright_year} TTGROUNDCONTROL. All rights reserved."
     CACHE STRING "Copyright notice"
 )
 set(QGC_APP_DESCRIPTION

@@ -1,6 +1,7 @@
 #include "QGCNetworkClient.h"
 
 #include <QtCore/QCoreApplication>
+#include <QtGui/QGuiApplication>
 #include <QtNetwork/QHttpHeaders>
 #include <QtNetwork/QNetworkAccessManager>
 #include <QtNetwork/QNetworkProxy>
@@ -35,7 +36,7 @@ QString createBasicAuthCredentials(const QString& username, const QString& passw
 QString defaultUserAgent()
 {
     static const QString userAgent = QStringLiteral("%1/%2 (Qt %3)")
-                                         .arg(QCoreApplication::applicationName(),
+                                         .arg(QGuiApplication::applicationDisplayName(),
                                               QCoreApplication::applicationVersion(), QString::fromLatin1(qVersion()));
     return userAgent;
 }

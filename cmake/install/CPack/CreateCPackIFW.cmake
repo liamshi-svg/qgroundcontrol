@@ -27,7 +27,7 @@ set(CPACK_IFW_VERBOSE ON)
 # ----------------------------------------------------------------------------
 # Package Appearance
 # ----------------------------------------------------------------------------
-set(CPACK_IFW_PACKAGE_TITLE "${CMAKE_PROJECT_NAME}")
+set(CPACK_IFW_PACKAGE_TITLE "${QGC_APP_DISPLAY_NAME}")
 set(CPACK_IFW_PACKAGE_PUBLISHER "${QGC_ORG_NAME}")
 set(CPACK_IFW_PRODUCT_URL "${CMAKE_PROJECT_HOMEPAGE_URL}")
 set(CPACK_IFW_PACKAGE_ICON "${QGC_APP_ICON}")

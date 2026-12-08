@@ -8,6 +8,7 @@
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMetaObject>
 #include <QtCore/QMutex>
+#include <QtGui/QGuiApplication>
 
 #include "AndroidSerialBackend.h"
 #include "AndroidSerialJni.h"
@@ -82,7 +83,7 @@ OpenFailure openFailure(AndroidSerial::Result openResult)
             return {QSerialPort::PermissionError,
                     //: %1 is the name of the app, such as QGroundControl
                     QSerialPort::tr("USB permission has not been granted. %1 asks once its window has the focus")
-                        .arg(QCoreApplication::applicationName())};
+                        .arg(QGuiApplication::applicationDisplayName())};
         case AndroidSerial::Result::AlreadyOpen:
             // Desktop QSerialPort reports a device that another owner holds as PermissionError too.
             return {QSerialPort::PermissionError, QSerialPort::tr("Device is already open")};

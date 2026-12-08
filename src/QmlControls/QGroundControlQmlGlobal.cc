@@ -15,6 +15,7 @@
 #include "QGCCorePlugin.h"
 #include "QGCFormat.h"
 #include "QGCMapEngineManager.h"
+#include <QtGui/QGuiApplication>
 #include "QGCVersionCheck.h"
 #include "SettingsManager.h"
 #include "VideoManager.h"
@@ -329,7 +330,7 @@ QString QGroundControlQmlGlobal::telemetryFileExtension() const
 
 QString QGroundControlQmlGlobal::appName()
 {
-    return QCoreApplication::applicationName();
+    return QGuiApplication::applicationDisplayName();
 }
 
 QObject* QGroundControlQmlGlobal::serialPortManager() const

@@ -8,8 +8,10 @@
 #include "Vehicle.h"
 #include "QmlObjectListModel.h"
 
+#include <QtGui/QGuiApplication>
+
 KMLPlanDomDocument::KMLPlanDomDocument()
-    : KMLDomDocument(QStringLiteral("%1 Plan KML").arg(QCoreApplication::applicationName()))
+    : KMLDomDocument(QStringLiteral("%1 Plan KML").arg(QGuiApplication::applicationDisplayName()))
 {
     _addStyles();
 }

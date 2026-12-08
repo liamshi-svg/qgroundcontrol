@@ -261,6 +261,17 @@ jobs:
             --apk "${RUNNER_TEMP}/build/${PACKAGE}.apk" \
             --build-dir "${RUNNER_TEMP}/build"
 
+      - name: Verify APK signature
+        if: ${{ matrix.host == 'linux' && !matrix.emulator }}
+        shell: bash
+        run: |
+          apk_signer="$(command -v apksigner || find "${ANDROID_SDK_ROOT:-${ANDROID_HOME}}/build-tools" -type f -name apksigner -print -quit)"
+          if [[ -z "${apk_signer}" ]]; then
+            echo "Android SDK apksigner was not found" >&2
+            exit 1
+          fi
+          "${apk_signer}" verify --verbose --print-certs "${RUNNER_TEMP}/build/${PACKAGE}.apk"
+
       - name: Report APK contents
         if: ${{ !matrix.emulator }}
         uses: ./.github/actions/artifact-report
