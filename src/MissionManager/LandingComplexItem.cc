@@ -1,21 +1,22 @@
 #include "LandingComplexItem.h"
-#include "AppMessages.h"
-#include "QGCApplication.h"
-#include "GeoJsonHelper.h"
-#include "JsonParsing.h"
-#include "MissionController.h"
-#include "MissionCommandTree.h"
-#include "MissionCommandUIInfo.h"
-#include "SimpleMissionItem.h"
-#include "PlanMasterController.h"
-#include "TakeoffMissionItem.h"
-#include "MissionItem.h"
-#include "Fact.h"
-#include "CameraSection.h"
-#include "Vehicle.h"
 
 #include <QtCore/QCoreApplication>
+
+#include "AppMessages.h"
+#include "CameraSection.h"
+#include "Fact.h"
+#include "GeoJsonHelper.h"
+#include "JsonParsing.h"
+#include "MissionCommandTree.h"
+#include "MissionCommandUIInfo.h"
+#include "MissionController.h"
+#include "MissionItem.h"
+#include "PlanMasterController.h"
+#include "QGCApplication.h"
 #include "QGCLoggingCategory.h"
+#include "SimpleMissionItem.h"
+#include "TakeoffMissionItem.h"
+#include "Vehicle.h"
 
 QGC_LOGGING_CATEGORY(LandingComplexItemLog, "Plan.LandingComplexItem")
 
@@ -768,7 +769,10 @@ bool LandingComplexItem::_load(const QJsonObject& complexObject, int sequenceNum
     QString itemType = complexObject[VisualMissionItem::jsonTypeKey].toString();
     QString complexType = complexObject[ComplexMissionItem::jsonComplexItemTypeKey].toString();
     if (itemType != VisualMissionItem::jsonTypeComplexItemValue || complexType != jsonComplexItemTypeValue) {
-        errorString = tr("%1 does not support loading this complex mission item type: %2:%3").arg(QCoreApplication::applicationName()).arg(itemType).arg(complexType);
+        errorString = tr("%1 does not support loading this complex mission item type: %2:%3")
+                          .arg(QCoreApplication::applicationName())
+                          .arg(itemType)
+                          .arg(complexType);
         return false;
     }
 

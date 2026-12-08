@@ -1,36 +1,37 @@
-#include "QmlObjectListModel.h"
 #include "MissionController.h"
-#include "Vehicle.h"
-#include "VehicleSupports.h"
-#include "MissionManager.h"
-#include "FlightPathSegment.h"
-#include "FirmwarePlugin.h"
-#include "QGCApplication.h"
-#include "SimpleMissionItem.h"
-#include "SurveyComplexItem.h"
-#include <QtCore/QCoreApplication>
-#include "FixedWingLandingComplexItem.h"
-#include "VTOLLandingComplexItem.h"
-#include "StructureScanComplexItem.h"
-#include "CorridorScanComplexItem.h"
-#include "GeoJsonHelper.h"
-#include "JsonParsing.h"
-#include "QGroundControlQmlGlobal.h"
-#include "SettingsManager.h"
-#include "AppSettings.h"
-#include "MissionSettingsItem.h"
-#include "PlanMasterController.h"
-#include "KMLPlanDomDocument.h"
-#include "QGCCorePlugin.h"
-#include "TakeoffMissionItem.h"
-#include "PlanViewSettings.h"
-#include "MissionCommandTree.h"
-#include "QGCMath.h"
-#include "QGCLoggingCategory.h"
 
+#include <QtCore/QCoreApplication>
 #include <QtCore/QJsonArray>
 #include <QtCore/QJsonDocument>
 #include <QtMath>
+
+#include "AppSettings.h"
+#include "CorridorScanComplexItem.h"
+#include "FirmwarePlugin.h"
+#include "FixedWingLandingComplexItem.h"
+#include "FlightPathSegment.h"
+#include "GeoJsonHelper.h"
+#include "JsonParsing.h"
+#include "KMLPlanDomDocument.h"
+#include "MissionCommandTree.h"
+#include "MissionManager.h"
+#include "MissionSettingsItem.h"
+#include "PlanMasterController.h"
+#include "PlanViewSettings.h"
+#include "QGCApplication.h"
+#include "QGCCorePlugin.h"
+#include "QGCLoggingCategory.h"
+#include "QGCMath.h"
+#include "QGroundControlQmlGlobal.h"
+#include "QmlObjectListModel.h"
+#include "SettingsManager.h"
+#include "SimpleMissionItem.h"
+#include "StructureScanComplexItem.h"
+#include "SurveyComplexItem.h"
+#include "TakeoffMissionItem.h"
+#include "VTOLLandingComplexItem.h"
+#include "Vehicle.h"
+#include "VehicleSupports.h"
 
 #define UPDATE_TIMEOUT 5000 ///< How often we check for bounding box changes
 
@@ -819,7 +820,8 @@ bool MissionController::_loadTextMissionFile(QTextStream& stream, QmlObjectListM
             }
         }
     } else {
-        errorString = tr("The mission file is not compatible with this version of %1.").arg(QCoreApplication::applicationName());
+        errorString =
+            tr("The mission file is not compatible with this version of %1.").arg(QCoreApplication::applicationName());
         return false;
     }
 
