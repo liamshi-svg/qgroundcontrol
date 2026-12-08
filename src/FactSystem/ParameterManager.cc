@@ -1451,7 +1451,10 @@ void ParameterManager::_checkInitialLoadComplete()
         for (const int paramIndex: _failedReadParamIndexMap[defaultCompId]) {
             failedIndices.append(QString::number(paramIndex));
         }
-        qCWarning(ParameterManagerLog) << _logVehiclePrefix(defaultCompId) << "The following parameter indices could not be loaded after the maximum number of retries:" << failedIndices.join(QStringLiteral(", "));
+        qCWarning(ParameterManagerLog)
+            << _logVehiclePrefix(defaultCompId)
+            << "The following parameter indices could not be loaded after the maximum number of retries:"
+            << failedIndices.join(QStringLiteral(", "));
         const QString errorMsg =
             tr("%1 was unable to retrieve the full set of parameters from vehicle %2. "
                "This will cause %1 to be unable to display its full user interface. "
@@ -1554,7 +1557,8 @@ void ParameterManager::_paramRequestListTimeout()
         return;
     }
 
-    qCDebug(ParameterManagerLog) << _logVehiclePrefix(-1) << "Initial parameter request list retries exhausted, giving up";
+    qCDebug(ParameterManagerLog) << _logVehiclePrefix(-1)
+                                 << "Initial parameter request list retries exhausted, giving up";
     if (!_vehicle->genericFirmware()) {
         const QString errorMsg = tr("Vehicle %1 did not respond to request for parameters. "
                                     "This will cause %2 to be unable to display its full user interface.")

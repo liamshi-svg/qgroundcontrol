@@ -21,7 +21,7 @@
 QGC_LOGGING_CATEGORY(LandingComplexItemLog, "Plan.LandingComplexItem")
 
 LandingComplexItem::LandingComplexItem(PlanMasterController* masterController, bool flyView)
-    : ComplexMissionItem        (masterController, flyView)
+    : ComplexMissionItem(masterController, flyView)
 {
     _isIncomplete = false;
 
