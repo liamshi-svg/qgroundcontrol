@@ -330,7 +330,7 @@ QString QGroundControlQmlGlobal::telemetryFileExtension() const
 
 QString QGroundControlQmlGlobal::appName()
 {
-    return QGuiApplication::applicationDisplayName();
+    return QCoreApplication::applicationName();
 }
 
 QObject* QGroundControlQmlGlobal::serialPortManager() const

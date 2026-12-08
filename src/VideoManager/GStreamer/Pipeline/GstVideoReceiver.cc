@@ -8,7 +8,6 @@
 #include <QtCore/QList>
 #include <QtCore/QThread>
 #include <QtCore/QTimer>
-#include <QtGui/QGuiApplication>
 #include <QtMultimedia/QVideoFrame>
 #include <QtMultimedia/QVideoSink>
 
@@ -200,7 +199,7 @@ void GstVideoReceiver::_checkWorker()
         _applyStuckStatus(frameShown);
         emit errorOccurred(
             tr("The video decoder or recorder stopped responding. Restart %1 to get video working again.")
-                .arg(QGuiApplication::applicationDisplayName()));
+                .arg(QCoreApplication::applicationName()));
     }
     // A full interval from now, not from when this check was due: one that comes late puts the next ones off.
     _heartbeatTimer->start();

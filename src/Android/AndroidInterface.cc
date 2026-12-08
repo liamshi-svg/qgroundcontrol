@@ -9,7 +9,6 @@
 #include <QtCore/QMetaObject>
 #include <QtCore/QSharedPointer>
 #include <QtCore/private/qandroidextras_p.h>
-#include <QtGui/QGuiApplication>
 
 #include "AppSettings.h"
 #include "QGCApplication.h"
@@ -219,7 +218,7 @@ void setBackgroundWork(BackgroundWork work, bool active)
         const QJniObject channelName =
             QJniObject::fromString(QCoreApplication::translate("AndroidInterface", "Background activity"));
         const QJniObject title = QJniObject::fromString(
-            QCoreApplication::translate("AndroidInterface", "%1 is running").arg(QGuiApplication::applicationDisplayName()));
+            QCoreApplication::translate("AndroidInterface", "%1 is running").arg(QCoreApplication::applicationName()));
         const QJniObject text = QJniObject::fromString(QCoreApplication::translate(
             "AndroidInterface", "Active in the background while a vehicle is connected or video is recording."));
         QJniObject::callStaticMethod<void>(kJniQGCActivityClassName, "startBackgroundWork",
