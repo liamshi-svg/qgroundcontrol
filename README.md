@@ -61,3 +61,7 @@ QGC's interface is translated by the community — help translate it into your l
 ## Star History
 
 [![Star History Chart](https://star-history.dera.page/svg?repos=mavlink/qgroundcontrol&type=date&legend=top-left)](https://star-history.dera.page/#mavlink/qgroundcontrol&type=date&legend=top-left)
+
+## 台灣繁體中文翻譯狀態
+
+TTGroundControl 的台灣繁體中文介面仍在持續改善中；部分畫面或用語可能尚未完成翻譯。
