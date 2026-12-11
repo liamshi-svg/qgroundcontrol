@@ -101,6 +101,7 @@ def test_windows_nsis_module_generates_cpack_config(tmp_path) -> None:
         ("aarch64-cross", "TRUE", "x86_64", "aarch64", "AMD64-ARM64"),
     )
 
+    verifier = (REPO_ROOT / "deploy/windows/verify-installer.ps1").read_text(encoding="utf-8")
     job = load_workflow("windows.yml")["jobs"]["build"]
     packages = {
         entry["variant"]: entry["package"] for entry in job["strategy"]["matrix"]["include"]
@@ -155,7 +156,9 @@ include(CreateCPackNSIS)
         assert "DisableX64FSRedirection" in config
         assert "EnableX64FSRedirection" in config
         assert "QGCCrashDumps" in config
-        assert "GPU Safe Mode" in config
+        for shortcut in ("TTGroundControl.lnk", "TTGroundControl (GPU Safe Mode).lnk"):
+            assert shortcut in config
+            assert f'Join-Path $startMenuDir "{shortcut}"' in verifier
 
 
 @pytest.mark.parametrize("recovers", [True, False])
