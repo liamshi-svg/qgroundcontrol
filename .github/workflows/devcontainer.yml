@@ -214,6 +214,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: docs/.nvmrc
+          package-manager-cache: false
 
       # Builds the image as VS Code does, adding devcontainer.json's features on the cached layers
       # above, then runs its postCreateCommand and checks the login environment it creates.

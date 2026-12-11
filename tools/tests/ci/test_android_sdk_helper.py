@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from ci.android import android_sdk_helper as mod
 
-from .._helpers import REPO_ROOT, get_steps, load_action, load_workflow
+from .._helpers import get_steps, load_action, load_workflow
 
 if TYPE_CHECKING:
     from pathlib import Path
