@@ -24,10 +24,10 @@ MACHO = b"\xcf\xfa\xed\xfe" + b"\0" * 60
 SEVEN_ZIP_LISTING = """
 7-Zip 23.01 (x64) : Copyright (c) 1999-2023 Igor Pavlov : 2023-06-20
 
-Listing archive: QGroundControl-installer-AMD64.exe
+Listing archive: TTGroundControl-installer-AMD64.exe
 
 --
-Path = QGroundControl-installer-AMD64.exe
+Path = TTGroundControl-installer-AMD64.exe
 Type = Nsis
 Physical Size = 116503507
 
@@ -415,10 +415,10 @@ def test_nsis_installers_are_listed_with_7zip(tmp_path, monkeypatch, gh_summary,
 
     monkeypatch.setattr(artifact_report, "_seven_zip", lambda: "7z")
     monkeypatch.setattr(artifact_report, "run_captured", run_captured)
-    package = tmp_path / "QGroundControl-installer-AMD64.exe"
+    package = tmp_path / "TTGroundControl-installer-AMD64.exe"
     package.write_bytes(b"MZ" + b"\0" * 98)
 
-    assert _main(package, artifact="QGroundControl-installer-AMD64") == 1
+    assert _main(package, artifact="TTGroundControl-installer-AMD64") == 1
 
     assert commands == [["7z", "l", "-slt", str(package)]]
     assert "bin/x264-164.dll (named after GPL x264)" in capsys.readouterr().out
@@ -428,13 +428,13 @@ def test_nsis_installers_are_listed_with_7zip(tmp_path, monkeypatch, gh_summary,
 def test_missing_7zip_fails_because_the_gpl_check_cannot_run(tmp_path, monkeypatch, capsys) -> None:
     monkeypatch.setattr(artifact_report.shutil, "which", lambda name: None)
     monkeypatch.setenv("PROGRAMFILES", str(tmp_path))
-    package = tmp_path / "QGroundControl-installer-AMD64.exe"
+    package = tmp_path / "TTGroundControl-installer-AMD64.exe"
     package.write_bytes(b"MZ")
 
-    assert _main(package, artifact="QGroundControl-installer-AMD64") == 1
+    assert _main(package, artifact="TTGroundControl-installer-AMD64") == 1
 
     assert (
-        "::error title=Artifact report::Cannot list QGroundControl-installer-AMD64.exe, "
+        "::error title=Artifact report::Cannot list TTGroundControl-installer-AMD64.exe, "
         "so its GPL check did not run: 7-Zip (7z) is not installed"
     ) in capsys.readouterr().out
 

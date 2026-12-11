@@ -54,11 +54,11 @@
   | Artifact | Workflow | Size | Change | % | Expires |
   | --- | --- | ---: | ---: | ---: | ---: |
   | [`QGroundControl-aarch64.AppImage`](https://github.com/mavlink/qgroundcontrol/actions/runs/9901/artifacts/5001) | Linux | 183.37 MB | +4.0 KB | +0.00% | 2026-02-24 |
-  | [`QGroundControl-installer-AMD64.exe`](https://github.com/mavlink/qgroundcontrol/actions/runs/9902/artifacts/5003) | Windows | 98.00 MB | +59.0 KB | +0.06% | 2026-02-24 |
   | [`QGroundControl-linux-arm64-v8a.apk`](https://github.com/mavlink/qgroundcontrol/actions/runs/9904/artifacts/5005) | Android | 85.00 MB | — | — | 2026-02-24 |
   | [`QGroundControl-x86_64.AppImage`](https://github.com/mavlink/qgroundcontrol/actions/runs/9901/artifacts/5002) | Linux | 193.68 MB | unchanged | +0.00% | 2026-02-24 |
   | [`QGroundControl.dmg`](https://github.com/mavlink/qgroundcontrol/actions/runs/9903/artifacts/5004) | MacOS | 335.00 MB | -124.1 KB | -0.04% | 2026-02-24 |
   | [`QGroundControl.ipa`](https://github.com/mavlink/qgroundcontrol/actions/runs/9907/artifacts/5006) | iOS | 77.39 MB | -36.3 KB | -0.05% | 2026-02-24 |
+  | [`TTGroundControl-installer-AMD64.exe`](https://github.com/mavlink/qgroundcontrol/actions/runs/9902/artifacts/5003) | Windows | 98.00 MB | +59.0 KB | +0.06% | 2026-02-24 |
   
   Changes are against base `aaaaaaa`; only artifacts with the same name are compared (PR Android builds are single-ABI). ⚠️ marks growth above 1% and 1.00 MB. Downloading needs a GitHub sign-in.
   
@@ -290,11 +290,11 @@
   | Artifact | Workflow | Size | Change | % | Expires |
   | --- | --- | ---: | ---: | ---: | ---: |
   | [`QGroundControl-aarch64.AppImage`](https://github.com/mavlink/qgroundcontrol/actions/runs/9901/artifacts/5001) | Linux | 183.37 MB | — | — | 2026-02-24 |
-  | [`QGroundControl-installer-AMD64.exe`](https://github.com/mavlink/qgroundcontrol/actions/runs/9902/artifacts/5003) | Windows | 98.00 MB | — | — | 2026-02-24 |
   | [`QGroundControl-linux-arm64-v8a.apk`](https://github.com/mavlink/qgroundcontrol/actions/runs/9904/artifacts/5005) | Android | 85.00 MB | — | — | 2026-02-24 |
   | [`QGroundControl-x86_64.AppImage`](https://github.com/mavlink/qgroundcontrol/actions/runs/9901/artifacts/5002) | Linux | 193.68 MB | — | — | 2026-02-24 |
   | [`QGroundControl.dmg`](https://github.com/mavlink/qgroundcontrol/actions/runs/9903/artifacts/5004) | MacOS | 335.00 MB | — | — | 2026-02-24 |
   | [`QGroundControl.ipa`](https://github.com/mavlink/qgroundcontrol/actions/runs/9907/artifacts/5006) | iOS | 77.39 MB | — | — | 2026-02-24 |
+  | [`TTGroundControl-installer-AMD64.exe`](https://github.com/mavlink/qgroundcontrol/actions/runs/9902/artifacts/5003) | Windows | 98.00 MB | — | — | 2026-02-24 |
   
   No artifacts of base `aaaaaaa` to compare with. Downloading needs a GitHub sign-in.
   

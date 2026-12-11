@@ -35,7 +35,12 @@ __all__ = [
     "workflow_packages",
 ]
 
-_DISTRIBUTABLE_PREFIXES = ("QGroundControl", "Custom-QGroundControl", "qgc-binary")
+_DISTRIBUTABLE_PREFIXES = (
+    "QGroundControl",
+    "TTGroundControl-installer-",
+    "Custom-QGroundControl",
+    "qgc-binary",
+)
 _EXCLUDED_PREFIXES = ("test-results", "emulator-diagnostics")
 _EXCLUDED_NAMES = frozenset({"coverage-report"})
 
@@ -53,7 +58,10 @@ BUILD_METADATA_SCHEMA_VERSION = 2
 ARTIFACT_RETENTION_DAYS = 30
 
 # A published file's name becomes an S3 key and a release asset name.
-_PUBLIC_NAME = re.compile(r"QGroundControl(?:-[A-Za-z0-9_]+)*\.(?:AppImage|apk|dmg|exe)")
+_PUBLIC_NAME = re.compile(
+    r"QGroundControl(?:-[A-Za-z0-9_]+)*\.(?:AppImage|apk|dmg|exe)"
+    r"|TTGroundControl-installer-(?:AMD64|ARM64|AMD64-ARM64)\.exe"
+)
 
 
 @dataclass(frozen=True)
@@ -66,8 +74,8 @@ class PublishedBuild:
 
 
 PUBLISHED_BUILDS: tuple[PublishedBuild, ...] = (
-    PublishedBuild("QGroundControl-installer-AMD64.exe", "Windows", "x86_64 installer", "Windows"),
-    PublishedBuild("QGroundControl-installer-ARM64.exe", "Windows", "Arm64 installer", "Windows"),
+    PublishedBuild("TTGroundControl-installer-AMD64.exe", "Windows", "x86_64 installer", "Windows"),
+    PublishedBuild("TTGroundControl-installer-ARM64.exe", "Windows", "Arm64 installer", "Windows"),
     PublishedBuild("QGroundControl.dmg", "macOS", "Universal disk image", "MacOS"),
     PublishedBuild("QGroundControl-x86_64.AppImage", "Linux", "x86_64 AppImage", "Linux"),
     PublishedBuild("QGroundControl-aarch64.AppImage", "Linux", "aarch64 AppImage", "Linux"),

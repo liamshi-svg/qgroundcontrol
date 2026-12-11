@@ -188,7 +188,7 @@ def test_downloads_page_shows_checksums_and_sources_and_dashes_for_missing(
     s3["sidecars"][_sidecar_url("QGroundControl.dmg")] = f"{'a' * 64}  other.dmg\n".encode()
     s3["sidecars"][_sidecar_url("QGroundControl.apk")] = 500
     # CloudFront answers 403 for an object the bucket lacks.
-    s3["sidecars"][_sidecar_url("QGroundControl-installer-ARM64.exe")] = 403
+    s3["sidecars"][_sidecar_url("TTGroundControl-installer-ARM64.exe")] = 403
     s3["attestations"][DIGEST] = _attestations(_sbom(), _statement())
 
     downloads = mod.publish_downloads(tmp_path, REPO, now=NOW)
@@ -207,8 +207,8 @@ def test_downloads_page_shows_checksums_and_sources_and_dashes_for_missing(
     assert f'href="https://github.com/{REPO}/releases"' in html
     out = capsys.readouterr().out
     # A missing sidecar is expected; a server error or a sidecar of another file is not.
-    assert "QGroundControl-installer-AMD64.exe.sha256" not in out
-    assert "QGroundControl-installer-ARM64.exe.sha256" not in out
+    assert "TTGroundControl-installer-AMD64.exe.sha256" not in out
+    assert "TTGroundControl-installer-ARM64.exe.sha256" not in out
     assert "QGroundControl.apk.sha256: HTTP 500" in out
     assert "QGroundControl.dmg.sha256 is not a SHA-256 sidecar" in out
 

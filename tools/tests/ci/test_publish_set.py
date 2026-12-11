@@ -6,6 +6,7 @@ import hashlib
 import json
 import shutil
 import zipfile
+from pathlib import PurePath
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -65,9 +66,13 @@ ARTIFACTS: dict[int, list[tuple[str, str, bool]]] = {
         ("QGroundControl-aarch64", "QGroundControl-aarch64.AppImage", True),
     ],
     WINDOWS.run_id: [
-        ("QGroundControl-installer-AMD64", "QGroundControl-installer-AMD64.exe", True),
-        ("QGroundControl-installer-ARM64", "QGroundControl-installer-ARM64.exe", True),
-        ("QGroundControl-installer-AMD64-ARM64", "QGroundControl-installer-AMD64-ARM64.exe", False),
+        ("TTGroundControl-installer-AMD64", "TTGroundControl-installer-AMD64.exe", True),
+        ("TTGroundControl-installer-ARM64", "TTGroundControl-installer-ARM64.exe", True),
+        (
+            "TTGroundControl-installer-AMD64-ARM64",
+            "TTGroundControl-installer-AMD64-ARM64.exe",
+            False,
+        ),
     ],
     MACOS.run_id: [("QGroundControl", "QGroundControl.dmg", True)],
     ANDROID.run_id: [
@@ -78,11 +83,11 @@ ARTIFACTS: dict[int, list[tuple[str, str, bool]]] = {
 }
 PUBLISHED = [
     "QGroundControl-aarch64.AppImage",
-    "QGroundControl-installer-AMD64.exe",
-    "QGroundControl-installer-ARM64.exe",
     "QGroundControl-x86_64.AppImage",
     "QGroundControl.apk",
     "QGroundControl.dmg",
+    "TTGroundControl-installer-AMD64.exe",
+    "TTGroundControl-installer-ARM64.exe",
 ]
 
 
@@ -399,7 +404,7 @@ def test_every_package_needs_an_attestation_from_its_workflow_ref_and_commit(
 
     # The package and the build metadata that marks it.
     assert len(runs.verified) == 2 * len(PUBLISHED)
-    dmg = next(args for args in runs.verified if args[2].endswith("/QGroundControl.dmg"))
+    dmg = next(args for args in runs.verified if PurePath(args[2]).name == "QGroundControl.dmg")
     assert dmg[:2] == ["attestation", "verify"]
     assert dmg[3:] == [
         "--repo",
@@ -841,7 +846,7 @@ def test_a_partial_set_is_never_published(runs: Runs, tmp_path: Path) -> None:
     ("run", "artifact", "file"),
     [
         (LINUX, "QGroundControl-aarch64", "QGroundControl-aarch64.AppImage"),
-        (WINDOWS, "QGroundControl-installer-ARM64", "QGroundControl-installer-ARM64.exe"),
+        (WINDOWS, "TTGroundControl-installer-ARM64", "TTGroundControl-installer-ARM64.exe"),
     ],
 )
 def test_a_workflow_must_provide_every_package_its_markers_list(
@@ -904,7 +909,7 @@ def test_a_name_the_default_branch_does_not_know_is_never_published(
 ) -> None:
     # A branch marks the cross-compiled installer and lists it with the other two. The file
     # name is well formed, but the default branch, which publishes, has no such package.
-    cross = "QGroundControl-installer-AMD64-ARM64"
+    cross = "TTGroundControl-installer-AMD64-ARM64"
     marked = sorted([*_marker(WINDOWS, "")["packages"], f"{cross}.exe"])
     for artifact, file, _ in ARTIFACTS[WINDOWS.run_id]:
         runs.replace(WINDOWS, artifact, {"publish": _marker(WINDOWS, file, marked)})
@@ -1096,7 +1101,7 @@ def test_a_package_must_be_built_by_a_job_of_the_run_it_is_published_from(
 ) -> None:
     # Attested metadata of the same commit, naming a job of the Windows run. The job is
     # looked for among those of this run, in the attempt that built the package.
-    other = runs.job_of(WINDOWS, "QGroundControl-installer-AMD64")
+    other = runs.job_of(WINDOWS, "TTGroundControl-installer-AMD64")
     runs.replace(MACOS, "QGroundControl", {"job_id": str(other["id"])})
     if attempt == 2:
         runs.rerun(MACOS, "success")
@@ -1376,8 +1381,10 @@ def test_an_appimage_s_update_file_is_verified_and_kept_for_the_github_release(
     assert len(loaded.release_files()) == 14
     assert not any(name.endswith(".zsync") for _, name in loaded.files())
     # Attested by the build like the package itself.
-    package = next(args for args in runs.verified if args[2].endswith(f"/{X86_64}"))
-    update_file = next(args for args in runs.verified if args[2].endswith(f"/{X86_64}.zsync"))
+    package = next(args for args in runs.verified if PurePath(args[2]).name == X86_64)
+    update_file = next(
+        args for args in runs.verified if PurePath(args[2]).name == f"{X86_64}.zsync"
+    )
     assert update_file[3:] == package[3:]
     assert len(runs.verified) == 2 * len(PUBLISHED) + 2
     assert (

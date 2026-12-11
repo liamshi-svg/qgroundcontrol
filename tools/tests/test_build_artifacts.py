@@ -23,6 +23,7 @@ from qgc_tools.build_artifacts import (
         ("QGroundControl-linux-arm64-v8a-armeabi-v7a-aab", True),
         ("Custom-QGroundControl", True),
         ("qgc-binary-linux", True),
+        ("TTGroundControl-installer-AMD64", True),
         ("coverage-report", False),
         ("test-results-linux-coverage-unit", False),
         ("emulator-diagnostics-34", False),
@@ -51,7 +52,7 @@ def test_every_published_build_has_a_public_name() -> None:
 def test_only_names_this_checkout_lists_are_publishable(monkeypatch: pytest.MonkeyPatch) -> None:
     assert all(is_publishable_name(build.name) for build in PUBLISHED_BUILDS)
     # A package file name by its form, but not one that is listed.
-    cross = "QGroundControl-installer-AMD64-ARM64.exe"
+    cross = "TTGroundControl-installer-AMD64-ARM64.exe"
     assert is_public_name(cross)
     assert not is_publishable_name(cross)
     assert not is_publishable_name("../QGroundControl.dmg")

@@ -101,6 +101,12 @@ def test_windows_nsis_module_generates_cpack_config(tmp_path) -> None:
         ("aarch64-cross", "TRUE", "x86_64", "aarch64", "AMD64-ARM64"),
     )
 
+    job = load_workflow("windows.yml")["jobs"]["build"]
+    packages = {
+        entry["variant"]: entry["package"] for entry in job["strategy"]["matrix"]["include"]
+    }
+    assert set(packages) == {"amd64", "arm64", "arm64-cross"}
+
     for case, cross_compiling, host_processor, target_processor, package_arch in architectures:
         source_dir = tmp_path / case / "source"
         build_dir = tmp_path / case / "build"
@@ -135,7 +141,10 @@ include(CreateCPackNSIS)
 
         config = (build_dir / "CPackConfig.cmake").read_text()
         assert 'set(CPACK_GENERATOR "NSIS")' in config
-        assert f'set(CPACK_PACKAGE_FILE_NAME "QGroundControl-installer-{package_arch}")' in config
+        expected_package = f"TTGroundControl-installer-{package_arch}"
+        assert f'set(CPACK_PACKAGE_FILE_NAME "{expected_package}")' in config
+        variant = "arm64-cross" if case == "aarch64-cross" else case
+        assert packages[variant] == expected_package
         # Staging the Runtime component by name keeps CPack out of its component mode, whose sections
         # extract the files before the pre-install commands remove the previous version.
         assert (

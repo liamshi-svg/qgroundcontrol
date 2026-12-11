@@ -37,7 +37,7 @@ if(CMAKE_CROSSCOMPILING)
 else()
     set(_qgc_nsis_arch "${_qgc_nsis_target_arch}")
 endif()
-set(CPACK_PACKAGE_FILE_NAME "TTGroundControl-installer")
+set(CPACK_PACKAGE_FILE_NAME "TTGroundControl-installer-${_qgc_nsis_arch}")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "TTGroundControl")
 set(CPACK_PACKAGE_INSTALL_REGISTRY_KEY "${CMAKE_PROJECT_NAME}")
 # Custom shortcut commands below create both launch modes; suppress CPack's
