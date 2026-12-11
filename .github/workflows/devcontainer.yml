@@ -210,6 +210,11 @@ jobs:
           docker run --rm -v "${GITHUB_WORKSPACE}:/workspaces/qgroundcontrol:ro" qgc-dev:ci
           bash -lc 'python3 deploy/docker/smoke_devcontainer.py'
 
+      - name: Set up Node.js for the Dev Container CLI
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: docs/.nvmrc
+
       # Builds the image as VS Code does, adding devcontainer.json's features on the cached layers
       # above, then runs its postCreateCommand and checks the login environment it creates.
       - name: Test devcontainer.json

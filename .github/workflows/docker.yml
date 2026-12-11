@@ -91,6 +91,19 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Fetch upstream version tags for fork builds
+        if: github.repository_owner != 'mavlink'
+        shell: bash
+        run: |
+          git fetch --no-tags --no-recurse-submodules https://github.com/mavlink/qgroundcontrol.git \
+            '+refs/tags/*:refs/tags/upstream/*'
+          while IFS= read -r upstream_tag; do
+            tag_name="${upstream_tag#refs/tags/upstream/}"
+            if [[ "$tag_name" =~ ^v?[0-9]+ ]] && ! git show-ref --quiet "refs/tags/$tag_name"; then
+              git update-ref "refs/tags/$tag_name" "$(git rev-parse "${upstream_tag}^{}")"
+            fi
+          done < <(git for-each-ref --format='%(refname)' refs/tags/upstream)
+
       - name: Free Disk Space
         uses: ./.github/actions/free-disk-space
 

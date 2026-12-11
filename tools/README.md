@@ -65,6 +65,7 @@ tools/
 ├── validate_configs.py      # Cross-field checks for build-config.json and link exceptions
 ├── pyproject.toml, uv.lock  # Locked Python tooling groups
 ├── analyzers/               # analyze.py backends and QGC-specific analyzers
+├── branding/                # TTGroundControl branding assets and tools
 ├── ci/                      # GitHub Actions entrypoints, grouped by CI concern
 ├── coding-style/            # Code style examples
 ├── common/                  # Shared Python utilities
