@@ -39,6 +39,10 @@ if(COMMAND _qt_internal_generate_win32_rc_file)
                    QT_TARGET_RC_ICONS "${QGC_WINDOWS_ICON_PATH}"
     )
     _qt_internal_generate_win32_rc_file(${CMAKE_PROJECT_NAME})
+    set_source_files_properties(
+        "${CMAKE_CURRENT_BINARY_DIR}/QGroundControl_resource.rc"
+        PROPERTIES OBJECT_DEPENDS "${QGC_WINDOWS_ICON_PATH}"
+    )
 elseif(EXISTS "${QGC_WINDOWS_RESOURCE_FILE_PATH}")
     target_sources(${CMAKE_PROJECT_NAME} PRIVATE "${QGC_WINDOWS_RESOURCE_FILE_PATH}")
     set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES QT_TARGET_WINDOWS_RC_FILE
