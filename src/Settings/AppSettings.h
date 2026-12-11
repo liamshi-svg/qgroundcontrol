@@ -134,15 +134,18 @@ private slots:
     void _qLocaleLanguageChanged();
 
 private:
-    static QLocale::Language _qLocaleLanguageEarlyAccess(void);
+    // QLocale::Language only identifies Chinese, not the region. Keep Taiwan Chinese as
+    // a distinct persisted value so the zh_TW translation catalog can be selected.
+    static constexpr int TraditionalChineseTaiwanLanguage = 10001;
+    static int _qLocaleLanguageEarlyAccess(void);
 
-    static QList<QLocale::Language> _rgReleaseLanguages;
-    static QList<QLocale::Language> _rgPartialLanguages;
+    static QList<int> _rgReleaseLanguages;
+    static QList<int> _rgPartialLanguages;
 
     QString _childSavePath(const char* directory);
 
     typedef struct {
-        QLocale::Language   languageId;
+        int                 languageId;
         const char*         languageName;
     } LanguageInfo_t;
     static LanguageInfo_t _rgLanguageInfo[];

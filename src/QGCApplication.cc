@@ -203,9 +203,11 @@ void QGCApplication::setLanguage()
                                << (QLocale::system().uiLanguages().length() > 0 ? QLocale::system().uiLanguages()[0]
                                                                                 : "None");
 
-    QLocale::Language possibleLocale = AppSettings::_qLocaleLanguageEarlyAccess();
+    const int possibleLocale = AppSettings::_qLocaleLanguageEarlyAccess();
     if (possibleLocale != QLocale::AnyLanguage) {
-        _locale = QLocale(possibleLocale);
+        _locale = (possibleLocale == AppSettings::TraditionalChineseTaiwanLanguage)
+                      ? QLocale(QLocale::Chinese, QLocale::Taiwan)
+                      : QLocale(static_cast<QLocale::Language>(possibleLocale));
     }
     //-- We have specific fonts for Korean
     if (_locale == QLocale::Korean) {

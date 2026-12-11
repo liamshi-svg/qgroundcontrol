@@ -19,6 +19,7 @@ Button {
     property string imageResource:  "/qmlimages/subMenuButtonImage.png"     ///< Button image
     property bool   largeSize:      false
     property bool   showHighlight:  control.pressed || control.checked
+    property bool   preserveImageColor: false
 
     property size   sourceSize:     Qt.size(ScreenTools.defaultFontPixelHeight * 2, ScreenTools.defaultFontPixelHeight * 2)
 
@@ -47,6 +48,7 @@ Button {
 
         QGCColoredImage {
             id:                     image
+            visible:                !control.preserveImageColor
             anchors.leftMargin:     ScreenTools.defaultFontPixelWidth
             anchors.left:           parent.left
             anchors.verticalCenter: parent.verticalCenter
@@ -55,6 +57,19 @@ Button {
             fillMode:               Image.PreserveAspectFit
             mipmap:                 true
             color:                  imageColor ? imageColor : (control.setupComplete ? titleBar.color : "red")
+            source:                 control.imageResource
+            sourceSize:             control.sourceSize
+        }
+
+        Image {
+            visible:                control.preserveImageColor
+            anchors.leftMargin:     ScreenTools.defaultFontPixelWidth
+            anchors.left:           parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width:                  ScreenTools.defaultFontPixelHeight * 2
+            height:                 ScreenTools.defaultFontPixelHeight * 2
+            fillMode:               Image.PreserveAspectFit
+            mipmap:                 true
             source:                 control.imageResource
             sourceSize:             control.sourceSize
         }

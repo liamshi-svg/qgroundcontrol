@@ -32,6 +32,10 @@ build*/
 !.github/actions/build*/
 cmake-build-*/
 out/
+# Root-level Qt deployment output from local install runs (never source assets).
+/bin/
+/qml/
+/__cmake_systeminformation/
 CMakeFiles
 CMakeLists.txt.user*
 CMakeUserPresets.json

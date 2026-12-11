@@ -52,7 +52,9 @@ Item {
             _pipOrWindowItem = null
             return
         }
-        var item1IsFull = QGroundControl.loadBoolGlobalSetting(item1IsFullSettingsKey, true)
+        // Keep the video as the primary view by default when a stream is available,
+        // matching the configured Windows and Linux installations.
+        var item1IsFull = QGroundControl.loadBoolGlobalSetting(item1IsFullSettingsKey, false)
         if (item1 && item2) {
             item1.pipState.state = item1IsFull ? item1.pipState.fullState : item1.pipState.pipState
             item2.pipState.state = item1IsFull ? item2.pipState.pipState : item2.pipState.fullState

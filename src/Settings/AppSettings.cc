@@ -23,7 +23,7 @@
 QGC_LOGGING_CATEGORY(AppSettingsLog, "Settings.AppSettings")
 
 // Release languages are 90%+ complete
-QList<QLocale::Language> AppSettings::_rgReleaseLanguages = {
+QList<int> AppSettings::_rgReleaseLanguages = {
     QLocale::English,
     QLocale::Azerbaijani,
     QLocale::Chinese,
@@ -34,8 +34,9 @@ QList<QLocale::Language> AppSettings::_rgReleaseLanguages = {
 };
 
 // Partial languages are 40%+ complete
-QList<QLocale::Language> AppSettings::_rgPartialLanguages = {
+QList<int> AppSettings::_rgPartialLanguages = {
     QLocale::Ukrainian,
+    AppSettings::TraditionalChineseTaiwanLanguage,
 };
 
 AppSettings::LanguageInfo_t AppSettings::_rgLanguageInfo[] = {
@@ -43,6 +44,7 @@ AppSettings::LanguageInfo_t AppSettings::_rgLanguageInfo[] = {
     { QLocale::Azerbaijani,     "Azerbaijani (Azerbaijani)" },
     { QLocale::Bulgarian,       "български (Bulgarian)" },
     { QLocale::Chinese,         "中文 (Chinese)" },
+    { AppSettings::TraditionalChineseTaiwanLanguage, "繁體中文（台灣）" },
     { QLocale::Dutch,           "Nederlands (Dutch)" },
     { QLocale::English,         "English" },
     { QLocale::Finnish,         "Suomi (Finnish)" },
@@ -432,12 +434,12 @@ void AppSettings::firstRunPromptIdsMarkIdAsShown(int id)
 /// the language setting as early in the boot process as possible. Specfically prior to any JSON files being
 /// loaded such that JSON file can be translated. Also since this is a one-off mechanism custom build overrides
 /// for language are not currently supported.
-QLocale::Language AppSettings::_qLocaleLanguageEarlyAccess(void)
+int AppSettings::_qLocaleLanguageEarlyAccess(void)
 {
     QSettings settings;
 
     // Note that the AppSettings group has no group name
-    QLocale::Language localeLanguage = static_cast<QLocale::Language>(settings.value(qLocaleLanguageName).toInt());
+    int localeLanguage = settings.value(qLocaleLanguageName).toInt();
     for (auto& languageInfo: _rgLanguageInfo) {
         if (languageInfo.languageId == localeLanguage) {
             return localeLanguage;
