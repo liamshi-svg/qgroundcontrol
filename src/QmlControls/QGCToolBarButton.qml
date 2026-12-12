@@ -32,30 +32,35 @@ Button {
         anchors.verticalCenter: button.verticalCenter
         // Logo buttons render the multi-color SVG natively via VectorImage; non-logo buttons
         // tint their monochrome icon through QGCColoredImage. Plain `Row` skips visible:false items.
-        QGCVectorImage {
+        Loader {
+            active:                 button.logo && button.icon.source.toString().length > 0
             visible:                button.logo
             height:                 ScreenTools.defaultFontPixelHeight * 2
             width:                  height
-            source:                 visible ? button.icon.source : ""
             anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: Component {
+                QGCVectorImage {
+                    source: button.icon.source
 
-            Rectangle {
-                objectName:         "toolbar_qgcUpdateAvailableBadge"
-                z:                  1   // VectorImage adds its rendered SVG as a later child
-                anchors.top:        parent.top
-                anchors.right:      parent.right
-                anchors.topMargin:  -height * 0.25
-                anchors.rightMargin: -width * 0.25
-                width:              ScreenTools.defaultFontPixelHeight
-                height:             width
-                radius:             width / 2
-                color:              Qt.rgba(1, 1, 1, 0.75)
-                visible:            QGroundControl.newStableVersion !== ""
+                    Rectangle {
+                        objectName:         "toolbar_qgcUpdateAvailableBadge"
+                        z:                  1   // VectorImage adds its rendered SVG as a later child
+                        anchors.top:        parent.top
+                        anchors.right:      parent.right
+                        anchors.topMargin:  -height * 0.25
+                        anchors.rightMargin: -width * 0.25
+                        width:              ScreenTools.defaultFontPixelHeight
+                        height:             width
+                        radius:             width / 2
+                        color:              Qt.rgba(1, 1, 1, 0.75)
+                        visible:            QGroundControl.newStableVersion !== ""
 
-                QGCColoredImage {
-                    anchors.fill:   parent
-                    source:         "/res/UpdateAvailable.svg"
-                    color:          qgcPal.colorBlue
+                        QGCColoredImage {
+                            anchors.fill:   parent
+                            source:         "/res/UpdateAvailable.svg"
+                            color:          qgcPal.colorBlue
+                        }
+                    }
                 }
             }
         }

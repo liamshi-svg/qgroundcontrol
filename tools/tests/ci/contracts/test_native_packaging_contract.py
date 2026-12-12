@@ -17,6 +17,12 @@ from ..._helpers import REPO_ROOT, get_step, get_steps, load_workflow
 CPACK_DIR = REPO_ROOT / "cmake/install/CPack"
 
 
+def test_docker_packages_fetch_git_tags_for_native_versions() -> None:
+    checkout = get_step(get_steps(load_workflow("docker.yml"), "build"), "Checkout")
+    assert checkout["with"]["fetch-depth"] == 0
+    assert checkout["with"]["fetch-tags"] is True
+
+
 def test_every_cpack_generator_shares_the_common_package_metadata() -> None:
     generators = sorted(CPACK_DIR.glob("CreateCPack*.cmake"))
     generators.remove(CPACK_DIR / "CreateCPackCommon.cmake")

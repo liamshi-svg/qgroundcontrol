@@ -212,6 +212,11 @@ jobs:
 
       # Builds the image as VS Code does, adding devcontainer.json's features on the cached layers
       # above, then runs its postCreateCommand and checks the login environment it creates.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          package-manager-cache: false
+
       - name: Test devcontainer.json
         uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:

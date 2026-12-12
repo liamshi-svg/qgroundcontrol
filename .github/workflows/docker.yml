@@ -89,6 +89,7 @@ jobs:
         with:
           # Native package versions come from git describe and require reachable tags.
           fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
 
       - name: Free Disk Space
