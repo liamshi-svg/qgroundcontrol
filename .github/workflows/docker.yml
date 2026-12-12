@@ -92,6 +92,10 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
+      - name: Fetch upstream version tags
+        # Forks do not necessarily mirror the upstream repository's version tags.
+        run: git fetch --force https://github.com/mavlink/qgroundcontrol.git '+refs/tags/v*:refs/tags/v*'
+
       - name: Free Disk Space
         uses: ./.github/actions/free-disk-space
 

@@ -18,9 +18,13 @@ CPACK_DIR = REPO_ROOT / "cmake/install/CPack"
 
 
 def test_docker_packages_fetch_git_tags_for_native_versions() -> None:
-    checkout = get_step(get_steps(load_workflow("docker.yml"), "build"), "Checkout")
+    steps = get_steps(load_workflow("docker.yml"), "build")
+    checkout = get_step(steps, "Checkout")
     assert checkout["with"]["fetch-depth"] == 0
     assert checkout["with"]["fetch-tags"] is True
+    fetch_tags = get_step(steps, "Fetch upstream version tags")
+    assert "https://github.com/mavlink/qgroundcontrol.git" in fetch_tags["run"]
+    assert "refs/tags/v*:refs/tags/v*" in fetch_tags["run"]
 
 
 def test_every_cpack_generator_shares_the_common_package_metadata() -> None:
