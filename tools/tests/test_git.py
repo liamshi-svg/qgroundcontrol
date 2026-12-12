@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from common.git import ZERO_SHA, merge_checkout_parent, pr_diff_refs
+from common.git import ZERO_SHA, changed_ranges, merge_checkout_parent, pr_diff_refs
 
 from ._helpers import git, pr_merge_checkout
 
@@ -38,6 +38,19 @@ def test_merge_checkout_diffs_against_its_first_parent(pr_merge: PrMerge, clone:
 def test_older_base_sha_would_include_newer_base_changes(pr_merge: PrMerge) -> None:
     changed = git(pr_merge.full, "diff", "--name-only", f"{pr_merge.fork_point}...HEAD")
     assert changed.splitlines() == ["a.txt", "base.txt", "pr.txt"]
+
+
+def test_eol_only_change_has_no_changed_code_ranges(tmp_path: Path, isolated_git: None) -> None:
+    path = tmp_path / "legacy.cc"
+    path.write_bytes(b"int  legacy( ){return 1;}\n")
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "legacy.cc")
+    git(tmp_path, "commit", "-qm", "base")
+    base = git(tmp_path, "rev-parse", "HEAD")
+
+    path.write_bytes(b"int  legacy( ){return 1;}\r\n")
+
+    assert changed_ranges("legacy.cc", base, cwd=tmp_path) == []
 
 
 def test_non_merge_checkout_keeps_base_and_head(pr_merge: PrMerge) -> None:

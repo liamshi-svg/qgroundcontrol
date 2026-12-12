@@ -132,6 +132,7 @@ def changed_ranges(
         return None
     diff = run_git(
         "diff",
+        "--ignore-space-at-eol",
         "--no-ext-diff",
         "--no-textconv",
         "--no-color",
@@ -143,8 +144,24 @@ def changed_ranges(
         cwd=cwd,
         check=True,
     ).stdout
-    if not diff or "\nBinary files " in diff:
+    if not diff:
+        # An EOL-only edit has no changed code lines to analyze, even though Git reports every
+        # line in the file as changed without --ignore-space-at-eol.
+        raw_diff = run_git(
+            "diff",
+            "--quiet",
+            "--no-ext-diff",
+            "--no-textconv",
+            base,
+            "--",
+            str(path),
+            cwd=cwd,
+        )
+        if raw_diff.returncode:
+            return []
         # Untracked files and unchanged files selected explicitly need a full check.
+        return None
+    if "\nBinary files " in diff:
         return None
     ranges = []
     for match in _HUNK_RE.finditer(diff):
