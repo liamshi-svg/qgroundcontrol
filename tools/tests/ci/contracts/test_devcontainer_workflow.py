@@ -65,3 +65,14 @@ def test_devcontainer_reuses_the_published_image_as_a_cache() -> None:
     assert build["cacheFrom"] == f"{WORKFLOW['env']['IMAGE']}:latest"
     targets = {step["with"]["target"] for step in BUILD if "target" in (step.get("with") or {})}
     assert targets == {build["target"]}
+
+
+def test_devcontainer_cli_test_sets_up_node_without_package_manager_cache() -> None:
+    step_names = [step.get("name") or step.get("uses") for step in BUILD]
+    cli_test = step_names.index("Test devcontainer.json")
+    node_setup = step_names.index("actions/setup-node@v7")
+    assert node_setup < cli_test
+    assert BUILD[node_setup]["with"] == {
+        "node-version": "lts/*",
+        "package-manager-cache": False,
+    }

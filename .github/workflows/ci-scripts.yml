@@ -40,6 +40,19 @@ on:
       - 'src/**/*.cmake'
       - 'src/Vehicle/FactGroups/VehicleGPSFactGroup.h'
       - 'src/FactSystem/factmetadata.schema.json'
+      - 'resources/QGCLogoFull.svg'
+      - 'resources/QGCLogoFull.png'
+      - 'resources/QGCLogoWhite.svg'
+      - 'resources/QGCLogoWhite.png'
+      - 'src/FlightMap/Images/pipResize.svg'
+      - 'src/FlightMap/Images/pipResize.png'
+      - 'src/MainWindow/MainWindow.qml'
+      - 'src/Toolbar/FlyViewToolBar.qml'
+      - 'src/Toolbar/PlanViewToolBar.qml'
+      - 'src/GeoMap/GeoMap.qml'
+      - 'src/FlightMap/FlightMap.qml'
+      - 'src/QmlControls/PipView.qml'
+      - 'src/QmlControls/QGCToolBarButton.qml'
       - 'src/VideoManager/GStreamer/README.md'
       - 'docs/.vitepress/config.mjs'
       - 'docs/en/qgc-user-guide/getting_started/download_and_install.md'
@@ -90,6 +103,10 @@ jobs:
             justfile
             pyrightconfig.json
             ruff.toml
+            resources/QGCLogoFull.svg
+            resources/QGCLogoFull.png
+            resources/QGCLogoWhite.svg
+            resources/QGCLogoWhite.png
             src/Android/Serial/AndroidSerialJni.cc
             src/Android/Serial/AndroidSerialJni.h
             src/Android/Serial/AndroidSerialPort.h
@@ -101,6 +118,15 @@ jobs:
             src/**/*.cmake
             src/Vehicle/FactGroups/VehicleGPSFactGroup.h
             src/FactSystem/factmetadata.schema.json
+            src/FlightMap/Images/pipResize.svg
+            src/FlightMap/Images/pipResize.png
+            src/MainWindow/MainWindow.qml
+            src/Toolbar/FlyViewToolBar.qml
+            src/Toolbar/PlanViewToolBar.qml
+            src/GeoMap/GeoMap.qml
+            src/FlightMap/FlightMap.qml
+            src/QmlControls/PipView.qml
+            src/QmlControls/QGCToolBarButton.qml
             src/VideoManager/GStreamer/README.md
             tools
             deploy

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import os
 import re
@@ -15,6 +16,58 @@ from ci.publish import attest_helper
 from ..._helpers import REPO_ROOT, get_step, get_steps, load_workflow
 
 CPACK_DIR = REPO_ROOT / "cmake/install/CPack"
+
+
+def test_docker_packages_fetch_git_tags_for_native_versions() -> None:
+    steps = get_steps(load_workflow("docker.yml"), "build")
+    checkout = get_step(steps, "Checkout")
+    assert checkout["with"]["fetch-depth"] == 0
+    assert checkout["with"]["fetch-tags"] is True
+    fetch_tags = get_step(steps, "Fetch upstream version tags")
+    assert "https://github.com/mavlink/qgroundcontrol.git" in fetch_tags["run"]
+    assert "refs/tags/v*:refs/tags/v*" in fetch_tags["run"]
+
+
+def test_raster_backed_runtime_svgs_are_loaded_as_png() -> None:
+    assets = (
+        (REPO_ROOT / "resources/QGCLogoFull.svg", REPO_ROOT / "resources/QGCLogoFull.png"),
+        (REPO_ROOT / "resources/QGCLogoWhite.svg", REPO_ROOT / "resources/QGCLogoWhite.png"),
+        (
+            REPO_ROOT / "src/FlightMap/Images/pipResize.svg",
+            REPO_ROOT / "src/FlightMap/Images/pipResize.png",
+        ),
+    )
+    for svg_path, png_path in assets:
+        match = re.search(
+            r'(?:xlink:)?href="data:image/png;base64,([^"]+)"',
+            svg_path.read_text(encoding="utf-8"),
+        )
+        assert match, svg_path
+        embedded = re.sub(r"\s+", "", match.group(1))
+        assert png_path.read_bytes() == base64.b64decode(embedded)
+
+    for file_path, old_asset, new_asset in (
+        (REPO_ROOT / "src/MainWindow/MainWindow.qml", "QGCLogoFull.svg", "QGCLogoFull.png"),
+        (REPO_ROOT / "src/Toolbar/FlyViewToolBar.qml", "QGCLogoFull.svg", "QGCLogoFull.png"),
+        (REPO_ROOT / "src/Toolbar/PlanViewToolBar.qml", "QGCLogoFull.svg", "QGCLogoFull.png"),
+        (REPO_ROOT / "src/GeoMap/GeoMap.qml", "QGCLogoFull.svg", "QGCLogoFull.png"),
+        (REPO_ROOT / "src/FlightMap/FlightMap.qml", "QGCLogoFull.svg", "QGCLogoFull.png"),
+        (
+            REPO_ROOT / "src/AppSettings/pages/SettingsPages.json",
+            "QGCLogoWhite.svg",
+            "QGCLogoWhite.png",
+        ),
+        (REPO_ROOT / "src/QmlControls/PipView.qml", "pipResize.svg", "pipResize.png"),
+    ):
+        content = file_path.read_text(encoding="utf-8")
+        assert old_asset not in content, file_path
+        assert new_asset in content, file_path
+
+    toolbar_button = (REPO_ROOT / "src/QmlControls/QGCToolBarButton.qml").read_text(
+        encoding="utf-8"
+    )
+    assert "QGCVectorImage {" not in toolbar_button
+    assert "Image {" in toolbar_button
 
 
 def test_every_cpack_generator_shares_the_common_package_metadata() -> None:

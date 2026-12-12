@@ -316,8 +316,15 @@ def test_android_build_delegates_sdk_location_signing_and_apk_copy_to_helpers() 
     assert "ANDROID_SDK_ROOT" not in str(action["runs"]["steps"])
 
     workflow_text = (REPO_ROOT / ".github/workflows/android.yml").read_text()
-    steps = {step["name"]: step for step in get_steps(load_workflow("android.yml"), "build")}
-    assert "ANDROID_SDK_ROOT" not in workflow_text
+    workflow = load_workflow("android.yml")
+    steps = {step["name"]: step for step in get_steps(workflow, "build")}
+    env_scopes = [workflow.get("env") or {}]
+    for job in workflow.get("jobs", {}).values():
+        env_scopes.append(job.get("env") or {})
+        env_scopes.extend(step.get("env") or {} for step in job.get("steps", []))
+    assert all("ANDROID_SDK_ROOT" not in scope for scope in env_scopes)
+    # apksigner can still resolve the SDK root from the setup helper or Android's legacy variable.
+    assert '"${ANDROID_SDK_ROOT:-${ANDROID_HOME}}/build-tools"' in workflow_text
     keystore = steps["Create Debug Keystore"]
     # The release keystore password resolves empty on pull requests, so every PR leg signs with it.
     assert keystore["if"] == "${{ env.QT_ANDROID_KEYSTORE_STORE_PASS == '' || !matrix.primary }}"

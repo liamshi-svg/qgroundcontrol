@@ -156,7 +156,7 @@ Item {
     // Resize icon
     Image {
         id:             pipResizeIcon
-        source:         "/qmlimages/pipResize.svg"
+        source:         "/qmlimages/pipResize.png"
         fillMode:       Image.PreserveAspectFit
         mipmap:         true
         anchors.right:  parent.right
