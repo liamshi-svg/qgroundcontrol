@@ -21,7 +21,7 @@ UT_REGISTER_TEST(FlyViewCameraZoomUITest, TestLabel::Integration)
 
 namespace {
 
-void setMapFullViewForTest()
+void setFlyViewCameraZoomMapFullViewForTest()
 {
     QSettings settings;
     settings.beginGroup(QStringLiteral("QGCQml"));
@@ -121,7 +121,7 @@ void FlyViewCameraZoomUITest::_testZoomSliderTracksCameraWithoutEcho()
 
 void FlyViewCameraZoomUITest::_testPinchOnFullSizeVideoStepsZoom()
 {
-    setMapFullViewForTest();
+    setFlyViewCameraZoomMapFullViewForTest();
     // A configured video stream is what makes the Fly View offer the video
     Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
     const auto restoreVideoSource =

@@ -57,7 +57,7 @@ const QGeoCoordinate kMapCenter(47.6329078, -122.0876875);
 // Integer window coordinates round each end of a drag by up to half a pixel
 constexpr qreal kPixelTolerance = 1.5;
 
-void setMapFullViewForTest()
+void setFlyViewGeoMapFullViewForTest()
 {
     QSettings settings;
     settings.beginGroup(QStringLiteral("QGCQml"));
@@ -249,7 +249,7 @@ void FlyViewGeoUITest::_testCameraViewRestoredAtStartup()
 // but not while in PiP either: the full view gets the shared heading back, as it does the shared zoom.
 void FlyViewGeoUITest::_testCameraViewSavedOutsidePip()
 {
-    setMapFullViewForTest();
+    setFlyViewGeoMapFullViewForTest();
     FlyViewSettings* const flyViewSettings = SettingsManager::instance()->flyViewSettings();
     // A configured video stream is what makes the Fly View offer PiP
     Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
@@ -324,7 +324,7 @@ void FlyViewGeoUITest::_testCameraViewSavedOutsidePip()
 // map back to the full view on the way out
 void FlyViewGeoUITest::_testCloseInPipKeepsSavedCameraView()
 {
-    setMapFullViewForTest();
+    setFlyViewGeoMapFullViewForTest();
     FlyViewSettings* const flyViewSettings = SettingsManager::instance()->flyViewSettings();
     // A configured video stream is what makes the Fly View offer PiP
     Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
@@ -1036,7 +1036,7 @@ void FlyViewGeoUITest::_testResizeKeepsSharedZoom()
 // again, and the PiP zoom is never shared
 void FlyViewGeoUITest::_testPipExitAppliesSharedZoom()
 {
-    setMapFullViewForTest();
+    setFlyViewGeoMapFullViewForTest();
     // A configured video stream is what makes the Fly View offer PiP
     Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
     const QVariant savedVideoSource = videoSource->rawValue();
@@ -1105,7 +1105,7 @@ void FlyViewGeoUITest::_testZoomToMissionFromVehicle()
     const auto videoGuard =
         qScopeGuard([videoSource, savedVideoSource] { videoSource->setRawValue(savedVideoSource); });
     if (inPip) {
-        setMapFullViewForTest();
+        setFlyViewGeoMapFullViewForTest();
         videoSource->setRawValue(QString::fromLatin1(VideoSettings::videoSourceUDPH264));
     }
 
