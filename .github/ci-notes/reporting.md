@@ -69,7 +69,7 @@ actions after these sections. What each action uploads after a failure is listed
 ## Build Results
 
 - `build-results.yml` runs on `workflow_run` completion of the workflows with a `pull_request`
-  trigger: the platform workflows, pre-commit, and Code Analysis, whose artifacts the comment
+  trigger: the platform workflows, pre-commit, Code Analysis, and PR Checks, whose artifacts the comment
   renders, and the other checks, which each add a status (GitHub runs only the default-branch
   copy). Only pull request builds start a job: the first job's `if` reads the triggering event
   from the payload and the other jobs need it, so a push, schedule, dispatch, or merge-queue
