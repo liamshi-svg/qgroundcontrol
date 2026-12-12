@@ -410,8 +410,8 @@ def test_status_out_lists_other_workflows_and_jobs_only_of_failed_ones(
     assert [(entry["name"], entry["state"]) for entry in others] == [
         ("CI Scripts", "failure"),
         ("CodeQL", "success"),
-        ("PR Checks", "success"),
         ("docker", "running"),
+        ("PR Checks", "success"),
     ]
     assert others[0]["jobs"][0]["failed_steps"][0]["name"] == "Run CI script tests"
     assert others[1]["jobs"] == others[2]["jobs"] == []
