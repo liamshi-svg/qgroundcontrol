@@ -1,6 +1,7 @@
 #include "FlyViewCameraZoomUITest.h"
 
 #include <QtCore/QScopeGuard>
+#include <QtCore/QSettings>
 #include <QtGui/QPointingDevice>
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QQuickWindow>
@@ -19,6 +20,15 @@
 UT_REGISTER_TEST(FlyViewCameraZoomUITest, TestLabel::Integration)
 
 namespace {
+
+void setMapFullViewForTest()
+{
+    QSettings settings;
+    settings.beginGroup(QStringLiteral("QGCQml"));
+    settings.setValue(QStringLiteral("MainFlyWindowIsMap"), true);
+    settings.setValue(QStringLiteral("IsPIPVisible"), true);
+    settings.sync();
+}
 
 /// The virtual joysticks' thumb pads that are shown under @p item, in tree order.
 void collectVirtualJoystickPads(QQuickItem* item, QList<QQuickItem*>& pads)
@@ -111,6 +121,7 @@ void FlyViewCameraZoomUITest::_testZoomSliderTracksCameraWithoutEcho()
 
 void FlyViewCameraZoomUITest::_testPinchOnFullSizeVideoStepsZoom()
 {
+    setMapFullViewForTest();
     // A configured video stream is what makes the Fly View offer the video
     Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
     const auto restoreVideoSource =
