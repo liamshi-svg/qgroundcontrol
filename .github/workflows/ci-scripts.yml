@@ -90,6 +90,8 @@ jobs:
             justfile
             pyrightconfig.json
             ruff.toml
+            resources/QGCLogoFull.svg
+            resources/QGCLogoWhite.svg
             src/Android/Serial/AndroidSerialJni.cc
             src/Android/Serial/AndroidSerialJni.h
             src/Android/Serial/AndroidSerialPort.h
@@ -101,6 +103,7 @@ jobs:
             src/**/*.cmake
             src/Vehicle/FactGroups/VehicleGPSFactGroup.h
             src/FactSystem/factmetadata.schema.json
+            src/FlightMap/Images/pipResize.svg
             src/VideoManager/GStreamer/README.md
             tools
             deploy
