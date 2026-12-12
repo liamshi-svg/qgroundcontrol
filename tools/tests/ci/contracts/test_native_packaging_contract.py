@@ -63,6 +63,12 @@ def test_raster_backed_runtime_svgs_are_loaded_as_png() -> None:
         assert old_asset not in content, file_path
         assert new_asset in content, file_path
 
+    toolbar_button = (REPO_ROOT / "src/QmlControls/QGCToolBarButton.qml").read_text(
+        encoding="utf-8"
+    )
+    assert "QGCVectorImage {" not in toolbar_button
+    assert "Image {" in toolbar_button
+
 
 def test_every_cpack_generator_shares_the_common_package_metadata() -> None:
     generators = sorted(CPACK_DIR.glob("CreateCPack*.cmake"))

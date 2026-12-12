@@ -30,7 +30,7 @@ Button {
     contentItem: Row {
         spacing:                ScreenTools.defaultFontPixelWidth
         anchors.verticalCenter: button.verticalCenter
-        // Logo buttons render the multi-color SVG natively via VectorImage; non-logo buttons
+        // Logo buttons use Image so they support raster and vector sources; non-logo buttons
         // tint their monochrome icon through QGCColoredImage. Plain `Row` skips visible:false items.
         Loader {
             active:                 button.logo && button.icon.source.toString().length > 0
@@ -39,12 +39,14 @@ Button {
             width:                  height
             anchors.verticalCenter: parent.verticalCenter
             sourceComponent: Component {
-                QGCVectorImage {
+                Image {
                     source: button.icon.source
+                    fillMode: Image.PreserveAspectFit
+                    mipmap: true
+                    antialiasing: true
 
                     Rectangle {
                         objectName:         "toolbar_qgcUpdateAvailableBadge"
-                        z:                  1   // VectorImage adds its rendered SVG as a later child
                         anchors.top:        parent.top
                         anchors.right:      parent.right
                         anchors.topMargin:  -height * 0.25
