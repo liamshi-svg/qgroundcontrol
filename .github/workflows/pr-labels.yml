@@ -1,0 +1,89 @@
+name: PR Labels
+
+on:
+  workflow_run:  # zizmor: ignore[dangerous-triggers] reads PR metadata and updates labels; checks out only trusted default-branch code
+    workflows: [PR Checks]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  resolve-context:
+    name: Resolve PR Context
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      pr: ${{ steps.context.outputs.pr }}
+      current: ${{ steps.context.outputs.current }}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            tools/_bootstrap.py
+            tools/ci
+            tools/common
+            tools/qgc_tools
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Resolve current PR
+        id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/ci/reporting/report_context.py
+
+  label:
+    name: Label PR
+    needs: resolve-context
+    if: needs.resolve-context.outputs.current == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: PR Labels-${{ needs.resolve-context.outputs.pr }}
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            tools/_bootstrap.py
+            tools/ci
+            tools/common
+            tools/qgc_tools
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Label PR by size
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.resolve-context.outputs.pr }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 tools/ci/reporting/gh_pr_size_label.py apply
+
+      - name: Label PR by changed files
+        uses: actions/labeler@v7
+        with:
+          repo-token: ${{ github.token }}
+          pr-number: ${{ needs.resolve-context.outputs.pr }}
+          sync-labels: true

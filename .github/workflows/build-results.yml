@@ -23,6 +23,7 @@ on:
       - Docker
       - Doxygen API Docs
       - VM Builds
+      - PR Checks
     types: [completed]
 
 permissions:

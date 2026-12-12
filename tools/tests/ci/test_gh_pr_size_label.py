@@ -228,16 +228,40 @@ def test_main_exits_when_pr_number_missing(monkeypatch: pytest.MonkeyPatch) -> N
         mod.main(["apply"])
 
 
-def test_label_job_runs_trusted_script_without_third_party_labeler() -> None:
+def test_title_check_uses_read_only_pull_request_event() -> None:
     workflow = load_workflow("pr-checks.yml")
-    assert set(workflow["on"]) == {"pull_request_target"}
-    assert set(workflow["jobs"]) == {"title", "label"}
+    assert set(workflow["on"]) == {"pull_request"}
+    assert set(workflow["jobs"]) == {"title"}
+    assert workflow["permissions"] == {}
+    title = workflow["jobs"]["title"]
+    assert "permissions" not in title
+    check = next(step for step in title["steps"] if step.get("name") == "Check PR title format")
+    assert check["env"]["PR_TITLE"] == "${{ github.event.pull_request.title }}"
+    assert "GH_TOKEN" not in check["env"]
+    assert "gh pr view" not in check["run"]
+
+
+def test_label_job_runs_trusted_script_after_resolving_current_pr() -> None:
+    workflow = load_workflow("pr-labels.yml")
+    assert workflow["on"] == {"workflow_run": {"workflows": ["PR Checks"], "types": ["completed"]}}
+    assert workflow["permissions"] == {"contents": "read"}
+    resolve = workflow["jobs"]["resolve-context"]
+    assert resolve["if"] == "github.event.workflow_run.event == 'pull_request'"
+    assert resolve["permissions"] == {"contents": "read", "pull-requests": "read"}
+    assert resolve["outputs"] == {
+        "pr": "${{ steps.context.outputs.pr }}",
+        "current": "${{ steps.context.outputs.current }}",
+    }
+    resolve_script = next(step for step in resolve["steps"] if "run" in step)
+    assert resolve_script["run"] == "python3 tools/ci/reporting/report_context.py"
+
     job = workflow["jobs"]["label"]
+    assert job["needs"] == "resolve-context"
+    assert job["if"] == "needs.resolve-context.outputs.current == 'true'"
     assert job["permissions"] == {"contents": "read", "pull-requests": "write"}
     checkout = next(step for step in job["steps"] if step.get("uses", "").startswith("actions/"))
     assert checkout["uses"].startswith("actions/checkout@")
-    # pull_request_target must never check out the PR head.
-    assert "ref" not in checkout["with"]
+    assert not {"ref", "repository"} & set(checkout["with"])
     assert checkout["with"]["persist-credentials"] is False
     runs = [step["run"] for step in job["steps"] if "run" in step]
     assert runs == ["python3 tools/ci/reporting/gh_pr_size_label.py apply"]
@@ -245,4 +269,8 @@ def test_label_job_runs_trusted_script_without_third_party_labeler() -> None:
     # Path labels follow the advisory size step, so a size-label failure cannot skip them.
     labeler = job["steps"][-1]
     assert labeler["uses"].startswith("actions/labeler@")
-    assert labeler["with"] == {"repo-token": "${{ github.token }}", "sync-labels": True}
+    assert labeler["with"] == {
+        "repo-token": "${{ github.token }}",
+        "pr-number": "${{ needs.resolve-context.outputs.pr }}",
+        "sync-labels": True,
+    }

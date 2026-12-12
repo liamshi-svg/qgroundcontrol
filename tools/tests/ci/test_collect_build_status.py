@@ -389,8 +389,7 @@ def test_status_out_lists_other_workflows_and_jobs_only_of_failed_ones(
         _run("docker", run_id=22, status="in_progress"),
         _run("CodeQL", run_id=23),
         _run("CodeQL", run_id=24, created_at="2026-02-23T00:00:00Z", conclusion="failure"),
-        # PR Checks runs on pull_request_target, so the event filter leaves it out.
-        _run("PR Checks", run_id=25, event="pull_request_target"),
+        _run("PR Checks", run_id=25),
     ]
     listed: list[int] = []
 
@@ -412,6 +411,7 @@ def test_status_out_lists_other_workflows_and_jobs_only_of_failed_ones(
         ("CI Scripts", "failure"),
         ("CodeQL", "success"),
         ("docker", "running"),
+        ("PR Checks", "success"),
     ]
     assert others[0]["jobs"][0]["failed_steps"][0]["name"] == "Run CI script tests"
     assert others[1]["jobs"] == others[2]["jobs"] == []

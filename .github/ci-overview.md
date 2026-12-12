@@ -38,7 +38,8 @@ on a pull request that does not trigger it.
 | pre-commit | Always, and on merge groups | `uv run --frozen --project tools --group dev python tools/pre_commit.py --changed` |
 | CodeQL | Always, and on merge groups | — |
 | Dependency Review | Always | — |
-| PR Checks | When opened, reopened, edited, or pushed to: title check (fails its `Validate PR Title` job), size and path labels (advisory) | Title: [Conventional Commits](../AGENTS.md#commit--review-conventions), subject of at most 80 characters |
+| PR Checks | When opened, reopened, edited, or pushed to: title check (fails its `Validate PR Title` job) | Title: [Conventional Commits](../AGENTS.md#commit--review-conventions), subject of at most 80 characters |
+| PR Labels | After PR Checks completes: size and path labels (advisory) | — |
 | CI Scripts | `.github/`, `tools/`, `deploy/`, CMake files, tool configuration | `just test-python` |
 | Code Analysis | Compiled `src/` files, `cmake/`, analysis tooling | `just analyze` |
 | Check Links | `**.md`, `tools/configs/lychee.toml` | — |
@@ -76,7 +77,8 @@ Packages = files that `publish.yml` publishes.
 | `codeql.yml` | PR, MG, push, manual | CodeQL for Actions, Java/Kotlin, Python | Code scanning |
 | `clusterfuzzlite.yml` | PR (paths) | MAVLink parser fuzzing | — |
 | `dependency-review.yml` | PR | Fail on new dependencies with high or critical advisories | — |
-| `pr-checks.yml` | `pull_request_target` | PR title check; size and path labels | Labels |
+| `pr-checks.yml` | PR | PR title check | — |
+| `pr-labels.yml` | `workflow_run` after PR Checks | Size and path labels | Labels |
 | `check-links.yml` | PR and `master` push (paths), manual | Markdown link check (lychee) | — |
 | `docs.yml` | PR and push (paths), manual | VitePress build of the guides | `mavlink/docs.qgroundcontrol.com` outside PRs |
 | `doxygen.yml` | Weekly, PR (paths), manual | Doxygen API docs | `mavlink/api.qgroundcontrol.com` outside PRs |
