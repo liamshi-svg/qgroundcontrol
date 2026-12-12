@@ -37,7 +37,8 @@ if(CMAKE_CROSSCOMPILING)
 else()
     set(_qgc_nsis_arch "${_qgc_nsis_target_arch}")
 endif()
-set(CPACK_PACKAGE_FILE_NAME "${CMAKE_PROJECT_NAME}-installer-${_qgc_nsis_arch}")
+set(CPACK_PACKAGE_FILE_NAME "TTGroundControl-installer-${_qgc_nsis_arch}")
+set(CPACK_PACKAGE_INSTALL_DIRECTORY "TTGroundControl")
 set(CPACK_PACKAGE_INSTALL_REGISTRY_KEY "${CMAKE_PROJECT_NAME}")
 # Custom shortcut commands below create both launch modes; suppress CPack's
 # default executable shortcut so the normal shortcut is not duplicated.
@@ -208,23 +209,23 @@ set(_qgc_nsis_create_icons
     !macroend
 
     CreateShortCut \
-        "$SMPROGRAMS\$STARTMENU_FOLDER\@CMAKE_PROJECT_NAME@.lnk" \
+        "$SMPROGRAMS\$STARTMENU_FOLDER\TTGroundControl.lnk" \
         "$INSTDIR\bin\@CMAKE_PROJECT_NAME@.exe" "" \
         "$INSTDIR\bin\@CMAKE_PROJECT_NAME@.exe" 0
     CreateShortCut \
-        "$SMPROGRAMS\$STARTMENU_FOLDER\@CMAKE_PROJECT_NAME@ (GPU Safe Mode).lnk" \
+        "$SMPROGRAMS\$STARTMENU_FOLDER\TTGroundControl (GPU Safe Mode).lnk" \
         "$INSTDIR\bin\@CMAKE_PROJECT_NAME@.exe" "-swrast" \
         "$INSTDIR\bin\@CMAKE_PROJECT_NAME@.exe" 0
     !insertmacro QGCDemoteShortCut \
-        "$SMPROGRAMS\$STARTMENU_FOLDER\@CMAKE_PROJECT_NAME@ (GPU Safe Mode).lnk"
+        "$SMPROGRAMS\$STARTMENU_FOLDER\TTGroundControl (GPU Safe Mode).lnk"
 ]=]
 )
 string(CONFIGURE "${_qgc_nsis_create_icons}" CPACK_NSIS_CREATE_ICONS_EXTRA @ONLY)
 
 set(_qgc_nsis_delete_icons
     [=[
-    Delete "$SMPROGRAMS\$MUI_TEMP\@CMAKE_PROJECT_NAME@.lnk"
-    Delete "$SMPROGRAMS\$MUI_TEMP\@CMAKE_PROJECT_NAME@ (GPU Safe Mode).lnk"
+    Delete "$SMPROGRAMS\$MUI_TEMP\TTGroundControl.lnk"
+    Delete "$SMPROGRAMS\$MUI_TEMP\TTGroundControl (GPU Safe Mode).lnk"
 ]=]
 )
 string(CONFIGURE "${_qgc_nsis_delete_icons}" CPACK_NSIS_DELETE_ICONS_EXTRA @ONLY)

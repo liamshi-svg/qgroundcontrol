@@ -943,7 +943,7 @@ def test_sizes_list_unlisted_runs_and_tolerate_api_failures() -> None:
         assert repo == "owner/repo"
         if run_id == 51:
             raise RuntimeError("transient API error")
-        return [{"name": "QGroundControl-installer-AMD64", "size_in_bytes": 2048}]
+        return [{"name": "TTGroundControl-installer-AMD64", "size_in_bytes": 2048}]
 
     runs = [_run("Linux", run_id=51), _run("Windows", run_id=52), _run("MacOS", run_id=53)]
     listed = {53: [{"name": "QGroundControl.dmg", "size_in_bytes": 4096}]}
@@ -953,8 +953,8 @@ def test_sizes_list_unlisted_runs_and_tolerate_api_failures() -> None:
         )
     assert sorted(call.args[1] for call in listing.call_args_list) == [51, 52]
     assert sizes == [
-        _size("QGroundControl-installer-AMD64", 2048, "0.00 MB", "Windows", run_id=52),
         _size("QGroundControl.dmg", 4096, "0.00 MB", "MacOS", run_id=53),
+        _size("TTGroundControl-installer-AMD64", 2048, "0.00 MB", "Windows", run_id=52),
     ]
 
 
@@ -992,7 +992,7 @@ def test_main_sorts_sizes_by_artifact_name(tmp_path: Path) -> None:
     runs = [_run("Linux", run_id=101), _run("Windows", run_id=102)]
     artifacts = {
         101: [{"name": "QGroundControl-x86_64", "size_in_bytes": 2 * 1024 * 1024}],
-        102: [{"name": "QGroundControl-installer-AMD64", "size_in_bytes": 2 * 1024 * 1024}],
+        102: [{"name": "TTGroundControl-installer-AMD64", "size_in_bytes": 2 * 1024 * 1024}],
     }
     with (
         patch.object(mod, "list_workflow_runs_for_sha", return_value=runs),
@@ -1000,8 +1000,8 @@ def test_main_sorts_sizes_by_artifact_name(tmp_path: Path) -> None:
     ):
         assert _sizes_main(tmp_path, "--allow-missing") == 0
     assert json.loads((tmp_path / "sizes.json").read_text())["artifacts"] == [
-        _size("QGroundControl-installer-AMD64", 2 * 1024 * 1024, "2.00 MB", "Windows", run_id=102),
         _size("QGroundControl-x86_64", 2 * 1024 * 1024, "2.00 MB", "Linux", run_id=101),
+        _size("TTGroundControl-installer-AMD64", 2 * 1024 * 1024, "2.00 MB", "Windows", run_id=102),
     ]
 
 

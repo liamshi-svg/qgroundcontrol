@@ -133,7 +133,7 @@ def test_ensure_sha256_sidecar_creates_canonical_checksum(tmp_path: Path) -> Non
 
 
 def test_ensure_sha256_sidecar_normalizes_valid_windows_checksum(tmp_path: Path) -> None:
-    artifact = tmp_path / "QGroundControl-installer-AMD64.exe"
+    artifact = tmp_path / "TTGroundControl-installer-AMD64.exe"
     artifact.write_bytes(b"installer")
     digest = sha256_file(artifact)
     checksum = artifact.with_name(f"{artifact.name}.sha256")

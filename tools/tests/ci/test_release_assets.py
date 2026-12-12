@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 TAG = "v5.1.5"
 TAG_REF = f"refs/tags/{TAG}"
 ASSETS = sorted(name for package in NAMES for name in (package, f"{package}.sha256"))
-ARM = "QGroundControl-installer-ARM64.exe"
+ARM = "TTGroundControl-installer-ARM64.exe"
 # Upstream's v5.1.5 is an annotated tag: this object names the commit.
 TAG_OBJECT = "9428722253158ae7600e45a72f2951c8e60b88b1"
 

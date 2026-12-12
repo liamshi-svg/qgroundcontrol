@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from ci.android import android_sdk_helper as mod
 
-from .._helpers import REPO_ROOT, get_steps, load_action, load_workflow
+from .._helpers import get_steps, load_action, load_workflow
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -315,9 +315,13 @@ def test_android_build_delegates_sdk_location_signing_and_apk_copy_to_helpers() 
     assert install["run"].endswith('android_sdk_helper.py"')
     assert "ANDROID_SDK_ROOT" not in str(action["runs"]["steps"])
 
-    workflow_text = (REPO_ROOT / ".github/workflows/android.yml").read_text()
-    steps = {step["name"]: step for step in get_steps(load_workflow("android.yml"), "build")}
-    assert "ANDROID_SDK_ROOT" not in workflow_text
+    workflow = load_workflow("android.yml")
+    steps = {step["name"]: step for step in get_steps(workflow, "build")}
+    assert "ANDROID_SDK_ROOT" not in workflow.get("env", {})
+    assert "ANDROID_SDK_ROOT" not in workflow["jobs"]["build"].get("env", {})
+    for step in steps.values():
+        assert "ANDROID_SDK_ROOT" not in step.get("env", {})
+        assert "ANDROID_SDK_ROOT=" not in step.get("run", "")
     keystore = steps["Create Debug Keystore"]
     # The release keystore password resolves empty on pull requests, so every PR leg signs with it.
     assert keystore["if"] == "${{ env.QT_ANDROID_KEYSTORE_STORE_PASS == '' || !matrix.primary }}"

@@ -57,6 +57,22 @@ const QGeoCoordinate kMapCenter(47.6329078, -122.0876875);
 // Integer window coordinates round each end of a drag by up to half a pixel
 constexpr qreal kPixelTolerance = 1.5;
 
+auto startWithMapInFullView()
+{
+    const QString key = QStringLiteral("QGCQml/MainFlyWindowIsMap");
+    QSettings settings;
+    const QVariant previous = settings.value(key);
+    settings.setValue(key, true);
+    return qScopeGuard([key, previous] {
+        QSettings settings;
+        if (previous.isValid()) {
+            settings.setValue(key, previous);
+        } else {
+            settings.remove(key);
+        }
+    });
+}
+
 // Screen position of a circle's radius handle, which is drawn due east of the center
 std::optional<QPointF> radiusHandleScreenPos(const GeoMapCamera* cam, const QGeoCoordinate& center, double radius,
                                              double handleZ)
@@ -240,6 +256,7 @@ void FlyViewGeoUITest::_testCameraViewRestoredAtStartup()
 // but not while in PiP either: the full view gets the shared heading back, as it does the shared zoom.
 void FlyViewGeoUITest::_testCameraViewSavedOutsidePip()
 {
+    const auto fullViewGuard = startWithMapInFullView();
     FlyViewSettings* const flyViewSettings = SettingsManager::instance()->flyViewSettings();
     // A configured video stream is what makes the Fly View offer PiP
     Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
@@ -314,6 +331,7 @@ void FlyViewGeoUITest::_testCameraViewSavedOutsidePip()
 // map back to the full view on the way out
 void FlyViewGeoUITest::_testCloseInPipKeepsSavedCameraView()
 {
+    const auto fullViewGuard = startWithMapInFullView();
     FlyViewSettings* const flyViewSettings = SettingsManager::instance()->flyViewSettings();
     // A configured video stream is what makes the Fly View offer PiP
     Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
@@ -1025,6 +1043,7 @@ void FlyViewGeoUITest::_testResizeKeepsSharedZoom()
 // again, and the PiP zoom is never shared
 void FlyViewGeoUITest::_testPipExitAppliesSharedZoom()
 {
+    const auto fullViewGuard = startWithMapInFullView();
     // A configured video stream is what makes the Fly View offer PiP
     Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
     const QVariant savedVideoSource = videoSource->rawValue();
@@ -1085,6 +1104,7 @@ void FlyViewGeoUITest::_testZoomToMissionFromVehicle_data()
 // A mission downloaded from the vehicle zooms the map to show it
 void FlyViewGeoUITest::_testZoomToMissionFromVehicle()
 {
+    const auto fullViewGuard = startWithMapInFullView();
     QFETCH(bool, inPip);
 
     // A configured video stream is what makes the Fly View offer PiP

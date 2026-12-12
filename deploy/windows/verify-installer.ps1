@@ -114,8 +114,8 @@ if ($Phase -eq 'Install') {
     $startMenuRoot = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs"
     $startMenuDir = Join-Path $startMenuRoot $uninstallProperties.StartMenu
     $shortcuts = @(
-      (Join-Path $startMenuDir "QGroundControl.lnk"),
-      (Join-Path $startMenuDir "QGroundControl (GPU Safe Mode).lnk")
+      (Join-Path $startMenuDir "TTGroundControl.lnk"),
+      (Join-Path $startMenuDir "TTGroundControl (GPU Safe Mode).lnk")
     )
     foreach ($shortcut in $shortcuts) {
       if (-not (Test-Path -LiteralPath $shortcut -PathType Leaf)) {

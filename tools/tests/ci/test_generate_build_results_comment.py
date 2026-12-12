@@ -222,7 +222,7 @@ DIAGNOSTICS = {
 PR_SIZES = [
     ("QGroundControl-aarch64.AppImage", "Linux", 192_280_813),
     ("QGroundControl-x86_64.AppImage", "Linux", 203_088_195),
-    ("QGroundControl-installer-AMD64.exe", "Windows", 102_760_448),
+    ("TTGroundControl-installer-AMD64.exe", "Windows", 102_760_448),
     ("QGroundControl.dmg", "MacOS", 351_272_960),
     ("QGroundControl-linux-arm64-v8a.apk", "Android", 89_128_960),
     ("QGroundControl.ipa", "iOS", 81_146_176),
@@ -230,7 +230,7 @@ PR_SIZES = [
 BASE_SIZES = [
     ("QGroundControl-aarch64.AppImage", "Linux", 192_276_717),
     ("QGroundControl-x86_64.AppImage", "Linux", 203_088_195),
-    ("QGroundControl-installer-AMD64.exe", "Windows", 102_700_000),
+    ("TTGroundControl-installer-AMD64.exe", "Windows", 102_700_000),
     ("QGroundControl.dmg", "MacOS", 351_400_000),
     ("QGroundControl-linux-arm64-v8a-armeabi-v7a.apk", "Android", 170_000_000),
     ("QGroundControl.ipa", "iOS", 81_183_320),
@@ -902,7 +902,7 @@ def test_sizes_link_downloads_and_show_only_changes_in_the_table(tmp_path: Path)
     assert "| Linux | ✅ Passed | 26m 50s | 878 passed | +4.0 KB |" in comment
     assert "| Android | ✅ Passed | 22m 04s | — | — |" in comment
     assert (
-        f"| [`QGroundControl-installer-AMD64.exe`]({RUNS}/9902/artifacts/5003) | Windows "
+        f"| [`TTGroundControl-installer-AMD64.exe`]({RUNS}/9902/artifacts/5003) | Windows "
         "| 98.00 MB | +59.0 KB | +0.06% | 2026-02-24 |"
     ) in comment
     assert "<details><summary>Artifacts: 6 downloads, first expires 2026-02-24</summary>" in comment

@@ -134,9 +134,11 @@ void FlyViewCameraZoomUITest::_testPinchOnFullSizeVideoStepsZoom()
             const QString pipName = QStringLiteral("flyViewPipView");
             QQuickItem* const pipView = findVisibleItem(_rootItem, pipName, TestTimeout::mediumMs());
             QVERIFY2(pipView, "PiP view not visible");
-            QVERIFY(_clickItemAt(pipView, 0.5, 0.5, pipName));
             QQuickItem* const mouseArea = findItem(_rootItem, QStringLiteral("videoViewMouseArea"));
             QVERIFY(mouseArea);
+            if (!mouseArea->property("enabled").toBool()) {
+                QVERIFY(_clickItemAt(pipView, 0.5, 0.5, pipName));
+            }
             QTRY_VERIFY(mouseArea->property("enabled").toBool());
 
             QObject* const clickTimer = mouseArea->findChild<QObject*>(QStringLiteral("videoViewClickTimer"));

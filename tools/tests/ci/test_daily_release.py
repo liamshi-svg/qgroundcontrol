@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 from datetime import UTC, datetime
+from pathlib import PurePath
 from typing import TYPE_CHECKING, Any
 
 import common.gh_actions
@@ -113,7 +114,7 @@ class GitHub:
             assert args[2] == "daily" and args[-2:] == ("--repo", REPO)
             self._locked(args)
             for path in args[3:-2]:
-                self.add(path.rsplit("/", 1)[1])
+                self.add(PurePath(path).name)
             self.log.append(f"upload {len(args[3:-2])}")
             return completed()
         assert args[0] == "api"
@@ -547,13 +548,13 @@ def test_a_rerun_finishes_what_a_failed_run_left(github: GitHub, tmp_path: Path)
 def test_files_of_an_older_commit_do_not_stay_in_the_release(
     github: GitHub, tmp_path: Path
 ) -> None:
-    github.publish(OLDER_COMMIT, [*ASSETS, "QGroundControl-installer-AMD64-ARM64.exe"])
+    github.publish(OLDER_COMMIT, [*ASSETS, "TTGroundControl-installer-AMD64-ARM64.exe"])
     files = write_set(tmp_path / "set")
 
     assert _update(files) == 0
 
     assert github.names == sorted(ASSETS)
-    assert github.log[-2:] == ["delete QGroundControl-installer-AMD64-ARM64.exe", "write notes"]
+    assert github.log[-2:] == ["delete TTGroundControl-installer-AMD64-ARM64.exe", "write notes"]
 
 
 def test_the_release_holds_exactly_the_set_whatever_packages_it_has(

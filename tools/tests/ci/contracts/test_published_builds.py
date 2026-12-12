@@ -184,4 +184,11 @@ def test_publish_follows_and_requires_exactly_the_workflows_that_mark_packages()
 def test_user_guide_links_the_published_master_builds() -> None:
     docs = DOWNLOAD_DOCS.read_text(encoding="utf-8")
     linked = set(re.findall(rf"{re.escape(BUILDS_URL)}/master/([\w.-]+)\)", docs))
-    assert linked == {build.name for build in PUBLISHED_BUILDS}
+    # This guide links to the upstream CDN, which uses the upstream Windows installer name.
+    upstream_names = {
+        build.name.replace("TTGroundControl-installer-", "QGroundControl-installer-", 1)
+        if build.workflow == "Windows"
+        else build.name
+        for build in PUBLISHED_BUILDS
+    }
+    assert linked == upstream_names

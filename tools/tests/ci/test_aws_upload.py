@@ -1172,7 +1172,7 @@ def test_a_set_with_fewer_packages_is_published_as_it_is_and_nothing_is_deleted(
     prefix: str,
 ) -> None:
     # A Stable branch cut before the Arm installer existed releases after a line that has it.
-    arm = "QGroundControl-installer-ARM64.exe"
+    arm = "TTGroundControl-installer-ARM64.exe"
     aws = Aws(monkeypatch, stable_branches="origin/Stable_V5.1\n")
     previous = {
         "ref": "refs/tags/v5.1.4",
