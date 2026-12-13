@@ -5816,7 +5816,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/PlanView/CameraSection.qml" line="81"/>
         <source>Gimbal</source>
-        <translation>云臺</translation>
+        <translation>雲台</translation>
     </message>
 </context>
 <context>
@@ -10071,7 +10071,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Toolbar/GimbalIndicator.qml" line="308"/>
         <source>Show gimbal Azimuth indicator in map</source>
-        <translation>在地圖上顯示云臺方位角指示</translation>
+        <translation>在地圖上顯示雲台方位角指示</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/GimbalIndicator.qml" line="314"/>
@@ -10913,37 +10913,37 @@ VTOL</translation>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="514"/>
         <source>Gimbal Down</source>
-        <translation>云臺向下</translation>
+        <translation>雲台向下</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="515"/>
         <source>Gimbal Up</source>
-        <translation>云臺向上</translation>
+        <translation>雲台向上</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="516"/>
         <source>Gimbal Left</source>
-        <translation>云臺向左</translation>
+        <translation>雲台向左</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="517"/>
         <source>Gimbal Right</source>
-        <translation>云臺向右</translation>
+        <translation>雲台向右</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="518"/>
         <source>Gimbal Center</source>
-        <translation>云臺居中</translation>
+        <translation>雲台居中</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="519"/>
         <source>Gimbal Yaw Lock</source>
-        <translation>云臺偏航鎖定</translation>
+        <translation>雲台偏航鎖定</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="520"/>
         <source>Gimbal Yaw Follow</source>
-        <translation>云臺偏航跟隨</translation>
+        <translation>雲台偏航跟隨</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="521"/>
@@ -26179,7 +26179,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="151"/>
         <source>Gimbal Pitch</source>
-        <translation>云臺俯仰</translation>
+        <translation>雲台俯仰</translation>
     </message>
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="167"/>
