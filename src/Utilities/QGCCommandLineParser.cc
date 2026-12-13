@@ -10,7 +10,6 @@
 #include <QtCore/QSettings>
 #include <QtCore/QTranslator>
 
-#include "AppSettings.h"
 #include "QGCLoggingCategory.h"
 #include "qgc_version.h"
 
@@ -82,6 +81,24 @@ bool isTestInvocation(const QStringList& args)
     return false;
 }
 
+// Mirrors AppSettings' qLocaleLanguage setting. The parser reads it directly and never writes it, because it
+// runs before the settings system exists and is also built into a portable test without Settings.
+constexpr QLatin1StringView kLocaleLanguageKey = QLatin1StringView("qLocaleLanguage");
+constexpr int kTraditionalChineseTaiwanLanguage = 10001;  // AppSettings::TraditionalChineseTaiwanLanguage
+
+QLocale savedLocale()
+{
+    const int language = QSettings().value(kLocaleLanguageKey).toInt();
+    if (language == kTraditionalChineseTaiwanLanguage) {
+        return QLocale(QLocale::Chinese, QLocale::Taiwan);
+    }
+    const auto qtLanguage = static_cast<QLocale::Language>(language);
+    if ((qtLanguage == QLocale::AnyLanguage) || (QLocale(qtLanguage).language() != qtLanguage)) {
+        return QLocale::system();
+    }
+    return QLocale(qtLanguage);
+}
+
 void initializeEarlyTranslations()
 {
 #ifdef QGC_DAILY_BUILD
@@ -93,7 +110,7 @@ void initializeEarlyTranslations()
     QCoreApplication::setOrganizationDomain(QStringLiteral(QGC_ORG_DOMAIN));
     QSettings::setDefaultFormat(QSettings::IniFormat);
 
-    const QLocale locale = AppSettings::earlyAccessLocale();
+    const QLocale locale = savedLocale();
     if (locale.name() == QLatin1String("en_US")) {
         return;
     }
