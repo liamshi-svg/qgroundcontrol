@@ -465,10 +465,10 @@ void UVCCameraController::_onCameraError(const QString& errorString)
     _framesArriving = false;
     if (_retries >= kMaxRetries) {
         _gaveUp = true;
-        QGC::showAppMessage(tr("USB camera %1 encountered an error; retries stopped.").arg(device()));
+        QGC::showAppMessage(tr("USB camera %1: %2").arg(device(), errorString));
     } else {
         if (_retries == 0) {
-            QGC::showAppMessage(tr("USB camera %1 encountered an error. Retrying.").arg(device()));
+            QGC::showAppMessage(tr("USB camera %1: %2. Retrying.").arg(device(), errorString));
         }
         ++_retries;
         // Deferred: the camera emitting this error can't be deleted from its own signal.

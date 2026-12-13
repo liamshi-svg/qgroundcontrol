@@ -27104,13 +27104,13 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
     <message>
         <location filename="../src/VideoManager/UVC/UVCCameraController.cc" line="468"/>
-        <source>USB camera %1 encountered an error; retries stopped.</source>
-        <translation>USB 相機 %1 發生錯誤，已停止重試。</translation>
+        <source>USB camera %1: %2</source>
+        <translation>USB 相機 %1：%2</translation>
     </message>
     <message>
         <location filename="../src/VideoManager/UVC/UVCCameraController.cc" line="471"/>
-        <source>USB camera %1 encountered an error. Retrying.</source>
-        <translation>USB 相機 %1 發生錯誤。正在重試。</translation>
+        <source>USB camera %1: %2. Retrying.</source>
+        <translation>USB 相機 %1：%2。正在重試。</translation>
     </message>
     <message>
         <location filename="../src/VideoManager/UVC/UVCCameraController.cc" line="485"/>
