@@ -70,7 +70,7 @@
 
       <source>Latitude of item position</source>
 
-      <translation type="unfinished">Latitude of item position</translation>
+      <translation>項目位置的緯度</translation>
 
     </message>
 
@@ -82,7 +82,7 @@
 
       <source>Longitude of item position</source>
 
-      <translation type="unfinished">Longitude of item position</translation>
+      <translation>項目位置的經度</translation>
 
     </message>
 
@@ -94,7 +94,7 @@
 
       <source>Easting of item position</source>
 
-      <translation type="unfinished">Easting of item position</translation>
+      <translation>項目位置的東距</translation>
 
     </message>
 
@@ -106,7 +106,7 @@
 
       <source>Northing of item position</source>
 
-      <translation type="unfinished">Northing of item position</translation>
+      <translation>項目位置的北距</translation>
 
     </message>
 
@@ -118,7 +118,7 @@
 
       <source>UTM zone</source>
 
-      <translation type="unfinished">UTM zone</translation>
+      <translation>UTM 分區</translation>
 
     </message>
 
@@ -130,7 +130,7 @@
 
       <source>Hemisphere for position</source>
 
-      <translation type="unfinished">Hemisphere for position</translation>
+      <translation>位置所在的半球</translation>
 
     </message>
 
@@ -144,7 +144,7 @@
 
       <source>North,South</source>
 
-      <translation type="unfinished">North,South</translation>
+      <translation>北,南</translation>
 
     </message>
 
@@ -156,7 +156,7 @@
 
       <source>MGRS coordinate</source>
 
-      <translation type="unfinished">MGRS coordinate</translation>
+      <translation>MGRS 座標</translation>
 
     </message>
 
@@ -168,7 +168,7 @@
 
       <source>East offset</source>
 
-      <translation type="unfinished">East offset</translation>
+      <translation>東向偏移</translation>
 
     </message>
 
@@ -180,7 +180,7 @@
 
       <source>North offset</source>
 
-      <translation type="unfinished">North offset</translation>
+      <translation>北向偏移</translation>
 
     </message>
 
@@ -192,7 +192,7 @@
 
       <source>Up offset</source>
 
-      <translation type="unfinished">Up offset</translation>
+      <translation>向上偏移</translation>
 
     </message>
 
@@ -204,7 +204,7 @@
 
       <source>Clockwise rotation</source>
 
-      <translation type="unfinished">Clockwise rotation</translation>
+      <translation>順時針旋轉</translation>
 
     </message>
 
@@ -736,7 +736,7 @@
 
       <source>Use a loiter to altitude item for final appoach. Otherwise use a regular waypoint.</source>
 
-      <translation>最終進近使用“盤旋至高度”項。否則使用常規航點。</translation>
+      <translation>最終進近使用“盤旋至高度”項。否則使用一般航點。</translation>
 
     </message>
 
@@ -820,7 +820,7 @@
 
       <source>Latitude</source>
 
-      <translation type="unfinished">Latitude</translation>
+      <translation>緯度</translation>
 
     </message>
 
@@ -832,7 +832,7 @@
 
       <source>Longitude</source>
 
-      <translation type="unfinished">Longitude</translation>
+      <translation>經度</translation>
 
     </message>
 
@@ -844,7 +844,7 @@
 
       <source>Altitude (rel)</source>
 
-      <translation type="unfinished">Altitude (rel)</translation>
+      <translation>高度（相對）</translation>
 
     </message>
 
@@ -1120,7 +1120,7 @@
 
       <source>Basic</source>
 
-      <translation>常規</translation>
+      <translation>一般</translation>
 
     </message>
 
@@ -2062,7 +2062,7 @@
 
       <source>Target</source>
 
-      <translation type="unfinished">Target</translation>
+      <translation>目標</translation>
 
     </message>
 
@@ -2562,7 +2562,7 @@
 
       <source>PWM</source>
 
-      <translation type="unfinished">PWM</translation>
+      <translation>PWM</translation>
 
     </message>
 
@@ -3130,7 +3130,7 @@
 
       <source>Id</source>
 
-      <translation type="unfinished">Id</translation>
+      <translation>ID</translation>
 
     </message>
 
@@ -3614,7 +3614,7 @@
 
       <source>Gripper Action</source>
 
-      <translation type="unfinished">Gripper Action</translation>
+      <translation>夾爪動作</translation>
 
     </message>
 
@@ -3626,7 +3626,7 @@
 
       <source>Control a gripper mechanism.</source>
 
-      <translation>控制抓取器機構。</translation>
+      <translation>控制夾爪機構。</translation>
 
     </message>
 
@@ -3638,7 +3638,7 @@
 
       <source>Gripper id</source>
 
-      <translation>夾持器 id</translation>
+      <translation>夾爪 id</translation>
 
     </message>
 
@@ -4392,7 +4392,7 @@
 
       <source>Use a loiter to altitude item for final appoach. Otherwise use a regular waypoint.</source>
 
-      <translation>最終進近使用“盤旋至高度”項。否則使用常規航點。</translation>
+      <translation>最終進近使用“盤旋至高度”項。否則使用一般航點。</translation>
 
     </message>
 
@@ -11336,7 +11336,7 @@
 
       <source>Automatically open a connection with Zero-Conf</source>
 
-      <translation>透過 Zero-Conf 自動打開連線</translation>
+      <translation>透過 Zero-Conf 自動開啟連線</translation>
 
     </message>
 
@@ -16549,7 +16549,7 @@
 
       <source>Satellites in View</source>
 
-      <translation type="unfinished">Satellites in View</translation>
+      <translation>可見衛星數</translation>
 
     </message>
 
@@ -16561,7 +16561,7 @@
 
       <source>Satellites Used in Solution</source>
 
-      <translation type="unfinished">Satellites Used in Solution</translation>
+      <translation>定位解算使用的衛星數</translation>
 
     </message>
 
@@ -16573,7 +16573,7 @@
 
       <source>Last Connection Error</source>
 
-      <translation type="unfinished">Last Connection Error</translation>
+      <translation>上次連線錯誤</translation>
 
     </message>
 
@@ -16587,7 +16587,7 @@
 
       <source>None,Failed to open device,Configuration rejected,Device error</source>
 
-      <translation type="unfinished">None,Failed to open device,Configuration rejected,Device error</translation>
+      <translation>無,無法開啟裝置,設定遭拒,裝置錯誤</translation>
 
     </message>
 
@@ -17233,7 +17233,7 @@
 
       <source>HDOP</source>
 
-      <translation type="unfinished">HDOP</translation>
+      <translation>HDOP</translation>
 
     </message>
 
@@ -17245,7 +17245,7 @@
 
       <source>VDOP</source>
 
-      <translation type="unfinished">VDOP</translation>
+      <translation>VDOP</translation>
 
     </message>
 
@@ -17295,7 +17295,7 @@
 
       <source>None,No Fix,2D Lock,3D Lock,3D DGPS Lock,3D RTK GPS Lock (float),3D RTK GPS Lock (fixed),Static (fixed)</source>
 
-      <translation type="unfinished">None,No Fix,2D Lock,3D Lock,3D DGPS Lock,3D RTK GPS Lock (float),3D RTK GPS Lock (fixed),Static (fixed)</translation>
+      <translation>無,尚未定位,2D 定位,3D 定位,3D DGPS 定位,3D RTK 定位（浮點解）,3D RTK 定位（固定解）,靜態（固定解）</translation>
 
     </message>
 
@@ -17319,7 +17319,7 @@
 
       <source>General System Errors</source>
 
-      <translation type="unfinished">General System Errors</translation>
+      <translation>一般系統錯誤</translation>
 
     </message>
 
@@ -17331,7 +17331,7 @@
 
       <source>Signal Spoofing State</source>
 
-      <translation type="unfinished">Signal Spoofing State</translation>
+      <translation>訊號欺騙狀態</translation>
 
     </message>
 
@@ -17345,7 +17345,7 @@
 
       <source>Unknown,Not spoofed,Mitigated,Ongoing</source>
 
-      <translation type="unfinished">Unknown,Not spoofed,Mitigated,Ongoing</translation>
+      <translation>未知,未遭欺騙,已緩解,持續中</translation>
 
     </message>
 
@@ -17357,7 +17357,7 @@
 
       <source>Signal Jamming State</source>
 
-      <translation type="unfinished">Signal Jamming State</translation>
+      <translation>訊號干擾狀態</translation>
 
     </message>
 
@@ -17371,7 +17371,7 @@
 
       <source>Unknown,Not jammed,Mitigated,Ongoing</source>
 
-      <translation type="unfinished">Unknown,Not jammed,Mitigated,Ongoing</translation>
+      <translation>未知,未遭干擾,已緩解,持續中</translation>
 
     </message>
 
@@ -17383,7 +17383,7 @@
 
       <source>Signal Authentication State</source>
 
-      <translation type="unfinished">Signal Authentication State</translation>
+      <translation>訊號驗證狀態</translation>
 
     </message>
 
@@ -17397,7 +17397,7 @@
 
       <source>Unknown,Initializing,Error,Ok,Disabled</source>
 
-      <translation type="unfinished">Unknown,Initializing,Error,Ok,Disabled</translation>
+      <translation>未知,初始化中,錯誤,正常,已停用</translation>
 
     </message>
 
@@ -17409,7 +17409,7 @@
 
       <source>Corrections Quality</source>
 
-      <translation type="unfinished">Corrections Quality</translation>
+      <translation>修正資料品質</translation>
 
     </message>
 
@@ -17421,7 +17421,7 @@
 
       <source>System Status Quality</source>
 
-      <translation type="unfinished">System Status Quality</translation>
+      <translation>系統狀態品質</translation>
 
     </message>
 
@@ -17433,7 +17433,7 @@
 
       <source>Gnss Signal Quality</source>
 
-      <translation type="unfinished">Gnss Signal Quality</translation>
+      <translation>GNSS 訊號品質</translation>
 
     </message>
 
@@ -17445,7 +17445,7 @@
 
       <source>Post Processing Quality</source>
 
-      <translation type="unfinished">Post Processing Quality</translation>
+      <translation>後處理品質</translation>
 
     </message>
 
@@ -17493,7 +17493,7 @@
 
       <source>ESC index</source>
 
-      <translation type="unfinished">ESC index</translation>
+      <translation>ESC 編號</translation>
 
     </message>
 
@@ -17541,7 +17541,7 @@
 
       <source>Total number of ESCs</source>
 
-      <translation type="unfinished">Total number of ESCs</translation>
+      <translation>ESC 總數</translation>
 
     </message>
 
@@ -17553,7 +17553,7 @@
 
       <source>ESC protocol</source>
 
-      <translation type="unfinished">ESC protocol</translation>
+      <translation>ESC 協定</translation>
 
     </message>
 
@@ -17567,7 +17567,7 @@
 
       <source>PPM,Serial Bus,One Shot,I2C,CAN-Bus,DShot</source>
 
-      <translation type="unfinished">PPM,Serial Bus,One Shot,I2C,CAN-Bus,DShot</translation>
+      <translation>PPM,序列匯流排,OneShot,I2C,CAN 匯流排,DShot</translation>
 
     </message>
 
@@ -17579,7 +17579,7 @@
 
       <source>Online/Offline status</source>
 
-      <translation type="unfinished">Online/Offline status</translation>
+      <translation>連線／離線狀態</translation>
 
     </message>
 
@@ -17591,7 +17591,7 @@
 
       <source>Failure flags</source>
 
-      <translation type="unfinished">Failure flags</translation>
+      <translation>故障旗標</translation>
 
     </message>
 
@@ -17603,7 +17603,7 @@
 
       <source>Temperature</source>
 
-      <translation type="unfinished">Temperature</translation>
+      <translation>溫度</translation>
 
     </message>
 
@@ -17615,7 +17615,7 @@
 
       <source>Error Count</source>
 
-      <translation type="unfinished">Error Count</translation>
+      <translation>錯誤次數</translation>
 
     </message>
 
@@ -17945,7 +17945,7 @@
 
       <source>Heading from Home</source>
 
-      <translation type="unfinished">Heading from Home</translation>
+      <translation>相對起始位置的方位</translation>
 
     </message>
 
@@ -17957,7 +17957,7 @@
 
       <source>Heading from GCS</source>
 
-      <translation type="unfinished">Heading from GCS</translation>
+      <translation>相對地面站的方位</translation>
 
     </message>
 
@@ -18065,7 +18065,7 @@
 
       <source>RC RSSI</source>
 
-      <translation type="unfinished">RC RSSI</translation>
+      <translation>遙控器 RSSI</translation>
 
     </message>
 
@@ -18131,7 +18131,7 @@
 
       <source>RPM Sensor 1</source>
 
-      <translation type="unfinished">RPM Sensor 1</translation>
+      <translation>轉速感測器 1</translation>
 
     </message>
 
@@ -18143,7 +18143,7 @@
 
       <source>RPM Sensor 2</source>
 
-      <translation type="unfinished">RPM Sensor 2</translation>
+      <translation>轉速感測器 2</translation>
 
     </message>
 
@@ -18185,7 +18185,7 @@
 
       <source>ID</source>
 
-      <translation type="unfinished">ID</translation>
+      <translation>ID</translation>
 
     </message>
 
@@ -18545,7 +18545,7 @@
 
       <source>Ignition Voltage</source>
 
-      <translation type="unfinished">Ignition Voltage</translation>
+      <translation>點火電壓</translation>
 
     </message>
 
@@ -18557,7 +18557,7 @@
 
       <source>Fuel Pressure</source>
 
-      <translation type="unfinished">Fuel Pressure</translation>
+      <translation>燃油壓力</translation>
 
     </message>
 
@@ -18575,7 +18575,7 @@
 
       <source>X</source>
 
-      <translation type="unfinished">X</translation>
+      <translation>X</translation>
 
     </message>
 
@@ -18587,7 +18587,7 @@
 
       <source>Y</source>
 
-      <translation type="unfinished">Y</translation>
+      <translation>Y</translation>
 
     </message>
 
@@ -18599,7 +18599,7 @@
 
       <source>Z</source>
 
-      <translation type="unfinished">Z</translation>
+      <translation>Z</translation>
 
     </message>
 
@@ -18611,7 +18611,7 @@
 
       <source>VX</source>
 
-      <translation type="unfinished">VX</translation>
+      <translation>VX</translation>
 
     </message>
 
@@ -18623,7 +18623,7 @@
 
       <source>Vy</source>
 
-      <translation type="unfinished">Vy</translation>
+      <translation>VY</translation>
 
     </message>
 
@@ -18635,7 +18635,7 @@
 
       <source>Vz</source>
 
-      <translation type="unfinished">Vz</translation>
+      <translation>VZ</translation>
 
     </message>
 
@@ -18941,7 +18941,7 @@
 
       <source>Local RSSI</source>
 
-      <translation type="unfinished">Local RSSI</translation>
+      <translation>本地 RSSI</translation>
 
     </message>
 
@@ -18953,7 +18953,7 @@
 
       <source>Remote RSSI</source>
 
-      <translation type="unfinished">Remote RSSI</translation>
+      <translation>遠端 RSSI</translation>
 
     </message>
 
@@ -18965,7 +18965,7 @@
 
       <source>RX Errors</source>
 
-      <translation type="unfinished">RX Errors</translation>
+      <translation>接收錯誤</translation>
 
     </message>
 
@@ -18977,7 +18977,7 @@
 
       <source>Errors Fixed</source>
 
-      <translation type="unfinished">Errors Fixed</translation>
+      <translation>已修正錯誤</translation>
 
     </message>
 
@@ -18989,7 +18989,7 @@
 
       <source>TX Buffer</source>
 
-      <translation type="unfinished">TX Buffer</translation>
+      <translation>發射緩衝區</translation>
 
     </message>
 
@@ -19001,7 +19001,7 @@
 
       <source>Local Noise</source>
 
-      <translation type="unfinished">Local Noise</translation>
+      <translation>本地雜訊</translation>
 
     </message>
 
@@ -19013,7 +19013,7 @@
 
       <source>Remote Noise</source>
 
-      <translation type="unfinished">Remote Noise</translation>
+      <translation>遠端雜訊</translation>
 
     </message>
 

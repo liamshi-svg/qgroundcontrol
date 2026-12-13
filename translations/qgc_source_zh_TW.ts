@@ -3166,7 +3166,7 @@
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponent.qml" line="656"/>
         <source>Turn on your transmitter and keep throttle at zero.</source>
-        <translation>打開遙控發射機，並保持油門桿在最低位置。</translation>
+        <translation>開啟遙控發射機，並保持油門桿在最低位置。</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponent.qml" line="663"/>
@@ -6217,7 +6217,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="14"/>
         <source>Generic Initial checks</source>
-        <translation>常規初始檢查</translation>
+        <translation>一般初始檢查</translation>
     </message>
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="17"/>
@@ -10728,7 +10728,7 @@ VTOL</translation>
     <message>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="138"/>
         <source>Text</source>
-        <translation>文本</translation>
+        <translation>文字</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="78"/>
@@ -13642,7 +13642,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Toolbar/MainStatusIndicator.qml" line="127"/>
         <source>Comms Lost</source>
-        <translation>通信中斷</translation>
+        <translation>通訊中斷</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/MainStatusIndicator.qml" line="128"/>
@@ -13805,7 +13805,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Toolbar/MainStatusIndicatorOfflinePage.qml" line="85"/>
         <source>Communication Links</source>
-        <translation>通信連線</translation>
+        <translation>通訊連線</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/MainStatusIndicatorOfflinePage.qml" line="86"/>
@@ -14560,7 +14560,7 @@ VTOL</translation>
     <message>
         <location filename="../src/AppSettings/MockLink.qml" line="31"/>
         <source>Send status text + voice</source>
-        <translation>傳送狀態文本 + 語音</translation>
+        <translation>傳送狀態文字 + 語音</translation>
     </message>
     <message>
         <location filename="../src/AppSettings/MockLink.qml" line="35"/>
@@ -14693,7 +14693,7 @@ VTOL</translation>
     <message>
         <location filename="../src/AppSettings/MockLinkSettings.qml" line="68"/>
         <source>Send Status Text and Voice</source>
-        <translation>傳送狀態文本與語音</translation>
+        <translation>傳送狀態文字與語音</translation>
     </message>
     <message>
         <location filename="../src/AppSettings/MockLinkSettings.qml" line="75"/>
@@ -20854,7 +20854,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="43"/>
         <source>Refresh</source>
-        <translation>刷新</translation>
+        <translation>重新整理</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="47"/>
@@ -20978,7 +20978,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/QmlControls/ParameterEditorController.cc" line="514"/>
         <source>Unable to open file: %1</source>
-        <translation>無法打開檔案：%1</translation>
+        <translation>無法開啟檔案：%1</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditorController.cc" line="719"/>
@@ -21358,7 +21358,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="210"/>
         <source>Internal error occurred during Mission Item communication: _ackTimeOut:_expectedAck == AckNone</source>
-        <translation>任務項通信期間發生內部錯誤：_ackTimeOut:_expectedAck == AckNone</translation>
+        <translation>任務項通訊期間發生內部錯誤：_ackTimeOut:_expectedAck == AckNone</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="215"/>
@@ -21413,7 +21413,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="284"/>
         <source>Vehicle did not respond to mission item communication: %1</source>
-        <translation>飛機未回應任務項目通信：%1</translation>
+        <translation>飛機未回應任務項目通訊：%1</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="401"/>
@@ -22214,12 +22214,12 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/FlyView/PreFlightSoundCheck.qml" line="8"/>
         <source>QGC audio output enabled. System audio output enabled, too?</source>
-        <translation>QGC 音頻輸出已啟用。系統音頻輸出也確認啟用了嗎？</translation>
+        <translation>QGC 音訊輸出已啟用。系統音訊輸出也確認啟用了嗎？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightSoundCheck.qml" line="9"/>
         <source>QGC audio output is disabled. Please enable it under application settings-&gt;general to hear audio warnings!</source>
-        <translation>QGC 音頻輸出被停用。請在”應用程式設定-&gt;常規“下啟用它以聽到音頻警告！</translation>
+        <translation>QGC 音訊輸出被停用。請在”應用程式設定-&gt;一般“下啟用它以聽到音訊警告！</translation>
     </message>
 </context>
 <context>
@@ -22807,7 +22807,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/QmlControls/QGCPopupDialog.qml" line="142"/>
         <source>Open</source>
-        <translation>打開</translation>
+        <translation>開啟</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/QGCPopupDialog.qml" line="145"/>
@@ -23136,12 +23136,12 @@ Create them again to have terrain elevation without an internet connection.</sou
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="44"/>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="88"/>
         <source>Device is already open</source>
-        <translation>裝置已打開</translation>
+        <translation>裝置已開啟</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="46"/>
         <source>Device is not open</source>
-        <translation>裝置未打開</translation>
+        <translation>裝置未開啟</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="48"/>
@@ -23166,7 +23166,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="108"/>
         <source>Unsupported open mode</source>
-        <translation>不支援的打開模式</translation>
+        <translation>不支援的開啟模式</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="297"/>
@@ -24313,7 +24313,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Toolbar/RemoteIDIndicatorPage.qml" line="119"/>
         <source>RID COMMS</source>
-        <translation>遠端識別通信</translation>
+        <translation>遠端識別通訊</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/RemoteIDIndicatorPage.qml" line="119"/>
@@ -24368,7 +24368,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Toolbar/RemoteIDIndicatorPage.qml" line="335"/>
         <source>If an emergency is declared, Emergency Text will be broadcast even if Broadcast setting is not enabled.</source>
-        <translation>若宣布緊急狀態，即使未啟用廣播設定，緊急文本也會被廣播。</translation>
+        <translation>若宣布緊急狀態，即使未啟用廣播設定，緊急文字也會被廣播。</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/RemoteIDIndicatorPage.qml" line="326"/>
@@ -25512,7 +25512,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Comms/Serial/SerialLink.cc" line="203"/>
         <source>Could not open port: %1</source>
-        <translation>無法打開埠：%1</translation>
+        <translation>無法開啟埠：%1</translation>
     </message>
     <message>
         <location filename="../src/Comms/Serial/SerialLink.cc" line="214"/>
@@ -25542,7 +25542,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Comms/Serial/SerialLink.cc" line="256"/>
         <source>Could Not Send Data - Write Returned 0 Bytes</source>
-        <translation>無法傳送資料 - 寫入返回 0 字節</translation>
+        <translation>無法傳送資料 - 寫入返回 0 位元組</translation>
     </message>
 </context>
 <context>
@@ -26514,7 +26514,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/Comms/TCPLink.cc" line="204"/>
         <source>Could Not Send Data - Write Returned 0 Bytes</source>
-        <translation>無法傳送資料 - 寫入返回 0 字節</translation>
+        <translation>無法傳送資料 - 寫入返回 0 位元組</translation>
     </message>
 </context>
 <context>
@@ -26602,7 +26602,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/Toolbar/TelemetryRSSIIndicator.qml" line="68"/>
         <source>TX Buffer:</source>
-        <translation>發射緩沖區：</translation>
+        <translation>發射緩衝區：</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/TelemetryRSSIIndicator.qml" line="73"/>
