@@ -197,18 +197,12 @@ QGCApplication::QGCApplication(int& argc, char* argv[], const QGCCommandLinePars
 
 void QGCApplication::setLanguage()
 {
-    _locale = QLocale::system();
+    _locale = AppSettings::earlyAccessLocale();
     qCDebug(QGCApplicationLog) << "System reported locale:" << _locale << "; Name" << _locale.name()
                                << "; Preferred (used in maps): "
                                << (QLocale::system().uiLanguages().length() > 0 ? QLocale::system().uiLanguages()[0]
                                                                                 : "None");
 
-    const int possibleLocale = AppSettings::_qLocaleLanguageEarlyAccess();
-    if (possibleLocale != QLocale::AnyLanguage) {
-        _locale = (possibleLocale == AppSettings::TraditionalChineseTaiwanLanguage)
-                      ? QLocale(QLocale::Chinese, QLocale::Taiwan)
-                      : QLocale(static_cast<QLocale::Language>(possibleLocale));
-    }
     //-- We have specific fonts for Korean
     if (_locale == QLocale::Korean) {
         qCDebug(QGCApplicationLog) << "Loading Korean fonts" << _locale.name();

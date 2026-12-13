@@ -14,7 +14,7 @@ AnalyzePage {
     id: root
 
     pageComponent:      recordingsComponent
-    pageDescription:    qsTr("Play the videos QGroundControl recorded, with the telemetry recorded alongside them.")
+    pageDescription:    qsTr("Play the videos %1 recorded, with the telemetry recorded alongside them.").arg(QGroundControl.appDisplayName)
 
     readonly property real _margin: ScreenTools.defaultFontPixelWidth
 
@@ -32,6 +32,21 @@ AnalyzePage {
         return bytes >= 1024 * 1024 * 1024
                 ? qsTr("%1 GB").arg((bytes / (1024 * 1024 * 1024)).toFixed(1))
                 : qsTr("%1 MB").arg((bytes / (1024 * 1024)).toFixed(1))
+    }
+
+    function _mediaErrorDescription(error) {
+        switch (error) {
+        case MediaPlayer.ResourceError:
+            return qsTr("Unable to open the video.")
+        case MediaPlayer.FormatError:
+            return qsTr("The video format is not supported.")
+        case MediaPlayer.NetworkError:
+            return qsTr("A network error occurred while reading the video.")
+        case MediaPlayer.AccessDeniedError:
+            return qsTr("Access to the video was denied.")
+        default:
+            return qsTr("Video playback failed.")
+        }
     }
 
     Component {
@@ -104,6 +119,10 @@ AnalyzePage {
                     if (player.source.toString() !== "") {
                         player.play()
                     }
+                }
+
+                onErrorOccurred: function(error, errorString) {
+                    console.warn("Video playback failed. Qt error:", error, errorString)
                 }
             }
 
@@ -266,7 +285,7 @@ AnalyzePage {
 
                     QGCLabel {
                         visible:    player.error !== MediaPlayer.NoError
-                        text:       player.errorString
+                        text:       root._mediaErrorDescription(player.error)
                         color:      "white"
                         wrapMode:   Text.WordWrap
 

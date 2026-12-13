@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QtQmlIntegration/QtQmlIntegration>
+#include <QtCore/QLocale>
 
 #include "SettingsGroup.h"
 
@@ -13,6 +14,9 @@ class AppSettings : public SettingsGroup
     QML_UNCREATABLE("")
 public:
     AppSettings(QObject* parent = nullptr);
+
+    /// Returns the saved startup locale before the settings and QML subsystems are initialized.
+    static QLocale earlyAccessLocale();
 
     DEFINE_SETTING_NAME_GROUP()
 

@@ -588,7 +588,7 @@ void APMSensorsComponentController::_handleMagCalReport(const mavlink_message_t 
         emit compass3CalSucceededChanged(_rgCompassCalSucceeded[2]);
         if (_rgCompassCalSucceeded[0] && _rgCompassCalSucceeded[1] && _rgCompassCalSucceeded[2]) {
             _appendStatusLog(tr("All compasses calibrated successfully"));
-            _appendStatusLog(tr("YOU MUST REBOOT YOUR VEHICLE NOW FOR NEW SETTINGS TO TAKE AFFECT"));
+            _appendStatusLog(tr("YOU MUST REBOOT YOUR VEHICLE NOW FOR NEW SETTINGS TO TAKE EFFECT"));
             _stopCalibration(StopCalibrationSuccessShowLog);
         } else {
             _appendStatusLog(tr("Compass calibration failed"));

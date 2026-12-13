@@ -159,7 +159,7 @@ void UVCCameraController::onStartRecording(const QString& file, FileFormat forma
     }
     if (!_running()) {
         qCWarning(UVCCameraControllerLog) << "Can't record the camera now:" << file;
-        emit recordingFinished(file, tr("The USB camera isn't running"));
+        emit recordingFinished(file, tr("The USB camera isn't operating"));
         return;
     }
     _recorder->start(file, QtVideoRecorder::container(format), encoding.codec, encoding.quality);
@@ -465,10 +465,10 @@ void UVCCameraController::_onCameraError(const QString& errorString)
     _framesArriving = false;
     if (_retries >= kMaxRetries) {
         _gaveUp = true;
-        QGC::showAppMessage(tr("USB camera %1: %2").arg(device(), errorString));
+        QGC::showAppMessage(tr("USB camera %1 encountered an error; retries stopped.").arg(device()));
     } else {
         if (_retries == 0) {
-            QGC::showAppMessage(tr("USB camera %1: %2. Retrying.").arg(device(), errorString));
+            QGC::showAppMessage(tr("USB camera %1 encountered an error. Retrying.").arg(device()));
         }
         ++_retries;
         // Deferred: the camera emitting this error can't be deleted from its own signal.

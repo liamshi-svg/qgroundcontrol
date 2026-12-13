@@ -1,10 +1,16 @@
 #include "QGCCommandLineParser.h"
 
+#include <cstdio>
 #include <limits>
 
 #include <QtCore/QCommandLineOption>
 #include <QtCore/QCoreApplication>
+#include <QtCore/QLibraryInfo>
+#include <QtCore/QLocale>
+#include <QtCore/QSettings>
+#include <QtCore/QTranslator>
 
+#include "AppSettings.h"
 #include "QGCLoggingCategory.h"
 #include "qgc_version.h"
 
@@ -17,6 +23,90 @@ namespace QGCCommandLineParser {
 // ============================================================================
 
 namespace {
+
+QTranslator earlySourceTranslator;
+QTranslator earlyQtTranslator;
+constexpr auto kAppDescription = QT_TRANSLATE_NOOP("main", "Open Source Ground Control App");
+constexpr auto kQtHelpAllDescription =
+    QT_TRANSLATE_NOOP("QCommandLineParser", "Displays help, including generic Qt options.");
+constexpr auto kQmlDebuggerActivation =
+    QT_TRANSLATE_NOOP("main", "Activates the QML/JS debugger with a specified port.");
+constexpr auto kQmlDebuggerFormat = QT_TRANSLATE_NOOP("main", "The value must be of format port:1234[,block].");
+constexpr auto kQmlDebuggerBlock = QT_TRANSLATE_NOOP("main", "\"block\" makes the application wait for a connection.");
+constexpr auto kQtOptionsHeading = QT_TRANSLATE_NOOP("main", "Qt options:");
+
+std::optional<qsizetype> findHelpAllOption(const QStringList& args)
+{
+    const QStringList valueOptions = {QLatin1String("--system-id"), QLatin1String("--logging"),
+                                      QLatin1String("--unittest"), QLatin1String("--unittest-stress"),
+                                      QLatin1String("--unittest-output"), QLatin1String("--unittest-shard"),
+                                      QLatin1String("--label"), QLatin1String("--qmljsdebugger")};
+
+    for (qsizetype i = 1; i < args.size(); ++i) {
+        const QString& arg = args.at(i);
+        if (arg == QLatin1String("--")) {
+            break;
+        }
+        if (arg == QLatin1String("--help-all")) {
+            return i;
+        }
+
+        const qsizetype equalsIndex = arg.indexOf(QLatin1Char('='));
+        const QString optionName = equalsIndex < 0 ? arg : arg.left(equalsIndex);
+        if ((equalsIndex < 0) && valueOptions.contains(optionName)) {
+            ++i;
+        }
+    }
+    return std::nullopt;
+}
+
+// Test runs use their own settings space (see QGCApplication), so they must not read or rewrite
+// the user's saved language before that space is selected.
+bool isTestInvocation(const QStringList& args)
+{
+    for (qsizetype i = 1; i < args.size(); ++i) {
+        QStringView arg(args.at(i));
+        if (arg == u"--") {
+            break;
+        }
+        if (!arg.startsWith(u'-')) {
+            continue;
+        }
+        while (arg.startsWith(u'-')) {
+            arg = arg.sliced(1);
+        }
+        if (arg.startsWith(u"unittest") || arg.startsWith(u"list-tests") || arg.startsWith(u"simple-boot-test")) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void initializeEarlyTranslations()
+{
+#ifdef QGC_DAILY_BUILD
+    QCoreApplication::setApplicationName(QStringLiteral("%1 Daily").arg(QLatin1String(QGC_APP_NAME)));
+#else
+    QCoreApplication::setApplicationName(QStringLiteral(QGC_APP_NAME));
+#endif
+    QCoreApplication::setOrganizationName(QStringLiteral(QGC_ORG_NAME));
+    QCoreApplication::setOrganizationDomain(QStringLiteral(QGC_ORG_DOMAIN));
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+
+    const QLocale locale = AppSettings::earlyAccessLocale();
+    if (locale.name() == QLatin1String("en_US")) {
+        return;
+    }
+    QLocale::setDefault(locale);
+
+    if (earlyQtTranslator.load(QStringLiteral("qt_") + locale.name(),
+                               QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
+        QCoreApplication::installTranslator(&earlyQtTranslator);
+    }
+    if (earlySourceTranslator.load(locale, QStringLiteral("qgc_source_"), QString(), QStringLiteral(":/i18n"))) {
+        QCoreApplication::installTranslator(&earlySourceTranslator);
+    }
+}
 
 // --- Core options ---
 constexpr QLatin1StringView kOptSystemId      = QLatin1StringView("system-id");
@@ -131,7 +221,11 @@ CommandLineParseResult parseCommandLine()
     QCommandLineParser& parser = *out.parser;
     parser.setSingleDashWordOptionMode(QCommandLineParser::ParseAsLongOptions);
     parser.setOptionsAfterPositionalArgumentsMode(QCommandLineParser::ParseAsOptions);
-    parser.setApplicationDescription(QStringLiteral(QGC_APP_DESCRIPTION));
+    const QString appDescription = QStringLiteral(QGC_APP_DESCRIPTION);
+    parser.setApplicationDescription(appDescription == QLatin1String(kAppDescription)
+                                         ? QCoreApplication::translate("main", kAppDescription)
+                                         : appDescription);
+    Q_UNUSED(kQtHelpAllDescription);
 
     // --- Standard options ---
     const QCommandLineOption helpOption = parser.addHelpOption();
@@ -243,6 +337,25 @@ CommandLineParseResult parseCommandLine()
 
     // --- Parse arguments ---
     const QStringList normalizedArgs = normalizeArgs(QCoreApplication::arguments());
+
+    // QCommandLineParser::process() handles --help-all internally and exits before
+    // translated text can be applied to Qt's built-in QML debugger description.
+    // Parse this request ourselves so the generic option text follows the active locale.
+    if (const std::optional<qsizetype> helpAllIndex = findHelpAllOption(normalizedArgs)) {
+        QStringList argsWithoutHelpAll = normalizedArgs;
+        argsWithoutHelpAll.removeAt(*helpAllIndex);
+        (void) parser.parse(argsWithoutHelpAll);
+
+        out.statusCode = CommandLineParseResult::Status::HelpRequested;
+        out.helpText = parser.helpText();
+        out.helpText += QStringLiteral("\n%1\n  --qmljsdebugger <value>  %2\n                           %3\n                           %4\n")
+            .arg(QCoreApplication::translate("main", kQtOptionsHeading),
+                 QCoreApplication::translate("main", kQmlDebuggerActivation),
+                 QCoreApplication::translate("main", kQmlDebuggerFormat),
+                 QCoreApplication::translate("main", kQmlDebuggerBlock));
+        return out;
+    }
+
     parser.process(normalizedArgs);
 
     // --- Validate unknown options ---
@@ -467,7 +580,16 @@ CommandLineParseResult parse(int argc, char* argv[])
     overrideCommandLine(argc, argv);
 #endif
     const QCoreApplication app(argc, argv);
+    if (!isTestInvocation(QCoreApplication::arguments())) {
+        initializeEarlyTranslations();
+    }
     return parseCommandLine();
+}
+
+QString translateEarly(const char* sourceText)
+{
+    const QString translated = earlySourceTranslator.translate("main", sourceText);
+    return translated.isEmpty() ? QString::fromUtf8(sourceText) : translated;
 }
 
 std::optional<int> handleParseResult(const CommandLineParseResult& result)
@@ -480,6 +602,11 @@ std::optional<int> handleParseResult(const CommandLineParseResult& result)
     }
     case CommandLineParseResult::Status::HelpRequested:
     case CommandLineParseResult::Status::VersionRequested:
+        if (!result.helpText.isEmpty()) {
+            const QByteArray localHelpText = result.helpText.toLocal8Bit();
+            (void) std::fwrite(localHelpText.constData(), 1, static_cast<size_t>(localHelpText.size()), stdout);
+            (void) std::fflush(stdout);
+        }
         return 0;
     case CommandLineParseResult::Status::Ok:
         return std::nullopt;

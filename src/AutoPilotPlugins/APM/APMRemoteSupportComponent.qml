@@ -41,7 +41,7 @@ SetupPage {
                 }
                 QGCLabel {
                     visible:            QGroundControl.linkManager.mavlinkSupportForwardingEnabled
-                    text:               qsTr("Forwarding traffic: Mavlink traffic will keep being forwarded until application restarts")
+                    text:               qsTr("Forwarding traffic: MAVLink traffic will keep being forwarded until application restarts")
                 }
             }
         }

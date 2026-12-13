@@ -59,6 +59,7 @@ public:
     Q_ENUM(AltitudeFrame)
 
     Q_PROPERTY(QString              appName                 READ    appName                 CONSTANT)
+    Q_PROPERTY(QString              appDisplayName          READ    appDisplayName          CONSTANT)
     Q_PROPERTY(LinkManager*         linkManager             READ    linkManager             CONSTANT)
     Q_PROPERTY(QObject* serialPortManager READ serialPortManager CONSTANT)
     Q_PROPERTY(MultiVehicleManager* multiVehicleManager     READ    multiVehicleManager     CONSTANT)
@@ -142,6 +143,7 @@ public:
     // Property accessors
 
     static QString appName();
+    static QString appDisplayName();
     QObject* serialPortManager() const;
 
     LinkManager* linkManager() { return _linkManager; }

@@ -83,7 +83,7 @@ Item {
 
         VehicleSummaryRow {
             labelText: qsTr("Barometer(s):")
-            valueText: sensorParams.baroIdAvailable ? "" : qsTr("Not Supported(Over APM 4.1)")
+            valueText: sensorParams.baroIdAvailable ? "" : qsTr("Barometer information unavailable")
         }
 
         Repeater {

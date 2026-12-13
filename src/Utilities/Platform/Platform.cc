@@ -47,6 +47,14 @@
 
 namespace {
 
+// Not every platform shows these early errors (Android and iOS use none of them).
+[[maybe_unused]] constexpr auto kEarlyErrorTitle = QT_TRANSLATE_NOOP("main", "Error");
+[[maybe_unused]] constexpr auto kEarlyErrorLine = QT_TRANSLATE_NOOP("main", "Error: %1");
+[[maybe_unused]] constexpr auto kRootErrorMessage = QT_TRANSLATE_NOOP(
+    "main", "You are running %1 as root. You should not do this since it will cause other issues with %1. %1 will now exit.");
+[[maybe_unused]] constexpr auto kMultipleInstanceErrorMessage = QT_TRANSLATE_NOOP(
+    "main", "A second instance of %1 is already running. Please close the other instance and try again.");
+
 #ifdef Q_OS_ANDROID
 std::atomic_int g_exitCode = EXIT_SUCCESS;
 #endif
@@ -56,10 +64,13 @@ static void showLinuxErrorDialog(const QByteArray& msg)
 {
     // Try to show a GUI dialog — important for AppImage users where stderr is invisible.
     // Fork a child and attempt dialog tools in order of preference; no shell is invoked.
+    // Build every argument before fork(): the child may only call async-signal-safe functions.
+    const QByteArray zenityText = QByteArrayLiteral("--text=") + msg;
+    const QByteArray title = QByteArrayLiteral("--title=")
+        + QGCCommandLineParser::translateEarly(kEarlyErrorTitle).toLocal8Bit();
     const pid_t pid = fork();
     if (pid == 0) {
-        const QByteArray zenityText = QByteArrayLiteral("--text=") + msg;
-        execlp("zenity", "zenity", "--error", "--title=Error", zenityText.constData(), nullptr);
+        execlp("zenity", "zenity", "--error", title.constData(), zenityText.constData(), nullptr);
         execlp("kdialog", "kdialog", "--error", msg.constData(), nullptr);
         execlp("xmessage", "xmessage", "-center", msg.constData(), nullptr);
         _exit(1);
@@ -68,7 +79,11 @@ static void showLinuxErrorDialog(const QByteArray& msg)
         (void) waitpid(pid, &status, 0);
     }
     // Always write to stderr as well
-    fprintf(stderr, "Error: %s\n", msg.constData());
+    fprintf(stderr, "%s\n",
+            QGCCommandLineParser::translateEarly(kEarlyErrorLine)
+                .arg(QString::fromLocal8Bit(msg))
+                .toLocal8Bit()
+                .constData());
 }
 #endif // Q_OS_LINUX
 
@@ -433,10 +448,7 @@ bool Platform::isRunningAsRoot()
 
 int Platform::showRootError([[maybe_unused]] int argc, [[maybe_unused]] char *argv[])
 {
-    const QString message = QCoreApplication::translate("main",
-        "You are running %1 as root. "
-        "You should not do this since it will cause other issues with %1. "
-        "%1 will now exit.").arg(QLatin1String(QGC_APP_DISPLAY_NAME));
+    const QString message = QGCCommandLineParser::translateEarly(kRootErrorMessage).arg(QLatin1String(QGC_APP_DISPLAY_NAME));
     showLinuxErrorDialog(message.toLocal8Bit());
     return -1;
 }
@@ -445,22 +457,27 @@ int Platform::showRootError([[maybe_unused]] int argc, [[maybe_unused]] char *ar
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
 int Platform::showMultipleInstanceError([[maybe_unused]] int argc, [[maybe_unused]] char *argv[])
 {
-    const QString message = QCoreApplication::translate("main",
-        "A second instance of %1 is already running. "
-        "Please close the other instance and try again.").arg(QLatin1String(QGC_APP_DISPLAY_NAME));
+    const QString message = QGCCommandLineParser::translateEarly(kMultipleInstanceErrorMessage)
+                                .arg(QLatin1String(QGC_APP_DISPLAY_NAME));
 #if defined(Q_OS_MACOS)
     // The native alert is GUI-only; also write to stderr so a CLI/headless launch sees the reason.
-    fprintf(stderr, "Error: %s\n", message.toLocal8Bit().constData());
+    fprintf(stderr, "%s\n",
+            QGCCommandLineParser::translateEarly(kEarlyErrorLine).arg(message).toLocal8Bit().constData());
     CFStringRef cfMessage = CFStringCreateWithCString(nullptr, message.toUtf8().constData(), kCFStringEncodingUTF8);
+    const QByteArray titleUtf8 = QGCCommandLineParser::translateEarly(kEarlyErrorTitle).toUtf8();
+    CFStringRef cfTitle = CFStringCreateWithCString(nullptr, titleUtf8.constData(), kCFStringEncodingUTF8);
     CFUserNotificationDisplayAlert(0, kCFUserNotificationStopAlertLevel,
                                    nullptr, nullptr, nullptr,
-                                   CFSTR("Error"), cfMessage,
+                                   cfTitle, cfMessage,
                                    nullptr, nullptr, nullptr, nullptr);
+    CFRelease(cfTitle);
     CFRelease(cfMessage);
 #elif defined(Q_OS_WIN)
     // MessageBoxW is GUI-only; also write to stderr so a CLI/headless launch sees the reason.
-    fprintf(stderr, "Error: %s\n", message.toLocal8Bit().constData());
-    MessageBoxW(nullptr, message.toStdWString().c_str(), L"Error", MB_OK | MB_ICONERROR);
+    fprintf(stderr, "%s\n",
+            QGCCommandLineParser::translateEarly(kEarlyErrorLine).arg(message).toLocal8Bit().constData());
+    const std::wstring title = QGCCommandLineParser::translateEarly(kEarlyErrorTitle).toStdWString();
+    MessageBoxW(nullptr, message.toStdWString().c_str(), title.c_str(), MB_OK | MB_ICONERROR);
 #else
     showLinuxErrorDialog(message.toLocal8Bit());
 #endif

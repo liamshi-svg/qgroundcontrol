@@ -41,7 +41,7 @@
         {
             "name": "ntripMountpoint",
             "shortDesc": "Mount Point",
-            "longDesc": "NTRIP mount point. Leave blank for RTCM over TCP",
+            "longDesc": "Select a mountpoint from the NTRIP source table to receive RTCM corrections. The mountpoint is required when connecting for corrections.",
             "type": "string",
             "default": "",
             "label": "Mount Point"
