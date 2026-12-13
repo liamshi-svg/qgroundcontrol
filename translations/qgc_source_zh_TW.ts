@@ -1840,7 +1840,7 @@
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMFlightModesComponentController.h" line="65"/>
         <source>Custom</source>
-        <translation>自定義</translation>
+        <translation>自訂</translation>
     </message>
 </context>
 <context>
@@ -2644,7 +2644,7 @@
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMMotorComponent.h" line="16"/>
         <source>Motors</source>
-        <translation>電機</translation>
+        <translation>馬達</translation>
     </message>
 </context>
 <context>
@@ -3574,37 +3574,37 @@ Click Ok to start calibration.</source>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="105"/>
         <source>Reverse Motor Direction</source>
-        <translation>反轉電機方向</translation>
+        <translation>反轉馬達方向</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="152"/>
         <source>Moving the sliders will cause the motors to spin. Make sure the motors and propellers are clear from obstructions! The direction of the motor rotation is dependent on how the three phases of the motor are physically connected to the ESCs (if any two wires are swapped, the direction of rotation will flip). Because we cannot guarantee what order the phases are connected, the motor directions must be configured in software. When a slider is moved DOWN, the thruster should push air/water TOWARD the cable entering the housing. Click the checkbox to reverse the direction of the corresponding thruster.
 
 Blue Robotics thrusters are lubricated by water and are not designed to be run in air. Testing the thrusters in air is ok at low speeds for short periods of time. Extended operation of Blue Robotics in air may lead to overheating and permanent damage. Without water lubrication, Blue Robotics thrusters may also make some unpleasant noises when operated in air; this is normal.</source>
-        <translation>拖動滑塊會使電機開始工作。確保電機和槳葉沒有被阻塞住！電機旋轉的方向取決于電機的三根線是以何順序連線到電調的（任意交換兩根線都會使電機轉向反轉）。我們無法保證電機是以什么相位與電調連線，所以電機方向必須支援軟體設定。當滑塊拖動到低時，電機應當將水或者空氣吸入管道并流進裝置。勾選復選框可以反轉該電機的轉向。
-Blue Robotics的裝置設計使用水來潤滑，并非可以空轉。但是可以在低速下空轉進行短時間的測試。其它空轉操作可能會使裝置過熱并導致永久損壞。在沒有水作為潤滑時，裝置產生一些噪音是正常的。</translation>
+        <translation>拖動滑桿會使馬達開始工作。確保馬達和槳葉沒有被阻塞住！馬達旋轉的方向取決於馬達的三根線是以何順序連線到電調的（任意交換兩根線都會使馬達轉向反轉）。我們無法保證馬達是以什麼相位與電調連線，所以馬達方向必須支援軟體設定。當滑桿拖動到低時，馬達應當將水或者空氣吸入管道並流進裝置。勾選復選框可以反轉該馬達的轉向。
+Blue Robotics的裝置設計使用水來潤滑，並非可以空轉。但是可以在低速下空轉進行短時間的測試。其它空轉操作可能會使裝置過熱並導致永久損壞。在沒有水作為潤滑時，裝置產生一些噪音是正常的。</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="194"/>
         <source>A 10 second coooldown is required before testing again, please stand by...</source>
-        <translation>再次測試之前需要進行10秒鐘的冷卻時間，請稍后...</translation>
+        <translation>再次測試之前需要進行10秒鐘的冷卻時間，請稍後...</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="195"/>
         <source>Slide this switch to arm the vehicle and enable the motor test (CAUTION!)</source>
-        <translation>滑動此開關以解鎖載具，并且啟動電機電機測試(小心!)</translation>
+        <translation>滑動此開關以解鎖載具，並且啟動馬達測試(小心!)</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="205"/>
         <source>Automatic Motor Direction Detection</source>
-        <translation>自動電機轉向檢測</translation>
+        <translation>自動馬達轉向檢測</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="213"/>
         <source>This will attempt to automatically detect the direction (normal/reversed) of your thrusters.
 Please place your vehicle in water, click the button, and wait. Note that the thrusters still need to be connected to the correct outputs (thrusters 2 and 3 can&apos;t be swapped, for example).</source>
         <translation>這將嘗試自動檢測推進器的方向（正常/反向）。
-請將你的模型放在水中，點選按鈕后等待。請注意，推進器必須連線到正確相對應的輸出（例如：推進器2和3不可以被交換）</translation>
+請將你的模型放在水中，點選按鈕後等待。請注意，推進器必須連線到正確相對應的輸出（例如：推進器2和3不可以被交換）</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="227"/>
@@ -3695,12 +3695,12 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.qml" line="235"/>
         <source>Careful: Actuator sliders are enabled</source>
-        <translation>注意：執行器滑塊已啟用</translation>
+        <translation>注意：執行器滑桿已啟用</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.qml" line="235"/>
         <source>Propellers are removed - Enable sliders</source>
-        <translation>已拆除螺旋槳 - 啟用滑塊</translation>
+        <translation>已拆除螺旋槳 - 啟用滑桿</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.qml" line="324"/>
@@ -3720,7 +3720,7 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.qml" line="384"/>
         <source>Motor Order Identification and Assignment</source>
-        <translation>電機順序識別與分配</translation>
+        <translation>馬達順序識別與分配</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.qml" line="399"/>
@@ -3730,7 +3730,7 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.qml" line="404"/>
         <source>Spin Motor Again</source>
-        <translation>再次轉動電機</translation>
+        <translation>再次轉動馬達</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.qml" line="411"/>
@@ -4182,7 +4182,7 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
         <location filename="../src/Settings/AppSettings.h" line="125"/>
         <source>Logs</source>
-        <translation>日志</translation>
+        <translation>日誌</translation>
     </message>
     <message>
         <location filename="../src/Settings/AppSettings.h" line="126"/>
@@ -5702,7 +5702,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/MissionManager/CameraCalc.cc" line="288"/>
         <source>Custom Camera</source>
-        <translation>自定義相機</translation>
+        <translation>自訂相機</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/CameraCalc.cc" line="293"/>
@@ -5735,7 +5735,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/PlanView/CameraCalcCamera.qml" line="117"/>
         <source>Sensor</source>
-        <translation>傳感器</translation>
+        <translation>感測器</translation>
     </message>
     <message>
         <location filename="../src/PlanView/CameraCalcCamera.qml" line="132"/>
@@ -5824,7 +5824,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlightMap/Widgets/CenterMapDropButton.qml" line="151"/>
         <source>Center map on:</source>
-        <translation>置中地圖于：</translation>
+        <translation>置中地圖於：</translation>
     </message>
     <message>
         <location filename="../src/FlightMap/Widgets/CenterMapDropButton.qml" line="154"/>
@@ -5867,7 +5867,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlightMap/Widgets/CenterMapDropPanel.qml" line="18"/>
         <source>Center map on:</source>
-        <translation>置中地圖于：</translation>
+        <translation>置中地圖於：</translation>
     </message>
     <message>
         <location filename="../src/FlightMap/Widgets/CenterMapDropPanel.qml" line="21"/>
@@ -5988,12 +5988,12 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/MissionManager/CorridorScanComplexItem.cc" line="113"/>
         <source>%1 does not support loading this complex mission item type: %2:%3</source>
-        <translation>%1 不支援加載此復雜任務項目類型：%2:%3</translation>
+        <translation>%1 不支援載入此複雜任務項目類型：%2:%3</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/CorridorScanComplexItem.cc" line="120"/>
         <source>%1 complex item version %2 not supported</source>
-        <translation>版本 %2 不支援 %1 復雜項目</translation>
+        <translation>版本 %2 不支援 %1 複雜項目</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/CorridorScanComplexItem.cc" line="464"/>
@@ -6033,7 +6033,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/PlanView/CorridorScanEditor.qml" line="13"/>
         <source>Use the Polyline Tools to create the polyline which defines the corridor.</source>
-        <translation>使用多段線工具可以創建定義道路的多段線。</translation>
+        <translation>使用折線工具可以建立定義道路的折線。</translation>
     </message>
     <message>
         <location filename="../src/PlanView/CorridorScanEditor.qml" line="47"/>
@@ -6222,7 +6222,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="17"/>
         <source>Hardware</source>
-        <translation>硬件</translation>
+        <translation>硬體</translation>
     </message>
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="18"/>
@@ -6247,7 +6247,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="47"/>
         <source>Motors</source>
-        <translation>電機</translation>
+        <translation>馬達</translation>
     </message>
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="48"/>
@@ -6267,7 +6267,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="61"/>
         <source>Last preparations before launch</source>
-        <translation>起飛前的最后準備工作</translation>
+        <translation>起飛前的最後準備工作</translation>
     </message>
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="65"/>
@@ -6277,7 +6277,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="66"/>
         <source>Configured and started? Payload lid closed?</source>
-        <translation>已設定并已啟動？載荷艙蓋是否已關閉？</translation>
+        <translation>已設定並已啟動？載荷艙蓋是否已關閉？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="70"/>
@@ -6487,7 +6487,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/AutoPilotPlugins/Common/ESP8266Component.h" line="14"/>
         <source>The ESP8266 WiFi Bridge Component is used to setup the WiFi link.</source>
-        <translation>ESP8266 WiFi 橋接組件用于設定 WiFi 鏈接。</translation>
+        <translation>ESP8266 WiFi 橋接元件用於設定 WiFi 連線。</translation>
     </message>
 </context>
 <context>
@@ -7093,7 +7093,7 @@ Click Ok to start the auto-tuning process.
         <location filename="../src/FactSystem/FactMetaData.cc" line="496"/>
         <location filename="../src/FactSystem/FactMetaData.cc" line="505"/>
         <source>Value must be within %1 and %2</source>
-        <translation>這個值必須處于%1與%2之間</translation>
+        <translation>這個值必須處於%1與%2之間</translation>
     </message>
     <message>
         <location filename="../src/FactSystem/FactMetaData.cc" line="436"/>
@@ -7602,7 +7602,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FirmwarePlugin/FirmwarePlugin.cc" line="415"/>
         <source>Vehicle is not running latest stable firmware! Running %1, latest stable is %2.</source>
-        <translation>模型沒有運行最新的穩定韌體！運行 %1，最新穩定是 %2。</translation>
+        <translation>模型沒有執行最新的穩定韌體！執行 %1，最新穩定是 %2。</translation>
     </message>
 </context>
 <context>
@@ -7965,7 +7965,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/FixedWingChecklist.qml" line="17"/>
         <source>Hardware</source>
-        <translation>硬件</translation>
+        <translation>硬體</translation>
     </message>
     <message>
         <location filename="../src/FlyView/FixedWingChecklist.qml" line="18"/>
@@ -7990,7 +7990,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/FixedWingChecklist.qml" line="47"/>
         <source>Motors</source>
-        <translation>電機</translation>
+        <translation>馬達</translation>
     </message>
     <message>
         <location filename="../src/FlyView/FixedWingChecklist.qml" line="48"/>
@@ -8010,7 +8010,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/FixedWingChecklist.qml" line="61"/>
         <source>Last preparations before launch</source>
-        <translation>起飛前的最后準備工作</translation>
+        <translation>起飛前的最後準備工作</translation>
     </message>
     <message>
         <location filename="../src/FlyView/FixedWingChecklist.qml" line="65"/>
@@ -8020,7 +8020,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/FixedWingChecklist.qml" line="66"/>
         <source>Configured and started? Payload lid closed?</source>
-        <translation>已設定并已啟動？載荷艙蓋是否已關閉？</translation>
+        <translation>已設定並已啟動？載荷艙蓋是否已關閉？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/FixedWingChecklist.qml" line="70"/>
@@ -8058,7 +8058,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/MissionManager/FixedWingLandingComplexItem.cc" line="89"/>
         <source>%1 complex item version %2 not supported</source>
-        <translation>版本 %2 不支援 %1 復雜項目</translation>
+        <translation>版本 %2 不支援 %1 複雜項目</translation>
     </message>
 </context>
 <context>
@@ -8381,12 +8381,12 @@ VTOL</translation>
     <message>
         <location filename="../src/FlyView/FlyViewMissionCompleteDialog.qml" line="122"/>
         <source>Resume Mission will rebuild the current mission from the last flown waypoint and upload it to the vehicle for the next flight.</source>
-        <translation>恢復飛行任務將從上次飛行航點重建目前的飛行任務，并上載到飛機供下次飛行。</translation>
+        <translation>恢復飛行任務將從上次飛行航點重建目前的飛行任務，並上載到飛機供下次飛行。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/FlyViewMissionCompleteDialog.qml" line="130"/>
         <source>If you are changing batteries for Resume Mission do not disconnect from the vehicle.</source>
-        <translation>如果你為了繼續執行任務而更換電池，請不要在地面站里點選“斷開裝置連線”。</translation>
+        <translation>如果你為了繼續執行任務而更換電池，請不要在地面站裡點選“斷開裝置連線”。</translation>
     </message>
 </context>
 <context>
@@ -8460,7 +8460,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Toolbar/GCSControlIndicator.qml" line="128"/>
         <source>Ignoring automatically in </source>
-        <translation>將在以下時間后自動忽略：</translation>
+        <translation>將在以下時間後自動忽略：</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/GCSControlIndicator.qml" line="128"/>
@@ -9349,12 +9349,12 @@ VTOL</translation>
     <message>
         <location filename="../src/MissionManager/GeoFenceController.cc" line="152"/>
         <source>GeoFence polygon not stored as object</source>
-        <translation>多邊形圍欄沒有作為對象儲存</translation>
+        <translation>多邊形圍欄沒有作為物件儲存</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/GeoFenceController.cc" line="166"/>
         <source>GeoFence circle not stored as object</source>
-        <translation>圓形圍欄沒有作為對象儲存</translation>
+        <translation>圓形圍欄沒有作為物件儲存</translation>
     </message>
 </context>
 <context>
@@ -9367,17 +9367,17 @@ VTOL</translation>
     <message>
         <location filename="../src/MissionManager/GeoFenceManager.cc" line="153"/>
         <source>GeoFence load: Polygon type changed before last load complete - actual:expected</source>
-        <translation>地理圍欄載入：在上一次加載完成之前更改的多邊形類型 - 實際:預期</translation>
+        <translation>地理圍欄載入：在上一次載入完成之前更改的多邊形類型 - 實際:預期</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/GeoFenceManager.cc" line="167"/>
         <source>GeoFence load: Incomplete polygon loaded</source>
-        <translation>加載地理圍欄：加載的多邊形不完整</translation>
+        <translation>載入地理圍欄：載入的多邊形不完整</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/GeoFenceManager.cc" line="177"/>
         <source>GeoFence load: Unsupported command %1</source>
-        <translation>地理圍欄加載：不支援的命令%1</translation>
+        <translation>地理圍欄載入：不支援的命令%1</translation>
     </message>
 </context>
 <context>
@@ -10512,7 +10512,7 @@ VTOL</translation>
     <message>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="58"/>
         <source>WARNING: THIS WILL STOP ALL MOTORS. IF VEHICLE IS CURRENTLY IN THE AIR IT WILL CRASH.</source>
-        <translation>警告：這將使所有電機停轉！如果載具目前正在空中將會導致墜毀！</translation>
+        <translation>警告：這將使所有馬達停轉！如果載具目前正在空中將會導致墜毀！</translation>
     </message>
     <message>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="63"/>
@@ -10710,7 +10710,7 @@ VTOL</translation>
     <message>
         <location filename="../src/QmlControls/InstrumentValueData.cc" line="19"/>
         <source>Icon</source>
-        <translation>圖標</translation>
+        <translation>圖示</translation>
     </message>
 </context>
 <context>
@@ -10723,7 +10723,7 @@ VTOL</translation>
     <message>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="89"/>
         <source>Icon</source>
-        <translation>圖標</translation>
+        <translation>圖示</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="138"/>
@@ -10785,7 +10785,7 @@ VTOL</translation>
     <message>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="280"/>
         <source>Specify the color you want to apply based on value ranges. The color will be applied to the icon if available, otherwise to the value itself.</source>
-        <translation>指定您想要根據值範圍應用的顏色。 如果可用，顏色將應用于圖標，否則將應用于值本身。</translation>
+        <translation>指定您想要根據值範圍應用的顏色。 如果可用，顏色將應用於圖示，否則將應用於值本身。</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="361"/>
@@ -10797,17 +10797,17 @@ VTOL</translation>
     <message>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="393"/>
         <source>Specify the icon you want to display based on value ranges.</source>
-        <translation>根據值範圍指定要顯示的圖標。</translation>
+        <translation>根據值範圍指定要顯示的圖示。</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="498"/>
         <source>Specify the icon opacity you want based on value ranges.</source>
-        <translation>根據值範圍指定要顯示的圖標。</translation>
+        <translation>根據值範圍指定要顯示的圖示。</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="574"/>
         <source>Select Icon</source>
-        <translation>選擇圖標</translation>
+        <translation>選擇圖示</translation>
     </message>
 </context>
 <context>
@@ -10978,12 +10978,12 @@ VTOL</translation>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="527"/>
         <source>Motor Interlock enable</source>
-        <translation>電機聯鎖啟用</translation>
+        <translation>馬達聯鎖啟用</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="528"/>
         <source>Motor Interlock disable</source>
-        <translation>電機聯鎖停用</translation>
+        <translation>馬達聯鎖停用</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="506"/>
@@ -11685,7 +11685,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Utilities/Geo/Formats/KMLHelper.cc" line="20"/>
         <source>KML file load failed. %1</source>
-        <translation>KML 檔案加載失敗。 %1</translation>
+        <translation>KML 檔案載入失敗。 %1</translation>
     </message>
 </context>
 <context>
@@ -11860,13 +11860,13 @@ VTOL</translation>
     <message>
         <location filename="../src/Comms/LinkManager.cc" line="731"/>
         <source>Mock Link</source>
-        <translation>模擬鏈接</translation>
+        <translation>模擬連線</translation>
     </message>
     <message>
         <location filename="../src/Comms/LinkManager.cc" line="733"/>
         <location filename="../src/Comms/LinkManager.cc" line="939"/>
         <source>Log Replay</source>
-        <translation>日志回放</translation>
+        <translation>日誌重播</translation>
     </message>
 </context>
 <context>
@@ -12461,7 +12461,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Comms/LogReplayLink.h" line="33"/>
         <source>Log Replay Link Settings</source>
-        <translation>日志回放連線設定</translation>
+        <translation>日誌重播連線設定</translation>
     </message>
 </context>
 <context>
@@ -12469,7 +12469,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Comms/LogReplayLink.cc" line="503"/>
         <source>Log Replay Link Error</source>
-        <translation>日志回放連線錯誤</translation>
+        <translation>日誌重播連線錯誤</translation>
     </message>
     <message>
         <location filename="../src/Comms/LogReplayLink.cc" line="503"/>
@@ -12510,22 +12510,22 @@ VTOL</translation>
     <message>
         <location filename="../src/QmlControls/LogReplayStatusBar.qml" line="19"/>
         <source>Log Replay</source>
-        <translation>日志回顯</translation>
+        <translation>日誌回顯</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/LogReplayStatusBar.qml" line="19"/>
         <source>You must close all connections prior to replaying a log.</source>
-        <translation>回放日志前必須關閉所有連線。</translation>
+        <translation>重播日誌前必須關閉所有連線。</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/LogReplayStatusBar.qml" line="30"/>
         <source>Select Telemetery Log</source>
-        <translation>選擇遠程日志</translation>
+        <translation>選擇遠端日誌</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/LogReplayStatusBar.qml" line="31"/>
         <source>Telemetry Logs (*.%1)</source>
-        <translation>遠程日志 (*.%1)</translation>
+        <translation>遠端日誌 (*.%1)</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/LogReplayStatusBar.qml" line="31"/>
@@ -12545,7 +12545,7 @@ VTOL</translation>
     <message>
         <location filename="../src/QmlControls/LogReplayStatusBar.qml" line="106"/>
         <source>Load Telemetry Log</source>
-        <translation>加載數傳日志檔案</translation>
+        <translation>載入數傳日誌檔案</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/LogReplayStatusBar.qml" line="112"/>
@@ -12558,12 +12558,12 @@ VTOL</translation>
     <message>
         <location filename="../src/Comms/LogReplayLink.cc" line="112"/>
         <source>You must close all connections prior to replaying a log.</source>
-        <translation>回放日志前必須關閉所有連線。</translation>
+        <translation>重播日誌前必須關閉所有連線。</translation>
     </message>
     <message>
         <location filename="../src/Comms/LogReplayLink.cc" line="155"/>
         <source>Connect not allowed during Flight Data replay.</source>
-        <translation>飛行資料回放期間不允許連線。</translation>
+        <translation>飛行資料重播期間不允許連線。</translation>
     </message>
     <message>
         <location filename="../src/Comms/LogReplayLink.cc" line="200"/>
@@ -12574,7 +12574,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Comms/LogReplayLink.cc" line="275"/>
         <source>Attempt to load new log while log being played</source>
-        <translation>正在回放時嘗試加載新日志</translation>
+        <translation>正在重播時嘗試載入新日誌</translation>
     </message>
     <message>
         <location filename="../src/Comms/LogReplayLink.cc" line="282"/>
@@ -12813,7 +12813,7 @@ VTOL</translation>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/LogViewerPage.qml" line="135"/>
         <source>Close active vehicle connections before starting telemetry replay.</source>
-        <translation>開始遙測回放前，請先中斷目前載具的連線。</translation>
+        <translation>開始遙測重播前，請先中斷目前載具的連線。</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/LogViewerPage.qml" line="138"/>
@@ -13272,7 +13272,7 @@ VTOL</translation>
     <message>
         <location filename="../src/AnalyzeView/MAVLinkInspector/MAVLinkInspectorPage.qml" line="62"/>
         <source>Inspect real time MAVLink messages.</source>
-        <translation>查看實時 MAVLink 訊息。</translation>
+        <translation>查看即時 MAVLink 訊息。</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/MAVLinkInspector/MAVLinkInspectorPage.qml" line="159"/>
@@ -13282,7 +13282,7 @@ VTOL</translation>
     <message>
         <location filename="../src/AnalyzeView/MAVLinkInspector/MAVLinkInspectorPage.qml" line="167"/>
         <source>Component:</source>
-        <translation>組件：</translation>
+        <translation>元件：</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/MAVLinkInspector/MAVLinkInspectorPage.qml" line="170"/>
@@ -13905,12 +13905,12 @@ VTOL</translation>
         <location filename="../src/MainWindow/MainWindow.qml" line="372"/>
         <location filename="../src/MainWindow/MainWindow.qml" line="384"/>
         <source>Advanced Mode</source>
-        <translation>高級模式</translation>
+        <translation>進階模式</translation>
     </message>
     <message>
         <location filename="../src/MainWindow/MainWindow.qml" line="385"/>
         <source>Turn off Advanced Mode?</source>
-        <translation>關閉高級模式？</translation>
+        <translation>關閉進階模式？</translation>
     </message>
     <message>
         <location filename="../src/MainWindow/MainWindow.qml" line="590"/>
@@ -14017,18 +14017,18 @@ VTOL</translation>
     <message>
         <location filename="../src/QmlControls/MavlinkActionManager.cc" line="73"/>
         <source>Failed to load custom actions file: `%1` error: `%2`</source>
-        <translation>加載自定義操作檔案失敗：`%1` 錯誤：`%2`</translation>
+        <translation>載入自訂操作檔案失敗：`%1` 錯誤：`%2`</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/MavlinkActionManager.cc" line="81"/>
         <location filename="../src/QmlControls/MavlinkActionManager.cc" line="110"/>
         <source>Custom actions file - incorrect format: %1</source>
-        <translation>自定義操作檔案 - 格式不正確：%1</translation>
+        <translation>自訂操作檔案 - 格式不正確：%1</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/MavlinkActionManager.cc" line="88"/>
         <source>Custom actions file - incorrect format: JsonValue not an object</source>
-        <translation>自定義操作檔案 - 格式不正確：JsonValue 不是對象</translation>
+        <translation>自訂操作檔案 - 格式不正確：JsonValue 不是物件</translation>
     </message>
 </context>
 <context>
@@ -14064,12 +14064,12 @@ VTOL</translation>
     <message>
         <location filename="../src/Settings/MavlinkActionsSettings.cc" line="17"/>
         <source>Support for Fly View custom actions has changed. The location of the files has changed. You will need to setup up your settings again from Fly View Settings.</source>
-        <translation>飛行視圖自定義操作的支援已變更。檔案位置已變更。你需要從飛行視圖設定中重新設定。</translation>
+        <translation>飛行畫面自訂操作的支援已變更。檔案位置已變更。你需要從飛行畫面設定中重新設定。</translation>
     </message>
     <message>
         <location filename="../src/Settings/MavlinkActionsSettings.cc" line="23"/>
         <source>Support for Joystick custom actions has changed. The format and location of the files has changed. New setting is available from Fly View Settings. File format is documented in user guide. Delete the %1 file to disable this warning</source>
-        <translation>搖桿自定義操作的支援已變更。檔案的格式和位置已變更。新設定可從飛行視圖設定中取得，檔案格式在使用者指南中有說明。刪除 %1 檔案可停用此警告</translation>
+        <translation>搖桿自訂操作的支援已變更。檔案的格式和位置已變更。新設定可從飛行畫面設定中取得，檔案格式在使用者指南中有說明。刪除 %1 檔案可停用此警告</translation>
     </message>
 </context>
 <context>
@@ -14151,12 +14151,12 @@ VTOL</translation>
     <message>
         <location filename="../src/MissionManager/MissionController.cc" line="691"/>
         <source>Mission item %1 is not an object</source>
-        <translation>任務項 %1 不是對象</translation>
+        <translation>任務項 %1 不是物件</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/MissionController.cc" line="734"/>
         <source>Unsupported complex item type: %1</source>
-        <translation>不支援的復雜項類型：%1</translation>
+        <translation>不支援的複雜項類型：%1</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/MissionController.cc" line="745"/>
@@ -14384,7 +14384,7 @@ VTOL</translation>
     <message>
         <location filename="../src/MissionManager/MissionManager.cc" line="85"/>
         <source>Unable to generate resume mission due to MAV_CMD_DO_JUMP command.</source>
-        <translation>由于 MAV_CMD_DO_JUMP 命令，無法生成恢復任務。</translation>
+        <translation>由於 MAV_CMD_DO_JUMP 命令，無法生成恢復任務。</translation>
     </message>
 </context>
 <context>
@@ -14506,7 +14506,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Vehicle/Actuators/Mixer.cc" line="108"/>
         <source>Custom</source>
-        <translation>自定義</translation>
+        <translation>自訂</translation>
     </message>
     <message>
         <location filename="../src/Vehicle/Actuators/Mixer.cc" line="108"/>
@@ -14526,7 +14526,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Vehicle/Actuators/Mixer.cc" line="108"/>
         <source>Backwards</source>
-        <translation>向后</translation>
+        <translation>向後</translation>
     </message>
     <message>
         <location filename="../src/Vehicle/Actuators/Mixer.cc" line="109"/>
@@ -14847,7 +14847,7 @@ By saying yes, all motors will be reassigned to the first %1 channels of the sel
     <message>
         <location filename="../src/Vehicle/Actuators/MotorAssignment.cc" line="84"/>
         <source>Not all motors are assigned yet. Either clear all existing assignments or assign all motors to an output.</source>
-        <translation>尚未分配所有電機。請清除所有現有分配，或將全部電機分配到同一輸出。</translation>
+        <translation>尚未分配所有馬達。請清除所有現有分配，或將全部馬達分配到同一輸出。</translation>
     </message>
     <message>
         <location filename="../src/Vehicle/Actuators/MotorAssignment.cc" line="89"/>
@@ -14885,7 +14885,7 @@ Do you wish to proceed?</source>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/MotorComponent.qml" line="58"/>
         <source>Warning: Unable to determine motor count</source>
-        <translation>警告：無法確定電機計數</translation>
+        <translation>警告：無法確定馬達計數</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/MotorComponent.qml" line="72"/>
@@ -14915,22 +14915,22 @@ Do you wish to proceed?</source>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/MotorComponent.qml" line="156"/>
         <source>Careful : Motors are enabled</source>
-        <translation>注意：電機已啟用</translation>
+        <translation>注意：馬達已啟用</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/MotorComponent.qml" line="156"/>
         <source>Propellers are removed - Enable slider and motors</source>
-        <translation>螺旋槳已拆除 - 啟用滑塊與電機</translation>
+        <translation>螺旋槳已拆除 - 啟用滑桿與馬達</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/MotorComponent.cc" line="5"/>
         <source>Motors</source>
-        <translation>電機</translation>
+        <translation>馬達</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/MotorComponent.h" line="19"/>
         <source>Motors Setup is used to manually test motor control and direction.</source>
-        <translation>電機設定，用于手動測試電機的控制和方向。</translation>
+        <translation>馬達設定，用於手動測試馬達的控制和方向。</translation>
     </message>
 </context>
 <context>
@@ -14943,7 +14943,7 @@ Do you wish to proceed?</source>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="17"/>
         <source>Hardware</source>
-        <translation>硬件</translation>
+        <translation>硬體</translation>
     </message>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="18"/>
@@ -14958,7 +14958,7 @@ Do you wish to proceed?</source>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="42"/>
         <source>Motors</source>
-        <translation>電機</translation>
+        <translation>馬達</translation>
     </message>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="43"/>
@@ -14978,7 +14978,7 @@ Do you wish to proceed?</source>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="56"/>
         <source>Last preparations before launch</source>
-        <translation>起飛前的最后準備工作</translation>
+        <translation>起飛前的最後準備工作</translation>
     </message>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="60"/>
@@ -14988,7 +14988,7 @@ Do you wish to proceed?</source>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="61"/>
         <source>Configured and started? Payload lid closed?</source>
-        <translation>已設定并已啟動？載荷艙蓋是否已關閉？</translation>
+        <translation>已設定並已啟動？載荷艙蓋是否已關閉？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="65"/>
@@ -15541,7 +15541,7 @@ Do you wish to proceed?</source>
     <message>
         <location filename="../src/AppSettings/OfflineMapEditor.qml" line="204"/>
         <source>System Wide Tile Cache</source>
-        <translation>系統級瓦片緩存</translation>
+        <translation>系統級圖磚快取</translation>
     </message>
     <message>
         <location filename="../src/AppSettings/OfflineMapEditor.qml" line="217"/>
@@ -15577,7 +15577,7 @@ Do you wish to proceed?</source>
         <location filename="../src/AppSettings/OfflineMapEditor.qml" line="261"/>
         <location filename="../src/AppSettings/OfflineMapEditor.qml" line="619"/>
         <source>Tile Count:</source>
-        <translation>瓦片數：</translation>
+        <translation>圖磚數：</translation>
     </message>
     <message>
         <location filename="../src/AppSettings/OfflineMapEditor.qml" line="268"/>
@@ -15685,7 +15685,7 @@ Do you wish to proceed?</source>
         <source>This will delete all tiles INCLUDING the tile sets you have created yourself.
 
 Is this really what you want?</source>
-        <translation>這將刪除所有瓦片，包括你自己創建的瓦片集合。
+        <translation>這將刪除所有圖磚，包括你自己建立的圖磚集合。
 
 你確定要這樣做嗎？</translation>
     </message>
@@ -15694,7 +15694,7 @@ Is this really what you want?</source>
         <source>Delete %1 and all its tiles.
 
 Is this really what you want?</source>
-        <translation>刪除 %1 及其所有瓦片。
+        <translation>刪除 %1 及其所有圖磚。
 
 你確定要這樣做嗎？</translation>
     </message>
@@ -16000,17 +16000,17 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/QmlControls/PIDTuning.qml" line="418"/>
         <source>Clipboard Values:</source>
-        <translation>剪貼板值：</translation>
+        <translation>剪貼簿值：</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/PIDTuning.qml" line="444"/>
         <source>Save To Clipboard</source>
-        <translation>復制到剪貼板</translation>
+        <translation>複製到剪貼簿</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/PIDTuning.qml" line="449"/>
         <source>Restore From Clipboard</source>
-        <translation>從剪貼板還原</translation>
+        <translation>從剪貼簿還原</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/PIDTuning.qml" line="291"/>
@@ -16040,12 +16040,12 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/QmlControls/PIDTuning.qml" line="329"/>
         <source>Switches to &apos;Stabilized&apos; when you click Start.</source>
-        <translation>點選開始后，切換到 &apos;穩定&apos;。</translation>
+        <translation>點選開始後，切換到 &apos;穩定&apos;。</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/PIDTuning.qml" line="334"/>
         <source>Switches to &apos;%1&apos; when you click Stop.</source>
-        <translation>點選“停止”后，切換到 &apos;%1&apos;。</translation>
+        <translation>點選“停止”後，切換到 &apos;%1&apos;。</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/PIDTuning.qml" line="350"/>
@@ -16063,7 +16063,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/PX4AutoPilotPlugin.cc" line="204"/>
         <source>Warning: Hardware In The Loop (HITL) simulation is enabled for this vehicle.</source>
-        <translation>警告：此飛機已啟用循環中的硬件模擬(HITL)。</translation>
+        <translation>警告：此飛機已啟用循環中的硬體模擬(HITL)。</translation>
     </message>
 </context>
 <context>
@@ -20875,7 +20875,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="66"/>
         <source>Load Parameters</source>
-        <translation>加載參數</translation>
+        <translation>載入參數</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="71"/>
@@ -20944,7 +20944,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="64"/>
         <source>Load from file for review...</source>
-        <translation>從檔案加載以查看……</translation>
+        <translation>從檔案載入以查看……</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="90"/>
@@ -20973,7 +20973,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/QmlControls/ParameterEditorController.cc" line="356"/>
         <source>Unable to create file: %1</source>
-        <translation>無法創建檔案：%1</translation>
+        <translation>無法建立檔案：%1</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditorController.cc" line="514"/>
@@ -21031,12 +21031,12 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="207"/>
         <source>Vehicle reboot required after change</source>
-        <translation>更改后需重啟載具</translation>
+        <translation>更改後需重啟載具</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="212"/>
         <source>Application restart required after change</source>
-        <translation>更改后需重啟應用程式</translation>
+        <translation>更改後需重啟應用程式</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="218"/>
@@ -21046,7 +21046,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="219"/>
         <source>Make sure you know what you are doing and double-check your values before Save!</source>
-        <translation>確保你知道你在做什么，并在儲存之前仔細檢查你設定的值！</translation>
+        <translation>確保你知道你在做什麼，並在儲存之前仔細檢查你設定的值！</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="226"/>
@@ -21056,7 +21056,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="231"/>
         <source>Advanced settings</source>
-        <translation>高級設定</translation>
+        <translation>進階設定</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="240"/>
@@ -21084,12 +21084,12 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/FactSystem/ParameterManager.cc" line="1305"/>
         <source>Parameter cache CRC match failed</source>
-        <translation>參數緩存 CRC 匹配失敗</translation>
+        <translation>參數快取 CRC 匹配失敗</translation>
     </message>
     <message>
         <location filename="../src/FactSystem/ParameterManager.cc" line="1459"/>
         <source>%1 was unable to retrieve the full set of parameters from vehicle %2. This will cause %1 to be unable to display its full user interface. If you are using modified firmware, you may need to resolve any vehicle startup errors to resolve the issue. If you are using standard firmware, you may need to upgrade to a newer version to resolve the issue.</source>
-        <translation>%1 無法從飛機%2檢索完整的參數集。這將導致%1無法顯示其完整的使用者界面。如果使用的是修改后的韌體，則可能需要解決所有飛機啟動錯誤以解決此問題。如果使用的是標準韌體，則可能需要升級到較新的版本來解決此問題。</translation>
+        <translation>%1 無法從飛機%2檢索完整的參數集。這將導致%1無法顯示其完整的使用者介面。如果使用的是修改後的韌體，則可能需要解決所有飛機啟動錯誤以解決此問題。如果使用的是標準韌體，則可能需要升級到較新的版本來解決此問題。</translation>
     </message>
     <message>
         <location filename="../src/FactSystem/ParameterManager.cc" line="1519"/>
@@ -21104,7 +21104,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/FactSystem/ParameterManager.cc" line="1563"/>
         <source>Vehicle %1 did not respond to request for parameters. This will cause %2 to be unable to display its full user interface.</source>
-        <translation>飛機%1未響應對參數的請求。這將導致 %2 無法顯示其完整的使用者界面。</translation>
+        <translation>飛機%1未回應對參數的請求。這將導致 %2 無法顯示其完整的使用者介面。</translation>
     </message>
     <message>
         <location filename="../src/FactSystem/BulkRefreshJob.cc" line="86"/>
@@ -21413,7 +21413,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="284"/>
         <source>Vehicle did not respond to mission item communication: %1</source>
-        <translation>飛機未響應任務項目通信：%1</translation>
+        <translation>飛機未回應任務項目通信：%1</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="401"/>
@@ -21547,12 +21547,12 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/MissionManager/PlanMasterController.cc" line="210"/>
         <source>Download not supported on high latency links.</source>
-        <translation>在高延遲鏈接上不支援下載。</translation>
+        <translation>在高延遲連線上不支援下載。</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/PlanMasterController.cc" line="326"/>
         <source>Upload not supported on high latency links.</source>
-        <translation>在高延遲鏈接上不支援上傳。</translation>
+        <translation>在高延遲連線上不支援上傳。</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/PlanMasterController.cc" line="342"/>
@@ -21562,7 +21562,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/MissionManager/PlanMasterController.cc" line="357"/>
         <source>Error loading Plan file (%1). %2</source>
-        <translation>加載規劃檔案時發生錯誤（%1）。%2</translation>
+        <translation>載入規劃檔案時發生錯誤（%1）。%2</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/PlanMasterController.cc" line="474"/>
@@ -22083,12 +22083,12 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/FlyView/PreFlightBatteryCheck.qml" line="12"/>
         <source>Warning - Battery charge below %1%.</source>
-        <translation>警告 - 電池電量低于 %1%。</translation>
+        <translation>警告 - 電池電量低於 %1%。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightBatteryCheck.qml" line="13"/>
         <source>Battery charge below %1%. Please recharge.</source>
-        <translation>電池電量低于 %1%。請重新充電。</translation>
+        <translation>電池電量低於 %1%。請重新充電。</translation>
     </message>
 </context>
 <context>
@@ -22153,12 +22153,12 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/FlyView/PreFlightRCCheck.qml" line="8"/>
         <source>Receiving signal. Perform range test &amp; confirm.</source>
-        <translation>接收訊號中。執行拉距測試并確認。</translation>
+        <translation>接收訊號中。執行拉距測試並確認。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightRCCheck.qml" line="9"/>
         <source>No signal or invalid autopilot-RC config. Check RC and console.</source>
-        <translation>無訊號或無效的自動駕駛儀遙控設定。請檢查遙控裝置和控制臺。</translation>
+        <translation>無訊號或無效的自動駕駛儀遙控設定。請檢查遙控裝置和主控台。</translation>
     </message>
 </context>
 <context>
@@ -22166,42 +22166,42 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/FlyView/PreFlightSensorsHealthCheck.qml" line="7"/>
         <source>Sensors</source>
-        <translation>傳感器</translation>
+        <translation>感測器</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightSensorsHealthCheck.qml" line="25"/>
         <source>Failure. Magnetometer issues. Check console.</source>
-        <translation>失敗。磁力計問題。請查看控制臺。</translation>
+        <translation>失敗。磁力計問題。請查看主控台。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightSensorsHealthCheck.qml" line="26"/>
         <source>Failure. Accelerometer issues. Check console.</source>
-        <translation>失敗。加速度計問題。請查看控制臺。</translation>
+        <translation>失敗。加速度計問題。請查看主控台。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightSensorsHealthCheck.qml" line="27"/>
         <source>Failure. Gyroscope issues. Check console.</source>
-        <translation>失敗。陀螺儀問題。請查看控制臺。</translation>
+        <translation>失敗。陀螺儀問題。請查看主控台。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightSensorsHealthCheck.qml" line="28"/>
         <source>Failure. Barometer issues. Check console.</source>
-        <translation>失敗。氣壓計問題。請查看控制臺。</translation>
+        <translation>失敗。氣壓計問題。請查看主控台。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightSensorsHealthCheck.qml" line="29"/>
         <source>Failure. Airspeed sensor issues. Check console.</source>
-        <translation>失敗。空速傳感器問題。請查看控制臺。</translation>
+        <translation>失敗。空速感測器問題。請查看主控台。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightSensorsHealthCheck.qml" line="30"/>
         <source>Failure. AHRS issues. Check console.</source>
-        <translation>失敗。AHRS問題。請查看控制臺。</translation>
+        <translation>失敗。AHRS問題。請查看主控台。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightSensorsHealthCheck.qml" line="31"/>
         <source>Failure. GPS issues. Check console.</source>
-        <translation>失敗。GPS問題。請查看控制臺。</translation>
+        <translation>失敗。GPS問題。請查看主控台。</translation>
     </message>
 </context>
 <context>
@@ -22264,7 +22264,7 @@ sudo apt-get 移除調制解調器管理器</translation>
     <message>
         <location filename="../src/QGCApplication.cc" line="425"/>
         <source>Parameters are missing from firmware. You may be running a version of firmware which is not fully supported or your firmware has a bug in it. Missing params: %1</source>
-        <translation>從韌體中缺少參數。 您可能正在運行一個不完全支援的韌體版本，或者您的韌體里有一個錯誤。 缺少參數： %1</translation>
+        <translation>從韌體中缺少參數。 您可能正在執行一個不完全支援的韌體版本，或者您的韌體裡有一個錯誤。 缺少參數： %1</translation>
     </message>
 </context>
 <context>
@@ -22357,7 +22357,7 @@ sudo apt-get 移除調制解調器管理器</translation>
     <message>
         <location filename="../src/API/QGCCorePlugin.cc" line="103"/>
         <source>MAVLink Console</source>
-        <translation>Mavlink 控制臺</translation>
+        <translation>Mavlink 主控台</translation>
     </message>
     <message>
         <location filename="../src/API/QGCCorePlugin.cc" line="109"/>
@@ -22367,7 +22367,7 @@ sudo apt-get 移除調制解調器管理器</translation>
     <message>
         <location filename="../src/API/QGCCorePlugin.cc" line="177"/>
         <source>WARNING: You are about to enter Advanced Mode. If used incorrectly, this may cause your vehicle to malfunction thus voiding your warranty. You should do so only if instructed by customer support. Are you sure you want to enable Advanced Mode?</source>
-        <translation>警告：您即將進入高級模式。如果使用不當，這可能導致您的飛機故障，從而使您的保修作廢。只有在客戶支援的指導下才能這樣做。是否確實要啟用高級模式？</translation>
+        <translation>警告：您即將進入進階模式。如果使用不當，這可能導致您的飛機故障，從而使您的保修作廢。只有在客戶支援的指導下才能這樣做。是否確實要啟用進階模式？</translation>
     </message>
 </context>
 <context>
@@ -22674,7 +22674,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/FlightMap/MapItems/QGCMapPolygonVisuals.qml" line="40"/>
         <source>Click in the map to add vertices. Click &apos;Done Tracing&apos; when finished.</source>
-        <translation>點選地圖添加頂點。完成后點選 ‘完成追蹤’。</translation>
+        <translation>點選地圖添加頂點。完成後點選 ‘完成追蹤’。</translation>
     </message>
     <message>
         <location filename="../src/FlightMap/MapItems/QGCMapPolygonVisuals.qml" line="252"/>
@@ -22730,7 +22730,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/FlightMap/MapItems/QGCMapPolygonVisuals.qml" line="683"/>
         <source>Load KML/SHP...</source>
-        <translation>加載 KML/SHP...</translation>
+        <translation>載入 KML/SHP...</translation>
     </message>
 </context>
 <context>
@@ -22751,7 +22751,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/FlightMap/MapItems/QGCMapPolylineVisuals.qml" line="32"/>
         <source>Click in the map to add vertices. Click &apos;Done Tracing&apos; when finished.</source>
-        <translation>點選地圖添加頂點。完成后點選 ‘完成追蹤’。</translation>
+        <translation>點選地圖添加頂點。完成後點選 ‘完成追蹤’。</translation>
     </message>
     <message>
         <location filename="../src/FlightMap/MapItems/QGCMapPolylineVisuals.qml" line="118"/>
@@ -22786,7 +22786,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/FlightMap/MapItems/QGCMapPolylineVisuals.qml" line="421"/>
         <source>Load KML/SHP...</source>
-        <translation>加載 KML/SHP……</translation>
+        <translation>載入 KML/SHP……</translation>
     </message>
 </context>
 <context>
@@ -22906,7 +22906,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/QtLocationPlugin/QGeoFileTileCacheQGC.cpp" line="213"/>
         <source>The Offline Map Cache database has been upgraded. Your old map cache sets have been reset.</source>
-        <translation>離線地圖緩存資料庫已升級。你舊的地圖緩存集合已被重置。</translation>
+        <translation>離線地圖快取資料庫已升級。你舊的地圖快取集合已被重置。</translation>
     </message>
 </context>
 <context>
@@ -22934,12 +22934,12 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/QtLocationPlugin/QGeoMapReplyQGC.cpp" line="135"/>
         <source>Bing Tile Above Zoom Level</source>
-        <translation>Bing 瓦片超出縮放級別</translation>
+        <translation>Bing 圖磚超出縮放級別</translation>
     </message>
     <message>
         <location filename="../src/QtLocationPlugin/QGeoMapReplyQGC.cpp" line="143"/>
         <source>Failed to Serialize Terrain Tile</source>
-        <translation>地形瓦片序列化失敗</translation>
+        <translation>地形圖磚序列化失敗</translation>
     </message>
     <message>
         <location filename="../src/QtLocationPlugin/QGeoMapReplyQGC.cpp" line="151"/>
@@ -22954,7 +22954,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/QtLocationPlugin/QGeoMapReplyQGC.cpp" line="199"/>
         <source>Invalid Cache Tile</source>
-        <translation>無效緩存瓦片</translation>
+        <translation>無效快取圖磚</translation>
     </message>
     <message>
         <location filename="../src/QtLocationPlugin/QGeoMapReplyQGC.cpp" line="208"/>
@@ -23087,7 +23087,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonParsing.cc" line="230"/>
         <source>Root of json file is not object: %1</source>
-        <translation>JSON 檔案根節點不是對象：%1</translation>
+        <translation>JSON 檔案根節點不是物件：%1</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonParsing.cc" line="238"/>
@@ -23340,7 +23340,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="238"/>
         <source>Custom baud rate direction is unsupported</source>
-        <translation>不支援自定義波特率方向</translation>
+        <translation>不支援自訂波特率方向</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="249"/>
@@ -23600,7 +23600,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/AutoPilotPlugins/Common/RadioComponent.qml" line="110"/>
         <source>Click Ok to place your Spektrum receiver in the bind mode.</source>
-        <translation>點選“確定”將你的 Spektrum 接收機置于對頻模式。</translation>
+        <translation>點選“確定”將你的 Spektrum 接收機置於對頻模式。</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/RadioComponent.qml" line="115"/>
@@ -23616,12 +23616,12 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/AutoPilotPlugins/Common/RadioComponent.qml" line="74"/>
         <source>Click Ok to place your CRSF receiver in the bind mode.</source>
-        <translation>點選“確定”將你的 CRSF 接收機置于對頻模式。</translation>
+        <translation>點選“確定”將你的 CRSF 接收機置於對頻模式。</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/RadioComponent.qml" line="82"/>
         <source>Center your sticks and move throttle all the way down, then press Ok to copy trims. After pressing Ok, reset the trims on your radio back to zero.</source>
-        <translation>將遙控器搖桿居中并將油門放到最低位置，然后按確定開始復制微調量。 按“確定”后，將遙控器上的微調設為0。</translation>
+        <translation>將遙控器搖桿居中並將油門放到最低位置，然後按確定開始複製微調量。 按“確定”後，將遙控器上的微調設為0。</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/RadioComponent.qml" line="119"/>
@@ -23648,7 +23648,7 @@ Create them again to have terrain elevation without an internet connection.</sou
         <location filename="../src/AutoPilotPlugins/Common/RadioComponent.qml" line="80"/>
         <location filename="../src/AutoPilotPlugins/Common/RadioComponent.qml" line="81"/>
         <source>Copy Trims</source>
-        <translation>復制微調量</translation>
+        <translation>複製微調量</translation>
     </message>
 
     <message>
@@ -24303,7 +24303,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Toolbar/RemoteIDIndicatorPage.qml" line="72"/>
         <source>RemoteID Status</source>
-        <translation>遠程識別狀態</translation>
+        <translation>遠端識別狀態</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/RemoteIDIndicatorPage.qml" line="95"/>
@@ -24313,7 +24313,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Toolbar/RemoteIDIndicatorPage.qml" line="119"/>
         <source>RID COMMS</source>
-        <translation>遠程識別通信</translation>
+        <translation>遠端識別通信</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/RemoteIDIndicatorPage.qml" line="119"/>
@@ -24383,7 +24383,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Toolbar/RemoteIDIndicatorPage.qml" line="398"/>
         <source>Remote ID</source>
-        <translation>遠程識別</translation>
+        <translation>遠端識別</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/RemoteIDIndicatorPage.qml" line="400"/>
@@ -24409,7 +24409,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/FlyView/RoverChecklist.qml" line="17"/>
         <source>Hardware</source>
-        <translation>硬件</translation>
+        <translation>硬體</translation>
     </message>
     <message>
         <location filename="../src/FlyView/RoverChecklist.qml" line="18"/>
@@ -24434,7 +24434,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/FlyView/RoverChecklist.qml" line="51"/>
         <source>Last preparations before launch</source>
-        <translation>起飛前的最后準備工作</translation>
+        <translation>起飛前的最後準備工作</translation>
     </message>
     <message>
         <location filename="../src/FlyView/RoverChecklist.qml" line="55"/>
@@ -24444,7 +24444,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/FlyView/RoverChecklist.qml" line="56"/>
         <source>Configured and started? Payload lid closed?</source>
-        <translation>已設定并已啟動？載荷艙蓋是否已關閉？</translation>
+        <translation>已設定並已啟動？載荷艙蓋是否已關閉？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/RoverChecklist.qml" line="60"/>
@@ -24530,7 +24530,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Utilities/Geo/Formats/SHPFileHelper.cc" line="16"/>
         <source>SHP file load failed. %1</source>
-        <translation>SHP 檔案加載失敗。 %1</translation>
+        <translation>SHP 檔案載入失敗。 %1</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Geo/Formats/SHPFileHelper.cc" line="173"/>
@@ -25129,7 +25129,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/SensorsComponentController.cc" line="433"/>
         <source>Unsupported calibration firmware version, using log</source>
-        <translation>韌體版本不支援校準，正在記錄日志</translation>
+        <translation>韌體版本不支援校準，正在記錄日誌</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/SensorsComponentController.cc" line="24"/>
@@ -25507,7 +25507,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Comms/Serial/SerialLink.cc" line="184"/>
         <source>Not connecting to a bootloader</source>
-        <translation>未連線到引導加載程序</translation>
+        <translation>未連線到引導載入程序</translation>
     </message>
     <message>
         <location filename="../src/Comms/Serial/SerialLink.cc" line="203"/>
@@ -25620,7 +25620,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Utilities/Geo/Formats/ShapeFileHelper.cc" line="9"/>
         <source>Shape file load failed. %1</source>
-        <translation>形狀檔案加載失敗。 %1</translation>
+        <translation>形狀檔案載入失敗。 %1</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Geo/Formats/ShapeFileHelper.cc" line="25"/>
@@ -26082,7 +26082,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/MissionManager/StructureScanComplexItem.cc" line="270"/>
         <source>%1 does not support loading this complex mission item type: %2:%3</source>
-        <translation>%1 不支援加載此復雜任務項目類型：%2:%3</translation>
+        <translation>%1 不支援載入此複雜任務項目類型：%2:%3</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/StructureScanComplexItem.cc" line="276"/>
@@ -26107,7 +26107,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="66"/>
         <source>Use the Polygon Tools to create the polygon which outlines the structure.</source>
-        <translation>使用多邊形工具創建輪廓結構的多邊形。</translation>
+        <translation>使用多邊形工具建立輪廓結構的多邊形。</translation>
     </message>
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="77"/>
@@ -26122,12 +26122,12 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="81"/>
         <source>Note: Polygon respresents structure surface not vehicle flight path.</source>
-        <translation>注意：多邊形用于構造航測面，而不是飛機的飛行路徑。</translation>
+        <translation>注意：多邊形用於構造航測面，而不是飛機的飛行路徑。</translation>
     </message>
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="88"/>
         <source>WARNING: Photo interval is below minimum interval (%1 secs) supported by camera.</source>
-        <translation>警告：拍照間隔低于相機支援的最小間隔（%1秒）。</translation>
+        <translation>警告：拍照間隔低於相機支援的最小間隔（%1秒）。</translation>
     </message>
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="98"/>
@@ -26245,7 +26245,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="17"/>
         <source>Hardware</source>
-        <translation>硬件</translation>
+        <translation>硬體</translation>
     </message>
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="18"/>
@@ -26270,7 +26270,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="47"/>
         <source>Motors</source>
-        <translation>電機</translation>
+        <translation>馬達</translation>
     </message>
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="48"/>
@@ -26290,7 +26290,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="61"/>
         <source>Last preparations before launch</source>
-        <translation>起飛前的最后準備工作</translation>
+        <translation>起飛前的最後準備工作</translation>
     </message>
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="65"/>
@@ -26300,7 +26300,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="66"/>
         <source>Configured and started? Payload lid closed?</source>
-        <translation>已設定并已啟動？載荷艙蓋是否已關閉？</translation>
+        <translation>已設定並已啟動？載荷艙蓋是否已關閉？</translation>
     </message>
 </context>
 <context>
@@ -26319,12 +26319,12 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <location filename="../src/MissionManager/SurveyComplexItem.cc" line="257"/>
         <location filename="../src/MissionManager/SurveyComplexItem.cc" line="312"/>
         <source>%1 does not support loading this complex mission item type: %2:%3</source>
-        <translation>%1 不支援加載此復雜任務項目類型：%2:%3</translation>
+        <translation>%1 不支援載入此複雜任務項目類型：%2:%3</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/SurveyComplexItem.cc" line="361"/>
         <source>%1 but %2 object is missing</source>
-        <translation>%1 但 %2 對象丟失</translation>
+        <translation>%1 但 %2 物件丟失</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/SurveyComplexItem.h" line="49"/>
@@ -26344,7 +26344,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/PlanView/SurveyItemEditor.qml" line="13"/>
         <source>Use the Polygon Tools to create the polygon which outlines your survey area.</source>
-        <translation>使用多邊形工具創建勘測區域範圍的多邊形。</translation>
+        <translation>使用多邊形工具建立勘測區域範圍的多邊形。</translation>
     </message>
     <message>
         <location filename="../src/PlanView/SurveyItemEditor.qml" line="14"/>
@@ -26460,7 +26460,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/AutoPilotPlugins/Common/SyslinkComponent.h" line="13"/>
         <source>The Syslink Component is used to setup the radio connection on Crazyflies.</source>
-        <translation>Syslink 組件用于在 Crazyfly 上設定遙控連線。</translation>
+        <translation>Syslink 元件用於在 Crazyfly 上設定遙控連線。</translation>
     </message>
 </context>
 <context>
@@ -26587,7 +26587,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/Toolbar/TelemetryRSSIIndicator.qml" line="53"/>
         <source>Remote RSSI:</source>
-        <translation>遠程 RSSI：</translation>
+        <translation>遠端 RSSI：</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/TelemetryRSSIIndicator.qml" line="58"/>
@@ -26612,7 +26612,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/Toolbar/TelemetryRSSIIndicator.qml" line="78"/>
         <source>Remote Noise:</source>
-        <translation>遠程噪音：</translation>
+        <translation>遠端噪音：</translation>
     </message>
 </context>
 <context>
@@ -27355,7 +27355,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="17"/>
         <source>Hardware</source>
-        <translation>硬件</translation>
+        <translation>硬體</translation>
     </message>
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="18"/>
@@ -27380,7 +27380,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="47"/>
         <source>Motors</source>
-        <translation>電機</translation>
+        <translation>馬達</translation>
     </message>
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="48"/>
@@ -27400,7 +27400,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="61"/>
         <source>Last preparations before launch</source>
-        <translation>起飛前的最后準備工作</translation>
+        <translation>起飛前的最後準備工作</translation>
     </message>
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="65"/>
@@ -27410,7 +27410,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="66"/>
         <source>Configured and started? Payload lid closed?</source>
-        <translation>已設定并已啟動？載荷艙蓋是否已關閉？</translation>
+        <translation>已設定並已啟動？載荷艙蓋是否已關閉？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="70"/>
@@ -27448,7 +27448,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/MissionManager/VTOLLandingComplexItem.cc" line="81"/>
         <source>%1 complex item version %2 not supported</source>
-        <translation>版本 %2 不支援 %1 復雜項目</translation>
+        <translation>版本 %2 不支援 %1 複雜項目</translation>
     </message>
 </context>
 <context>
@@ -28679,7 +28679,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/VideoManager/Qml/VideoStreamStatsGroup.qml" line="150"/>
         <source>Uptime</source>
-        <translation>運行時間</translation>
+        <translation>執行時間</translation>
     </message>
     <message>
         <location filename="../src/VideoManager/Qml/VideoStreamStatsGroup.qml" line="155"/>
