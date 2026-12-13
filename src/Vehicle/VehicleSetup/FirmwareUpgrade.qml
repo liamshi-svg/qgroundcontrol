@@ -31,10 +31,13 @@ SetupPage {
             readonly property string highlightSuffix:   "</font>"
             readonly property string welcomeText:       qsTr("%1 can upgrade the firmware on Pixhawk devices and SiK Radios.").arg(QGroundControl.appName)
             readonly property string welcomeTextSingle: qsTr("Update the autopilot firmware to the latest version")
-            readonly property string plugInText:        highlightPrefix + qsTr("Plug in your device") + highlightSuffix + qsTr(" via USB, then select it below and press ") + highlightPrefix + qsTr("Flash") + highlightSuffix + "."
+            readonly property string plugInText:        qsTr("%1, then select the device below and press %2.")
+                                                        .arg(highlightPrefix + qsTr("Connect your device via USB") + highlightSuffix)
+                                                        .arg(highlightPrefix + qsTr("Flash") + highlightSuffix)
             readonly property string unplugReplugText:  highlightPrefix + qsTr("Now unplug your device and plug it back in to enter bootloader mode.") + highlightSuffix
-            readonly property string flashFailText:     qsTr("If upgrade failed, make sure to connect ") + highlightPrefix + qsTr("directly") + highlightSuffix + qsTr(" to a powered USB port on your computer, not through a USB hub. ") +
-                                                        qsTr("Also make sure you are only powered via USB ") + highlightPrefix + qsTr("not battery") + highlightSuffix + "."
+            readonly property string flashFailText:     qsTr("If the upgrade fails, connect the device %1 to a powered USB port on your computer rather than through a USB hub. Make sure it is powered by USB only, %2.")
+                                                        .arg(highlightPrefix + qsTr("directly") + highlightSuffix)
+                                                        .arg(highlightPrefix + qsTr("rather than battery power") + highlightSuffix)
 
             readonly property int _defaultFimwareTypePX4:   12
             readonly property int _defaultFimwareTypeAPM:   3

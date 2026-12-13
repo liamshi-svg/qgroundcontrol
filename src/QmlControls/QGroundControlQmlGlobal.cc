@@ -333,6 +333,11 @@ QString QGroundControlQmlGlobal::appName()
     return QCoreApplication::applicationName();
 }
 
+QString QGroundControlQmlGlobal::appDisplayName()
+{
+    return QGuiApplication::applicationDisplayName();
+}
+
 QObject* QGroundControlQmlGlobal::serialPortManager() const
 {
 #ifndef QGC_NO_SERIAL_LINK

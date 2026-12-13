@@ -12,6 +12,28 @@ SetupPage {
     id: radioPage
     pageComponent: pageComponent
 
+    readonly property var _parameterLabelByName: ({
+        "RC_MAP_AUX1":   qsTr("AUX1 Passthrough RC channel"),
+        "RC_MAP_AUX2":   qsTr("AUX2 Passthrough RC channel"),
+        "RC_MAP_PARAM1": qsTr("PARAM1 tuning channel"),
+        "RC_MAP_PARAM2": qsTr("PARAM2 tuning channel"),
+        "RC_MAP_PARAM3": qsTr("PARAM3 tuning channel"),
+        "RC_MAP_PAY_SW": qsTr("Payload Power Switch RC channel"),
+        "RC_MAP_FLAPS":  qsTr("Flaps RC channel")
+    })
+    readonly property var _channelOptionTranslations: ({
+        "Unassigned": qsTr("Unassigned"),
+        "Channel 1": qsTr("Channel 1"), "Channel 2": qsTr("Channel 2"),
+        "Channel 3": qsTr("Channel 3"), "Channel 4": qsTr("Channel 4"),
+        "Channel 5": qsTr("Channel 5"), "Channel 6": qsTr("Channel 6"),
+        "Channel 7": qsTr("Channel 7"), "Channel 8": qsTr("Channel 8"),
+        "Channel 9": qsTr("Channel 9"), "Channel 10": qsTr("Channel 10"),
+        "Channel 11": qsTr("Channel 11"), "Channel 12": qsTr("Channel 12"),
+        "Channel 13": qsTr("Channel 13"), "Channel 14": qsTr("Channel 14"),
+        "Channel 15": qsTr("Channel 15"), "Channel 16": qsTr("Channel 16"),
+        "Channel 17": qsTr("Channel 17"), "Channel 18": qsTr("Channel 18")
+    })
+
     Component {
         id: pageComponent
 
@@ -46,8 +68,9 @@ SetupPage {
                                     0
 
                         LabelledFactComboBox {
-                            label: fact.shortDescription
+                            label: radioPage._parameterLabelByName[modelData] || fact.shortDescription
                             fact: controller.getParameterFact(-1, modelData)
+                            model: fact ? fact.enumStrings.map(function(option) { return radioPage._channelOptionTranslations[option] || option }) : []
                             indexModel: false
                         }
                     }

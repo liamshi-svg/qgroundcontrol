@@ -1,6 +1,8 @@
 #pragma once
 
 #include <optional>
+
+#include <QtCore/QString>
 #include <utility>
 
 #include <QtCore/QCommandLineParser>
@@ -71,6 +73,9 @@ CommandLineParseResult parseCommandLine();
 /// @return Parsed result with status and option values
 /// @note Creates a temporary QCoreApplication internally for parsing
 CommandLineParseResult parse(int argc, char* argv[]);
+
+/// Translate an early-startup message using the saved application locale before QGCApplication exists.
+QString translateEarly(const char* sourceText);
 
 /// @brief Handle early exit conditions (help, version, error)
 /// @param result The parse result to check

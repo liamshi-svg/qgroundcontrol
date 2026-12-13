@@ -17,9 +17,9 @@ Item {
             labelText: qsTr("Arming Checks:")
             valueText: {
                 if (_armingCheck) {
-                    return _armingCheck.value & 1 ? qsTr("Enabled") : qsTr("Some disabled")
+                    return _armingCheck.value & 1 ? qsTr("Enabled") : qsTr("Not all checks enabled")
                 } else if (_armingSkipCheck) {
-                    return _armingSkipCheck.value === 0 ? qsTr("Enabled") : qsTr("Some disabled")
+                    return _armingSkipCheck.value === 0 ? qsTr("Enabled") : qsTr("Not all checks enabled")
                 }
                 return ""
             }

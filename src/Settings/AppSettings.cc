@@ -274,7 +274,7 @@ DECLARE_SETTINGSFACT_NO_FUNC(AppSettings, qLocaleLanguage)
         QVariantList    rgEnumValues;
 
         // System is always an available selection
-        rgEnumStrings.append(_rgLanguageInfo[0].languageName);
+        rgEnumStrings.append(AppSettings::tr("System"));
         rgEnumValues.append(_rgLanguageInfo[0].languageId);
 
         for (const auto& languageInfo: _rgLanguageInfo) {
@@ -456,4 +456,16 @@ int AppSettings::_qLocaleLanguageEarlyAccess(void)
     settings.setValue(qLocaleLanguageName, localeLanguage);
 
     return localeLanguage;
+}
+
+QLocale AppSettings::earlyAccessLocale()
+{
+    const int possibleLocale = _qLocaleLanguageEarlyAccess();
+    if (possibleLocale == QLocale::AnyLanguage) {
+        return QLocale::system();
+    }
+
+    return (possibleLocale == TraditionalChineseTaiwanLanguage)
+               ? QLocale(QLocale::Chinese, QLocale::Taiwan)
+               : QLocale(static_cast<QLocale::Language>(possibleLocale));
 }

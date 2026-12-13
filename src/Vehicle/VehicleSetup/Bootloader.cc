@@ -703,7 +703,7 @@ bool Bootloader::_syncWorker(void)
         _inBootloaderMode = true;
         return true;
     } else {
-        _errorString.prepend("Sync: ");
+        _errorString.prepend(tr("Sync: "));
         return false;
     }
 }
