@@ -10,7 +10,7 @@ namespace {
     QT_TRANSLATE_NOOP("Viewer3DSettings", "OpenStreetMap files (*.osm)"),
     QT_TRANSLATE_NOOP("Viewer3DSettings", "All Files (*)"),
 };
-} // namespace
+}  // namespace
 
 DECLARE_SETTINGGROUP(Viewer3D, "Viewer3D")
 {

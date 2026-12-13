@@ -12,14 +12,14 @@
 #include "qgc_version.h"
 
 #if !defined(Q_OS_IOS) && !defined(Q_OS_ANDROID)
-    #include "RunGuard.h"
-    #include "SignalHandler.h"
+#include "RunGuard.h"
+#include "SignalHandler.h"
 #endif
 
 #if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
-    #include <unistd.h>
-    #include <sys/types.h>
-    #include <sys/wait.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #endif
 
 #ifdef Q_OS_ANDROID
@@ -28,14 +28,15 @@
 #endif
 
 #if defined(Q_OS_MACOS)
-    #include <CoreFoundation/CoreFoundation.h>
+#include <CoreFoundation/CoreFoundation.h>
 #elif defined(Q_OS_WIN)
-    #include <qt_windows.h>
-    #include <iostream>
-    #if defined(_MSC_VER)
-        #include <crtdbg.h>
-        #include <stdlib.h>
-    #endif
+#include <iostream>
+
+#include <qt_windows.h>
+#if defined(_MSC_VER)
+#include <crtdbg.h>
+#include <stdlib.h>
+#endif
 #endif
 
 #if defined(Q_OS_WIN)
@@ -51,7 +52,8 @@ namespace {
 [[maybe_unused]] constexpr auto kEarlyErrorTitle = QT_TRANSLATE_NOOP("main", "Error");
 [[maybe_unused]] constexpr auto kEarlyErrorLine = QT_TRANSLATE_NOOP("main", "Error: %1");
 [[maybe_unused]] constexpr auto kRootErrorMessage = QT_TRANSLATE_NOOP(
-    "main", "You are running %1 as root. You should not do this since it will cause other issues with %1. %1 will now exit.");
+    "main",
+    "You are running %1 as root. You should not do this since it will cause other issues with %1. %1 will now exit.");
 [[maybe_unused]] constexpr auto kMultipleInstanceErrorMessage = QT_TRANSLATE_NOOP(
     "main", "A second instance of %1 is already running. Please close the other instance and try again.");
 
@@ -66,8 +68,8 @@ static void showLinuxErrorDialog(const QByteArray& msg)
     // Fork a child and attempt dialog tools in order of preference; no shell is invoked.
     // Build every argument before fork(): the child may only call async-signal-safe functions.
     const QByteArray zenityText = QByteArrayLiteral("--text=") + msg;
-    const QByteArray title = QByteArrayLiteral("--title=")
-        + QGCCommandLineParser::translateEarly(kEarlyErrorTitle).toLocal8Bit();
+    const QByteArray title =
+        QByteArrayLiteral("--title=") + QGCCommandLineParser::translateEarly(kEarlyErrorTitle).toLocal8Bit();
     const pid_t pid = fork();
     if (pid == 0) {
         execlp("zenity", "zenity", "--error", title.constData(), zenityText.constData(), nullptr);
@@ -85,7 +87,7 @@ static void showLinuxErrorDialog(const QByteArray& msg)
                 .toLocal8Bit()
                 .constData());
 }
-#endif // Q_OS_LINUX
+#endif  // Q_OS_LINUX
 
 #if defined(Q_OS_MACOS)
 void disableAppNapViaInfoDict()
@@ -99,7 +101,7 @@ void disableAppNapViaInfoDict()
         CFDictionarySetValue(infoDict, CFSTR("NSAppSleepDisabled"), kCFBooleanTrue);
     }
 }
-#endif // Q_OS_MACOS
+#endif  // Q_OS_MACOS
 
 #if defined(Q_OS_WIN)
 
@@ -115,11 +117,11 @@ int __cdecl WindowsCrtReportHook(int reportType, char* message, int* returnValue
         if (returnValue) {
             *returnValue = 0;
         }
-        return 1; // handled
+        return 1;  // handled
     }
-    return 0; // let CRT continue
+    return 0;      // let CRT continue
 }
-#endif // _DEBUG
+#endif             // _DEBUG
 
 void __cdecl WindowsPurecallHandler()
 {
@@ -127,14 +129,10 @@ void __cdecl WindowsPurecallHandler()
 }
 
 void WindowsInvalidParameterHandler([[maybe_unused]] const wchar_t* expression,
-                                    [[maybe_unused]] const wchar_t* function,
-                                    [[maybe_unused]] const wchar_t* file,
-                                    [[maybe_unused]] unsigned int line,
-                                    [[maybe_unused]] uintptr_t pReserved)
-{
-
-}
-#endif // _MSC_VER
+                                    [[maybe_unused]] const wchar_t* function, [[maybe_unused]] const wchar_t* file,
+                                    [[maybe_unused]] unsigned int line, [[maybe_unused]] uintptr_t pReserved)
+{}
+#endif  // _MSC_VER
 
 LPTOP_LEVEL_EXCEPTION_FILTER g_prevUef = nullptr;
 
@@ -333,8 +331,8 @@ void setWindowsErrorModes(bool quietWindowsAsserts)
 
     if (quietWindowsAsserts) {
         (void) _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_DEBUG);
-        (void) _CrtSetReportMode(_CRT_ERROR,  _CRTDBG_MODE_DEBUG);
-        (void) _CrtSetReportMode(_CRT_WARN,   _CRTDBG_MODE_DEBUG);
+        (void) _CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_DEBUG);
+        (void) _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_DEBUG);
         (void) _CrtSetReportHook2(_CRT_RPTHOOK_INSTALL, WindowsCrtReportHook);
         (void) _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
         (void) _set_error_mode(_OUT_TO_STDERR);
@@ -343,12 +341,12 @@ void setWindowsErrorModes(bool quietWindowsAsserts)
     Q_UNUSED(quietWindowsAsserts);
 #endif
 }
-#endif // Q_OS_WIN
+#endif  // Q_OS_WIN
 
-} // namespace
+}  // namespace
 
 std::optional<int> Platform::initialize(int argc, char* argv[],
-                                         const QGCCommandLineParser::CommandLineParseResult& args)
+                                        const QGCCommandLineParser::CommandLineParseResult& args)
 {
 #if (defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)) && !defined(Q_OS_ANDROID)
     if (isRunningAsRoot()) {
@@ -446,19 +444,20 @@ bool Platform::isRunningAsRoot()
     return ::getuid() == 0;
 }
 
-int Platform::showRootError([[maybe_unused]] int argc, [[maybe_unused]] char *argv[])
+int Platform::showRootError([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 {
-    const QString message = QGCCommandLineParser::translateEarly(kRootErrorMessage).arg(QLatin1String(QGC_APP_DISPLAY_NAME));
+    const QString message =
+        QGCCommandLineParser::translateEarly(kRootErrorMessage).arg(QLatin1String(QGC_APP_DISPLAY_NAME));
     showLinuxErrorDialog(message.toLocal8Bit());
     return -1;
 }
 #endif
 
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
-int Platform::showMultipleInstanceError([[maybe_unused]] int argc, [[maybe_unused]] char *argv[])
+int Platform::showMultipleInstanceError([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 {
-    const QString message = QGCCommandLineParser::translateEarly(kMultipleInstanceErrorMessage)
-                                .arg(QLatin1String(QGC_APP_DISPLAY_NAME));
+    const QString message =
+        QGCCommandLineParser::translateEarly(kMultipleInstanceErrorMessage).arg(QLatin1String(QGC_APP_DISPLAY_NAME));
 #if defined(Q_OS_MACOS)
     // The native alert is GUI-only; also write to stderr so a CLI/headless launch sees the reason.
     fprintf(stderr, "%s\n",
@@ -466,9 +465,7 @@ int Platform::showMultipleInstanceError([[maybe_unused]] int argc, [[maybe_unuse
     CFStringRef cfMessage = CFStringCreateWithCString(nullptr, message.toUtf8().constData(), kCFStringEncodingUTF8);
     const QByteArray titleUtf8 = QGCCommandLineParser::translateEarly(kEarlyErrorTitle).toUtf8();
     CFStringRef cfTitle = CFStringCreateWithCString(nullptr, titleUtf8.constData(), kCFStringEncodingUTF8);
-    CFUserNotificationDisplayAlert(0, kCFUserNotificationStopAlertLevel,
-                                   nullptr, nullptr, nullptr,
-                                   cfTitle, cfMessage,
+    CFUserNotificationDisplayAlert(0, kCFUserNotificationStopAlertLevel, nullptr, nullptr, nullptr, cfTitle, cfMessage,
                                    nullptr, nullptr, nullptr, nullptr);
     CFRelease(cfTitle);
     CFRelease(cfMessage);

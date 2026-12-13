@@ -70,12 +70,12 @@ bool isTestRunDirectory(const QDir& dir)
 }  // namespace
 
 QGCApplication::QGCApplication(int& argc, char* argv[], const QGCCommandLineParser::CommandLineParseResult& cli)
-    : QGuiApplication(argc, argv),
-      _runningUnitTests(cli.runningUnitTests),
-      _simpleBootTest(cli.simpleBootTest),
-      _fakeMobile(cli.fakeMobile),
-      _logOutput(cli.logOutput),
-      _systemId(cli.systemId.value_or(0))
+    : QGuiApplication(argc, argv)
+    , _runningUnitTests(cli.runningUnitTests)
+    , _simpleBootTest(cli.simpleBootTest)
+    , _fakeMobile(cli.fakeMobile)
+    , _logOutput(cli.logOutput)
+    , _systemId(cli.systemId.value_or(0))
 {
     _msecsElapsedTime.start();
 

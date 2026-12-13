@@ -1,11 +1,10 @@
 #pragma once
 
 #include <optional>
-
-#include <QtCore/QString>
 #include <utility>
 
 #include <QtCore/QCommandLineParser>
+#include <QtCore/QString>
 #include <QtCore/QStringList>
 
 namespace QGCCommandLineParser {

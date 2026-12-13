@@ -391,7 +391,9 @@ bool FirmwareImage::_decompressJsonValue(const QJsonObject&	jsonObject,			///< J
         return false;
     }
     if (decompressedBytes.length() != decompressedSize) {
-        emit statusMessage(tr("Decompressed image size mismatch. Expected: %1, actual: %2").arg(decompressedSize).arg(decompressedBytes.length()));
+        emit statusMessage(tr("Decompressed image size mismatch. Expected: %1, actual: %2")
+                               .arg(decompressedSize)
+                               .arg(decompressedBytes.length()));
         return false;
     }
 

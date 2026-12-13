@@ -1,7 +1,7 @@
 #pragma once
 
-#include <QtQmlIntegration/QtQmlIntegration>
 #include <QtCore/QLocale>
+#include <QtQmlIntegration/QtQmlIntegration>
 
 #include "SettingsGroup.h"
 
