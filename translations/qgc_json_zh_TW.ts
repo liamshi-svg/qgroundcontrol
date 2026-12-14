@@ -70,7 +70,7 @@
 
       <source>Latitude of item position</source>
 
-      <translation type="unfinished">Latitude of item position</translation>
+      <translation>項目位置的緯度</translation>
 
     </message>
 
@@ -82,7 +82,7 @@
 
       <source>Longitude of item position</source>
 
-      <translation type="unfinished">Longitude of item position</translation>
+      <translation>項目位置的經度</translation>
 
     </message>
 
@@ -94,7 +94,7 @@
 
       <source>Easting of item position</source>
 
-      <translation type="unfinished">Easting of item position</translation>
+      <translation>項目位置的東距</translation>
 
     </message>
 
@@ -106,7 +106,7 @@
 
       <source>Northing of item position</source>
 
-      <translation type="unfinished">Northing of item position</translation>
+      <translation>項目位置的北距</translation>
 
     </message>
 
@@ -118,7 +118,7 @@
 
       <source>UTM zone</source>
 
-      <translation type="unfinished">UTM zone</translation>
+      <translation>UTM 分區</translation>
 
     </message>
 
@@ -130,7 +130,7 @@
 
       <source>Hemisphere for position</source>
 
-      <translation type="unfinished">Hemisphere for position</translation>
+      <translation>位置所在的半球</translation>
 
     </message>
 
@@ -144,7 +144,7 @@
 
       <source>North,South</source>
 
-      <translation type="unfinished">North,South</translation>
+      <translation>北,南</translation>
 
     </message>
 
@@ -156,7 +156,7 @@
 
       <source>MGRS coordinate</source>
 
-      <translation type="unfinished">MGRS coordinate</translation>
+      <translation>MGRS 座標</translation>
 
     </message>
 
@@ -168,7 +168,7 @@
 
       <source>East offset</source>
 
-      <translation type="unfinished">East offset</translation>
+      <translation>東向偏移</translation>
 
     </message>
 
@@ -180,7 +180,7 @@
 
       <source>North offset</source>
 
-      <translation type="unfinished">North offset</translation>
+      <translation>北向偏移</translation>
 
     </message>
 
@@ -192,7 +192,7 @@
 
       <source>Up offset</source>
 
-      <translation type="unfinished">Up offset</translation>
+      <translation>向上偏移</translation>
 
     </message>
 
@@ -204,7 +204,31 @@
 
       <source>Clockwise rotation</source>
 
-      <translation type="unfinished">Clockwise rotation</translation>
+      <translation>順時針旋轉</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[LatitudeDMS].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/QmlControls/TransformPositionController.FactMetaData.json"/>
+
+      <source>Latitude of item position in degrees, minutes, seconds</source>
+
+      <translation>項目位置的緯度（度、分、秒）</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[LongitudeDMS].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/QmlControls/TransformPositionController.FactMetaData.json"/>
+
+      <source>Longitude of item position in degrees, minutes, seconds</source>
+
+      <translation>項目位置的經度（度、分、秒）</translation>
 
     </message>
 
@@ -290,7 +314,7 @@
 
       <source>Gimbal pitch rotation.</source>
 
-      <translation>云臺俯仰旋轉。</translation>
+      <translation>雲台俯仰旋轉。</translation>
 
     </message>
 
@@ -302,7 +326,7 @@
 
       <source>Gimbal yaw rotation.</source>
 
-      <translation>云臺偏航旋轉。</translation>
+      <translation>雲台偏航旋轉。</translation>
 
     </message>
 
@@ -370,7 +394,7 @@
 
       <source>Stop and Hover at each image point before taking image</source>
 
-      <translation>在拍攝前于每個影像點懸停</translation>
+      <translation>在拍攝前於每個影像點懸停</translation>
 
     </message>
 
@@ -394,7 +418,7 @@
 
       <source>Additional waypoints within the transect will be added if the terrain altitude difference grows larger than this tolerance.</source>
 
-      <translation>若地形高度差大于此容差，將在測線內添加額外航點。</translation>
+      <translation>若地形高度差大於此容差，將在測線內添加額外航點。</translation>
 
     </message>
 
@@ -485,6 +509,18 @@
       <source>Amount of additional distance to add outside the survey area for vehicle turnaround.</source>
 
       <translation>在測繪區域外為載具轉彎增加的額外距離。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[Trigger distance].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/CorridorScan.SettingsGroup.json"/>
+
+      <source>Distance between each triggering of the camera. 0 specifies no camera trigger.</source>
+
+      <translation>相機每次觸發之間的距離。0 表示不觸發相機。</translation>
 
     </message>
 
@@ -584,6 +620,18 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[ImageDensity].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/CameraCalc.FactMetaData.json"/>
+
+      <source>Image density at surface.</source>
+
+      <translation>地表的影像密度。</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -652,7 +700,7 @@
 
       <source>Command a specific speed for the approach, useful for reducing energy before the glide slope.</source>
 
-      <translation>為進近指定特定速度，有助于在進入下滑道前減小能量。</translation>
+      <translation>為進近指定特定速度，有助於在進入下滑道前減小能量。</translation>
 
     </message>
 
@@ -736,7 +784,7 @@
 
       <source>Use a loiter to altitude item for final appoach. Otherwise use a regular waypoint.</source>
 
-      <translation>最終進近使用“盤旋至高度”項。否則使用常規航點。</translation>
+      <translation>最終進近使用“盤旋至高度”項。否則使用一般航點。</translation>
 
     </message>
 
@@ -761,6 +809,18 @@
       <source>Stop taking video</source>
 
       <translation>停止錄影</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[UseLoiterToAlt].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/FWLandingPattern.FactMetaData.json"/>
+
+      <source>Use a loiter to altitude item for final approach. Otherwise use a regular waypoint.</source>
+
+      <translation>最後進場時使用「盤旋至指定高度」項目；否則使用一般航點。</translation>
 
     </message>
 
@@ -806,6 +866,30 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[SplitConcavePolygons].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/Survey.SettingsGroup.json"/>
+
+      <source>Split transects at concave polygon boundaries.</source>
+
+      <translation>在凹多邊形的邊界處分割測線。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[SplitConcavePolygons].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/Survey.SettingsGroup.json"/>
+
+      <source>Transects which cross a concave gap are split into separate segments. The vehicle still flies straight across the gap. Images are only stopped over the gap when images in turnarounds is disabled.</source>
+
+      <translation>跨越凹陷缺口的測線會分割成獨立的線段，但載具仍會直線飛越缺口。只有在停用「轉彎時拍照」時，才會在缺口上方停止拍照。</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -820,7 +904,7 @@
 
       <source>Latitude</source>
 
-      <translation type="unfinished">Latitude</translation>
+      <translation>緯度</translation>
 
     </message>
 
@@ -832,7 +916,7 @@
 
       <source>Longitude</source>
 
-      <translation type="unfinished">Longitude</translation>
+      <translation>經度</translation>
 
     </message>
 
@@ -844,7 +928,19 @@
 
       <source>Altitude (rel)</source>
 
-      <translation type="unfinished">Altitude (rel)</translation>
+      <translation>高度（相對）</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[Altitude].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/RallyPoint.FactMetaData.json"/>
+
+      <source>Altitude</source>
+
+      <translation>高度</translation>
 
     </message>
 
@@ -916,7 +1012,7 @@
 
       <source>Width of camera image sensor.</source>
 
-      <translation>相機影像傳感器寬度。</translation>
+      <translation>相機影像感測器寬度。</translation>
 
     </message>
 
@@ -928,7 +1024,7 @@
 
       <source>Height of camera image sensor.</source>
 
-      <translation>相機影像傳感器高度。</translation>
+      <translation>相機影像感測器高度。</translation>
 
     </message>
 
@@ -1004,6 +1100,18 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[FixedOrientation].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/CameraSpec.FactMetaData.json"/>
+
+      <source>Camera orientation is fixed and cannot be changed.</source>
+
+      <translation>相機方向為固定，無法變更。</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -1018,7 +1126,7 @@
 
       <source>Gimbal pitch rotation.</source>
 
-      <translation>云臺俯仰旋轉。</translation>
+      <translation>雲台俯仰旋轉。</translation>
 
     </message>
 
@@ -1082,6 +1190,18 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[ScanBottomAlt].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/StructureScan.SettingsGroup.json"/>
+
+      <source>Altitude for the bottommost covered area of the scan. You can adjust this value such that the Bottom Layer Alt will fly above obstacles on the ground.</source>
+
+      <translation>掃描涵蓋範圍最底部的高度。您可以調整此值，讓「底層高度」飛越地面上的障礙物。</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -1120,7 +1240,7 @@
 
       <source>Basic</source>
 
-      <translation>常規</translation>
+      <translation>一般</translation>
 
     </message>
 
@@ -1364,7 +1484,7 @@
 
       <source>Travel to a position and Loiter around the specified position for an amount of time.</source>
 
-      <translation>飛往某位置并在指定位置盤旋一段時間。</translation>
+      <translation>飛往某位置並在指定位置盤旋一段時間。</translation>
 
     </message>
 
@@ -1500,7 +1620,7 @@
 
       <source>Launch from the ground and travel towards the specified takeoff position.</source>
 
-      <translation>從地面起飛并前往指定起飛位置。</translation>
+      <translation>從地面起飛並前往指定起飛位置。</translation>
 
     </message>
 
@@ -1560,7 +1680,7 @@
 
       <source>Continue on the current course and climb/descend to specified altitude. When the altitude is reached continue to the next command.</source>
 
-      <translation>沿目前路線繼續，然后爬升/下降到指定的高度。 到達高度后，繼續執行下一個命令。</translation>
+      <translation>沿目前路線繼續，然後爬升/下降到指定的高度。 到達高度後，繼續執行下一個命令。</translation>
 
     </message>
 
@@ -1682,7 +1802,7 @@
 
       <source>Advanced</source>
 
-      <translation>高級</translation>
+      <translation>進階</translation>
 
     </message>
 
@@ -1806,7 +1926,7 @@
 
       <source>Hover straight up to specified altitude, transition to fixed-wing and fly to the specified takeoff location.</source>
 
-      <translation>懸停在指定的高度上，過渡到固定翼并飛到指定的起飛位置。</translation>
+      <translation>懸停在指定的高度上，過渡到固定翼並飛到指定的起飛位置。</translation>
 
     </message>
 
@@ -1856,7 +1976,7 @@
 
       <source>Fly to specified location at current altitude, transition to multi-rotor and land.</source>
 
-      <translation>飛行到目前高度的指定位置，過渡到多旋翼并著陸。</translation>
+      <translation>飛行到目前高度的指定位置，過渡到多旋翼並著陸。</translation>
 
     </message>
 
@@ -2062,7 +2182,7 @@
 
       <source>Target</source>
 
-      <translation type="unfinished">Target</translation>
+      <translation>目標</translation>
 
     </message>
 
@@ -2234,7 +2354,7 @@
 
       <source>Custom Mode</source>
 
-      <translation>自定義模式</translation>
+      <translation>自訂模式</translation>
 
     </message>
 
@@ -2330,7 +2450,7 @@
 
       <source>Type</source>
 
-      <translation>Type</translation>
+      <translation>類型</translation>
 
     </message>
 
@@ -2562,7 +2682,7 @@
 
       <source>PWM</source>
 
-      <translation type="unfinished">PWM</translation>
+      <translation>PWM</translation>
 
     </message>
 
@@ -2754,7 +2874,7 @@
 
       <source>Set moving direction to forward or reverse.</source>
 
-      <translation>將移動方向設定為向前或向后方向。</translation>
+      <translation>將移動方向設定為向前或向後方向。</translation>
 
     </message>
 
@@ -2768,7 +2888,7 @@
 
       <source>Forward,Reverse</source>
 
-      <translation>向前，向后</translation>
+      <translation>向前，向後</translation>
 
     </message>
 
@@ -3130,7 +3250,7 @@
 
       <source>Id</source>
 
-      <translation type="unfinished">Id</translation>
+      <translation>ID</translation>
 
     </message>
 
@@ -3154,7 +3274,7 @@
 
       <source>Configure the vehicle mount (e.g. gimbal).</source>
 
-      <translation>設定無人機掛載（例如云臺）。</translation>
+      <translation>設定無人機掛載（例如雲台）。</translation>
 
     </message>
 
@@ -3242,7 +3362,7 @@
 
       <source>Control the vehicle mount (e.g. gimbal).</source>
 
-      <translation>控制無人機支架（例如云臺）。</translation>
+      <translation>控制無人機支架（例如雲台）。</translation>
 
     </message>
 
@@ -3290,7 +3410,7 @@
 
       <source>Gimbal Manager PitchYaw</source>
 
-      <translation>云臺管理器俯仰偏航</translation>
+      <translation>雲台管理器俯仰偏航</translation>
 
     </message>
 
@@ -3302,7 +3422,7 @@
 
       <source>Control the gimbal during the mission</source>
 
-      <translation>在任務期間控制云臺</translation>
+      <translation>在任務期間控制雲台</translation>
 
     </message>
 
@@ -3376,7 +3496,7 @@
 
       <source>Gimbal</source>
 
-      <translation>云臺</translation>
+      <translation>雲台</translation>
 
     </message>
 
@@ -3390,7 +3510,7 @@
 
       <source>Primary,first gimbal,second gimbal</source>
 
-      <translation>主,第一云臺,第二云臺</translation>
+      <translation>主,第一雲台,第二雲台</translation>
 
     </message>
 
@@ -3552,7 +3672,7 @@
 
       <source>Motor test</source>
 
-      <translation>電機測試</translation>
+      <translation>馬達測試</translation>
 
     </message>
 
@@ -3614,7 +3734,7 @@
 
       <source>Gripper Action</source>
 
-      <translation type="unfinished">Gripper Action</translation>
+      <translation>夾爪動作</translation>
 
     </message>
 
@@ -3626,7 +3746,7 @@
 
       <source>Control a gripper mechanism.</source>
 
-      <translation>控制抓取器機構。</translation>
+      <translation>控制夾爪機構。</translation>
 
     </message>
 
@@ -3638,7 +3758,7 @@
 
       <source>Gripper id</source>
 
-      <translation>夾持器 id</translation>
+      <translation>夾爪 id</translation>
 
     </message>
 
@@ -3676,7 +3796,7 @@
 
       <source>AutoTune Enable</source>
 
-      <translation>自動調試啟用</translation>
+      <translation>自動調校啟用</translation>
 
     </message>
 
@@ -3688,7 +3808,7 @@
 
       <source>AutoTune Enable.</source>
 
-      <translation>自動調試已啟用</translation>
+      <translation>自動調校已啟用</translation>
 
     </message>
 
@@ -3798,7 +3918,7 @@
 
       <source>Set sensor offsets</source>
 
-      <translation>設定傳感器偏移</translation>
+      <translation>設定感測器偏移</translation>
 
     </message>
 
@@ -4136,7 +4256,7 @@
 
       <source>Create panorama</source>
 
-      <translation>創建全景</translation>
+      <translation>建立全景</translation>
 
     </message>
 
@@ -4264,6 +4384,42 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.mavCmdInfo[MAV_CMD_CONDITION_CHANGE_ALT].description</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/MavCmdInfoCommon.json"/>
+
+      <source>Delay the mission until the specified altitude is reached.</source>
+
+      <translation>暫停任務，直到抵達指定高度。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.mavCmdInfo[MAV_CMD_DO_SET_ACTUATOR].param5.label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/MavCmdInfoCommon.json"/>
+
+      <source>Actuator 5</source>
+
+      <translation>執行器 5</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.mavCmdInfo[MAV_CMD_DO_SET_ACTUATOR].param6.label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/MavCmdInfoCommon.json"/>
+
+      <source>Actuator 6</source>
+
+      <translation>執行器 6</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -4332,7 +4488,7 @@
 
       <source>Command a specific speed for the approach, useful for reducing energy before the glide slope.</source>
 
-      <translation>為進近指定特定速度，有助于在進入下滑道前減小能量。</translation>
+      <translation>為進近指定特定速度，有助於在進入下滑道前減小能量。</translation>
 
     </message>
 
@@ -4392,7 +4548,7 @@
 
       <source>Use a loiter to altitude item for final appoach. Otherwise use a regular waypoint.</source>
 
-      <translation>最終進近使用“盤旋至高度”項。否則使用常規航點。</translation>
+      <translation>最終進近使用“盤旋至高度”項。否則使用一般航點。</translation>
 
     </message>
 
@@ -4417,6 +4573,18 @@
       <source>Stop taking video</source>
 
       <translation>停止錄影</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[UseLoiterToAlt].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/VTOLLandingPattern.FactMetaData.json"/>
+
+      <source>Use a loiter to altitude item for final approach. Otherwise use a regular waypoint.</source>
+
+      <translation>最後進場時使用「盤旋至指定高度」項目；否則使用一般航點。</translation>
 
     </message>
 
@@ -4494,7 +4662,7 @@
 
       <source>Flight Response</source>
 
-      <translation type="unfinished">Flight Response</translation>
+      <translation>飛行反應</translation>
 
     </message>
 
@@ -4506,7 +4674,7 @@
 
       <source>tuning</source>
 
-      <translation type="unfinished">tuning</translation>
+      <translation>調校,tuning</translation>
 
     </message>
 
@@ -4518,7 +4686,7 @@
 
       <source>pid</source>
 
-      <translation type="unfinished">pid</translation>
+      <translation>PID,pid</translation>
 
     </message>
 
@@ -4530,7 +4698,7 @@
 
       <source>roll</source>
 
-      <translation type="unfinished">roll</translation>
+      <translation>橫滾,roll</translation>
 
     </message>
 
@@ -4542,7 +4710,7 @@
 
       <source>pitch</source>
 
-      <translation type="unfinished">pitch</translation>
+      <translation>俯仰,pitch</translation>
 
     </message>
 
@@ -4554,7 +4722,7 @@
 
       <source>climb</source>
 
-      <translation type="unfinished">climb</translation>
+      <translation>爬升,climb</translation>
 
     </message>
 
@@ -4566,7 +4734,7 @@
 
       <source>sensitivity</source>
 
-      <translation type="unfinished">sensitivity</translation>
+      <translation>靈敏度,sensitivity</translation>
 
     </message>
 
@@ -4578,7 +4746,7 @@
 
       <source>thrust</source>
 
-      <translation type="unfinished">thrust</translation>
+      <translation>推力,thrust</translation>
 
     </message>
 
@@ -4590,7 +4758,7 @@
 
       <source>motor</source>
 
-      <translation type="unfinished">motor</translation>
+      <translation>馬達,motor</translation>
 
     </message>
 
@@ -4602,7 +4770,7 @@
 
       <source>Roll/Pitch Sensitivity</source>
 
-      <translation type="unfinished">Roll/Pitch Sensitivity</translation>
+      <translation>橫滾／俯仰靈敏度</translation>
 
     </message>
 
@@ -4614,7 +4782,7 @@
 
       <source>Climb Sensitivity</source>
 
-      <translation type="unfinished">Climb Sensitivity</translation>
+      <translation>爬升靈敏度</translation>
 
     </message>
 
@@ -4626,7 +4794,7 @@
 
       <source>RC Roll/Pitch Feel</source>
 
-      <translation type="unfinished">RC Roll/Pitch Feel</translation>
+      <translation>遙控橫滾／俯仰手感</translation>
 
     </message>
 
@@ -4638,7 +4806,7 @@
 
       <source>Spin While Armed</source>
 
-      <translation type="unfinished">Spin While Armed</translation>
+      <translation>解鎖後怠速轉動</translation>
 
     </message>
 
@@ -4650,7 +4818,7 @@
 
       <source>Minimum Thrust</source>
 
-      <translation type="unfinished">Minimum Thrust</translation>
+      <translation>最小推力</translation>
 
     </message>
 
@@ -4662,7 +4830,7 @@
 
       <source>AutoTune</source>
 
-      <translation type="unfinished">AutoTune</translation>
+      <translation>自動調校</translation>
 
     </message>
 
@@ -4674,7 +4842,7 @@
 
       <source>autotune</source>
 
-      <translation type="unfinished">autotune</translation>
+      <translation>自動調校,autotune</translation>
 
     </message>
 
@@ -4686,7 +4854,7 @@
 
       <source>auto tune</source>
 
-      <translation type="unfinished">auto tune</translation>
+      <translation>自動調校,auto tune</translation>
 
     </message>
 
@@ -4698,7 +4866,7 @@
 
       <source>axes</source>
 
-      <translation type="unfinished">axes</translation>
+      <translation>軸,axes</translation>
 
     </message>
 
@@ -4710,7 +4878,7 @@
 
       <source>channel</source>
 
-      <translation type="unfinished">channel</translation>
+      <translation>通道,channel</translation>
 
     </message>
 
@@ -4722,7 +4890,7 @@
 
       <source>switch</source>
 
-      <translation type="unfinished">switch</translation>
+      <translation>開關,switch</translation>
 
     </message>
 
@@ -4734,7 +4902,7 @@
 
       <source>Axes to AutoTune</source>
 
-      <translation type="unfinished">Axes to AutoTune</translation>
+      <translation>自動調校的軸</translation>
 
     </message>
 
@@ -4746,7 +4914,7 @@
 
       <source>Aggressiveness</source>
 
-      <translation type="unfinished">Aggressiveness</translation>
+      <translation>激進程度</translation>
 
     </message>
 
@@ -4758,7 +4926,7 @@
 
       <source>Minimum D gain</source>
 
-      <translation type="unfinished">Minimum D gain</translation>
+      <translation>最小 D 增益</translation>
 
     </message>
 
@@ -4770,7 +4938,7 @@
 
       <source>In Flight Tuning</source>
 
-      <translation type="unfinished">In Flight Tuning</translation>
+      <translation>飛行中調校</translation>
 
     </message>
 
@@ -4782,7 +4950,7 @@
 
       <source>in flight tuning</source>
 
-      <translation type="unfinished">in flight tuning</translation>
+      <translation>飛行中調校,in flight tuning</translation>
 
     </message>
 
@@ -4794,7 +4962,7 @@
 
       <source>tune</source>
 
-      <translation type="unfinished">tune</translation>
+      <translation>調校,tune</translation>
 
     </message>
 
@@ -4806,7 +4974,7 @@
 
       <source>channel 6</source>
 
-      <translation type="unfinished">channel 6</translation>
+      <translation>通道 6,channel 6</translation>
 
     </message>
 
@@ -4818,7 +4986,7 @@
 
       <source>rc tuning</source>
 
-      <translation type="unfinished">rc tuning</translation>
+      <translation>遙控調校,rc tuning</translation>
 
     </message>
 
@@ -4830,7 +4998,7 @@
 
       <source>RC Channel 6 Option (Tuning)</source>
 
-      <translation type="unfinished">RC Channel 6 Option (Tuning)</translation>
+      <translation>遙控通道 6 選項（調校）</translation>
 
     </message>
 
@@ -4842,7 +5010,7 @@
 
       <source>Min</source>
 
-      <translation type="unfinished">Min</translation>
+      <translation>最小值</translation>
 
     </message>
 
@@ -4854,7 +5022,7 @@
 
       <source>Max</source>
 
-      <translation type="unfinished">Max</translation>
+      <translation>最大值</translation>
 
     </message>
 
@@ -4872,7 +5040,7 @@
 
       <source>Battery</source>
 
-      <translation type="unfinished">Battery</translation>
+      <translation>電池</translation>
 
     </message>
 
@@ -4884,7 +5052,7 @@
 
       <source>battery</source>
 
-      <translation type="unfinished">battery</translation>
+      <translation>電池,battery</translation>
 
     </message>
 
@@ -4896,7 +5064,7 @@
 
       <source>voltage</source>
 
-      <translation type="unfinished">voltage</translation>
+      <translation>電壓,voltage</translation>
 
     </message>
 
@@ -4908,7 +5076,7 @@
 
       <source>current</source>
 
-      <translation type="unfinished">current</translation>
+      <translation>電流,current</translation>
 
     </message>
 
@@ -4920,7 +5088,7 @@
 
       <source>power module</source>
 
-      <translation type="unfinished">power module</translation>
+      <translation>電源模組,power module</translation>
 
     </message>
 
@@ -4932,7 +5100,7 @@
 
       <source>sensor</source>
 
-      <translation type="unfinished">sensor</translation>
+      <translation>感測器,sensor</translation>
 
     </message>
 
@@ -4944,7 +5112,7 @@
 
       <source>capacity</source>
 
-      <translation type="unfinished">capacity</translation>
+      <translation>容量,capacity</translation>
 
     </message>
 
@@ -4956,7 +5124,7 @@
 
       <source>amps</source>
 
-      <translation type="unfinished">amps</translation>
+      <translation>安培,amps</translation>
 
     </message>
 
@@ -4968,7 +5136,7 @@
 
       <source>Disabled Batteries</source>
 
-      <translation type="unfinished">Disabled Batteries</translation>
+      <translation>已停用的電池</translation>
 
     </message>
 
@@ -4980,7 +5148,7 @@
 
       <source>Battery monitor</source>
 
-      <translation type="unfinished">Battery monitor</translation>
+      <translation>電池監測器</translation>
 
     </message>
 
@@ -4992,7 +5160,7 @@
 
       <source>Battery capacity</source>
 
-      <translation type="unfinished">Battery capacity</translation>
+      <translation>電池容量</translation>
 
     </message>
 
@@ -5004,7 +5172,7 @@
 
       <source>Minimum arming voltage</source>
 
-      <translation type="unfinished">Minimum arming voltage</translation>
+      <translation>最低解鎖電壓</translation>
 
     </message>
 
@@ -5016,7 +5184,7 @@
 
       <source>Voltage multiplier</source>
 
-      <translation type="unfinished">Voltage multiplier</translation>
+      <translation>電壓倍率</translation>
 
     </message>
 
@@ -5028,7 +5196,7 @@
 
       <source>Calculate</source>
 
-      <translation type="unfinished">Calculate</translation>
+      <translation>計算</translation>
 
     </message>
 
@@ -5040,7 +5208,7 @@
 
       <source>Amps per volt</source>
 
-      <translation type="unfinished">Amps per volt</translation>
+      <translation>每伏特安培數</translation>
 
     </message>
 
@@ -5052,7 +5220,7 @@
 
       <source>Amps offset</source>
 
-      <translation type="unfinished">Amps offset</translation>
+      <translation>電流偏移量</translation>
 
     </message>
 
@@ -5070,7 +5238,7 @@
 
       <source>Storage</source>
 
-      <translation type="unfinished">Storage</translation>
+      <translation>儲存</translation>
 
     </message>
 
@@ -5082,7 +5250,7 @@
 
       <source>logging</source>
 
-      <translation type="unfinished">logging</translation>
+      <translation>記錄,logging</translation>
 
     </message>
 
@@ -5094,7 +5262,7 @@
 
       <source>log</source>
 
-      <translation type="unfinished">log</translation>
+      <translation>記錄檔,log</translation>
 
     </message>
 
@@ -5106,7 +5274,7 @@
 
       <source>backend</source>
 
-      <translation type="unfinished">backend</translation>
+      <translation>後端,backend</translation>
 
     </message>
 
@@ -5118,7 +5286,7 @@
 
       <source>bitmask</source>
 
-      <translation type="unfinished">bitmask</translation>
+      <translation>位元遮罩,bitmask</translation>
 
     </message>
 
@@ -5130,7 +5298,7 @@
 
       <source>sd card</source>
 
-      <translation type="unfinished">sd card</translation>
+      <translation>SD 卡,sd card</translation>
 
     </message>
 
@@ -5142,7 +5310,7 @@
 
       <source>onboard flash</source>
 
-      <translation type="unfinished">onboard flash</translation>
+      <translation>機載快閃記憶體,onboard flash</translation>
 
     </message>
 
@@ -5154,7 +5322,7 @@
 
       <source>mavlink stream</source>
 
-      <translation type="unfinished">mavlink stream</translation>
+      <translation>MAVLink 串流,mavlink stream</translation>
 
     </message>
 
@@ -5166,7 +5334,7 @@
 
       <source>max files</source>
 
-      <translation type="unfinished">max files</translation>
+      <translation>最大檔案數,max files</translation>
 
     </message>
 
@@ -5178,7 +5346,7 @@
 
       <source>free space</source>
 
-      <translation type="unfinished">free space</translation>
+      <translation>可用空間,free space</translation>
 
     </message>
 
@@ -5190,7 +5358,7 @@
 
       <source>Logging backends</source>
 
-      <translation type="unfinished">Logging backends</translation>
+      <translation>記錄後端</translation>
 
     </message>
 
@@ -5202,7 +5370,7 @@
 
       <source>Logged data groups</source>
 
-      <translation type="unfinished">Logged data groups</translation>
+      <translation>記錄的資料群組</translation>
 
     </message>
 
@@ -5214,7 +5382,7 @@
 
       <source>Maximum retained log files</source>
 
-      <translation type="unfinished">Maximum retained log files</translation>
+      <translation>保留的記錄檔數量上限</translation>
 
     </message>
 
@@ -5226,7 +5394,7 @@
 
       <source>Minimum free space (MB)</source>
 
-      <translation type="unfinished">Minimum free space (MB)</translation>
+      <translation>最低可用空間（MB）</translation>
 
     </message>
 
@@ -5238,7 +5406,7 @@
 
       <source>Rate Limits</source>
 
-      <translation type="unfinished">Rate Limits</translation>
+      <translation>速率限制</translation>
 
     </message>
 
@@ -5250,7 +5418,7 @@
 
       <source>rate</source>
 
-      <translation type="unfinished">rate</translation>
+      <translation>速率,rate</translation>
 
     </message>
 
@@ -5262,7 +5430,7 @@
 
       <source>hz</source>
 
-      <translation type="unfinished">hz</translation>
+      <translation>赫茲,Hz,hz</translation>
 
     </message>
 
@@ -5274,7 +5442,7 @@
 
       <source>limit</source>
 
-      <translation type="unfinished">limit</translation>
+      <translation>限制,limit</translation>
 
     </message>
 
@@ -5286,7 +5454,7 @@
 
       <source>file rate</source>
 
-      <translation type="unfinished">file rate</translation>
+      <translation>檔案速率,file rate</translation>
 
     </message>
 
@@ -5298,7 +5466,7 @@
 
       <source>block rate</source>
 
-      <translation type="unfinished">block rate</translation>
+      <translation>區塊速率,block rate</translation>
 
     </message>
 
@@ -5310,7 +5478,7 @@
 
       <source>mavlink rate</source>
 
-      <translation type="unfinished">mavlink rate</translation>
+      <translation>MAVLink 速率,mavlink rate</translation>
 
     </message>
 
@@ -5322,7 +5490,7 @@
 
       <source>logging rate</source>
 
-      <translation type="unfinished">logging rate</translation>
+      <translation>記錄速率,logging rate</translation>
 
     </message>
 
@@ -5334,7 +5502,7 @@
 
       <source>Maximum file logging rate (Hz)</source>
 
-      <translation type="unfinished">Maximum file logging rate (Hz)</translation>
+      <translation>檔案記錄速率上限（Hz）</translation>
 
     </message>
 
@@ -5346,7 +5514,7 @@
 
       <source>Maximum block logging rate (Hz)</source>
 
-      <translation type="unfinished">Maximum block logging rate (Hz)</translation>
+      <translation>區塊記錄速率上限（Hz）</translation>
 
     </message>
 
@@ -5358,7 +5526,7 @@
 
       <source>Maximum MAVLink stream rate (Hz)</source>
 
-      <translation type="unfinished">Maximum MAVLink stream rate (Hz)</translation>
+      <translation>MAVLink 串流速率上限（Hz）</translation>
 
     </message>
 
@@ -5370,7 +5538,7 @@
 
       <source>Options</source>
 
-      <translation type="unfinished">Options</translation>
+      <translation>選項</translation>
 
     </message>
 
@@ -5382,7 +5550,7 @@
 
       <source>disarmed</source>
 
-      <translation type="unfinished">disarmed</translation>
+      <translation>上鎖時,disarmed</translation>
 
     </message>
 
@@ -5394,7 +5562,7 @@
 
       <source>pre-arm</source>
 
-      <translation type="unfinished">pre-arm</translation>
+      <translation>解鎖前,pre-arm</translation>
 
     </message>
 
@@ -5406,7 +5574,7 @@
 
       <source>rotate</source>
 
-      <translation type="unfinished">rotate</translation>
+      <translation>輪替,rotate</translation>
 
     </message>
 
@@ -5418,7 +5586,7 @@
 
       <source>replay</source>
 
-      <translation type="unfinished">replay</translation>
+      <translation>重播,replay</translation>
 
     </message>
 
@@ -5430,7 +5598,7 @@
 
       <source>ekf</source>
 
-      <translation type="unfinished">ekf</translation>
+      <translation>EKF,ekf</translation>
 
     </message>
 
@@ -5442,7 +5610,7 @@
 
       <source>ekf3</source>
 
-      <translation type="unfinished">ekf3</translation>
+      <translation>EKF3,ekf3</translation>
 
     </message>
 
@@ -5454,7 +5622,7 @@
 
       <source>log options</source>
 
-      <translation type="unfinished">log options</translation>
+      <translation>記錄選項,log options</translation>
 
     </message>
 
@@ -5466,7 +5634,7 @@
 
       <source>Log while disarmed</source>
 
-      <translation type="unfinished">Log while disarmed</translation>
+      <translation>上鎖時也記錄</translation>
 
     </message>
 
@@ -5478,7 +5646,7 @@
 
       <source>Rotate log file on disarm/rearm</source>
 
-      <translation type="unfinished">Rotate log file on disarm/rearm</translation>
+      <translation>上鎖／重新解鎖時輪替記錄檔</translation>
 
     </message>
 
@@ -5490,7 +5658,7 @@
 
       <source>Log extra data for EKF replay</source>
 
-      <translation type="unfinished">Log extra data for EKF replay</translation>
+      <translation>記錄 EKF 重播所需的額外資料</translation>
 
     </message>
 
@@ -5502,7 +5670,7 @@
 
       <source>EKF3 logging verbosity</source>
 
-      <translation type="unfinished">EKF3 logging verbosity</translation>
+      <translation>EKF3 記錄詳細程度</translation>
 
     </message>
 
@@ -5514,7 +5682,7 @@
 
       <source>Full logging</source>
 
-      <translation type="unfinished">Full logging</translation>
+      <translation>完整記錄</translation>
 
     </message>
 
@@ -5526,7 +5694,7 @@
 
       <source>XKF4 scaled innovations only</source>
 
-      <translation type="unfinished">XKF4 scaled innovations only</translation>
+      <translation>僅 XKF4 縮放新息</translation>
 
     </message>
 
@@ -5538,7 +5706,7 @@
 
       <source>XKF4 and GSF</source>
 
-      <translation type="unfinished">XKF4 and GSF</translation>
+      <translation>XKF4 與 GSF</translation>
 
     </message>
 
@@ -5568,7 +5736,7 @@
 
       <source>Return to Launch</source>
 
-      <translation type="unfinished">Return to Launch</translation>
+      <translation>返航</translation>
 
     </message>
 
@@ -5580,7 +5748,7 @@
 
       <source>rtl</source>
 
-      <translation type="unfinished">rtl</translation>
+      <translation>返航,RTL,rtl</translation>
 
     </message>
 
@@ -5592,7 +5760,7 @@
 
       <source>return home</source>
 
-      <translation type="unfinished">return home</translation>
+      <translation>返航,返家,return home</translation>
 
     </message>
 
@@ -5604,7 +5772,7 @@
 
       <source>return to launch</source>
 
-      <translation type="unfinished">return to launch</translation>
+      <translation>返航,return to launch</translation>
 
     </message>
 
@@ -5616,7 +5784,7 @@
 
       <source>loiter</source>
 
-      <translation type="unfinished">loiter</translation>
+      <translation>盤旋,懸停,loiter</translation>
 
     </message>
 
@@ -5628,7 +5796,7 @@
 
       <source>land</source>
 
-      <translation type="unfinished">land</translation>
+      <translation>降落,land</translation>
 
     </message>
 
@@ -5640,7 +5808,7 @@
 
       <source>altitude</source>
 
-      <translation type="unfinished">altitude</translation>
+      <translation>高度,altitude</translation>
 
     </message>
 
@@ -5652,7 +5820,7 @@
 
       <source>Return at specified altitude:</source>
 
-      <translation type="unfinished">Return at specified altitude:</translation>
+      <translation>以指定高度返航：</translation>
 
     </message>
 
@@ -5664,7 +5832,7 @@
 
       <source>Return at current altitude</source>
 
-      <translation type="unfinished">Return at current altitude</translation>
+      <translation>以目前高度返航</translation>
 
     </message>
 
@@ -5676,7 +5844,7 @@
 
       <source>Return at specified altitude</source>
 
-      <translation type="unfinished">Return at specified altitude</translation>
+      <translation>以指定高度返航</translation>
 
     </message>
 
@@ -5688,7 +5856,7 @@
 
       <source>Return altitude</source>
 
-      <translation type="unfinished">Return altitude</translation>
+      <translation>返航高度</translation>
 
     </message>
 
@@ -5700,7 +5868,7 @@
 
       <source>Loiter above Home</source>
 
-      <translation type="unfinished">Loiter above Home</translation>
+      <translation>在起始位置上方盤旋</translation>
 
     </message>
 
@@ -5712,7 +5880,7 @@
 
       <source>Loiter time</source>
 
-      <translation type="unfinished">Loiter time</translation>
+      <translation>盤旋時間</translation>
 
     </message>
 
@@ -5724,7 +5892,7 @@
 
       <source>Final land stage altitude</source>
 
-      <translation type="unfinished">Final land stage altitude</translation>
+      <translation>最終降落階段高度</translation>
 
     </message>
 
@@ -5736,7 +5904,7 @@
 
       <source>Final land stage descent speed</source>
 
-      <translation type="unfinished">Final land stage descent speed</translation>
+      <translation>最終降落階段下降速度</translation>
 
     </message>
 
@@ -5748,7 +5916,7 @@
 
       <source>Return altitude:</source>
 
-      <translation type="unfinished">Return altitude:</translation>
+      <translation>返航高度：</translation>
 
     </message>
 
@@ -5760,7 +5928,7 @@
 
       <source>Loiter radius</source>
 
-      <translation type="unfinished">Loiter radius</translation>
+      <translation>盤旋半徑</translation>
 
     </message>
 
@@ -5772,7 +5940,7 @@
 
       <source>0 = use Waypoint Loiter Radius (WP_LOITER_RAD), negative = counter-clockwise</source>
 
-      <translation type="unfinished">0 = use Waypoint Loiter Radius (WP_LOITER_RAD), negative = counter-clockwise</translation>
+      <translation>0 = 使用航點盤旋半徑（WP_LOITER_RAD）；負值 = 逆時針</translation>
 
     </message>
 
@@ -5784,7 +5952,7 @@
 
       <source>Auto land after RTL</source>
 
-      <translation type="unfinished">Auto land after RTL</translation>
+      <translation>返航後自動降落</translation>
 
     </message>
 
@@ -5796,7 +5964,7 @@
 
       <source>GeoFence</source>
 
-      <translation type="unfinished">GeoFence</translation>
+      <translation>地理圍欄</translation>
 
     </message>
 
@@ -5808,7 +5976,7 @@
 
       <source>geofence</source>
 
-      <translation type="unfinished">geofence</translation>
+      <translation>地理圍欄,geofence</translation>
 
     </message>
 
@@ -5820,7 +5988,7 @@
 
       <source>boundary</source>
 
-      <translation type="unfinished">boundary</translation>
+      <translation>邊界,boundary</translation>
 
     </message>
 
@@ -5832,7 +6000,7 @@
 
       <source>fence</source>
 
-      <translation type="unfinished">fence</translation>
+      <translation>圍欄,fence</translation>
 
     </message>
 
@@ -5844,7 +6012,7 @@
 
       <source>containment</source>
 
-      <translation type="unfinished">containment</translation>
+      <translation>限制範圍,containment</translation>
 
     </message>
 
@@ -5856,7 +6024,7 @@
 
       <source>rally</source>
 
-      <translation type="unfinished">rally</translation>
+      <translation>集結點,rally</translation>
 
     </message>
 
@@ -5868,7 +6036,7 @@
 
       <source>breach</source>
 
-      <translation type="unfinished">breach</translation>
+      <translation>越界,breach</translation>
 
     </message>
 
@@ -5880,7 +6048,7 @@
 
       <source>radius</source>
 
-      <translation type="unfinished">radius</translation>
+      <translation>半徑,radius</translation>
 
     </message>
 
@@ -5892,7 +6060,7 @@
 
       <source>inclusion</source>
 
-      <translation type="unfinished">inclusion</translation>
+      <translation>包含區,inclusion</translation>
 
     </message>
 
@@ -5904,7 +6072,7 @@
 
       <source>exclusion</source>
 
-      <translation type="unfinished">exclusion</translation>
+      <translation>排除區,exclusion</translation>
 
     </message>
 
@@ -5916,7 +6084,7 @@
 
       <source>Enabled</source>
 
-      <translation type="unfinished">Enabled</translation>
+      <translation>啟用</translation>
 
     </message>
 
@@ -5940,7 +6108,7 @@
 
       <source>Maximum altitude</source>
 
-      <translation type="unfinished">Maximum altitude</translation>
+      <translation>最大高度</translation>
 
     </message>
 
@@ -5964,7 +6132,7 @@
 
       <source>Minimum altitude</source>
 
-      <translation type="unfinished">Minimum altitude</translation>
+      <translation>最低高度</translation>
 
     </message>
 
@@ -5976,7 +6144,7 @@
 
       <source>Circle centered on Home</source>
 
-      <translation type="unfinished">Circle centered on Home</translation>
+      <translation>以起始位置為中心的圓形</translation>
 
     </message>
 
@@ -5988,7 +6156,7 @@
 
       <source>Circle radius</source>
 
-      <translation type="unfinished">Circle radius</translation>
+      <translation>圓形半徑</translation>
 
     </message>
 
@@ -6000,7 +6168,7 @@
 
       <source>Inclusion/Exclusion Circles+Polygons</source>
 
-      <translation type="unfinished">Inclusion/Exclusion Circles+Polygons</translation>
+      <translation>包含／排除的圓形與多邊形</translation>
 
     </message>
 
@@ -6012,7 +6180,7 @@
 
       <source>Fence margin</source>
 
-      <translation type="unfinished">Fence margin</translation>
+      <translation>圍欄邊距</translation>
 
     </message>
 
@@ -6024,7 +6192,7 @@
 
       <source>Auto-enable</source>
 
-      <translation type="unfinished">Auto-enable</translation>
+      <translation>自動啟用</translation>
 
     </message>
 
@@ -6036,7 +6204,7 @@
 
       <source>Breach action</source>
 
-      <translation type="unfinished">Breach action</translation>
+      <translation>越界動作</translation>
 
     </message>
 
@@ -6048,7 +6216,7 @@
 
       <source>Custom return altitude</source>
 
-      <translation type="unfinished">Custom return altitude</translation>
+      <translation>自訂返航高度</translation>
 
     </message>
 
@@ -6060,7 +6228,7 @@
 
       <source>Return to nearest rally point</source>
 
-      <translation type="unfinished">Return to nearest rally point</translation>
+      <translation>返回最近的集結點</translation>
 
     </message>
 
@@ -6072,7 +6240,7 @@
 
       <source>Arming Checks</source>
 
-      <translation type="unfinished">Arming Checks</translation>
+      <translation>解鎖檢查</translation>
 
     </message>
 
@@ -6084,7 +6252,7 @@
 
       <source>arming</source>
 
-      <translation type="unfinished">arming</translation>
+      <translation>解鎖,arming</translation>
 
     </message>
 
@@ -6096,7 +6264,7 @@
 
       <source>pre-arm</source>
 
-      <translation type="unfinished">pre-arm</translation>
+      <translation>解鎖前檢查,pre-arm</translation>
 
     </message>
 
@@ -6108,7 +6276,7 @@
 
       <source>preflight</source>
 
-      <translation type="unfinished">preflight</translation>
+      <translation>飛行前,preflight</translation>
 
     </message>
 
@@ -6120,7 +6288,7 @@
 
       <source>safety check</source>
 
-      <translation type="unfinished">safety check</translation>
+      <translation>安全檢查,safety check</translation>
 
     </message>
 
@@ -6132,7 +6300,7 @@
 
       <source>Warning: Skipping arming checks can lead to loss of Vehicle control.</source>
 
-      <translation type="unfinished">Warning: Skipping arming checks can lead to loss of Vehicle control.</translation>
+      <translation>警告：略過解鎖檢查可能導致失去載具控制。</translation>
 
     </message>
 
@@ -6144,7 +6312,7 @@
 
       <source>Arming checks</source>
 
-      <translation type="unfinished">Arming checks</translation>
+      <translation>解鎖檢查</translation>
 
     </message>
 
@@ -6156,7 +6324,7 @@
 
       <source>Skip arming checks</source>
 
-      <translation type="unfinished">Skip arming checks</translation>
+      <translation>略過解鎖檢查</translation>
 
     </message>
 
@@ -7308,7 +7476,7 @@
 
       <source>Low Battery Failsafe</source>
 
-      <translation type="unfinished">Low Battery Failsafe</translation>
+      <translation>低電量失效保護</translation>
 
     </message>
 
@@ -7320,7 +7488,7 @@
 
       <source>battery</source>
 
-      <translation type="unfinished">battery</translation>
+      <translation>電池,battery</translation>
 
     </message>
 
@@ -7332,7 +7500,7 @@
 
       <source>voltage</source>
 
-      <translation type="unfinished">voltage</translation>
+      <translation>電壓,voltage</translation>
 
     </message>
 
@@ -7344,7 +7512,7 @@
 
       <source>low battery</source>
 
-      <translation type="unfinished">low battery</translation>
+      <translation>低電量,low battery</translation>
 
     </message>
 
@@ -7356,7 +7524,7 @@
 
       <source>critical battery</source>
 
-      <translation type="unfinished">critical battery</translation>
+      <translation>嚴重低電量,critical battery</translation>
 
     </message>
 
@@ -7368,7 +7536,7 @@
 
       <source>emergency</source>
 
-      <translation type="unfinished">emergency</translation>
+      <translation>緊急,emergency</translation>
 
     </message>
 
@@ -7380,7 +7548,7 @@
 
       <source>power</source>
 
-      <translation type="unfinished">power</translation>
+      <translation>電源,power</translation>
 
     </message>
 
@@ -7392,7 +7560,7 @@
 
       <source>Failsafe action</source>
 
-      <translation type="unfinished">Failsafe action</translation>
+      <translation>失效保護動作</translation>
 
     </message>
 
@@ -7404,7 +7572,7 @@
 
       <source>Battery warn level</source>
 
-      <translation type="unfinished">Battery warn level</translation>
+      <translation>電池警告電量</translation>
 
     </message>
 
@@ -7416,7 +7584,7 @@
 
       <source>Battery failsafe level</source>
 
-      <translation type="unfinished">Battery failsafe level</translation>
+      <translation>電池失效保護電量</translation>
 
     </message>
 
@@ -7428,7 +7596,7 @@
 
       <source>Battery emergency level</source>
 
-      <translation type="unfinished">Battery emergency level</translation>
+      <translation>電池緊急電量</translation>
 
     </message>
 
@@ -7440,7 +7608,7 @@
 
       <source>Object Detection</source>
 
-      <translation type="unfinished">Object Detection</translation>
+      <translation>障礙物偵測</translation>
 
     </message>
 
@@ -7452,7 +7620,7 @@
 
       <source>collision</source>
 
-      <translation type="unfinished">collision</translation>
+      <translation>碰撞,collision</translation>
 
     </message>
 
@@ -7464,7 +7632,7 @@
 
       <source>avoidance</source>
 
-      <translation type="unfinished">avoidance</translation>
+      <translation>避障,avoidance</translation>
 
     </message>
 
@@ -7476,7 +7644,7 @@
 
       <source>obstacle</source>
 
-      <translation type="unfinished">obstacle</translation>
+      <translation>障礙物,obstacle</translation>
 
     </message>
 
@@ -7488,7 +7656,7 @@
 
       <source>proximity</source>
 
-      <translation type="unfinished">proximity</translation>
+      <translation>接近,proximity</translation>
 
     </message>
 
@@ -7500,7 +7668,7 @@
 
       <source>distance</source>
 
-      <translation type="unfinished">distance</translation>
+      <translation>距離,distance</translation>
 
     </message>
 
@@ -7512,7 +7680,7 @@
 
       <source>Collision prevention minimum distance</source>
 
-      <translation type="unfinished">Collision prevention minimum distance</translation>
+      <translation>防撞最小距離</translation>
 
     </message>
 
@@ -7524,7 +7692,7 @@
 
       <source>Show obstacle distance overlay</source>
 
-      <translation type="unfinished">Show obstacle distance overlay</translation>
+      <translation>顯示障礙物距離圖層</translation>
 
     </message>
 
@@ -7536,7 +7704,7 @@
 
       <source>RC/Joystick Loss Failsafe</source>
 
-      <translation type="unfinished">RC/Joystick Loss Failsafe</translation>
+      <translation>遙控器／搖桿訊號中斷失效保護</translation>
 
     </message>
 
@@ -7548,7 +7716,7 @@
 
       <source>radio</source>
 
-      <translation type="unfinished">radio</translation>
+      <translation>無線電,radio</translation>
 
     </message>
 
@@ -7560,7 +7728,7 @@
 
       <source>receiver</source>
 
-      <translation type="unfinished">receiver</translation>
+      <translation>接收機,receiver</translation>
 
     </message>
 
@@ -7572,7 +7740,7 @@
 
       <source>transmitter</source>
 
-      <translation type="unfinished">transmitter</translation>
+      <translation>遙控器,發射機,transmitter</translation>
 
     </message>
 
@@ -7584,7 +7752,7 @@
 
       <source>rc loss</source>
 
-      <translation type="unfinished">rc loss</translation>
+      <translation>RC 訊號中斷,rc loss</translation>
 
     </message>
 
@@ -7596,7 +7764,7 @@
 
       <source>joystick</source>
 
-      <translation type="unfinished">joystick</translation>
+      <translation>搖桿,joystick</translation>
 
     </message>
 
@@ -7608,7 +7776,7 @@
 
       <source>signal loss</source>
 
-      <translation type="unfinished">signal loss</translation>
+      <translation>訊號中斷,signal loss</translation>
 
     </message>
 
@@ -7620,7 +7788,7 @@
 
       <source>RC/joystick loss timeout</source>
 
-      <translation type="unfinished">RC/joystick loss timeout</translation>
+      <translation>遙控器／搖桿訊號中斷逾時</translation>
 
     </message>
 
@@ -7632,7 +7800,7 @@
 
       <source>Data Link Loss Failsafe</source>
 
-      <translation type="unfinished">Data Link Loss Failsafe</translation>
+      <translation>資料鏈路中斷失效保護</translation>
 
     </message>
 
@@ -7644,7 +7812,7 @@
 
       <source>telemetry</source>
 
-      <translation type="unfinished">telemetry</translation>
+      <translation>遙測,數傳,telemetry</translation>
 
     </message>
 
@@ -7656,7 +7824,7 @@
 
       <source>link loss</source>
 
-      <translation type="unfinished">link loss</translation>
+      <translation>鏈路中斷,link loss</translation>
 
     </message>
 
@@ -7668,7 +7836,7 @@
 
       <source>ground station</source>
 
-      <translation type="unfinished">ground station</translation>
+      <translation>地面站,ground station</translation>
 
     </message>
 
@@ -7680,7 +7848,7 @@
 
       <source>gcs</source>
 
-      <translation type="unfinished">gcs</translation>
+      <translation>地面站,GCS,gcs</translation>
 
     </message>
 
@@ -7692,7 +7860,7 @@
 
       <source>disconnect</source>
 
-      <translation type="unfinished">disconnect</translation>
+      <translation>斷線,disconnect</translation>
 
     </message>
 
@@ -7704,7 +7872,7 @@
 
       <source>Data link loss timeout</source>
 
-      <translation type="unfinished">Data link loss timeout</translation>
+      <translation>資料鏈路中斷逾時</translation>
 
     </message>
 
@@ -7716,7 +7884,7 @@
 
       <source>Geofence Failsafe</source>
 
-      <translation type="unfinished">Geofence Failsafe</translation>
+      <translation>地理圍欄失效保護</translation>
 
     </message>
 
@@ -7728,7 +7896,7 @@
 
       <source>geofence</source>
 
-      <translation type="unfinished">geofence</translation>
+      <translation>地理圍欄,geofence</translation>
 
     </message>
 
@@ -7740,7 +7908,7 @@
 
       <source>boundary</source>
 
-      <translation type="unfinished">boundary</translation>
+      <translation>邊界,boundary</translation>
 
     </message>
 
@@ -7752,7 +7920,7 @@
 
       <source>fence</source>
 
-      <translation type="unfinished">fence</translation>
+      <translation>圍欄,fence</translation>
 
     </message>
 
@@ -7764,7 +7932,7 @@
 
       <source>containment</source>
 
-      <translation type="unfinished">containment</translation>
+      <translation>限制範圍,containment</translation>
 
     </message>
 
@@ -7776,7 +7944,7 @@
 
       <source>radius</source>
 
-      <translation type="unfinished">radius</translation>
+      <translation>半徑,radius</translation>
 
     </message>
 
@@ -7788,7 +7956,7 @@
 
       <source>altitude</source>
 
-      <translation type="unfinished">altitude</translation>
+      <translation>高度,altitude</translation>
 
     </message>
 
@@ -7800,7 +7968,7 @@
 
       <source>breach</source>
 
-      <translation type="unfinished">breach</translation>
+      <translation>越界,breach</translation>
 
     </message>
 
@@ -7812,7 +7980,7 @@
 
       <source>Action on breach</source>
 
-      <translation type="unfinished">Action on breach</translation>
+      <translation>越界時的動作</translation>
 
     </message>
 
@@ -7824,7 +7992,7 @@
 
       <source>Max radius</source>
 
-      <translation type="unfinished">Max radius</translation>
+      <translation>最大半徑</translation>
 
     </message>
 
@@ -7836,7 +8004,7 @@
 
       <source>Max altitude</source>
 
-      <translation type="unfinished">Max altitude</translation>
+      <translation>最大高度</translation>
 
     </message>
 
@@ -7848,7 +8016,7 @@
 
       <source>Return to launch settings</source>
 
-      <translation type="unfinished">Return to launch settings</translation>
+      <translation>返航設定</translation>
 
     </message>
 
@@ -7860,7 +8028,7 @@
 
       <source>rtl</source>
 
-      <translation type="unfinished">rtl</translation>
+      <translation>返航,RTL,rtl</translation>
 
     </message>
 
@@ -7872,7 +8040,7 @@
 
       <source>return home</source>
 
-      <translation type="unfinished">return home</translation>
+      <translation>返航,返家,return home</translation>
 
     </message>
 
@@ -7884,7 +8052,7 @@
 
       <source>return to launch</source>
 
-      <translation type="unfinished">return to launch</translation>
+      <translation>返航,return to launch</translation>
 
     </message>
 
@@ -7896,7 +8064,7 @@
 
       <source>loiter</source>
 
-      <translation type="unfinished">loiter</translation>
+      <translation>盤旋,懸停,loiter</translation>
 
     </message>
 
@@ -7908,7 +8076,7 @@
 
       <source>land</source>
 
-      <translation type="unfinished">land</translation>
+      <translation>降落,land</translation>
 
     </message>
 
@@ -7920,7 +8088,7 @@
 
       <source>Climb to altitude of</source>
 
-      <translation type="unfinished">Climb to altitude of</translation>
+      <translation>爬升至高度</translation>
 
     </message>
 
@@ -7932,7 +8100,7 @@
 
       <source>Return to launch, then:</source>
 
-      <translation type="unfinished">Return to launch, then:</translation>
+      <translation>返航後：</translation>
 
     </message>
 
@@ -7944,7 +8112,7 @@
 
       <source>Land immediately</source>
 
-      <translation type="unfinished">Land immediately</translation>
+      <translation>立即降落</translation>
 
     </message>
 
@@ -7956,7 +8124,7 @@
 
       <source>Loiter and do not land</source>
 
-      <translation type="unfinished">Loiter and do not land</translation>
+      <translation>盤旋待命且不降落</translation>
 
     </message>
 
@@ -7968,7 +8136,7 @@
 
       <source>Loiter and land after specified time</source>
 
-      <translation type="unfinished">Loiter and land after specified time</translation>
+      <translation>盤旋指定時間後降落</translation>
 
     </message>
 
@@ -7980,7 +8148,7 @@
 
       <source>Loiter time</source>
 
-      <translation type="unfinished">Loiter time</translation>
+      <translation>盤旋時間</translation>
 
     </message>
 
@@ -7992,7 +8160,7 @@
 
       <source>Loiter altitude</source>
 
-      <translation type="unfinished">Loiter altitude</translation>
+      <translation>盤旋高度</translation>
 
     </message>
 
@@ -8004,7 +8172,7 @@
 
       <source>Land Mode Settings</source>
 
-      <translation type="unfinished">Land Mode Settings</translation>
+      <translation>降落模式設定</translation>
 
     </message>
 
@@ -8016,7 +8184,7 @@
 
       <source>landing</source>
 
-      <translation type="unfinished">landing</translation>
+      <translation>降落,landing</translation>
 
     </message>
 
@@ -8028,7 +8196,7 @@
 
       <source>descent</source>
 
-      <translation type="unfinished">descent</translation>
+      <translation>下降,descent</translation>
 
     </message>
 
@@ -8040,7 +8208,7 @@
 
       <source>disarm</source>
 
-      <translation type="unfinished">disarm</translation>
+      <translation>上鎖,disarm</translation>
 
     </message>
 
@@ -8052,7 +8220,7 @@
 
       <source>touchdown</source>
 
-      <translation type="unfinished">touchdown</translation>
+      <translation>著陸,touchdown</translation>
 
     </message>
 
@@ -8064,7 +8232,7 @@
 
       <source>Landing descent rate</source>
 
-      <translation type="unfinished">Landing descent rate</translation>
+      <translation>降落下降速率</translation>
 
     </message>
 
@@ -8076,7 +8244,7 @@
 
       <source>Disarm after</source>
 
-      <translation type="unfinished">Disarm after</translation>
+      <translation>降落後上鎖延遲</translation>
 
     </message>
 
@@ -8094,7 +8262,7 @@
 
       <source>Battery</source>
 
-      <translation type="unfinished">Battery</translation>
+      <translation>電池</translation>
 
     </message>
 
@@ -8106,7 +8274,7 @@
 
       <source>battery</source>
 
-      <translation type="unfinished">battery</translation>
+      <translation>電池,battery</translation>
 
     </message>
 
@@ -8118,7 +8286,7 @@
 
       <source>voltage</source>
 
-      <translation type="unfinished">voltage</translation>
+      <translation>電壓,voltage</translation>
 
     </message>
 
@@ -8130,7 +8298,7 @@
 
       <source>current</source>
 
-      <translation type="unfinished">current</translation>
+      <translation>電流,current</translation>
 
     </message>
 
@@ -8142,7 +8310,7 @@
 
       <source>power module</source>
 
-      <translation type="unfinished">power module</translation>
+      <translation>電源模組,power module</translation>
 
     </message>
 
@@ -8154,7 +8322,7 @@
 
       <source>sensor</source>
 
-      <translation type="unfinished">sensor</translation>
+      <translation>感測器,sensor</translation>
 
     </message>
 
@@ -8166,7 +8334,7 @@
 
       <source>cells</source>
 
-      <translation type="unfinished">cells</translation>
+      <translation>電芯,cells</translation>
 
     </message>
 
@@ -8178,7 +8346,7 @@
 
       <source>lipo</source>
 
-      <translation type="unfinished">lipo</translation>
+      <translation>鋰聚合物電池,lipo</translation>
 
     </message>
 
@@ -8190,7 +8358,7 @@
 
       <source>Source</source>
 
-      <translation type="unfinished">Source</translation>
+      <translation>來源</translation>
 
     </message>
 
@@ -8202,7 +8370,7 @@
 
       <source>Number of cells (in series)</source>
 
-      <translation type="unfinished">Number of cells (in series)</translation>
+      <translation>電芯數（串聯）</translation>
 
     </message>
 
@@ -8214,7 +8382,7 @@
 
       <source>Battery capacity (mAh)</source>
 
-      <translation type="unfinished">Battery capacity (mAh)</translation>
+      <translation>電池容量（mAh）</translation>
 
     </message>
 
@@ -8226,7 +8394,7 @@
 
       <source>Empty voltage (per cell)</source>
 
-      <translation type="unfinished">Empty voltage (per cell)</translation>
+      <translation>空電電壓（每顆電芯）</translation>
 
     </message>
 
@@ -8238,7 +8406,7 @@
 
       <source>Full voltage (per cell)</source>
 
-      <translation type="unfinished">Full voltage (per cell)</translation>
+      <translation>滿電電壓（每顆電芯）</translation>
 
     </message>
 
@@ -8250,7 +8418,7 @@
 
       <source>Voltage divider</source>
 
-      <translation type="unfinished">Voltage divider</translation>
+      <translation>分壓係數</translation>
 
     </message>
 
@@ -8262,7 +8430,7 @@
 
       <source>Calculate</source>
 
-      <translation type="unfinished">Calculate</translation>
+      <translation>計算</translation>
 
     </message>
 
@@ -8274,7 +8442,7 @@
 
       <source>Amps per volt</source>
 
-      <translation type="unfinished">Amps per volt</translation>
+      <translation>每伏特安培數</translation>
 
     </message>
 
@@ -8286,7 +8454,7 @@
 
       <source>ESC PWM Calibration</source>
 
-      <translation type="unfinished">ESC PWM Calibration</translation>
+      <translation>ESC PWM 校正</translation>
 
     </message>
 
@@ -8298,7 +8466,7 @@
 
       <source>esc</source>
 
-      <translation type="unfinished">esc</translation>
+      <translation>ESC,電子調速器,esc</translation>
 
     </message>
 
@@ -8310,7 +8478,7 @@
 
       <source>calibration</source>
 
-      <translation type="unfinished">calibration</translation>
+      <translation>校正,calibration</translation>
 
     </message>
 
@@ -8322,7 +8490,7 @@
 
       <source>motor</source>
 
-      <translation type="unfinished">motor</translation>
+      <translation>馬達,motor</translation>
 
     </message>
 
@@ -8334,7 +8502,7 @@
 
       <source>pwm</source>
 
-      <translation type="unfinished">pwm</translation>
+      <translation>PWM,pwm</translation>
 
     </message>
 
@@ -8346,7 +8514,7 @@
 
       <source>electronic speed controller</source>
 
-      <translation type="unfinished">electronic speed controller</translation>
+      <translation>電子調速器,electronic speed controller</translation>
 
     </message>
 
@@ -8358,7 +8526,7 @@
 
       <source>WARNING: Propellers must be removed from vehicle prior to performing ESC calibration.</source>
 
-      <translation type="unfinished">WARNING: Propellers must be removed from vehicle prior to performing ESC calibration.</translation>
+      <translation>警告：執行 ESC 校正前，必須先拆下載具上的螺旋槳。</translation>
 
     </message>
 
@@ -8370,7 +8538,7 @@
 
       <source>You must use USB connection for this operation.</source>
 
-      <translation type="unfinished">You must use USB connection for this operation.</translation>
+      <translation>此操作必須使用 USB 連線。</translation>
 
     </message>
 
@@ -8382,7 +8550,7 @@
 
       <source>Calibrate</source>
 
-      <translation type="unfinished">Calibrate</translation>
+      <translation>校正</translation>
 
     </message>
 
@@ -8394,7 +8562,7 @@
 
       <source>UAVCAN Bus Configuration</source>
 
-      <translation type="unfinished">UAVCAN Bus Configuration</translation>
+      <translation>UAVCAN 匯流排設定</translation>
 
     </message>
 
@@ -8406,7 +8574,7 @@
 
       <source>uavcan</source>
 
-      <translation type="unfinished">uavcan</translation>
+      <translation>UAVCAN,uavcan</translation>
 
     </message>
 
@@ -8418,7 +8586,7 @@
 
       <source>can bus</source>
 
-      <translation type="unfinished">can bus</translation>
+      <translation>CAN 匯流排,can bus</translation>
 
     </message>
 
@@ -8430,7 +8598,7 @@
 
       <source>dronecan</source>
 
-      <translation type="unfinished">dronecan</translation>
+      <translation>DroneCAN,dronecan</translation>
 
     </message>
 
@@ -8442,7 +8610,7 @@
 
       <source>node</source>
 
-      <translation type="unfinished">node</translation>
+      <translation>節點,node</translation>
 
     </message>
 
@@ -8454,7 +8622,7 @@
 
       <source>UAVCAN</source>
 
-      <translation type="unfinished">UAVCAN</translation>
+      <translation>UAVCAN</translation>
 
     </message>
 
@@ -8466,7 +8634,7 @@
 
       <source>WARNING: Propellers must be removed from vehicle prior to performing UAVCAN ESC configuration.</source>
 
-      <translation type="unfinished">WARNING: Propellers must be removed from vehicle prior to performing UAVCAN ESC configuration.</translation>
+      <translation>警告：執行 UAVCAN ESC 設定前，必須先拆下載具上的螺旋槳。</translation>
 
     </message>
 
@@ -8478,7 +8646,7 @@
 
       <source>ESC parameters will only be accessible in the editor after assignment.</source>
 
-      <translation type="unfinished">ESC parameters will only be accessible in the editor after assignment.</translation>
+      <translation>完成分配後，才能在參數編輯器中存取 ESC 參數。</translation>
 
     </message>
 
@@ -8490,7 +8658,7 @@
 
       <source>Start the process, then turn each motor into its turn direction, in the order of their motor indices.</source>
 
-      <translation type="unfinished">Start the process, then turn each motor into its turn direction, in the order of their motor indices.</translation>
+      <translation>開始流程後，依馬達編號順序，將每顆馬達朝其旋轉方向轉動。</translation>
 
     </message>
 
@@ -8502,7 +8670,7 @@
 
       <source>Start Assignment</source>
 
-      <translation type="unfinished">Start Assignment</translation>
+      <translation>開始分配</translation>
 
     </message>
 
@@ -8514,7 +8682,7 @@
 
       <source>Stop Assignment</source>
 
-      <translation type="unfinished">Stop Assignment</translation>
+      <translation>停止分配</translation>
 
     </message>
 
@@ -8532,7 +8700,7 @@
 
       <source>Take off from the ground and ascend to specified altitude.</source>
 
-      <translation>從地面起飛并升至特定高度。</translation>
+      <translation>從地面起飛並升至特定高度。</translation>
 
     </message>
 
@@ -8790,7 +8958,7 @@
 
       <source>Enable 3D terrain and building visualization alongside the 2D map.</source>
 
-      <translation type="unfinished">Enable 3D terrain and building visualization alongside the 2D map.</translation>
+      <translation>在 2D 地圖之外，另外顯示 3D 地形與建築物。</translation>
 
     </message>
 
@@ -8816,7 +8984,7 @@
 
       <source>3d view,3d map,enable 3d</source>
 
-      <translation type="unfinished">3d view,3d map,enable 3d</translation>
+      <translation>3D 檢視,3D 地圖,啟用 3D,3d view,3d map,enable 3d</translation>
 
     </message>
 
@@ -8828,7 +8996,7 @@
 
       <source>Data source for 3D map terrain and building information.</source>
 
-      <translation type="unfinished">Data source for 3D map terrain and building information.</translation>
+      <translation>3D 地圖地形與建築物資訊的資料來源。</translation>
 
     </message>
 
@@ -8842,7 +9010,7 @@
 
       <source>OpenStreetMap</source>
 
-      <translation type="unfinished">OpenStreetMap</translation>
+      <translation>OpenStreetMap</translation>
 
     </message>
 
@@ -8854,7 +9022,7 @@
 
       <source>3D map data provider</source>
 
-      <translation type="unfinished">3D map data provider</translation>
+      <translation>3D 地圖資料提供者</translation>
 
     </message>
 
@@ -8868,7 +9036,7 @@
 
       <source>3d map</source>
 
-      <translation type="unfinished">3d map</translation>
+      <translation>3D 地圖,3d map</translation>
 
     </message>
 
@@ -8880,7 +9048,7 @@
 
       <source>Path to an offline OpenStreetMap file for 3D terrain rendering.</source>
 
-      <translation type="unfinished">Path to an offline OpenStreetMap file for 3D terrain rendering.</translation>
+      <translation>用於繪製 3D 地形的離線 OpenStreetMap 檔案路徑。</translation>
 
     </message>
 
@@ -8906,7 +9074,7 @@
 
       <source>osm,openstreetmap,3d data</source>
 
-      <translation type="unfinished">osm,openstreetmap,3d data</translation>
+      <translation>osm,openstreetmap,3D 資料,3d data</translation>
 
     </message>
 
@@ -8918,7 +9086,7 @@
 
       <source>Average floor-to-floor height in meters used for 3D building visualization.</source>
 
-      <translation type="unfinished">Average floor-to-floor height in meters used for 3D building visualization.</translation>
+      <translation>3D 建築物顯示所用的平均樓層高度（公尺）。</translation>
 
     </message>
 
@@ -8930,7 +9098,7 @@
 
       <source>Average Height for each level of the buildings</source>
 
-      <translation>建筑物每層的平均高度</translation>
+      <translation>建築物每層的平均高度</translation>
 
     </message>
 
@@ -8944,7 +9112,7 @@
 
       <source>building height,3d data</source>
 
-      <translation type="unfinished">building height,3d data</translation>
+      <translation>建築物高度,3D 資料,building height,3d data</translation>
 
     </message>
 
@@ -8956,7 +9124,7 @@
 
       <source>Vertical offset in meters for vehicle rendering in the 3D viewer.</source>
 
-      <translation type="unfinished">Vertical offset in meters for vehicle rendering in the 3D viewer.</translation>
+      <translation>3D 檢視中載具顯示位置的垂直偏移量（公尺）。</translation>
 
     </message>
 
@@ -8968,7 +9136,7 @@
 
       <source>Altitude bias for vehicles in the 3D View</source>
 
-      <translation>3D 視圖中載具的高度偏移</translation>
+      <translation>3D 檢視中載具的高度偏移</translation>
 
     </message>
 
@@ -8982,7 +9150,7 @@
 
       <source>altitude bias,3d data</source>
 
-      <translation type="unfinished">altitude bias,3d data</translation>
+      <translation>高度偏移,3D 資料,altitude bias,3d data</translation>
 
     </message>
 
@@ -8994,7 +9162,7 @@
 
       <source>Keep the 3D scene loaded in memory when switching back to fly view. Disable on memory-constrained devices.</source>
 
-      <translation type="unfinished">Keep the 3D scene loaded in memory when switching back to fly view. Disable on memory-constrained devices.</translation>
+      <translation>切換回飛行畫面時，將 3D 場景保留在記憶體中。記憶體有限的裝置請停用。</translation>
 
     </message>
 
@@ -9006,7 +9174,7 @@
 
       <source>Keep 3D scene alive when exiting 3D view</source>
 
-      <translation type="unfinished">Keep 3D scene alive when exiting 3D view</translation>
+      <translation>離開 3D 檢視時保留 3D 場景</translation>
 
     </message>
 
@@ -9020,7 +9188,31 @@
 
       <source>3d view,memory,scene,alive</source>
 
-      <translation type="unfinished">3d view,memory,scene,alive</translation>
+      <translation>3D 檢視,記憶體,場景,保留,3d view,memory,scene,alive</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[buildingLevelHeight].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/Viewer3D.SettingsGroup.json"/>
+
+      <source>Average floor-to-floor height used for 3D building visualization.</source>
+
+      <translation>3D 建築物顯示所用的平均樓層高度。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[altitudeBias].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/Viewer3D.SettingsGroup.json"/>
+
+      <source>Vertical offset for vehicle rendering in the 3D viewer.</source>
+
+      <translation>3D 檢視中載具顯示位置的垂直偏移量。</translation>
 
     </message>
 
@@ -9094,7 +9286,7 @@
 
       <source>ChibiOS,NuttX</source>
 
-      <translation type="unfinished">ChibiOS,NuttX</translation>
+      <translation>ChibiOS,NuttX</translation>
 
     </message>
 
@@ -9379,6 +9571,13 @@
       <source>GeoMap camera tilt</source>
       <translation>GeoMap 地圖視角傾斜角度</translation>
     </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraMode].enumStrings</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/PlanView.SettingsGroup.json"/>
+      <source>2D,3D</source>
+      <translation>2D,3D</translation>
+    </message>
 </context>
 
   <context>
@@ -9411,7 +9610,7 @@
 
       <source>Joystick calibrated</source>
 
-      <translation type="unfinished">Joystick calibrated</translation>
+      <translation>搖桿已校準</translation>
 
     </message>
 
@@ -9423,7 +9622,7 @@
 
       <source>Enable circle correction for joystick input</source>
 
-      <translation type="unfinished">Enable circle correction for joystick input</translation>
+      <translation>搖桿輸入啟用圓形修正</translation>
 
     </message>
 
@@ -9435,7 +9634,7 @@
 
       <source>Use deadband for joystick input</source>
 
-      <translation type="unfinished">Use deadband for joystick input</translation>
+      <translation>搖桿輸入使用死區</translation>
 
     </message>
 
@@ -9447,7 +9646,7 @@
 
       <source>Enable negative thrust (reverse) on throttle axis</source>
 
-      <translation type="unfinished">Enable negative thrust (reverse) on throttle axis</translation>
+      <translation>油門軸啟用負推力（反向）</translation>
 
     </message>
 
@@ -9459,7 +9658,7 @@
 
       <source>Enable throttle accumulator mode</source>
 
-      <translation type="unfinished">Enable throttle accumulator mode</translation>
+      <translation>啟用油門累加模式</translation>
 
     </message>
 
@@ -9471,7 +9670,7 @@
 
       <source>Axis Update Frequency</source>
 
-      <translation type="unfinished">Axis Update Frequency</translation>
+      <translation>搖桿軸更新頻率</translation>
 
     </message>
 
@@ -9483,7 +9682,7 @@
 
       <source>Button Repeat Frequency</source>
 
-      <translation type="unfinished">Button Repeat Frequency</translation>
+      <translation>按鈕重複頻率</translation>
 
     </message>
 
@@ -9495,7 +9694,7 @@
 
       <source>Enable center zero throttle mode</source>
 
-      <translation type="unfinished">Enable center zero throttle mode</translation>
+      <translation>啟用油門中位為零模式</translation>
 
     </message>
 
@@ -9507,7 +9706,7 @@
 
       <source>Transmitter mode (1-4)</source>
 
-      <translation type="unfinished">Transmitter mode (1-4)</translation>
+      <translation>遙控器模式（1-4）</translation>
 
     </message>
 
@@ -9519,7 +9718,7 @@
 
       <source>Stick Exponential</source>
 
-      <translation type="unfinished">Stick Exponential</translation>
+      <translation>搖桿指數曲線</translation>
 
     </message>
 
@@ -9531,7 +9730,7 @@
 
       <source>Enable manual control pitch extension</source>
 
-      <translation type="unfinished">Enable manual control pitch extension</translation>
+      <translation>啟用手動控制俯仰擴充軸</translation>
 
     </message>
 
@@ -9543,7 +9742,7 @@
 
       <source>Enable manual control roll extension</source>
 
-      <translation type="unfinished">Enable manual control roll extension</translation>
+      <translation>啟用手動控制橫滾擴充軸</translation>
 
     </message>
 
@@ -9555,7 +9754,7 @@
 
       <source>Function for additional axes (manual control or RC override)</source>
 
-      <translation type="unfinished">Function for additional axes (manual control or RC override)</translation>
+      <translation>額外軸的用途（手動控制或 RC 覆寫）</translation>
 
     </message>
 
@@ -9569,7 +9768,7 @@
 
       <source>MANUAL_CONTROL,RC_CHANNELS_OVERRIDE</source>
 
-      <translation type="unfinished">MANUAL_CONTROL,RC_CHANNELS_OVERRIDE</translation>
+      <translation>MANUAL_CONTROL,RC_CHANNELS_OVERRIDE</translation>
 
     </message>
 
@@ -9581,7 +9780,7 @@
 
       <source>Function for additional axes</source>
 
-      <translation type="unfinished">Function for additional axes</translation>
+      <translation>額外軸用途</translation>
 
     </message>
 
@@ -9593,7 +9792,7 @@
 
       <source>Enable additional axis 1</source>
 
-      <translation type="unfinished">Enable additional axis 1</translation>
+      <translation>啟用額外軸 1</translation>
 
     </message>
 
@@ -9605,7 +9804,7 @@
 
       <source>Enable additional axis 2</source>
 
-      <translation type="unfinished">Enable additional axis 2</translation>
+      <translation>啟用額外軸 2</translation>
 
     </message>
 
@@ -9617,7 +9816,7 @@
 
       <source>Enable additional axis 3</source>
 
-      <translation type="unfinished">Enable additional axis 3</translation>
+      <translation>啟用額外軸 3</translation>
 
     </message>
 
@@ -9629,7 +9828,7 @@
 
       <source>Enable additional axis 4</source>
 
-      <translation type="unfinished">Enable additional axis 4</translation>
+      <translation>啟用額外軸 4</translation>
 
     </message>
 
@@ -9641,7 +9840,7 @@
 
       <source>Enable additional axis 5</source>
 
-      <translation type="unfinished">Enable additional axis 5</translation>
+      <translation>啟用額外軸 5</translation>
 
     </message>
 
@@ -9653,7 +9852,7 @@
 
       <source>Enable additional axis 6</source>
 
-      <translation type="unfinished">Enable additional axis 6</translation>
+      <translation>啟用額外軸 6</translation>
 
     </message>
 
@@ -9721,7 +9920,7 @@
 
       <source>Consolidate multiple battery readings</source>
 
-      <translation type="unfinished">Consolidate multiple battery readings</translation>
+      <translation>合併多顆電池的讀數</translation>
 
     </message>
 
@@ -11100,7 +11299,7 @@
 
       <source>auto connect,udp</source>
 
-      <translation type="unfinished">auto connect,udp</translation>
+      <translation>自動連線,auto connect,udp</translation>
 
     </message>
 
@@ -11150,7 +11349,7 @@
 
       <source>auto connect,pixhawk,usb</source>
 
-      <translation type="unfinished">auto connect,pixhawk,usb</translation>
+      <translation>自動連線,auto connect,pixhawk,usb</translation>
 
     </message>
 
@@ -11200,7 +11399,7 @@
 
       <source>auto connect,sik radio</source>
 
-      <translation type="unfinished">auto connect,sik radio</translation>
+      <translation>自動連線,數傳電台,auto connect,sik radio</translation>
 
     </message>
 
@@ -11212,7 +11411,7 @@
 
       <source>Automatically connect to RTK GPS receivers detected on USB.</source>
 
-      <translation type="unfinished">Automatically connect to RTK GPS receivers detected on USB.</translation>
+      <translation>自動連線到透過 USB 偵測到的 RTK GPS 接收機。</translation>
 
     </message>
 
@@ -11250,7 +11449,7 @@
 
       <source>auto connect,rtk gps</source>
 
-      <translation type="unfinished">auto connect,rtk gps</translation>
+      <translation>自動連線,auto connect,rtk gps</translation>
 
     </message>
 
@@ -11300,7 +11499,7 @@
 
       <source>auto connect,librepilot</source>
 
-      <translation type="unfinished">auto connect,librepilot</translation>
+      <translation>自動連線,auto connect,librepilot</translation>
 
     </message>
 
@@ -11312,7 +11511,7 @@
 
       <source>NMEA GPS device for GCS position</source>
 
-      <translation>用于地面站位置的 NMEA GPS 裝置</translation>
+      <translation>用於地面站位置的 NMEA GPS 裝置</translation>
 
     </message>
 
@@ -11336,7 +11535,7 @@
 
       <source>Automatically open a connection with Zero-Conf</source>
 
-      <translation>透過 Zero-Conf 自動打開連線</translation>
+      <translation>透過 Zero-Conf 自動開啟連線</translation>
 
     </message>
 
@@ -12916,6 +13115,30 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[telemetrySaveNotArmed].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/Mavlink.SettingsGroup.json"/>
+
+      <source>If this option is enabled a telemetry log will be saved even if vehicle was never armed.</source>
+
+      <translation>啟用此選項後，即使載具從未解鎖，也會儲存遙測記錄檔。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[gcsMavlinkSystemID].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/Mavlink.SettingsGroup.json"/>
+
+      <source>MAVLink system identifier (1-4294967295) for this ground station.</source>
+
+      <translation>此地面站使用的 MAVLink 系統識別碼（1–4294967295）。</translation>
+
+    </message>
+
   </context>
 
     <context>
@@ -13468,7 +13691,7 @@
 
       <source>GPS manufacturers for settings</source>
 
-      <translation type="unfinished">GPS manufacturers for settings</translation>
+      <translation>設定所用的 GPS 製造商</translation>
 
     </message>
 
@@ -13482,7 +13705,7 @@
 
       <source>All,Trimble,Septentrio,Femtomes,UBlox</source>
 
-      <translation type="unfinished">All,Trimble,Septentrio,Femtomes,UBlox</translation>
+      <translation>全部,Trimble,Septentrio,Femtomes,UBlox</translation>
 
     </message>
 
@@ -13494,7 +13717,7 @@
 
       <source>Survey in accuracy</source>
 
-      <translation type="unfinished">Survey in accuracy</translation>
+      <translation>基準站測量精度</translation>
 
     </message>
 
@@ -13542,7 +13765,7 @@
 
       <source>Use specified base mode</source>
 
-      <translation type="unfinished">Use specified base mode</translation>
+      <translation>使用指定的基準站模式</translation>
 
     </message>
 
@@ -13554,7 +13777,7 @@
 
       <source>Specify the mode for the RTK base 0: Survey-In (Fixed + Auto) 1: Specify position (Fixed + Manual)</source>
 
-      <translation type="unfinished">Specify the mode for the RTK base 0: Survey-In (Fixed + Auto) 1: Specify position (Fixed + Manual)</translation>
+      <translation>指定 RTK 基準站的模式。0：基準站測量（固定＋自動）；1：指定位置（固定＋手動）</translation>
 
     </message>
 
@@ -13568,7 +13791,7 @@
 
       <source>Survey-In, Fixed</source>
 
-      <translation type="unfinished">Survey-In, Fixed</translation>
+      <translation>基準站測量,固定位置</translation>
 
     </message>
 
@@ -13824,7 +14047,167 @@
       <extracomment>.QGC.MetaData.Facts[compactRtcmCorrections].label</extracomment>
       <location filename="../src/Settings/RTK.SettingsGroup.json"/>
       <source>Compact RTCM corrections (MSM4)</source>
-      <translation>精簡 RTCM 修正資料（MSM4）</translation>
+      <translation>精簡 RTCM 差分改正資料（MSM4）</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[forwardReceiverRtcm].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Makes a passive receiver that already outputs RTCM, such as a pre-configured base station, a correction source for vehicles.</source>
+      <translation>讓已輸出 RTCM 的被動式接收器（例如預先設定好的基準站）成為載具的差分改正資料來源。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[baseReceiverManufacturers].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Detect automatically identifies the receiver family on every connection: QGroundControl listens to the receiver's output and sends read-only identification queries at each supported baud rate, then configures the family it found. Until then the settings of every supported receiver are shown. Select a manufacturer to configure only that receiver family.</source>
+      <translation>「自動偵測」會在每次連線時識別接收器系列：QGroundControl 會監聽接收器的輸出，並以每個支援的鮑率傳送唯讀的識別查詢，再設定找到的接收器系列。識別完成前，會顯示所有支援接收器的設定。選擇製造商則只設定該系列的接收器。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[connectionType].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Serial connects a receiver on a local port. TCP connects a receiver's network port or a serial-to-TCP bridge. UDP listens for the output of a receiver QGroundControl does not configure.</source>
+      <translation>「序列埠」透過本機連接埠連線接收器；「TCP」連線接收器的網路連接埠或序列轉 TCP 橋接器；「UDP」監聽 QGroundControl 不進行設定的接收器所送出的輸出。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[tcpHost].shortDesc, .QGC.MetaData.Facts[tcpHost].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Receiver host</source>
+      <translation>接收器主機</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[tcpHost].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Host name or address of the receiver or serial-to-TCP bridge.</source>
+      <translation>接收器或序列轉 TCP 橋接器的主機名稱或位址。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[tcpPort].shortDesc, .QGC.MetaData.Facts[tcpPort].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Receiver TCP port</source>
+      <translation>接收器 TCP 連接埠</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[tcpPort].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>TCP port of the receiver or serial-to-TCP bridge.</source>
+      <translation>接收器或序列轉 TCP 橋接器的 TCP 連接埠。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[udpPort].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Listens on this local port for the receiver's output. The first sender is used until it stops sending.</source>
+      <translation>在此本機連接埠監聽接收器的輸出。會持續使用第一個傳送端，直到它停止傳送為止。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[udpPort].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Receiver UDP port</source>
+      <translation>接收器 UDP 連接埠</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[autoConnect].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Connects the saved receiver at startup and reconnects it when the connection is lost or the receiver is plugged back in. Disconnect pauses this until you connect again.</source>
+      <translation>啟動時連線已儲存的接收器，並在連線中斷或接收器重新插上時自動重新連線。按下「中斷連線」會暫停此功能，直到您再次連線。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[autoConnect].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Connect the saved receiver when QGroundControl starts, reconnect it with increasing delays when the connection is lost, and reconnect a serial receiver as soon as it is plugged back in. A configured base without a saved serial device connects to an RTK receiver detected on USB instead. Disconnect pauses automatic connection until you connect again. When off, receivers connect only when you select Connect, and a lost connection is reported. Automatic connections never save settings to receiver flash.</source>
+      <translation>QGroundControl 啟動時會連線已儲存的接收器；連線中斷時以逐步拉長的間隔重新連線；序列接收器重新插上後會立即重新連線。若已設定的基準站沒有儲存序列裝置，則改為連線透過 USB 偵測到的 RTK 接收器。按下「中斷連線」會暫停自動連線，直到您再次連線。關閉此選項時，只有在您選擇「連線」時才會連線接收器，連線中斷時會發出通知。自動連線絕不會把設定儲存到接收器的快閃記憶體。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[autoConnect].keywords</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>auto connect,reconnect,startup,rtk gps</source>
+      <translation>自動連線,重新連線,啟動,auto connect,reconnect,startup,rtk gps</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[gcsPositionSource].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Source of the ground station position. Best available uses the connected GNSS receiver, then this device, and switches when the preferred source loses its fix.</source>
+      <translation>地面站位置的來源。「最佳可用來源」會優先使用已連線的 GNSS 接收器，其次是本裝置，並在優先來源失去定位時自動切換。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[gcsPositionSource].enumStrings</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Best available,GNSS receiver,This device</source>
+      <translation>最佳可用來源,GNSS 接收器,本裝置</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[gcsPositionSource].keywords</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>gcs position,ground station position,gps,gnss,rtk,nmea,location</source>
+      <translation>地面站位置,定位,gcs position,ground station position,gps,gnss,rtk,nmea,location</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[serialDevice].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Explicitly selected receiver port. Leave it empty for a configured base to connect to an RTK receiver detected on USB; generic USB serial adapters are not automatically identified as GNSS receivers.</source>
+      <translation>明確指定的接收器連接埠。若留空，已設定的基準站會連線透過 USB 偵測到的 RTK 接收器；一般的 USB 序列轉接器不會自動被識別為 GNSS 接收器。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[serialBaudRate].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Serial rate for an explicitly selected receiver. Auto (0) lets configurable receivers detect the rate; passive input requires the rate already configured on the receiver.</source>
+      <translation>明確指定接收器時使用的序列鮑率。「自動」（0）可讓可設定的接收器自行偵測鮑率；被動輸入則必須使用接收器上已設定的鮑率。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[surveyInAccuracyLimit].shortDesc, .QGC.MetaData.Facts[surveyInAccuracyLimit].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Survey-In accuracy</source>
+      <translation>基準站測量精度</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[surveyInAccuracyLimit].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Receiver-specific survey accuracy limit. Quectel applies this limit to individual observations, not to guaranteed final position accuracy.</source>
+      <translation>依接收器而定的測量精度限制。Quectel 會將此限制套用於個別觀測值，而非保證最終位置的精度。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[surveyInMinObservationDuration].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Defines the minimum observation time for the position calculation. Quectel counts accepted 1 Hz observations; elapsed time can be longer.</source>
+      <translation>定義位置計算所需的最小觀測時間。Quectel 計算的是有效的 1 Hz 觀測次數，實際經過的時間可能更長。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[receiverAveragingDuration].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>The receiver averages its position for up to this time. This is not accuracy-controlled survey-in and does not guarantee a position accuracy.</source>
+      <translation>接收器會在此時間內持續平均其位置。這不是以精度控制的基準站測量，也不保證位置精度。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[receiverAveragingDuration].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Maximum averaging time</source>
+      <translation>最長平均定位時間</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[useFixedBasePosition].shortDesc, .QGC.MetaData.Facts[useFixedBasePosition].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Base mode</source>
+      <translation>基準站模式</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[useFixedBasePosition].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Specify the RTK base mode: accuracy-controlled survey-in, fixed position, or receiver-managed averaging without an accuracy guarantee.</source>
+      <translation>指定 RTK 基準站模式：以精度控制的基準站測量、固定位置，或由接收器執行平均定位（不保證精度）。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[useFixedBasePosition].enumStrings</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Survey-In,Fixed position,Receiver-managed averaging</source>
+      <translation>基準站測量,固定位置,由接收器執行平均定位</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[compactRtcmCorrections].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Uses about a third less correction bandwidth, for example on slow telemetry radios. Doppler is omitted and measurements use lower resolution.</source>
+      <translation>差分改正資料的頻寬約可減少三分之一，適用於低速的遙測電台等情況。會省略都卜勒資料，量測值也會使用較低的解析度。</translation>
     </message>
 </context>
 
@@ -13852,7 +14235,7 @@
 
       <source>Use click and drag control instead of click to point</source>
 
-      <translation type="unfinished">Use click and drag control instead of click to point</translation>
+      <translation>使用點選拖曳控制，取代點選指向</translation>
 
     </message>
 
@@ -13888,7 +14271,7 @@
 
       <source>Maximum gimbal speed on click and drag (deg/sec)</source>
 
-      <translation>點選拖拽時云臺最大速度（度/秒）</translation>
+      <translation>點選拖曳時雲台最大速度（度/秒）</translation>
 
     </message>
 
@@ -13900,7 +14283,7 @@
 
       <source>Show gimbal Azimuth indicator over vehicle icon in map</source>
 
-      <translation>在地圖中載具圖標上顯示云臺方位角指示</translation>
+      <translation>在地圖中載具圖示上顯示雲台方位角指示</translation>
 
     </message>
 
@@ -13912,7 +14295,7 @@
 
       <source>Show Azimuth instead of local yaw on top toolbar gimbal indicator</source>
 
-      <translation>頂部工具列云臺指示中使用方位角而非本地偏航</translation>
+      <translation>頂部工具列雲台指示中使用方位角而非本地偏航</translation>
 
     </message>
 
@@ -13924,7 +14307,7 @@
 
       <source>Show Azimuth Acquire/release buttons in the gimbal buttons panel</source>
 
-      <translation>在云臺按鈕面板中顯示方位角取得/釋放按鈕</translation>
+      <translation>在雲台按鈕面板中顯示方位角取得/釋放按鈕</translation>
 
     </message>
 
@@ -13948,7 +14331,7 @@
 
       <source>When a joystick button is set to gimbal left/right/up/down, it will send this rate when pressed, and it will stop moving when button is released</source>
 
-      <translation>當搖桿按鈕設為云臺左/右/上/下時，按下將傳送此速率，松開時停止移動</translation>
+      <translation>當搖桿按鈕設為雲台左/右/上/下時，按下將傳送此速率，放開時停止移動</translation>
 
     </message>
 
@@ -13960,7 +14343,7 @@
 
       <source>Maximum gimbal speed for min zoom (deg/sec)</source>
 
-      <translation type="unfinished">Maximum gimbal speed for min zoom (deg/sec)</translation>
+      <translation>最小變焦時的雲台最大速度（度/秒）</translation>
 
     </message>
 
@@ -13972,7 +14355,43 @@
 
       <source>Minimum gimbal speed for max zoom (deg/sec)</source>
 
-      <translation type="unfinished">Minimum gimbal speed for max zoom (deg/sec)</translation>
+      <translation>最大變焦時的雲台最小速度（度/秒）</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[preserveYawLockOnPositionCommands].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/GimbalController.SettingsGroup.json"/>
+
+      <source>Preserve yaw lock state when using position commands</source>
+
+      <translation>使用位置指令時保留偏航鎖定狀態</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[preserveYawLockOnPositionCommands].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/GimbalController.SettingsGroup.json"/>
+
+      <source>When enabled, gimbal position commands will maintain the current yaw lock state instead of automatically switching to yaw follow mode.</source>
+
+      <translation>啟用後，雲台位置指令會維持目前的偏航鎖定狀態，而不會自動切換為偏航跟隨模式。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[preserveYawLockOnPositionCommands].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/GimbalController.SettingsGroup.json"/>
+
+      <source>Preserve yaw lock on position commands</source>
+
+      <translation>位置指令保留偏航鎖定</translation>
 
     </message>
 
@@ -14004,7 +14423,7 @@
 
       <source>3d map</source>
 
-      <translation type="unfinished">3d map</translation>
+      <translation>3D 地圖,3d map</translation>
 
     </message>
 
@@ -15288,7 +15707,7 @@
 
       <source>Comma separated list of first run prompt ids which have already been shown.</source>
 
-      <translation>以逗號分隔的已顯示過的首次運行提示 ID 列表。</translation>
+      <translation>以逗號分隔的已顯示過的首次執行提示 ID 列表。</translation>
 
     </message>
 
@@ -15300,7 +15719,7 @@
 
       <source>Comma separated list of favorite parameter names.</source>
 
-      <translation type="unfinished">Comma separated list of favorite parameter names.</translation>
+      <translation>以逗號分隔的常用參數名稱清單。</translation>
 
     </message>
 
@@ -15467,7 +15886,7 @@
       <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
       <source>firmware,ardupilot,px4</source>
-      <translation type="unfinished">firmware,ardupilot,px4</translation>
+      <translation>韌體,firmware,ardupilot,px4</translation>
     </message>
 <message>
       <extracomment>.QGC.MetaData.Facts[preferredVehicleClass].shortDesc</extracomment>
@@ -15499,7 +15918,7 @@
       <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
       <source>vehicle,multirotor,fixed wing,vtol,rover,sub</source>
-      <translation type="unfinished">vehicle,multirotor,fixed wing,vtol,rover,sub</translation>
+      <translation>載具,多旋翼,固定翼,垂直起降,地面載具,潛水器,vehicle,multirotor,fixed wing,vtol,rover,sub</translation>
     </message>
 <message>
       <extracomment>.QGC.MetaData.Facts[offlineEditingFirmwareClass].shortDesc, .QGC.MetaData.Facts[offlineEditingFirmwareClass].label</extracomment>
@@ -15512,7 +15931,7 @@
       <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
       <source>ArduPilot,PX4 Pro,MAVLink</source>
-      <translation type="unfinished">ArduPilot,PX4 Pro,MAVLink</translation>
+      <translation>ArduPilot,PX4 Pro,MAVLink</translation>
     </message>
 <message>
       <extracomment>.QGC.MetaData.Facts[offlineEditingVehicleClass].shortDesc, .QGC.MetaData.Facts[offlineEditingVehicleClass].label</extracomment>
@@ -15525,7 +15944,7 @@
       <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
       <source>Fixed Wing,Multi-Rotor,VTOL,Rover,Sub,Unknown</source>
-      <translation type="unfinished">Fixed Wing,Multi-Rotor,VTOL,Rover,Sub,Unknown</translation>
+      <translation>固定翼,多旋翼,垂直起降（VTOL）,地面載具,潛水器,未知</translation>
     </message>
 <message>
       <extracomment>.QGC.MetaData.Facts[offlineEditingCruiseSpeed].shortDesc, .QGC.MetaData.Facts[offlineEditingCruiseSpeed].label</extracomment>
@@ -15537,7 +15956,7 @@
       <extracomment>.QGC.MetaData.Facts[offlineEditingCruiseSpeed].longDesc</extracomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
       <source>This value defines the default speed for calculating mission statistics for vehicles which do not support hover or VTOL vehicles in fixed wing mode. It does not modify the flight speed for a specific flight plan.</source>
-      <translation>該值定義用于計算不支援懸停的載具或固定翼模式 VTOL 載具任務統計的預設速度。它不會修改特定飛行規劃的飛行速度。</translation>
+      <translation>該值定義用於計算不支援懸停的載具或固定翼模式 VTOL 載具任務統計的預設速度。它不會修改特定飛行規劃的飛行速度。</translation>
     </message>
 <message>
       <extracomment>.QGC.MetaData.Facts[offlineEditingHoverSpeed].shortDesc, .QGC.MetaData.Facts[offlineEditingHoverSpeed].label</extracomment>
@@ -15549,7 +15968,7 @@
       <extracomment>.QGC.MetaData.Facts[offlineEditingHoverSpeed].longDesc</extracomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
       <source>This value defines the default speed for calculating mission statistics for multi-rotor vehicles or VTOL vehicle in multi-rotor mode. It does not modify the flight speed for a specific flight plan.</source>
-      <translation>該值定義用于計算多旋翼載具或多旋翼模式 VTOL 載具任務統計的預設速度。它不會修改特定飛行規劃的飛行速度。</translation>
+      <translation>該值定義用於計算多旋翼載具或多旋翼模式 VTOL 載具任務統計的預設速度。它不會修改特定飛行規劃的飛行速度。</translation>
     </message>
 <message>
       <extracomment>.QGC.MetaData.Facts[offlineEditingAscentSpeed].shortDesc, .QGC.MetaData.Facts[offlineEditingAscentSpeed].label</extracomment>
@@ -15561,7 +15980,7 @@
       <extracomment>.QGC.MetaData.Facts[offlineEditingAscentSpeed].longDesc</extracomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
       <source>This value defines the ascent speed for multi-rotor vehicles for use in calculating mission duration.</source>
-      <translation>該值定義多旋翼載具的上升速度，用于計算任務時長。</translation>
+      <translation>該值定義多旋翼載具的上升速度，用於計算任務時長。</translation>
     </message>
 <message>
       <extracomment>.QGC.MetaData.Facts[offlineEditingDescentSpeed].shortDesc, .QGC.MetaData.Facts[offlineEditingDescentSpeed].label</extracomment>
@@ -15573,19 +15992,56 @@
       <extracomment>.QGC.MetaData.Facts[offlineEditingDescentSpeed].longDesc</extracomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
       <source>This value defines the cruising speed for multi-rotor vehicles for use in calculating mission duration.</source>
-      <translation>該值定義多旋翼載具的巡航速度，用于計算任務時長。</translation>
+      <translation>該值定義多旋翼載具的巡航速度，用於計算任務時長。</translation>
     </message>
 <message>
       <extracomment>.QGC.MetaData.Facts[batteryPercentRemainingAnnounce].shortDesc, .QGC.MetaData.Facts[batteryPercentRemainingAnnounce].label</extracomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
       <source>Announce battery remaining percent</source>
-      <translation>播報剩余電池百分比</translation>
+      <translation>播報剩餘電池百分比</translation>
     </message>
 <message>
       <extracomment>.QGC.MetaData.Facts[batteryPercentRemainingAnnounce].longDesc</extracomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
       <source>Announce the remaining battery percent when it falls below the specified percentage.</source>
-      <translation>當剩余電池百分比低于指定值時進行播報。</translation>
+      <translation>當剩餘電池百分比低於指定值時進行播報。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[offlineEditingDescentSpeed].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>This value defines the descent speed for multi-rotor vehicles for use in calculating mission duration.</source>
+      <translation>此值定義多旋翼載具的下降速度，用於計算任務時長。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[androidUsePosixSerial].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>Makes the device's built-in serial ports available in addition to USB serial devices.</source>
+      <translation>除了 USB 序列裝置之外，也可使用本裝置的內建序列埠。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[androidUsePosixSerial].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>If this option is enabled, the built-in serial ports (/dev/tty*) are available in addition to USB serial devices. This requires a device which allows access to the serial ports. Turning the option off closes connections that use a built-in serial port.</source>
+      <translation>啟用此選項後，除了 USB 序列裝置之外，也可使用內建序列埠（/dev/tty*）。裝置必須允許存取序列埠。關閉此選項會中斷使用內建序列埠的連線。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[androidUsePosixSerial].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>Use built-in serial ports</source>
+      <translation>使用內建序列埠</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[androidUsePosixSerial].keywords</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>serial,posix,uart,tty,android</source>
+      <translation>序列埠,內建序列埠,serial,posix,uart,tty,android</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[lastNotifiedStableVersion].shortDesc, .QGC.MetaData.Facts[lastNotifiedStableVersion].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>Newest stable version the user has already been notified about.</source>
+      <translation>已通知使用者的最新穩定版本。</translation>
     </message>
 </context>
 
@@ -15703,7 +16159,7 @@
 
       <source>log replay</source>
 
-      <translation>log replay,記錄檔回放,播放記錄檔</translation>
+      <translation>log replay,記錄檔重播,播放記錄檔</translation>
 
     </message>
 
@@ -15867,7 +16323,7 @@
 
       <source>Show obstacle distance overlay on map and video.</source>
 
-      <translation>在地圖和影片上顯示障礙物距離疊層。</translation>
+      <translation>在地圖和影片上顯示障礙物距離圖層。</translation>
 
     </message>
 
@@ -16165,7 +16621,7 @@
 
       <source>Show the GeoMap engine debug controls and terrain stats overlay.</source>
 
-      <translation>顯示 GeoMap 引擎偵錯控制項與地形統計資訊疊層。</translation>
+      <translation>顯示 GeoMap 引擎偵錯控制項與地形統計資訊圖層。</translation>
 
     </message>
 
@@ -16192,6 +16648,68 @@
       <source>geomap,debug,stats,diagnostics</source>
 
       <translation>geomap,debug,stats,diagnostics,GeoMap,偵錯,統計,診斷</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraMode].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
+
+      <source>2D or 3D mode the GeoMap engine Fly View map was last left in.</source>
+
+      <translation>GeoMap 引擎的飛行畫面地圖上次停留的 2D 或 3D 模式。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraMode].enumStrings</extracomment>
+
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
+
+      <source>2D,3D</source>
+
+      <translation>2D,3D</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraMode].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
+
+      <source>GeoMap camera mode</source>
+
+      <translation>GeoMap 相機模式</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraTilt].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
+
+      <source>Tilt from top-down the GeoMap engine Fly View map was last left at.</source>
+
+      <translation>GeoMap 引擎的飛行畫面地圖上次停留的傾斜角度（以正上方俯視為 0）。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraTilt].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
+
+      <source>GeoMap camera tilt</source>
+
+      <translation>GeoMap 相機傾斜角度</translation>
 
     </message>
 
@@ -16291,7 +16809,7 @@
 
       <source>Currenetly active joystick name</source>
 
-      <translation type="unfinished">Currenetly active joystick name</translation>
+      <translation>目前使用中的搖桿名稱</translation>
 
     </message>
 
@@ -16303,7 +16821,7 @@
 
       <source>Comma separated list of vehicle IDs with joystick enabled</source>
 
-      <translation type="unfinished">Comma separated list of vehicle IDs with joystick enabled</translation>
+      <translation>已啟用搖桿的載具 ID 清單（以逗號分隔）</translation>
 
     </message>
 
@@ -16405,7 +16923,7 @@
 
       <source>Require confirmation when changing flight modes</source>
 
-      <translation type="unfinished">Require confirmation when changing flight modes</translation>
+      <translation>切換飛行模式時需要確認</translation>
 
     </message>
 
@@ -16423,7 +16941,7 @@
 
       <source>Show local time on the x-axis instead of elapsed time</source>
 
-      <translation type="unfinished">Show local time on the x-axis instead of elapsed time</translation>
+      <translation>X 軸顯示本地時間，而非經過時間</translation>
 
     </message>
 
@@ -16435,7 +16953,7 @@
 
       <source>Show local time on x-axis</source>
 
-      <translation type="unfinished">Show local time on x-axis</translation>
+      <translation>X 軸顯示本地時間</translation>
 
     </message>
 
@@ -16549,7 +17067,7 @@
 
       <source>Satellites in View</source>
 
-      <translation type="unfinished">Satellites in View</translation>
+      <translation>可見衛星數</translation>
 
     </message>
 
@@ -16561,7 +17079,7 @@
 
       <source>Satellites Used in Solution</source>
 
-      <translation type="unfinished">Satellites Used in Solution</translation>
+      <translation>定位解算使用的衛星數</translation>
 
     </message>
 
@@ -16573,7 +17091,7 @@
 
       <source>Last Connection Error</source>
 
-      <translation type="unfinished">Last Connection Error</translation>
+      <translation>上次連線錯誤</translation>
 
     </message>
 
@@ -16587,7 +17105,7 @@
 
       <source>None,Failed to open device,Configuration rejected,Device error</source>
 
-      <translation type="unfinished">None,Failed to open device,Configuration rejected,Device error</translation>
+      <translation>無,無法開啟裝置,設定遭拒,裝置錯誤</translation>
 
     </message>
 
@@ -16903,7 +17421,7 @@
 
       <source>Rear/Right</source>
 
-      <translation>后/右</translation>
+      <translation>後/右</translation>
 
     </message>
 
@@ -16915,7 +17433,7 @@
 
       <source>Rear</source>
 
-      <translation>后</translation>
+      <translation>後</translation>
 
     </message>
 
@@ -16927,7 +17445,7 @@
 
       <source>Rear/Left</source>
 
-      <translation>后/左</translation>
+      <translation>後/左</translation>
 
     </message>
 
@@ -16987,7 +17505,7 @@
 
       <source>Minimum distance sensor can detect</source>
 
-      <translation>距離傳感器可檢測的最小距離</translation>
+      <translation>距離感測器可檢測的最小距離</translation>
 
     </message>
 
@@ -16999,7 +17517,7 @@
 
       <source>Maximum distance sensor can detect</source>
 
-      <translation>距離傳感器可檢測的最大距離</translation>
+      <translation>距離感測器可檢測的最大距離</translation>
 
     </message>
 
@@ -17153,7 +17671,7 @@
 
       <source>Time Remaining</source>
 
-      <translation>剩余時間</translation>
+      <translation>剩餘時間</translation>
 
     </message>
 
@@ -17233,7 +17751,7 @@
 
       <source>HDOP</source>
 
-      <translation type="unfinished">HDOP</translation>
+      <translation>HDOP</translation>
 
     </message>
 
@@ -17245,7 +17763,7 @@
 
       <source>VDOP</source>
 
-      <translation type="unfinished">VDOP</translation>
+      <translation>VDOP</translation>
 
     </message>
 
@@ -17295,7 +17813,7 @@
 
       <source>None,No Fix,2D Lock,3D Lock,3D DGPS Lock,3D RTK GPS Lock (float),3D RTK GPS Lock (fixed),Static (fixed)</source>
 
-      <translation type="unfinished">None,No Fix,2D Lock,3D Lock,3D DGPS Lock,3D RTK GPS Lock (float),3D RTK GPS Lock (fixed),Static (fixed)</translation>
+      <translation>無,尚未定位,2D 定位,3D 定位,3D DGPS 定位,3D RTK 定位（浮點解）,3D RTK 定位（固定解）,靜態（固定解）</translation>
 
     </message>
 
@@ -17319,7 +17837,7 @@
 
       <source>General System Errors</source>
 
-      <translation type="unfinished">General System Errors</translation>
+      <translation>一般系統錯誤</translation>
 
     </message>
 
@@ -17331,7 +17849,7 @@
 
       <source>Signal Spoofing State</source>
 
-      <translation type="unfinished">Signal Spoofing State</translation>
+      <translation>訊號欺騙狀態</translation>
 
     </message>
 
@@ -17345,7 +17863,7 @@
 
       <source>Unknown,Not spoofed,Mitigated,Ongoing</source>
 
-      <translation type="unfinished">Unknown,Not spoofed,Mitigated,Ongoing</translation>
+      <translation>未知,未遭欺騙,已緩解,持續中</translation>
 
     </message>
 
@@ -17357,7 +17875,7 @@
 
       <source>Signal Jamming State</source>
 
-      <translation type="unfinished">Signal Jamming State</translation>
+      <translation>訊號干擾狀態</translation>
 
     </message>
 
@@ -17371,7 +17889,7 @@
 
       <source>Unknown,Not jammed,Mitigated,Ongoing</source>
 
-      <translation type="unfinished">Unknown,Not jammed,Mitigated,Ongoing</translation>
+      <translation>未知,未遭干擾,已緩解,持續中</translation>
 
     </message>
 
@@ -17383,7 +17901,7 @@
 
       <source>Signal Authentication State</source>
 
-      <translation type="unfinished">Signal Authentication State</translation>
+      <translation>訊號驗證狀態</translation>
 
     </message>
 
@@ -17397,7 +17915,7 @@
 
       <source>Unknown,Initializing,Error,Ok,Disabled</source>
 
-      <translation type="unfinished">Unknown,Initializing,Error,Ok,Disabled</translation>
+      <translation>未知,初始化中,錯誤,正常,已停用</translation>
 
     </message>
 
@@ -17409,7 +17927,7 @@
 
       <source>Corrections Quality</source>
 
-      <translation type="unfinished">Corrections Quality</translation>
+      <translation>差分改正資料品質</translation>
 
     </message>
 
@@ -17421,7 +17939,7 @@
 
       <source>System Status Quality</source>
 
-      <translation type="unfinished">System Status Quality</translation>
+      <translation>系統狀態品質</translation>
 
     </message>
 
@@ -17433,7 +17951,7 @@
 
       <source>Gnss Signal Quality</source>
 
-      <translation type="unfinished">Gnss Signal Quality</translation>
+      <translation>GNSS 訊號品質</translation>
 
     </message>
 
@@ -17445,7 +17963,103 @@
 
       <source>Post Processing Quality</source>
 
-      <translation type="unfinished">Post Processing Quality</translation>
+      <translation>後處理品質</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[horizontalAccuracy].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>Horizontal Accuracy</source>
+
+      <translation>水平精度</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[verticalAccuracy].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>Vertical Accuracy</source>
+
+      <translation>垂直精度</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkBaseline].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>RTK Baseline</source>
+
+      <translation>RTK 基線</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkBaseline].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>Distance from the RTK base to the vehicle receiver reported in GPS_RTK. Unavailable when the vehicle does not report RTK baseline data.</source>
+
+      <translation>GPS_RTK 回報的 RTK 基準站到載具接收器的距離。載具未回報 RTK 基線資料時無法使用。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkRate].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>RTK Correction Rate</source>
+
+      <translation>RTK 差分改正速率</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkRate].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>Rate at which the vehicle receiver is receiving correction (baseline) messages.</source>
+
+      <translation>載具接收器接收差分改正（基線）訊息的速率。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkSatellites].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>RTK Satellites</source>
+
+      <translation>RTK 衛星數</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkSatellites].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>Satellites used in the vehicle receiver's RTK solution, or -1 when unavailable.</source>
+
+      <translation>載具接收器 RTK 解算所使用的衛星數；無法取得時為 -1。</translation>
 
     </message>
 
@@ -17463,7 +18077,7 @@
 
       <source>Blocks Pending</source>
 
-      <translation>待加載區塊</translation>
+      <translation>待載入區塊</translation>
 
     </message>
 
@@ -17475,7 +18089,7 @@
 
       <source>Blocks Loaded</source>
 
-      <translation>已加載區塊</translation>
+      <translation>已載入區塊</translation>
 
     </message>
 
@@ -17493,7 +18107,7 @@
 
       <source>ESC index</source>
 
-      <translation type="unfinished">ESC index</translation>
+      <translation>ESC 編號</translation>
 
     </message>
 
@@ -17541,7 +18155,7 @@
 
       <source>Total number of ESCs</source>
 
-      <translation type="unfinished">Total number of ESCs</translation>
+      <translation>ESC 總數</translation>
 
     </message>
 
@@ -17553,7 +18167,7 @@
 
       <source>ESC protocol</source>
 
-      <translation type="unfinished">ESC protocol</translation>
+      <translation>ESC 協定</translation>
 
     </message>
 
@@ -17567,7 +18181,7 @@
 
       <source>PPM,Serial Bus,One Shot,I2C,CAN-Bus,DShot</source>
 
-      <translation type="unfinished">PPM,Serial Bus,One Shot,I2C,CAN-Bus,DShot</translation>
+      <translation>PPM,序列匯流排,OneShot,I2C,CAN 匯流排,DShot</translation>
 
     </message>
 
@@ -17579,7 +18193,7 @@
 
       <source>Online/Offline status</source>
 
-      <translation type="unfinished">Online/Offline status</translation>
+      <translation>連線／離線狀態</translation>
 
     </message>
 
@@ -17591,7 +18205,7 @@
 
       <source>Failure flags</source>
 
-      <translation type="unfinished">Failure flags</translation>
+      <translation>故障旗標</translation>
 
     </message>
 
@@ -17603,7 +18217,7 @@
 
       <source>Temperature</source>
 
-      <translation type="unfinished">Temperature</translation>
+      <translation>溫度</translation>
 
     </message>
 
@@ -17615,7 +18229,7 @@
 
       <source>Error Count</source>
 
-      <translation type="unfinished">Error Count</translation>
+      <translation>錯誤次數</translation>
 
     </message>
 
@@ -17945,7 +18559,7 @@
 
       <source>Heading from Home</source>
 
-      <translation type="unfinished">Heading from Home</translation>
+      <translation>相對起始位置的方位</translation>
 
     </message>
 
@@ -17957,7 +18571,7 @@
 
       <source>Heading from GCS</source>
 
-      <translation type="unfinished">Heading from GCS</translation>
+      <translation>相對地面站的方位</translation>
 
     </message>
 
@@ -18065,7 +18679,7 @@
 
       <source>RC RSSI</source>
 
-      <translation type="unfinished">RC RSSI</translation>
+      <translation>遙控器 RSSI</translation>
 
     </message>
 
@@ -18131,7 +18745,7 @@
 
       <source>RPM Sensor 1</source>
 
-      <translation type="unfinished">RPM Sensor 1</translation>
+      <translation>轉速感測器 1</translation>
 
     </message>
 
@@ -18143,7 +18757,7 @@
 
       <source>RPM Sensor 2</source>
 
-      <translation type="unfinished">RPM Sensor 2</translation>
+      <translation>轉速感測器 2</translation>
 
     </message>
 
@@ -18185,7 +18799,7 @@
 
       <source>ID</source>
 
-      <translation type="unfinished">ID</translation>
+      <translation>ID</translation>
 
     </message>
 
@@ -18311,7 +18925,7 @@
 
       <source>runtime</source>
 
-      <translation>運行時間</translation>
+      <translation>執行時間</translation>
 
     </message>
 
@@ -18545,7 +19159,7 @@
 
       <source>Ignition Voltage</source>
 
-      <translation type="unfinished">Ignition Voltage</translation>
+      <translation>點火電壓</translation>
 
     </message>
 
@@ -18557,7 +19171,67 @@
 
       <source>Fuel Pressure</source>
 
-      <translation type="unfinished">Fuel Pressure</translation>
+      <translation>燃油壓力</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[ecuIndex].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EFIFact.json"/>
+
+      <source>ECU Index</source>
+
+      <translation>ECU 索引</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rpm].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EFIFact.json"/>
+
+      <source>RPM</source>
+
+      <translation>轉速</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[baroPress].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EFIFact.json"/>
+
+      <source>Barometric Pressure</source>
+
+      <translation>氣壓</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[intakePress].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EFIFact.json"/>
+
+      <source>Intake manifold pressure</source>
+
+      <translation>進氣歧管壓力</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[intakeTemp].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EFIFact.json"/>
+
+      <source>Intake manifold temperature</source>
+
+      <translation>進氣歧管溫度</translation>
 
     </message>
 
@@ -18575,7 +19249,7 @@
 
       <source>X</source>
 
-      <translation type="unfinished">X</translation>
+      <translation>X</translation>
 
     </message>
 
@@ -18587,7 +19261,7 @@
 
       <source>Y</source>
 
-      <translation type="unfinished">Y</translation>
+      <translation>Y</translation>
 
     </message>
 
@@ -18599,7 +19273,7 @@
 
       <source>Z</source>
 
-      <translation type="unfinished">Z</translation>
+      <translation>Z</translation>
 
     </message>
 
@@ -18611,7 +19285,7 @@
 
       <source>VX</source>
 
-      <translation type="unfinished">VX</translation>
+      <translation>VX</translation>
 
     </message>
 
@@ -18623,7 +19297,7 @@
 
       <source>Vy</source>
 
-      <translation type="unfinished">Vy</translation>
+      <translation>VY</translation>
 
     </message>
 
@@ -18635,7 +19309,7 @@
 
       <source>Vz</source>
 
-      <translation type="unfinished">Vz</translation>
+      <translation>VZ</translation>
 
     </message>
 
@@ -18927,6 +19601,18 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[goodAttitudeEsimate].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EstimatorStatusFactGroup.json"/>
+
+      <source>Good Attitude Estimate</source>
+
+      <translation>姿態估計良好</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -18941,7 +19627,7 @@
 
       <source>Local RSSI</source>
 
-      <translation type="unfinished">Local RSSI</translation>
+      <translation>本地 RSSI</translation>
 
     </message>
 
@@ -18953,7 +19639,7 @@
 
       <source>Remote RSSI</source>
 
-      <translation type="unfinished">Remote RSSI</translation>
+      <translation>遠端 RSSI</translation>
 
     </message>
 
@@ -18965,7 +19651,7 @@
 
       <source>RX Errors</source>
 
-      <translation type="unfinished">RX Errors</translation>
+      <translation>接收錯誤</translation>
 
     </message>
 
@@ -18977,7 +19663,7 @@
 
       <source>Errors Fixed</source>
 
-      <translation type="unfinished">Errors Fixed</translation>
+      <translation>已修正錯誤</translation>
 
     </message>
 
@@ -18989,7 +19675,7 @@
 
       <source>TX Buffer</source>
 
-      <translation type="unfinished">TX Buffer</translation>
+      <translation>發射緩衝區</translation>
 
     </message>
 
@@ -19001,7 +19687,7 @@
 
       <source>Local Noise</source>
 
-      <translation type="unfinished">Local Noise</translation>
+      <translation>本地雜訊</translation>
 
     </message>
 
@@ -19013,7 +19699,7 @@
 
       <source>Remote Noise</source>
 
-      <translation type="unfinished">Remote Noise</translation>
+      <translation>遠端雜訊</translation>
 
     </message>
 
@@ -19031,7 +19717,7 @@
 
       <source>Gimbal Roll</source>
 
-      <translation>云臺橫滾</translation>
+      <translation>雲台橫滾</translation>
 
     </message>
 
@@ -19043,7 +19729,7 @@
 
       <source>Gimbal Pitch</source>
 
-      <translation>云臺俯仰</translation>
+      <translation>雲台俯仰</translation>
 
     </message>
 
@@ -19055,7 +19741,7 @@
 
       <source>Gimbal Yaw</source>
 
-      <translation>云臺偏航</translation>
+      <translation>雲台偏航</translation>
 
     </message>
 
@@ -19079,7 +19765,19 @@
 
       <source>gimbal device Id</source>
 
-      <translation>云臺裝置 ID</translation>
+      <translation>雲台裝置 ID</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[gimbalDeltaYaw].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Gimbal/GimbalFact.json"/>
+
+      <source>Gimbal Delta Yaw</source>
+
+      <translation>雲台偏航差值</translation>
 
     </message>
 
@@ -19157,7 +19855,7 @@
 
       <source>log replay</source>
 
-      <translation>log replay,記錄檔回放,播放記錄檔</translation>
+      <translation>log replay,記錄檔重播,播放記錄檔</translation>
 
     </message>
 
@@ -20695,7 +21393,7 @@
 
       <source>App Logging</source>
 
-      <translation type="unfinished">應用程式記錄</translation>
+      <translation>應用程式記錄</translation>
 
     </message>
 
@@ -20707,7 +21405,7 @@
 
       <source>App Log Viewer</source>
 
-      <translation type="unfinished">應用程式記錄檢視器</translation>
+      <translation>應用程式記錄檢視器</translation>
 
     </message>
 
@@ -20731,7 +21429,7 @@
 
       <source>NTRIP/RTK</source>
 
-      <translation type="unfinished">NTRIP/RTK</translation>
+      <translation>NTRIP/RTK</translation>
 
     </message>
 
@@ -20815,7 +21513,7 @@
 
       <source>Debug</source>
 
-      <translation type="unfinished">Debug</translation>
+      <translation>除錯</translation>
 
     </message>
 
@@ -20827,7 +21525,31 @@
 
       <source>Palette Test</source>
 
-      <translation type="unfinished">Palette Test</translation>
+      <translation>調色盤測試</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.pages[GNSS Receiver].name</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/AppSettings/pages/SettingsPages.json"/>
+
+      <source>GNSS Receiver</source>
+
+      <translation>GNSS 接收器</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.pages[RTK Corrections].name</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/AppSettings/pages/SettingsPages.json"/>
+
+      <source>RTK Corrections</source>
+
+      <translation>RTK 差分改正</translation>
 
     </message>
 
@@ -21674,6 +22396,18 @@
       <source>accuracy</source>
 
       <translation>精度,accuracy</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.groups[GroundStation Location].controls[4].properties.heading</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/AppSettings/pages/RemoteID.SettingsUI.json"/>
+
+      <source>""</source>
+
+      <translation>""</translation>
 
     </message>
 
