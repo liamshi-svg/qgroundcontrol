@@ -1766,7 +1766,7 @@
 
       <source>Vehicle reposition</source>
 
-      <translation>無人機重置位置</translation>
+      <translation>載具重新定位</translation>
 
     </message>
 
@@ -2838,7 +2838,7 @@
 
       <source>Reposition</source>
 
-      <translation>更改位置</translation>
+      <translation>重新定位</translation>
 
     </message>
 

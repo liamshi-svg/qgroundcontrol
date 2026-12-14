@@ -19,8 +19,8 @@ ColumnLayout {
             property string name: qsTr("Position")
             property string plotTitle: qsTr("Position (X direction)")
             property var plot: [
-                { name: "Response", value: globals.activeVehicle.localPosition.x.value },
-                { name: "Setpoint", value: globals.activeVehicle.localPositionSetpoint.x.value }
+                { name: qsTr("Response"), value: globals.activeVehicle.localPosition.x.value },
+                { name: qsTr("Setpoint"), value: globals.activeVehicle.localPositionSetpoint.x.value }
             ]
             property var params: ListModel {
                 ListElement {
