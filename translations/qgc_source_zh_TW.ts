@@ -559,767 +559,767 @@
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="128"/>
         <source>Main</source>
-        <translation type="unfinished">Main</translation>
+        <translation>主系統</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="129"/>
         <source>Radio</source>
-        <translation type="unfinished">Radio</translation>
+        <translation>遙控器</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="130"/>
         <source>Compass</source>
-        <translation type="unfinished">Compass</translation>
+        <translation>羅盤</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="131"/>
         <source>Optflow</source>
-        <translation type="unfinished">Optflow</translation>
+        <translation>光流</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="132"/>
         <source>Radio Failsafe</source>
-        <translation type="unfinished">Radio Failsafe</translation>
+        <translation>遙控器失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="133"/>
         <source>Battery Failsafe</source>
-        <translation type="unfinished">Battery Failsafe</translation>
+        <translation>電池失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="134"/>
         <source>GPS Failsafe</source>
-        <translation type="unfinished">GPS Failsafe</translation>
+        <translation>GPS 失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="135"/>
         <source>GCS Failsafe</source>
-        <translation type="unfinished">GCS Failsafe</translation>
+        <translation>GCS 失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="136"/>
         <source>Fence Failsafe</source>
-        <translation type="unfinished">Fence Failsafe</translation>
+        <translation>圍欄失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="137"/>
         <source>Flight mode</source>
-        <translation type="unfinished">Flight mode</translation>
+        <translation>飛行模式</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="138"/>
         <source>GPS</source>
-        <translation type="unfinished">GPS</translation>
+        <translation>GPS</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="139"/>
         <source>Crash Check</source>
-        <translation type="unfinished">Crash Check</translation>
+        <translation>墜機檢查</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="140"/>
         <source>Flip</source>
-        <translation type="unfinished">Flip</translation>
+        <translation>翻滾</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="141"/>
         <source>Autotune</source>
-        <translation type="unfinished">Autotune</translation>
+        <translation>自動調校</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="142"/>
         <source>Parachute</source>
-        <translation type="unfinished">Parachute</translation>
+        <translation>降落傘</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="143"/>
         <source>EKF Check</source>
-        <translation type="unfinished">EKF Check</translation>
+        <translation>EKF 檢查</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="144"/>
         <source>EKF Failsafe</source>
-        <translation type="unfinished">EKF Failsafe</translation>
+        <translation>EKF 失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="145"/>
         <source>Barometer</source>
-        <translation type="unfinished">Barometer</translation>
+        <translation>氣壓計</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="146"/>
         <source>CPU Load Watchdog</source>
-        <translation type="unfinished">CPU Load Watchdog</translation>
+        <translation>CPU 負載監控</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="147"/>
         <source>ADSB Failsafe</source>
-        <translation type="unfinished">ADSB Failsafe</translation>
+        <translation>ADSB 失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="148"/>
         <source>Terrain Data</source>
-        <translation type="unfinished">Terrain Data</translation>
+        <translation>地形資料</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="149"/>
         <source>Navigation</source>
-        <translation type="unfinished">Navigation</translation>
+        <translation>導航</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="150"/>
         <source>Terrain Failsafe</source>
-        <translation type="unfinished">Terrain Failsafe</translation>
+        <translation>地形失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="151"/>
         <source>EKF Primary</source>
-        <translation type="unfinished">EKF Primary</translation>
+        <translation>EKF 主要實例</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="152"/>
         <source>Thrust Loss Check</source>
-        <translation type="unfinished">Thrust Loss Check</translation>
+        <translation>推力損失檢查</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="153"/>
         <source>Sensor Failsafe</source>
-        <translation type="unfinished">Sensor Failsafe</translation>
+        <translation>感測器失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="154"/>
         <source>Leak Failsafe</source>
-        <translation type="unfinished">Leak Failsafe</translation>
+        <translation>漏水失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="155"/>
         <source>Pilot Input</source>
-        <translation type="unfinished">Pilot Input</translation>
+        <translation>操控輸入</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="156"/>
         <source>Vibration Failsafe</source>
-        <translation type="unfinished">Vibration Failsafe</translation>
+        <translation>振動失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="157"/>
         <source>Internal Error</source>
-        <translation type="unfinished">Internal Error</translation>
+        <translation>內部錯誤</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="158"/>
         <source>Deadreckon Failsafe</source>
-        <translation type="unfinished">Deadreckon Failsafe</translation>
+        <translation>航位推算失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="159"/>
         <source>Subsystem %1</source>
-        <translation type="unfinished">Subsystem %1</translation>
+        <translation>子系統 %1</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="165"/>
         <source>INS delay</source>
-        <translation type="unfinished">INS delay</translation>
+        <translation>INS 延遲</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="168"/>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="172"/>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="220"/>
         <source>Errors Resolved</source>
-        <translation type="unfinished">Errors Resolved</translation>
+        <translation>錯誤已排除</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="169"/>
         <source>Late Frame</source>
-        <translation type="unfinished">Late Frame</translation>
+        <translation>主迴圈延遲</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="173"/>
         <source>Failed to initialise</source>
-        <translation type="unfinished">Failed to initialise</translation>
+        <translation>初始化失敗</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="174"/>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="223"/>
         <source>Unhealthy</source>
-        <translation type="unfinished">Unhealthy</translation>
+        <translation>狀態異常</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="187"/>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="191"/>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="226"/>
         <source>Failsafe Resolved</source>
-        <translation type="unfinished">Failsafe Resolved</translation>
+        <translation>失效保護已解除</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="188"/>
         <source>Failsafe Triggered</source>
-        <translation type="unfinished">Failsafe Triggered</translation>
+        <translation>失效保護已觸發</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="192"/>
         <source>Altitude fence breach</source>
-        <translation type="unfinished">Altitude fence breach</translation>
+        <translation>突破高度圍欄</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="193"/>
         <source>Circular fence breach</source>
-        <translation type="unfinished">Circular fence breach</translation>
+        <translation>突破圓形圍欄</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="194"/>
         <source>Altitude and circular fence breach</source>
-        <translation type="unfinished">Altitude and circular fence breach</translation>
+        <translation>突破高度與圓形圍欄</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="195"/>
         <source>Polygon fence breach</source>
-        <translation type="unfinished">Polygon fence breach</translation>
+        <translation>突破多邊形圍欄</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="198"/>
         <source>Flight mode change failure</source>
-        <translation type="unfinished">Flight mode change failure</translation>
+        <translation>飛行模式切換失敗</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="201"/>
         <source>Glitch cleared</source>
-        <translation type="unfinished">Glitch cleared</translation>
+        <translation>異常已清除</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="202"/>
         <source>GPS glitch occurred</source>
-        <translation type="unfinished">GPS glitch occurred</translation>
+        <translation>發生 GPS 異常</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="205"/>
         <source>Crash into ground detected</source>
-        <translation type="unfinished">Crash into ground detected</translation>
+        <translation>偵測到撞擊地面</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="206"/>
         <source>Loss of control detected</source>
-        <translation type="unfinished">Loss of control detected</translation>
+        <translation>偵測到失去控制</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="209"/>
         <source>Flip abandoned</source>
-        <translation type="unfinished">Flip abandoned</translation>
+        <translation>翻滾已中止</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="212"/>
         <source>Parachute not deployed (too low)</source>
-        <translation type="unfinished">Parachute not deployed (too low)</translation>
+        <translation>降落傘未開啟（高度過低）</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="213"/>
         <source>Parachute not deployed (landed)</source>
-        <translation type="unfinished">Parachute not deployed (landed)</translation>
+        <translation>降落傘未開啟（已著陸）</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="216"/>
         <source>Variance cleared</source>
-        <translation type="unfinished">Variance cleared</translation>
+        <translation>變異量已恢復正常</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="217"/>
         <source>Bad variance</source>
-        <translation type="unfinished">Bad variance</translation>
+        <translation>變異量異常</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="221"/>
         <source>Baro glitch</source>
-        <translation type="unfinished">Baro glitch</translation>
+        <translation>氣壓計異常</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="222"/>
         <source>Bad depth</source>
-        <translation type="unfinished">Bad depth</translation>
+        <translation>深度異常</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="227"/>
         <source>No action report only</source>
-        <translation type="unfinished">No action report only</translation>
+        <translation>不採取動作，僅回報</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="228"/>
         <source>Avoid by climb/descend</source>
-        <translation type="unfinished">Avoid by climb/descend</translation>
+        <translation>以爬升／下降迴避</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="229"/>
         <source>Avoid by horizontal move</source>
-        <translation type="unfinished">Avoid by horizontal move</translation>
+        <translation>以水平移動迴避</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="230"/>
         <source>Avoid perpendicular move</source>
-        <translation type="unfinished">Avoid perpendicular move</translation>
+        <translation>以垂直於威脅的方向移動迴避</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="231"/>
         <source>RTL invoked</source>
-        <translation type="unfinished">RTL invoked</translation>
+        <translation>已啟動 RTL</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="234"/>
         <source>Missing terrain data</source>
-        <translation type="unfinished">Missing terrain data</translation>
+        <translation>缺少地形資料</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="237"/>
         <source>Failed to set destination</source>
-        <translation type="unfinished">Failed to set destination</translation>
+        <translation>設定目的地失敗</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="238"/>
         <source>RTL restarted</source>
-        <translation type="unfinished">RTL restarted</translation>
+        <translation>RTL 已重新啟動</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="239"/>
         <source>Circle initialisation failed</source>
-        <translation type="unfinished">Circle initialisation failed</translation>
+        <translation>繞圈模式初始化失敗</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="240"/>
         <source>Destination outside fence</source>
-        <translation type="unfinished">Destination outside fence</translation>
+        <translation>目的地位於圍欄外</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="241"/>
         <source>RTL missing rangefinder</source>
-        <translation type="unfinished">RTL missing rangefinder</translation>
+        <translation>RTL 缺少測距儀</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="244"/>
         <source>1st EKF became primary</source>
-        <translation type="unfinished">1st EKF became primary</translation>
+        <translation>第 1 個 EKF 成為主要實例</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="245"/>
         <source>2nd EKF became primary</source>
-        <translation type="unfinished">2nd EKF became primary</translation>
+        <translation>第 2 個 EKF 成為主要實例</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="248"/>
         <source>Thrust restored</source>
-        <translation type="unfinished">Thrust restored</translation>
+        <translation>推力已恢復</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="249"/>
         <source>Thrust loss detected</source>
-        <translation type="unfinished">Thrust loss detected</translation>
+        <translation>偵測到推力損失</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="252"/>
         <source>Excessive vibration compensation de-activated</source>
-        <translation type="unfinished">Excessive vibration compensation de-activated</translation>
+        <translation>過度振動補償已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="253"/>
         <source>Excessive vibration compensation activated</source>
-        <translation type="unfinished">Excessive vibration compensation activated</translation>
+        <translation>過度振動補償已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="256"/>
         <source>Internal errors detected</source>
-        <translation type="unfinished">Internal errors detected</translation>
+        <translation>偵測到內部錯誤</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="263"/>
         <source>Code %1</source>
-        <translation type="unfinished">Code %1</translation>
+        <translation>代碼 %1</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="272"/>
         <source>Armed</source>
-        <translation type="unfinished">Armed</translation>
+        <translation>已解鎖</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="273"/>
         <source>Disarmed</source>
-        <translation type="unfinished">Disarmed</translation>
+        <translation>未解鎖</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="274"/>
         <source>Auto Armed</source>
-        <translation type="unfinished">Auto Armed</translation>
+        <translation>自動解鎖</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="275"/>
         <source>Land Complete Maybe</source>
-        <translation type="unfinished">Land Complete Maybe</translation>
+        <translation>可能已完成降落</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="276"/>
         <source>Land Complete</source>
-        <translation type="unfinished">Land Complete</translation>
+        <translation>降落完成</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="277"/>
         <source>Lost GPS</source>
-        <translation type="unfinished">Lost GPS</translation>
+        <translation>GPS 訊號遺失</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="278"/>
         <source>Flip Start</source>
-        <translation type="unfinished">Flip Start</translation>
+        <translation>翻滾開始</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="279"/>
         <source>Flip End</source>
-        <translation type="unfinished">Flip End</translation>
+        <translation>翻滾結束</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="280"/>
         <source>Set Home</source>
-        <translation type="unfinished">Set Home</translation>
+        <translation>設定返航點</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="281"/>
         <source>Simple Mode Enabled</source>
-        <translation type="unfinished">Simple Mode Enabled</translation>
+        <translation>簡單模式已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="282"/>
         <source>Simple Mode Disabled</source>
-        <translation type="unfinished">Simple Mode Disabled</translation>
+        <translation>簡單模式已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="283"/>
         <source>Not Landed</source>
-        <translation type="unfinished">Not Landed</translation>
+        <translation>未著陸</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="284"/>
         <source>Super Simple Mode Enabled</source>
-        <translation type="unfinished">Super Simple Mode Enabled</translation>
+        <translation>超簡單模式已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="285"/>
         <source>AutoTune Initialised</source>
-        <translation type="unfinished">AutoTune Initialised</translation>
+        <translation>自動調校已初始化</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="286"/>
         <source>AutoTune Off</source>
-        <translation type="unfinished">AutoTune Off</translation>
+        <translation>自動調校已關閉</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="287"/>
         <source>AutoTune Restart</source>
-        <translation type="unfinished">AutoTune Restart</translation>
+        <translation>自動調校重新開始</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="288"/>
         <source>AutoTune Success</source>
-        <translation type="unfinished">AutoTune Success</translation>
+        <translation>自動調校成功</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="289"/>
         <source>AutoTune Failed</source>
-        <translation type="unfinished">AutoTune Failed</translation>
+        <translation>自動調校失敗</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="290"/>
         <source>AutoTune Reached Limit</source>
-        <translation type="unfinished">AutoTune Reached Limit</translation>
+        <translation>自動調校已達上限</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="291"/>
         <source>AutoTune Pilot Testing</source>
-        <translation type="unfinished">AutoTune Pilot Testing</translation>
+        <translation>自動調校：操控者測試中</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="292"/>
         <source>AutoTune Saved Gains</source>
-        <translation type="unfinished">AutoTune Saved Gains</translation>
+        <translation>自動調校已儲存增益</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="293"/>
         <source>Save Trim</source>
-        <translation type="unfinished">Save Trim</translation>
+        <translation>儲存微調</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="294"/>
         <source>Save Waypoint Add</source>
-        <translation type="unfinished">Save Waypoint Add</translation>
+        <translation>儲存並新增航點</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="295"/>
         <source>Fence Enabled</source>
-        <translation type="unfinished">Fence Enabled</translation>
+        <translation>圍欄已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="296"/>
         <source>Fence Disabled</source>
-        <translation type="unfinished">Fence Disabled</translation>
+        <translation>圍欄已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="297"/>
         <source>Acro Trainer Off</source>
-        <translation type="unfinished">Acro Trainer Off</translation>
+        <translation>特技訓練器已關閉</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="298"/>
         <source>Acro Trainer Leveling</source>
-        <translation type="unfinished">Acro Trainer Leveling</translation>
+        <translation>特技訓練器：自動改平</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="299"/>
         <source>Acro Trainer Limited</source>
-        <translation type="unfinished">Acro Trainer Limited</translation>
+        <translation>特技訓練器：角度限制</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="300"/>
         <source>Gripper Grab</source>
-        <translation type="unfinished">Gripper Grab</translation>
+        <translation>夾爪夾取</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="301"/>
         <source>Gripper Release</source>
-        <translation type="unfinished">Gripper Release</translation>
+        <translation>夾爪釋放</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="302"/>
         <source>Parachute Disabled</source>
-        <translation type="unfinished">Parachute Disabled</translation>
+        <translation>降落傘已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="303"/>
         <source>Parachute Enabled</source>
-        <translation type="unfinished">Parachute Enabled</translation>
+        <translation>降落傘已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="304"/>
         <source>Parachute Released</source>
-        <translation type="unfinished">Parachute Released</translation>
+        <translation>降落傘已釋放</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="305"/>
         <source>Landing Gear Deployed</source>
-        <translation type="unfinished">Landing Gear Deployed</translation>
+        <translation>起落架已放下</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="306"/>
         <source>Landing Gear Retracted</source>
-        <translation type="unfinished">Landing Gear Retracted</translation>
+        <translation>起落架已收起</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="307"/>
         <source>Motors Emergency Stopped</source>
-        <translation type="unfinished">Motors Emergency Stopped</translation>
+        <translation>馬達已緊急停止</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="308"/>
         <source>Motors Emergency Stop Cleared</source>
-        <translation type="unfinished">Motors Emergency Stop Cleared</translation>
+        <translation>馬達緊急停止已解除</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="309"/>
         <source>Motors Interlock Disabled</source>
-        <translation type="unfinished">Motors Interlock Disabled</translation>
+        <translation>馬達聯鎖已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="310"/>
         <source>Motors Interlock Enabled</source>
-        <translation type="unfinished">Motors Interlock Enabled</translation>
+        <translation>馬達聯鎖已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="311"/>
         <source>Rotor Runup Complete</source>
-        <translation type="unfinished">Rotor Runup Complete</translation>
+        <translation>旋翼加速完成</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="312"/>
         <source>Rotor Speed Below Critical</source>
-        <translation type="unfinished">Rotor Speed Below Critical</translation>
+        <translation>旋翼轉速低於臨界值</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="313"/>
         <source>EKF Altitude Reset</source>
-        <translation type="unfinished">EKF Altitude Reset</translation>
+        <translation>EKF 高度重設</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="314"/>
         <source>Land Cancelled By Pilot</source>
-        <translation type="unfinished">Land Cancelled By Pilot</translation>
+        <translation>操控者已取消降落</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="315"/>
         <source>EKF Yaw Reset</source>
-        <translation type="unfinished">EKF Yaw Reset</translation>
+        <translation>EKF 偏航重設</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="316"/>
         <source>ADSB Avoidance Enabled</source>
-        <translation type="unfinished">ADSB Avoidance Enabled</translation>
+        <translation>ADSB 迴避已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="317"/>
         <source>ADSB Avoidance Disabled</source>
-        <translation type="unfinished">ADSB Avoidance Disabled</translation>
+        <translation>ADSB 迴避已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="318"/>
         <source>Proximity Avoidance Enabled</source>
-        <translation type="unfinished">Proximity Avoidance Enabled</translation>
+        <translation>近距迴避已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="319"/>
         <source>Proximity Avoidance Disabled</source>
-        <translation type="unfinished">Proximity Avoidance Disabled</translation>
+        <translation>近距迴避已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="320"/>
         <source>GPS Primary Changed</source>
-        <translation type="unfinished">GPS Primary Changed</translation>
+        <translation>主要 GPS 已變更</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="321"/>
         <source>ZigZag Store A</source>
-        <translation type="unfinished">ZigZag Store A</translation>
+        <translation>之字形：儲存 A 點</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="322"/>
         <source>ZigZag Store B</source>
-        <translation type="unfinished">ZigZag Store B</translation>
+        <translation>之字形：儲存 B 點</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="323"/>
         <source>Land Repo Active</source>
-        <translation type="unfinished">Land Repo Active</translation>
+        <translation>降落重新定位已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="324"/>
         <source>Standby Enabled</source>
-        <translation type="unfinished">Standby Enabled</translation>
+        <translation>待命模式已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="325"/>
         <source>Standby Disabled</source>
-        <translation type="unfinished">Standby Disabled</translation>
+        <translation>待命模式已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="326"/>
         <source>Fence Alt Max Enabled</source>
-        <translation type="unfinished">Fence Alt Max Enabled</translation>
+        <translation>最高高度圍欄已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="327"/>
         <source>Fence Alt Max Disabled</source>
-        <translation type="unfinished">Fence Alt Max Disabled</translation>
+        <translation>最高高度圍欄已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="328"/>
         <source>Fence Circle Enabled</source>
-        <translation type="unfinished">Fence Circle Enabled</translation>
+        <translation>圓形圍欄已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="329"/>
         <source>Fence Circle Disabled</source>
-        <translation type="unfinished">Fence Circle Disabled</translation>
+        <translation>圓形圍欄已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="330"/>
         <source>Fence Alt Min Enabled</source>
-        <translation type="unfinished">Fence Alt Min Enabled</translation>
+        <translation>最低高度圍欄已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="331"/>
         <source>Fence Alt Min Disabled</source>
-        <translation type="unfinished">Fence Alt Min Disabled</translation>
+        <translation>最低高度圍欄已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="332"/>
         <source>Fence Polygon Enabled</source>
-        <translation type="unfinished">Fence Polygon Enabled</translation>
+        <translation>多邊形圍欄已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="333"/>
         <source>Fence Polygon Disabled</source>
-        <translation type="unfinished">Fence Polygon Disabled</translation>
+        <translation>多邊形圍欄已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="334"/>
         <source>EK3 Source Set: Primary</source>
-        <translation type="unfinished">EK3 Source Set: Primary</translation>
+        <translation>EK3 來源組：主要</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="335"/>
         <source>EK3 Source Set: Secondary</source>
-        <translation type="unfinished">EK3 Source Set: Secondary</translation>
+        <translation>EK3 來源組：次要</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="336"/>
         <source>EK3 Source Set: Tertiary</source>
-        <translation type="unfinished">EK3 Source Set: Tertiary</translation>
+        <translation>EK3 來源組：第三</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="337"/>
         <source>Airspeed Primary Changed</source>
-        <translation type="unfinished">Airspeed Primary Changed</translation>
+        <translation>主要空速計已變更</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="338"/>
         <source>Surfaced</source>
-        <translation type="unfinished">Surfaced</translation>
+        <translation>已浮出水面</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="339"/>
         <source>Not Surfaced</source>
-        <translation type="unfinished">Not Surfaced</translation>
+        <translation>未浮出水面</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="340"/>
         <source>Bottomed</source>
-        <translation type="unfinished">Bottomed</translation>
+        <translation>已觸底</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="341"/>
         <source>Not Bottomed</source>
-        <translation type="unfinished">Not Bottomed</translation>
+        <translation>未觸底</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="342"/>
         <source>Event %1</source>
-        <translation type="unfinished">Event %1</translation>
+        <translation>事件 %1</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="380"/>
         <source>Failed to open DataFlash file</source>
-        <translation type="unfinished">Failed to open DataFlash file</translation>
+        <translation>無法開啟 DataFlash 檔案</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="386"/>
         <source>DataFlash file is empty</source>
-        <translation type="unfinished">DataFlash file is empty</translation>
+        <translation>DataFlash 檔案是空的</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="390"/>
         <source>DataFlash file is too large to parse</source>
-        <translation type="unfinished">DataFlash file is too large to parse</translation>
+        <translation>DataFlash 檔案過大，無法解析</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="396"/>
         <source>Failed to memory-map DataFlash file</source>
-        <translation type="unfinished">Failed to memory-map DataFlash file</translation>
+        <translation>無法將 DataFlash 檔案對應到記憶體</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="415"/>
         <source>No valid FMT messages were found</source>
-        <translation type="unfinished">No valid FMT messages were found</translation>
+        <translation>找不到有效的 FMT 訊息</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="492"/>
         <source>Unknown</source>
-        <translation type="unfinished">Unknown</translation>
+        <translation>未知</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/APMDataFlashLogParser.cc" line="495"/>
         <source>Mode: %1</source>
-        <translation type="unfinished">Mode: %1</translation>
+        <translation>模式：%1</translation>
     </message>
 </context>
 <context>
@@ -10253,7 +10253,7 @@ VTOL</translation>
     <message>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="24"/>
         <source>EMERGENCY STOP</source>
-        <translation>緊急停車</translation>
+        <translation>緊急停止</translation>
     </message>
     <message>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="25"/>
@@ -10736,7 +10736,7 @@ VTOL</translation>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="144"/>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="153"/>
         <source>Label</source>
-        <translation>標簽</translation>
+        <translation>標籤</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/InstrumentValueEditDialog.qml" line="12"/>
@@ -11875,586 +11875,586 @@ VTOL</translation>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="97"/>
         <source>Main</source>
-        <translation type="unfinished">Main</translation>
+        <translation>主系統</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="98"/>
         <source>Radio</source>
-        <translation type="unfinished">Radio</translation>
+        <translation>遙控器</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="99"/>
         <source>Compass</source>
-        <translation type="unfinished">Compass</translation>
+        <translation>羅盤</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="100"/>
         <source>Optflow</source>
-        <translation type="unfinished">Optflow</translation>
+        <translation>光流</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="101"/>
         <source>Radio Failsafe</source>
-        <translation type="unfinished">Radio Failsafe</translation>
+        <translation>遙控器失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="102"/>
         <source>Battery Failsafe</source>
-        <translation type="unfinished">Battery Failsafe</translation>
+        <translation>電池失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="103"/>
         <source>GPS Failsafe</source>
-        <translation type="unfinished">GPS Failsafe</translation>
+        <translation>GPS 失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="104"/>
         <source>GCS Failsafe</source>
-        <translation type="unfinished">GCS Failsafe</translation>
+        <translation>GCS 失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="105"/>
         <source>Fence Failsafe</source>
-        <translation type="unfinished">Fence Failsafe</translation>
+        <translation>圍欄失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="106"/>
         <source>Flight mode</source>
-        <translation type="unfinished">Flight mode</translation>
+        <translation>飛行模式</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="107"/>
         <source>GPS</source>
-        <translation type="unfinished">GPS</translation>
+        <translation>GPS</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="108"/>
         <source>Crash Check</source>
-        <translation type="unfinished">Crash Check</translation>
+        <translation>墜機檢查</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="109"/>
         <source>Flip</source>
-        <translation type="unfinished">Flip</translation>
+        <translation>翻滾</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="110"/>
         <source>Autotune</source>
-        <translation type="unfinished">Autotune</translation>
+        <translation>自動調校</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="111"/>
         <source>Parachute</source>
-        <translation type="unfinished">Parachute</translation>
+        <translation>降落傘</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="112"/>
         <source>EKF Check</source>
-        <translation type="unfinished">EKF Check</translation>
+        <translation>EKF 檢查</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="113"/>
         <source>EKF Failsafe</source>
-        <translation type="unfinished">EKF Failsafe</translation>
+        <translation>EKF 失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="114"/>
         <source>Barometer</source>
-        <translation type="unfinished">Barometer</translation>
+        <translation>氣壓計</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="115"/>
         <source>CPU Load Watchdog</source>
-        <translation type="unfinished">CPU Load Watchdog</translation>
+        <translation>CPU 負載監控</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="116"/>
         <source>ADSB Failsafe</source>
-        <translation type="unfinished">ADSB Failsafe</translation>
+        <translation>ADSB 失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="117"/>
         <source>Terrain Data</source>
-        <translation type="unfinished">Terrain Data</translation>
+        <translation>地形資料</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="118"/>
         <source>Navigation</source>
-        <translation type="unfinished">Navigation</translation>
+        <translation>導航</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="119"/>
         <source>Terrain Failsafe</source>
-        <translation type="unfinished">Terrain Failsafe</translation>
+        <translation>地形失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="120"/>
         <source>EKF Primary</source>
-        <translation type="unfinished">EKF Primary</translation>
+        <translation>EKF 主要實例</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="121"/>
         <source>Thrust Loss Check</source>
-        <translation type="unfinished">Thrust Loss Check</translation>
+        <translation>推力損失檢查</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="122"/>
         <source>Sensor Failsafe</source>
-        <translation type="unfinished">Sensor Failsafe</translation>
+        <translation>感測器失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="123"/>
         <source>Leak Failsafe</source>
-        <translation type="unfinished">Leak Failsafe</translation>
+        <translation>漏水失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="124"/>
         <source>Pilot Input</source>
-        <translation type="unfinished">Pilot Input</translation>
+        <translation>操控輸入</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="125"/>
         <source>Vibration Failsafe</source>
-        <translation type="unfinished">Vibration Failsafe</translation>
+        <translation>振動失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="126"/>
         <source>Internal Error</source>
-        <translation type="unfinished">Internal Error</translation>
+        <translation>內部錯誤</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="127"/>
         <source>Deadreckon Failsafe</source>
-        <translation type="unfinished">Deadreckon Failsafe</translation>
+        <translation>航位推算失效保護</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="128"/>
         <source>Subsystem %1</source>
-        <translation type="unfinished">Subsystem %1</translation>
+        <translation>子系統 %1</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="136"/>
         <source>Armed</source>
-        <translation type="unfinished">Armed</translation>
+        <translation>已解鎖</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="137"/>
         <source>Disarmed</source>
-        <translation type="unfinished">Disarmed</translation>
+        <translation>未解鎖</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="138"/>
         <source>Auto Armed</source>
-        <translation type="unfinished">Auto Armed</translation>
+        <translation>自動解鎖</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="139"/>
         <source>Land Complete Maybe</source>
-        <translation type="unfinished">Land Complete Maybe</translation>
+        <translation>可能已完成降落</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="140"/>
         <source>Land Complete</source>
-        <translation type="unfinished">Land Complete</translation>
+        <translation>降落完成</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="141"/>
         <source>Lost GPS</source>
-        <translation type="unfinished">Lost GPS</translation>
+        <translation>GPS 訊號遺失</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="142"/>
         <source>Flip Start</source>
-        <translation type="unfinished">Flip Start</translation>
+        <translation>翻滾開始</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="143"/>
         <source>Flip End</source>
-        <translation type="unfinished">Flip End</translation>
+        <translation>翻滾結束</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="144"/>
         <source>Set Home</source>
-        <translation type="unfinished">Set Home</translation>
+        <translation>設定返航點</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="145"/>
         <source>Simple Mode Enabled</source>
-        <translation type="unfinished">Simple Mode Enabled</translation>
+        <translation>簡單模式已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="146"/>
         <source>Simple Mode Disabled</source>
-        <translation type="unfinished">Simple Mode Disabled</translation>
+        <translation>簡單模式已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="147"/>
         <source>Not Landed</source>
-        <translation type="unfinished">Not Landed</translation>
+        <translation>未著陸</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="148"/>
         <source>Super Simple Mode Enabled</source>
-        <translation type="unfinished">Super Simple Mode Enabled</translation>
+        <translation>超簡單模式已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="149"/>
         <source>AutoTune Initialised</source>
-        <translation type="unfinished">AutoTune Initialised</translation>
+        <translation>自動調校已初始化</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="150"/>
         <source>AutoTune Off</source>
-        <translation type="unfinished">AutoTune Off</translation>
+        <translation>自動調校已關閉</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="151"/>
         <source>AutoTune Restart</source>
-        <translation type="unfinished">AutoTune Restart</translation>
+        <translation>自動調校重新開始</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="152"/>
         <source>AutoTune Success</source>
-        <translation type="unfinished">AutoTune Success</translation>
+        <translation>自動調校成功</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="153"/>
         <source>AutoTune Failed</source>
-        <translation type="unfinished">AutoTune Failed</translation>
+        <translation>自動調校失敗</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="154"/>
         <source>AutoTune Reached Limit</source>
-        <translation type="unfinished">AutoTune Reached Limit</translation>
+        <translation>自動調校已達上限</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="155"/>
         <source>AutoTune Pilot Testing</source>
-        <translation type="unfinished">AutoTune Pilot Testing</translation>
+        <translation>自動調校：操控者測試中</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="156"/>
         <source>AutoTune Saved Gains</source>
-        <translation type="unfinished">AutoTune Saved Gains</translation>
+        <translation>自動調校已儲存增益</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="157"/>
         <source>Save Trim</source>
-        <translation type="unfinished">Save Trim</translation>
+        <translation>儲存微調</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="158"/>
         <source>Save Waypoint Add</source>
-        <translation type="unfinished">Save Waypoint Add</translation>
+        <translation>儲存並新增航點</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="159"/>
         <source>Fence Enabled</source>
-        <translation type="unfinished">Fence Enabled</translation>
+        <translation>圍欄已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="160"/>
         <source>Fence Disabled</source>
-        <translation type="unfinished">Fence Disabled</translation>
+        <translation>圍欄已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="161"/>
         <source>Acro Trainer Off</source>
-        <translation type="unfinished">Acro Trainer Off</translation>
+        <translation>特技訓練器已關閉</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="162"/>
         <source>Acro Trainer Leveling</source>
-        <translation type="unfinished">Acro Trainer Leveling</translation>
+        <translation>特技訓練器：自動改平</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="163"/>
         <source>Acro Trainer Limited</source>
-        <translation type="unfinished">Acro Trainer Limited</translation>
+        <translation>特技訓練器：角度限制</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="164"/>
         <source>Gripper Grab</source>
-        <translation type="unfinished">Gripper Grab</translation>
+        <translation>夾爪夾取</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="165"/>
         <source>Gripper Release</source>
-        <translation type="unfinished">Gripper Release</translation>
+        <translation>夾爪釋放</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="166"/>
         <source>Parachute Disabled</source>
-        <translation type="unfinished">Parachute Disabled</translation>
+        <translation>降落傘已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="167"/>
         <source>Parachute Enabled</source>
-        <translation type="unfinished">Parachute Enabled</translation>
+        <translation>降落傘已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="168"/>
         <source>Parachute Released</source>
-        <translation type="unfinished">Parachute Released</translation>
+        <translation>降落傘已釋放</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="169"/>
         <source>Landing Gear Deployed</source>
-        <translation type="unfinished">Landing Gear Deployed</translation>
+        <translation>起落架已放下</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="170"/>
         <source>Landing Gear Retracted</source>
-        <translation type="unfinished">Landing Gear Retracted</translation>
+        <translation>起落架已收起</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="171"/>
         <source>Motors Emergency Stopped</source>
-        <translation type="unfinished">Motors Emergency Stopped</translation>
+        <translation>馬達已緊急停止</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="172"/>
         <source>Motors Emergency Stop Cleared</source>
-        <translation type="unfinished">Motors Emergency Stop Cleared</translation>
+        <translation>馬達緊急停止已解除</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="173"/>
         <source>Motors Interlock Disabled</source>
-        <translation type="unfinished">Motors Interlock Disabled</translation>
+        <translation>馬達聯鎖已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="174"/>
         <source>Motors Interlock Enabled</source>
-        <translation type="unfinished">Motors Interlock Enabled</translation>
+        <translation>馬達聯鎖已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="175"/>
         <source>Rotor Runup Complete</source>
-        <translation type="unfinished">Rotor Runup Complete</translation>
+        <translation>旋翼加速完成</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="176"/>
         <source>Rotor Speed Below Critical</source>
-        <translation type="unfinished">Rotor Speed Below Critical</translation>
+        <translation>旋翼轉速低於臨界值</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="177"/>
         <source>EKF Altitude Reset</source>
-        <translation type="unfinished">EKF Altitude Reset</translation>
+        <translation>EKF 高度重設</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="178"/>
         <source>Land Cancelled By Pilot</source>
-        <translation type="unfinished">Land Cancelled By Pilot</translation>
+        <translation>操控者已取消降落</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="179"/>
         <source>EKF Yaw Reset</source>
-        <translation type="unfinished">EKF Yaw Reset</translation>
+        <translation>EKF 偏航重設</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="180"/>
         <source>ADSB Avoidance Enabled</source>
-        <translation type="unfinished">ADSB Avoidance Enabled</translation>
+        <translation>ADSB 迴避已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="181"/>
         <source>ADSB Avoidance Disabled</source>
-        <translation type="unfinished">ADSB Avoidance Disabled</translation>
+        <translation>ADSB 迴避已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="182"/>
         <source>Proximity Avoidance Enabled</source>
-        <translation type="unfinished">Proximity Avoidance Enabled</translation>
+        <translation>近距迴避已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="183"/>
         <source>Proximity Avoidance Disabled</source>
-        <translation type="unfinished">Proximity Avoidance Disabled</translation>
+        <translation>近距迴避已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="184"/>
         <source>GPS Primary Changed</source>
-        <translation type="unfinished">GPS Primary Changed</translation>
+        <translation>主要 GPS 已變更</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="185"/>
         <source>ZigZag Store A</source>
-        <translation type="unfinished">ZigZag Store A</translation>
+        <translation>之字形：儲存 A 點</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="186"/>
         <source>ZigZag Store B</source>
-        <translation type="unfinished">ZigZag Store B</translation>
+        <translation>之字形：儲存 B 點</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="187"/>
         <source>Land Repo Active</source>
-        <translation type="unfinished">Land Repo Active</translation>
+        <translation>降落重新定位已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="188"/>
         <source>Standby Enabled</source>
-        <translation type="unfinished">Standby Enabled</translation>
+        <translation>待命模式已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="189"/>
         <source>Standby Disabled</source>
-        <translation type="unfinished">Standby Disabled</translation>
+        <translation>待命模式已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="190"/>
         <source>Fence Alt Max Enabled</source>
-        <translation type="unfinished">Fence Alt Max Enabled</translation>
+        <translation>最高高度圍欄已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="191"/>
         <source>Fence Alt Max Disabled</source>
-        <translation type="unfinished">Fence Alt Max Disabled</translation>
+        <translation>最高高度圍欄已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="192"/>
         <source>Fence Circle Enabled</source>
-        <translation type="unfinished">Fence Circle Enabled</translation>
+        <translation>圓形圍欄已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="193"/>
         <source>Fence Circle Disabled</source>
-        <translation type="unfinished">Fence Circle Disabled</translation>
+        <translation>圓形圍欄已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="194"/>
         <source>Fence Alt Min Enabled</source>
-        <translation type="unfinished">Fence Alt Min Enabled</translation>
+        <translation>最低高度圍欄已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="195"/>
         <source>Fence Alt Min Disabled</source>
-        <translation type="unfinished">Fence Alt Min Disabled</translation>
+        <translation>最低高度圍欄已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="196"/>
         <source>Fence Polygon Enabled</source>
-        <translation type="unfinished">Fence Polygon Enabled</translation>
+        <translation>多邊形圍欄已啟用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="197"/>
         <source>Fence Polygon Disabled</source>
-        <translation type="unfinished">Fence Polygon Disabled</translation>
+        <translation>多邊形圍欄已停用</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="198"/>
         <source>EK3 Source Set: Primary</source>
-        <translation type="unfinished">EK3 Source Set: Primary</translation>
+        <translation>EK3 來源組：主要</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="199"/>
         <source>EK3 Source Set: Secondary</source>
-        <translation type="unfinished">EK3 Source Set: Secondary</translation>
+        <translation>EK3 來源組：次要</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="200"/>
         <source>EK3 Source Set: Tertiary</source>
-        <translation type="unfinished">EK3 Source Set: Tertiary</translation>
+        <translation>EK3 來源組：第三</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="201"/>
         <source>Airspeed Primary Changed</source>
-        <translation type="unfinished">Airspeed Primary Changed</translation>
+        <translation>主要空速計已變更</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="202"/>
         <source>Surfaced</source>
-        <translation type="unfinished">Surfaced</translation>
+        <translation>已浮出水面</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="203"/>
         <source>Not Surfaced</source>
-        <translation type="unfinished">Not Surfaced</translation>
+        <translation>未浮出水面</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="204"/>
         <source>Bottomed</source>
-        <translation type="unfinished">Bottomed</translation>
+        <translation>已觸底</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="205"/>
         <source>Not Bottomed</source>
-        <translation type="unfinished">Not Bottomed</translation>
+        <translation>未觸底</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="206"/>
         <source>Event %1</source>
-        <translation type="unfinished">Event %1</translation>
+        <translation>事件 %1</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="247"/>
         <location filename="../src/AnalyzeView/LogViewer/PX4ULog/LogViewerULogParser.cc" line="22"/>
         <source>Failed to open file</source>
-        <translation type="unfinished">Failed to open file</translation>
+        <translation>無法開啟檔案</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="253"/>
         <location filename="../src/AnalyzeView/LogViewer/PX4ULog/LogViewerULogParser.cc" line="28"/>
         <source>File is empty</source>
-        <translation type="unfinished">File is empty</translation>
+        <translation>檔案是空的</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="257"/>
         <location filename="../src/AnalyzeView/LogViewer/PX4ULog/LogViewerULogParser.cc" line="32"/>
         <source>File is too large to parse</source>
-        <translation type="unfinished">File is too large to parse</translation>
+        <translation>檔案過大，無法解析</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="263"/>
         <location filename="../src/AnalyzeView/LogViewer/PX4ULog/LogViewerULogParser.cc" line="38"/>
         <source>Failed to memory-map file</source>
-        <translation type="unfinished">Failed to memory-map file</translation>
+        <translation>無法將檔案對應到記憶體</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="279"/>
         <source>File does not appear to be a DataFlash log (invalid header)</source>
-        <translation type="unfinished">File does not appear to be a DataFlash log (invalid header)</translation>
+        <translation>檔案似乎不是 DataFlash 日誌（標頭無效）</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="287"/>
         <source>No valid FMT messages were found</source>
-        <translation type="unfinished">No valid FMT messages were found</translation>
+        <translation>找不到有效的 FMT 訊息</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="391"/>
         <source>Unknown</source>
-        <translation type="unfinished">Unknown</translation>
+        <translation>未知</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/APMDataFlash/LogViewerDataFlashParser.cc" line="394"/>
         <source>Mode: %1</source>
-        <translation type="unfinished">Mode: %1</translation>
+        <translation>模式：%1</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/LogFileParser.cc" line="35"/>
         <source>no extension</source>
-        <translation type="unfinished">no extension</translation>
+        <translation>無副檔名</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/LogFileParser.cc" line="39"/>
         <source>Unsupported file type (%1) for file &apos;%2&apos;. Expected .bin, .log, or .ulg.</source>
-        <translation type="unfinished">Unsupported file type (%1) for file &apos;%2&apos;. Expected .bin, .log, or .ulg.</translation>
+        <translation>不支援檔案「%2」的類型（%1）。應為 .bin、.log 或 .ulg。</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/PX4ULog/LogViewerULogParser.cc" line="52"/>
         <source>File does not appear to be a ULog file (invalid header)</source>
-        <translation type="unfinished">File does not appear to be a ULog file (invalid header)</translation>
+        <translation>檔案似乎不是 ULog 檔案（標頭無效）</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/PX4ULog/LogViewerULogParser.cc" line="76"/>
         <source>Fatal error while parsing ULog file</source>
-        <translation type="unfinished">Fatal error while parsing ULog file</translation>
+        <translation>解析 ULog 檔案時發生嚴重錯誤</translation>
     </message>
     <message>
         <location filename="../src/AnalyzeView/LogViewer/PX4ULog/LogViewerULogParser.cc" line="82"/>
         <source>ULog file header is incomplete or corrupt</source>
-        <translation type="unfinished">ULog file header is incomplete or corrupt</translation>
+        <translation>ULog 檔案標頭不完整或已損毀</translation>
     </message>
 </context>
 <context>
@@ -16624,7 +16624,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/PX4CollisionComponent.cc" line="23"/>
         <source>Proximity</source>
-        <translation>近接感測</translation>
+        <translation>近距感測</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/PX4CollisionComponent.cc" line="23"/>
@@ -23045,27 +23045,27 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonValidation.cc" line="41"/>
         <source>The following required keys are missing: %1</source>
-        <translation>缺少以下所需密鑰：%1</translation>
+        <translation>缺少下列必要的鍵：%1</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonValidation.cc" line="57"/>
         <source>Incorrect value type - key:type:expected %1:%2:%3</source>
-        <translation>值類型不正確 - 鍵值：類型：期望 | %1：%2：%3</translation>
+        <translation>值類型不正確 - 鍵：類型：預期類型 %1：%2：%3</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonValidation.cc" line="138"/>
         <source>Mismatched key and type list sizes: keys=%1 types=%2</source>
-        <translation type="unfinished">Mismatched key and type list sizes: keys=%1 types=%2</translation>
+        <translation>鍵清單與類型清單的大小不一致：鍵數=%1，類型數=%2</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonValidation.cc" line="166"/>
         <source>Unknown key: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的鍵：%1</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonParsing.cc" line="181"/>
         <source>Incorrect file type key expected:%1 actual:%2</source>
-        <translation>檔案類型密鑰不正確，期望：%1 實際：%2</translation>
+        <translation>檔案類型鍵不正確，預期：%1，實際：%2</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonParsing.cc" line="187"/>
@@ -23080,7 +23080,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonParsing.cc" line="225"/>
         <source>Unable to parse json file: %1 error: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>無法解析 JSON 檔案：%1，錯誤：%2</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonParsing.cc" line="230"/>
@@ -23090,7 +23090,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonParsing.cc" line="238"/>
         <source>Json file: &apos;%1&apos;. %2</source>
-        <translation type="unfinished">Json file: &apos;%1&apos;. %2</translation>
+        <translation>JSON 檔案「%1」。%2</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonValidation.cc" line="32"/>
@@ -23110,17 +23110,17 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Utilities/Compression/QGCCompression.cc" line="1013"/>
         <source>Failed to open compressed file: %1</source>
-        <translation type="unfinished">Failed to open compressed file: %1</translation>
+        <translation>無法開啟壓縮檔：%1</translation>
     </message>
     <message>
         <location filename="../src/Utilities/FileSystem/QGCFileHelper.cc" line="23"/>
         <source>File path is empty</source>
-        <translation type="unfinished">File path is empty</translation>
+        <translation>檔案路徑為空</translation>
     </message>
     <message>
         <location filename="../src/Utilities/FileSystem/QGCFileHelper.cc" line="31"/>
         <source>Failed to open file: %1 - %2</source>
-        <translation type="unfinished">Failed to open file: %1 - %2</translation>
+        <translation>無法開啟檔案：%1 - %2</translation>
     </message>
 </context>
 <context>
