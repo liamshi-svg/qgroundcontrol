@@ -10854,17 +10854,17 @@ VTOL</translation>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="498"/>
         <source>Continuous Zoom In</source>
-        <translation>連續縮放</translation>
+        <translation>連續放大</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="499"/>
         <source>Continuous Zoom Out</source>
-        <translation>連續縮放</translation>
+        <translation>連續縮小</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="500"/>
         <source>Step Zoom In</source>
-        <translation>步驟縮放</translation>
+        <translation>逐步放大</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="501"/>
@@ -10874,22 +10874,22 @@ VTOL</translation>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="502"/>
         <source>Continuous Focus In</source>
-        <translation type="unfinished">Continuous Focus In</translation>
+        <translation>連續對焦（近）</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="503"/>
         <source>Continuous Focus Out</source>
-        <translation type="unfinished">Continuous Focus Out</translation>
+        <translation>連續對焦（遠）</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="504"/>
         <source>Step Focus In</source>
-        <translation type="unfinished">Step Focus In</translation>
+        <translation>逐步對焦（近）</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="505"/>
         <source>Step Focus Out</source>
-        <translation type="unfinished">Step Focus Out</translation>
+        <translation>逐步對焦（遠）</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="510"/>
@@ -10899,17 +10899,17 @@ VTOL</translation>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="511"/>
         <source>Start Recording Video</source>
-        <translation>開始錄制影片</translation>
+        <translation>開始錄製影片</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="512"/>
         <source>Stop Recording Video</source>
-        <translation>停止錄制影片</translation>
+        <translation>停止錄製影片</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="513"/>
         <source>Toggle Recording Video</source>
-        <translation>切換錄制影片</translation>
+        <translation>切換錄製影片</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="514"/>
@@ -10954,17 +10954,17 @@ VTOL</translation>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="522"/>
         <source>Gripper Grab</source>
-        <translation type="unfinished">Gripper Grab</translation>
+        <translation>夾爪夾取</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="523"/>
         <source>Gripper Release</source>
-        <translation type="unfinished">Gripper Release</translation>
+        <translation>夾爪釋放</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="524"/>
         <source>Gripper Hold</source>
-        <translation type="unfinished">Gripper Hold</translation>
+        <translation>夾爪保持</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="525"/>
@@ -11009,7 +11009,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Joystick/Joystick.cc" line="1670"/>
         <source>Arming is not available until vehicle sync completes.</source>
-        <translation type="unfinished"></translation>
+        <translation>載具同步完成前無法解鎖。</translation>
     </message>
 </context>
 <context>
@@ -23144,7 +23144,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="48"/>
         <source>Operation timed out</source>
-        <translation>操作超時</translation>
+        <translation>操作逾時</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="50"/>
@@ -23169,68 +23169,68 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="297"/>
         <source>Failed to set stop bits</source>
-        <translation type="unfinished"></translation>
+        <translation>設定停止位元失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="693"/>
         <source>Timeout while writing data</source>
-        <translation type="unfinished"></translation>
+        <translation>寫入資料逾時</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="29"/>
         <source>Reading from the device failed</source>
-        <translation type="unfinished"></translation>
+        <translation>從裝置讀取失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="31"/>
         <source>Writing to the device failed</source>
-        <translation type="unfinished"></translation>
+        <translation>寫入裝置失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="35"/>
         <source>Device stopped transferring data</source>
-        <translation type="unfinished"></translation>
+        <translation>裝置已停止傳輸資料</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="64"/>
         <source>No such device</source>
-        <translation type="unfinished"></translation>
+        <translation>找不到此裝置</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="69"/>
         <source>USB permission was denied. Replug the device or connect to it by hand to be asked again</source>
-        <translation type="unfinished"></translation>
+        <translation>USB 權限遭拒。請重新插拔裝置，或手動連線，以便再次詢問權限</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="73"/>
         <source>USB permission has not been granted. You have been asked to allow it</source>
-        <translation type="unfinished"></translation>
+        <translation>尚未取得 USB 權限。系統已詢問您是否允許</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="76"/>
         <source>USB permission has not been granted. The request has not been answered yet</source>
-        <translation type="unfinished"></translation>
+        <translation>尚未取得 USB 權限。權限要求尚未得到回覆</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="79"/>
         <source>USB permission has not been granted. The device was just attached, and Android asks first</source>
-        <translation type="unfinished"></translation>
+        <translation>尚未取得 USB 權限。裝置剛接上，Android 會先詢問您</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="84"/>
         <source>USB permission has not been granted. %1 asks once its window has the focus</source>
         <extracomment>%1 is the name of the app, such as QGroundControl</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>尚未取得 USB 權限。%1 的視窗取得焦點後就會詢問</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="93"/>
         <source>More than one attached USB device has this name. Unplug the others, or choose the port again</source>
-        <translation type="unfinished"></translation>
+        <translation>有多個已連接的 USB 裝置使用此名稱。請拔除其他裝置，或重新選擇連接埠</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="104"/>
         <source>Failed to open the USB device</source>
-        <translation type="unfinished"></translation>
+        <translation>開啟 USB 裝置失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="243"/>
@@ -23240,23 +23240,23 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="271"/>
         <source>Failed to start async read</source>
-        <translation>啟動異步讀取失敗</translation>
+        <translation>啟動非同步讀取失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="340"/>
         <source>Failed to set flow control</source>
-        <translation type="unfinished"></translation>
+        <translation>設定流量控制失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="664"/>
         <source>Timeout while waiting for ready read</source>
-        <translation>等待就緒讀取時超時</translation>
+        <translation>等待可讀取資料時逾時</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="369"/>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="307"/>
         <source>Failed to write to port</source>
-        <translation type="unfinished">Failed to write to port</translation>
+        <translation>寫入連接埠失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="706"/>
@@ -23266,12 +23266,12 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="351"/>
         <source>Failed to purge buffers</source>
-        <translation type="unfinished">Failed to purge buffers</translation>
+        <translation>清除緩衝區失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="191"/>
         <source>Not a tty device</source>
-        <translation type="unfinished"></translation>
+        <translation>不是 tty 裝置</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="284"/>
@@ -23279,33 +23279,33 @@ Create them again to have terrain elevation without an internet connection.</sou
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="367"/>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="27"/>
         <source>Device disconnected</source>
-        <translation type="unfinished"></translation>
+        <translation>裝置已中斷連線</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="440"/>
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="552"/>
         <source>Unsupported baud rate</source>
-        <translation type="unfinished"></translation>
+        <translation>不支援的鮑率</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="467"/>
         <source>Unsupported data bits</source>
-        <translation type="unfinished"></translation>
+        <translation>不支援的資料位元</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="490"/>
         <source>Unsupported parity</source>
-        <translation type="unfinished"></translation>
+        <translation>不支援的同位檢查設定</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="503"/>
         <source>Unsupported stop bits</source>
-        <translation type="unfinished"></translation>
+        <translation>不支援的停止位元</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="522"/>
         <source>Unsupported flow control</source>
-        <translation type="unfinished"></translation>
+        <translation>不支援的流量控制</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="635"/>
@@ -23323,7 +23323,7 @@ Create them again to have terrain elevation without an internet connection.</sou
         <location filename="../src/Android/Serial/PosixSerialBackend.cc" line="647"/>
         <location filename="../src/Android/Serial/UsbSerialBackend.cc" line="345"/>
         <source>Failed to set break</source>
-        <translation type="unfinished"></translation>
+        <translation>設定中斷訊號（break）失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="133"/>
@@ -23333,27 +23333,27 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="246"/>
         <source>Invalid baud rate value</source>
-        <translation>波特率值無效</translation>
+        <translation>鮑率值無效</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="238"/>
         <source>Custom baud rate direction is unsupported</source>
-        <translation>不支援自訂波特率方向</translation>
+        <translation>不支援自訂鮑率方向</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="249"/>
         <source>Failed to set baud rate</source>
-        <translation>設定波特率失敗</translation>
+        <translation>設定鮑率失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="269"/>
         <source>Failed to set data bits</source>
-        <translation>設定資料位失敗</translation>
+        <translation>設定資料位元失敗</translation>
     </message>
     <message>
         <location filename="../src/Android/Serial/AndroidSerialPort.cc" line="283"/>
         <source>Failed to set parity</source>
-        <translation>設定校驗位失敗</translation>
+        <translation>設定同位檢查失敗</translation>
     </message>
 </context>
 <context>
