@@ -101,6 +101,20 @@
         <source>Tuning - Advanced</source>
         <translation>進階調校</translation>
     </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/APM/APMAdvancedTuningCopterComponent.qml" line="29"/>
+        <location filename="../src/AutoPilotPlugins/APM/APMAdvancedTuningCopterComponent.qml" line="71"/>
+        <location filename="../src/AutoPilotPlugins/APM/APMAdvancedTuningCopterComponent.qml" line="113"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/APM/APMAdvancedTuningCopterComponent.qml" line="30"/>
+        <location filename="../src/AutoPilotPlugins/APM/APMAdvancedTuningCopterComponent.qml" line="72"/>
+        <location filename="../src/AutoPilotPlugins/APM/APMAdvancedTuningCopterComponent.qml" line="114"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
+    </message>
 </context>
 <context>
     <name>APMAirframeComponent</name>
@@ -4000,7 +4014,7 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/AirframeComponentController.cc" line="76"/>
         <source>You cannot change airframe configuration while connected to multiple vehicles.</source>
-        <translation>你不能在同時連線多部飛機時，變更機身設定。</translation>
+        <translation>同時連線多部載具時，無法變更機身設定。</translation>
     </message>
 </context>
 <context>
@@ -5855,12 +5869,12 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlightMap/Widgets/CenterMapDropButton.qml" line="211"/>
         <source>Vehicle</source>
-        <translation>飛機</translation>
+        <translation>載具</translation>
     </message>
     <message>
         <location filename="../src/FlightMap/Widgets/CenterMapDropButton.qml" line="223"/>
         <source>Follow Vehicle</source>
-        <translation>跟隨飛機</translation>
+        <translation>跟隨載具</translation>
     </message>
 </context>
 <context>
@@ -5888,7 +5902,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlightMap/Widgets/CenterMapDropPanel.qml" line="53"/>
         <source>Vehicle</source>
-        <translation>飛機</translation>
+        <translation>載具</translation>
     </message>
     <message>
         <location filename="../src/FlightMap/Widgets/CenterMapDropPanel.qml" line="64"/>
@@ -6233,7 +6247,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="39"/>
         <source>Please arm the vehicle here</source>
-        <translation>請在這兒解鎖飛機</translation>
+        <translation>請在此解鎖載具</translation>
     </message>
     <message>
         <location filename="../src/FlyView/DefaultChecklist.qml" line="42"/>
@@ -6422,7 +6436,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/AutoPilotPlugins/Common/ESP8266Component.qml" line="276"/>
         <source>Bridge/Vehicle Link</source>
-        <translation>橋梁/飛機連線</translation>
+        <translation>橋接器/載具連線</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/ESP8266Component.qml" line="280"/>
@@ -6917,12 +6931,12 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/PlanView/FWLandingPatternEditor.qml" line="26"/>
         <source>Set to vehicle heading</source>
-        <translation>設定為飛機的航向</translation>
+        <translation>設定為載具航向</translation>
     </message>
     <message>
         <location filename="../src/PlanView/FWLandingPatternEditor.qml" line="27"/>
         <source>Set to vehicle location</source>
-        <translation>設定為飛機位置</translation>
+        <translation>設定為載具位置</translation>
     </message>
     <message>
         <location filename="../src/PlanView/FWLandingPatternEditor.qml" line="64"/>
@@ -7976,7 +7990,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/FlyView/FixedWingChecklist.qml" line="39"/>
         <source>Please arm the vehicle here</source>
-        <translation>請在這兒解鎖飛機</translation>
+        <translation>請在此解鎖載具</translation>
     </message>
     <message>
         <location filename="../src/FlyView/FixedWingChecklist.qml" line="42"/>
@@ -8367,12 +8381,12 @@ VTOL</translation>
     <message>
         <location filename="../src/FlyView/FlyViewMissionCompleteDialog.qml" line="81"/>
         <source>Remove plan from vehicle</source>
-        <translation>從飛機上移除飛行規劃</translation>
+        <translation>從載具移除飛行規劃</translation>
     </message>
     <message>
         <location filename="../src/FlyView/FlyViewMissionCompleteDialog.qml" line="92"/>
         <source>Leave plan on vehicle</source>
-        <translation>在飛機上保留飛行規劃</translation>
+        <translation>在載具上保留飛行規劃</translation>
     </message>
     <message>
         <location filename="../src/FlyView/FlyViewMissionCompleteDialog.qml" line="111"/>
@@ -8382,7 +8396,7 @@ VTOL</translation>
     <message>
         <location filename="../src/FlyView/FlyViewMissionCompleteDialog.qml" line="122"/>
         <source>Resume Mission will rebuild the current mission from the last flown waypoint and upload it to the vehicle for the next flight.</source>
-        <translation>恢復飛行任務將從上次飛行航點重建目前的飛行任務，並上載到飛機供下次飛行。</translation>
+        <translation>恢復任務會從上次飛過的航點重建目前的任務，並上傳到載具供下次飛行使用。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/FlyViewMissionCompleteDialog.qml" line="130"/>
@@ -10488,7 +10502,7 @@ VTOL</translation>
     <message>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="53"/>
         <source>Arm the vehicle.</source>
-        <translation>解鎖飛機</translation>
+        <translation>解鎖載具</translation>
     </message>
     <message>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="54"/>
@@ -10503,7 +10517,7 @@ VTOL</translation>
     <message>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="56"/>
         <source>Disarm the vehicle</source>
-        <translation>飛機加鎖</translation>
+        <translation>將載具上鎖</translation>
     </message>
     <message>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="57"/>
@@ -14954,7 +14968,7 @@ Do you wish to proceed?</source>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="39"/>
         <source>Please arm the vehicle here</source>
-        <translation>請在這兒解鎖飛機</translation>
+        <translation>請在此解鎖載具</translation>
     </message>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="42"/>
@@ -15030,7 +15044,7 @@ Do you wish to proceed?</source>
     <message>
         <location filename="../src/Vehicle/MultiVehicleManager.cc" line="115"/>
         <source>Warning: A vehicle is using the same system id as %1: %2</source>
-        <translation>警告：已經有一架飛機用了同樣的系統ID %1：%2</translation>
+        <translation>警告：有一部載具與 %1 使用相同的系統 ID：%2</translation>
     </message>
     <message>
         <location filename="../src/Vehicle/MultiVehicleManager.cc" line="135"/>
@@ -15044,7 +15058,7 @@ Do you wish to proceed?</source>
         <location filename="../src/Toolbar/MultiVehicleSelector.qml" line="39"/>
         <location filename="../src/Toolbar/MultiVehicleSelector.qml" line="100"/>
         <source>Vehicle</source>
-        <translation>飛機</translation>
+        <translation>載具</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/MultiVehicleSelector.qml" line="39"/>
@@ -16064,7 +16078,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/PX4AutoPilotPlugin.cc" line="204"/>
         <source>Warning: Hardware In The Loop (HITL) simulation is enabled for this vehicle.</source>
-        <translation>警告：此飛機已啟用循環中的硬體模擬(HITL)。</translation>
+        <translation>警告：此載具已啟用硬體迴路模擬（HITL）。</translation>
     </message>
 </context>
 <context>
@@ -17918,7 +17932,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/FirmwarePlugin/PX4/PX4FirmwarePlugin.cc" line="447"/>
         <source>Unable to go to location, vehicle position not known.</source>
-        <translation>無法到達指定位置，飛機位置未知。</translation>
+        <translation>無法前往指定位置，載具位置未知。</translation>
     </message>
     <message>
         <location filename="../src/FirmwarePlugin/PX4/PX4FirmwarePlugin.cc" line="512"/>
@@ -17958,7 +17972,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/FirmwarePlugin/PX4/PX4FirmwarePlugin.cc" line="618"/>
         <source>Unable to start mission: Vehicle rejected arming.</source>
-        <translation>無法開始任務：飛機拒絕解鎖。</translation>
+        <translation>無法開始任務：載具拒絕解鎖。</translation>
     </message>
     <message>
         <location filename="../src/FirmwarePlugin/PX4/PX4FirmwarePlugin.cc" line="622"/>
@@ -19986,6 +20000,20 @@ Is this really what you want?</source>
         <source>Attitude</source>
         <translation>姿態</translation>
     </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterAttitude.qml" line="21"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterAttitude.qml" line="38"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterAttitude.qml" line="55"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterAttitude.qml" line="22"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterAttitude.qml" line="39"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterAttitude.qml" line="56"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
+    </message>
 </context>
 <context>
     <name>PX4TuningComponentCopterPosition</name>
@@ -20029,6 +20057,18 @@ Is this really what you want?</source>
         <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterPosition.qml" line="68"/>
         <source>Position</source>
         <translation>位置</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterPosition.qml" line="37"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterPosition.qml" line="54"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterPosition.qml" line="38"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterPosition.qml" line="55"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
     </message>
 </context>
 <context>
@@ -20128,6 +20168,20 @@ Is this really what you want?</source>
         <source>Integral Gain (MC_YAWRATE_I)</source>
         <translation>積分增益（MC_YAWRATE_I）</translation>
     </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterRate.qml" line="62"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterRate.qml" line="95"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterRate.qml" line="128"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterRate.qml" line="63"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterRate.qml" line="96"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterRate.qml" line="129"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
+    </message>
 </context>
 <context>
     <name>PX4TuningComponentCopterVelocity</name>
@@ -20208,6 +20262,18 @@ Is this really what you want?</source>
         <source>Velocity</source>
         <translation>速度</translation>
     </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterVelocity.qml" line="37"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterVelocity.qml" line="70"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterVelocity.qml" line="38"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentCopterVelocity.qml" line="71"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
+    </message>
 </context>
 <context>
     <name>PX4TuningComponentPlaneAll</name>
@@ -20259,6 +20325,18 @@ Is this really what you want?</source>
         <source>Attitude</source>
         <translation>姿態</translation>
     </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneAttitude.qml" line="21"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneAttitude.qml" line="38"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneAttitude.qml" line="22"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneAttitude.qml" line="39"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
+    </message>
 </context>
 <context>
     <name>PX4TuningComponentPlaneRate</name>
@@ -20287,7 +20365,7 @@ Is this really what you want?</source>
         <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="76"/>
         <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="117"/>
         <source>Damping: increase to reduce overshoots and oscillations, but not higher than really needed.</source>
-        <translation>阻尼：增大可減少超調與振蕩，但不應超過實際需要。</translation>
+        <translation>阻尼：增大可減少過衝與振盪，但不要超過實際需要。</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="42"/>
@@ -20299,7 +20377,7 @@ Is this really what you want?</source>
         <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="84"/>
         <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="125"/>
         <source>Generally does not need much adjustment, reduce this when seeing slow oscillations.</source>
-        <translation>通常無需太多調整，若出現緩慢振蕩可減小此值。</translation>
+        <translation>通常不需要太多調整；出現緩慢振盪時請減小此值。</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="50"/>
@@ -20383,6 +20461,20 @@ Is this really what you want?</source>
         <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="141"/>
         <source>Used to counteract the adverse yaw effect for fixed wings.</source>
         <translation>用於抵消固定翼的反向偏航效應。</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="21"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="62"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="103"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="22"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="63"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="104"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
     </message>
 </context>
 <context>
@@ -20495,6 +20587,20 @@ Is this really what you want?</source>
         <source>Attitude</source>
         <translation>姿態</translation>
     </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftAttitude.qml" line="21"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftAttitude.qml" line="38"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftAttitude.qml" line="55"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftAttitude.qml" line="22"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftAttitude.qml" line="39"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftAttitude.qml" line="56"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
+    </message>
 </context>
 <context>
     <name>PX4TuningComponentSpacecraftPosition</name>
@@ -20544,6 +20650,16 @@ Is this really what you want?</source>
         <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftPosition.qml" line="51"/>
         <source>Position Error Limit (SPC_VEL_MAX)</source>
         <translation>位置誤差上限（SPC_VEL_MAX）</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftPosition.qml" line="22"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftPosition.qml" line="23"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
     </message>
 </context>
 <context>
@@ -20649,6 +20765,20 @@ Is this really what you want?</source>
         <source>Increase if the robot still has a steady-state error at maximum integral gain.</source>
         <translation>若積分增益已達最大值，載具仍有穩態誤差，請增大此值。</translation>
     </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftRate.qml" line="30"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftRate.qml" line="63"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftRate.qml" line="96"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftRate.qml" line="31"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftRate.qml" line="64"/>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftRate.qml" line="97"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
+    </message>
 </context>
 <context>
     <name>PX4TuningComponentSpacecraftVelocity</name>
@@ -20702,6 +20832,16 @@ Is this really what you want?</source>
         <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftVelocity.qml" line="52"/>
         <source>Increase to enlarge the allowed integral compensation.</source>
         <translation>增大可放寬允許的積分補償量。</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftVelocity.qml" line="22"/>
+        <source>Response</source>
+        <translation>響應</translation>
+    </message>
+    <message>
+        <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentSpacecraftVelocity.qml" line="23"/>
+        <source>Setpoint</source>
+        <translation>設定值</translation>
     </message>
 </context>
 <context>
@@ -20839,6 +20979,13 @@ Is this really what you want?</source>
         <source>Parameters marked &apos;invalid&apos; have a value in the file that cannot be converted to the parameter&apos;s type on the Vehicle. They will not be sent.</source>
         <translation>標示為「無效」的參數，其檔案中的數值無法轉換為載具上該參數的型別，因此不會傳送。</translation>
     </message>
+    <message>
+        <location filename="../src/QmlControls/ParameterDiffDialog.qml" line="60"/>
+        <location filename="../src/QmlControls/ParameterDiffDialog.qml" line="63"/>
+        <source>, </source>
+        <comment>list separator</comment>
+        <translation>，</translation>
+    </message>
 </context>
 <context>
     <name>ParameterEditor</name>
@@ -20966,7 +21113,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="92"/>
         <source>Select Ok to reboot vehicle.</source>
-        <translation>點選“確定”重新啟動飛機。</translation>
+        <translation>點選「確定」重新啟動載具。</translation>
     </message>
 </context>
 <context>
@@ -21042,7 +21189,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="218"/>
         <source>Warning: Modifying values while vehicle is in flight can lead to vehicle instability and possible vehicle loss. </source>
-        <translation>警告：在飛機飛行時修改值可能導致飛機不穩定，也可能造成飛機飛丟。 </translation>
+        <translation>警告：在載具飛行時修改數值可能導致載具不穩定，甚至可能失去載具。 </translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="219"/>
@@ -21090,7 +21237,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/FactSystem/ParameterManager.cc" line="1459"/>
         <source>%1 was unable to retrieve the full set of parameters from vehicle %2. This will cause %1 to be unable to display its full user interface. If you are using modified firmware, you may need to resolve any vehicle startup errors to resolve the issue. If you are using standard firmware, you may need to upgrade to a newer version to resolve the issue.</source>
-        <translation>%1 無法從飛機%2檢索完整的參數集。這將導致%1無法顯示其完整的使用者介面。如果使用的是修改後的韌體，則可能需要解決所有飛機啟動錯誤以解決此問題。如果使用的是標準韌體，則可能需要升級到較新的版本來解決此問題。</translation>
+        <translation>%1 無法從載具 %2 取得完整的參數集，因此 %1 將無法顯示完整的使用者介面。如果使用的是修改過的韌體，可能需要先排除載具的啟動錯誤；如果使用的是標準韌體，可能需要升級到較新的版本才能解決此問題。</translation>
     </message>
     <message>
         <location filename="../src/FactSystem/ParameterManager.cc" line="1519"/>
@@ -21105,7 +21252,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/FactSystem/ParameterManager.cc" line="1563"/>
         <source>Vehicle %1 did not respond to request for parameters. This will cause %2 to be unable to display its full user interface.</source>
-        <translation>飛機%1未回應對參數的請求。這將導致 %2 無法顯示其完整的使用者介面。</translation>
+        <translation>載具 %1 未回應參數請求，因此 %2 將無法顯示完整的使用者介面。</translation>
     </message>
     <message>
         <location filename="../src/FactSystem/BulkRefreshJob.cc" line="86"/>
@@ -21384,7 +21531,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="240"/>
         <source>Mission write failed, vehicle failed to send final ack.</source>
-        <translation>任務寫入失敗，飛機傳送最終確認資訊失敗。</translation>
+        <translation>任務寫入失敗，載具未傳送最終確認訊息。</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="243"/>
@@ -21399,7 +21546,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="265"/>
         <source>Vehicle did not request all items from ground station: %1</source>
-        <translation>飛機未從地面站請求所有項目：%1</translation>
+        <translation>載具未向地面站請求所有項目：%1</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="273"/>
@@ -21414,7 +21561,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="284"/>
         <source>Vehicle did not respond to mission item communication: %1</source>
-        <translation>飛機未回應任務項目通訊：%1</translation>
+        <translation>載具未回應任務項目通訊：%1</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="401"/>
@@ -21424,7 +21571,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="561"/>
         <source>Vehicle requested item outside range, count:request %1:%2. Send to Vehicle failed.</source>
-        <translation>飛機請求的項目超出範圍，計數：請求 %1:%2。傳送到飛機失敗。</translation>
+        <translation>載具請求的項目超出範圍，計數：請求 %1:%2。傳送到載具失敗。</translation>
     </message>
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="670"/>
@@ -21540,7 +21687,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/MissionManager/PlanManager.cc" line="691"/>
         <source>Vehicle returned error: %1. %2Vehicle did not accept guided item.</source>
-        <translation>飛機返回錯誤：%1。%2飛機未接受引導項目。</translation>
+        <translation>載具回傳錯誤：%1。%2載具未接受引導項目。</translation>
     </message>
 </context>
 <context>
@@ -22365,7 +22512,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/API/QGCCorePlugin.cc" line="177"/>
         <source>WARNING: You are about to enter Advanced Mode. If used incorrectly, this may cause your vehicle to malfunction thus voiding your warranty. You should do so only if instructed by customer support. Are you sure you want to enable Advanced Mode?</source>
-        <translation>警告：您即將進入進階模式。如果使用不當，這可能導致您的飛機故障，從而使您的保修作廢。只有在客戶支援的指導下才能這樣做。是否確實要啟用進階模式？</translation>
+        <translation>警告：您即將進入進階模式。如果使用不當，可能導致載具故障並使保固失效。請只在客戶支援人員指示下使用。確定要啟用進階模式嗎？</translation>
     </message>
 </context>
 <context>
@@ -23040,7 +23187,7 @@ Create them again to have terrain elevation without an internet connection.</sou
         <location filename="../src/FirmwarePlugin/FirmwarePlugin.cc" line="33"/>
         <location filename="../src/Vehicle/Vehicle.cc" line="99"/>
         <source>Guided mode not supported by Vehicle.</source>
-        <translation>飛機不支援引導模式。</translation>
+        <translation>載具不支援引導模式。</translation>
     </message>
     <message>
         <location filename="../src/Utilities/Parsing/Json/JsonValidation.cc" line="41"/>
@@ -24417,7 +24564,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/FlyView/RoverChecklist.qml" line="39"/>
         <source>Please arm the vehicle here</source>
-        <translation>請在這兒解鎖飛機</translation>
+        <translation>請在此解鎖載具</translation>
     </message>
     <message>
         <location filename="../src/FlyView/RoverChecklist.qml" line="42"/>
@@ -26120,7 +26267,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="81"/>
         <source>Note: Polygon respresents structure surface not vehicle flight path.</source>
-        <translation>注意：多邊形用於構造航測面，而不是飛機的飛行路徑。</translation>
+        <translation>注意：多邊形代表結構物表面，而不是載具的飛行路徑。</translation>
     </message>
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="88"/>
@@ -26253,7 +26400,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="39"/>
         <source>Please arm the vehicle here</source>
-        <translation>請在這兒解鎖飛機</translation>
+        <translation>請在此解鎖載具</translation>
     </message>
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="42"/>
@@ -26605,12 +26752,12 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/Toolbar/TelemetryRSSIIndicator.qml" line="73"/>
         <source>Local Noise:</source>
-        <translation>本地噪音：</translation>
+        <translation>本地雜訊：</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/TelemetryRSSIIndicator.qml" line="78"/>
         <source>Remote Noise:</source>
-        <translation>遠端噪音：</translation>
+        <translation>遠端雜訊：</translation>
     </message>
 </context>
 <context>
@@ -27363,7 +27510,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="39"/>
         <source>Please arm the vehicle here</source>
-        <translation>請在這兒解鎖飛機</translation>
+        <translation>請在此解鎖載具</translation>
     </message>
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="42"/>
@@ -27454,12 +27601,12 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/PlanView/VTOLLandingPatternEditor.qml" line="26"/>
         <source>Set to vehicle heading</source>
-        <translation>設定為飛機的航向</translation>
+        <translation>設定為載具航向</translation>
     </message>
     <message>
         <location filename="../src/PlanView/VTOLLandingPatternEditor.qml" line="27"/>
         <source>Set to vehicle location</source>
-        <translation>設定為飛機位置</translation>
+        <translation>設定為載具位置</translation>
     </message>
     <message>
         <location filename="../src/PlanView/VTOLLandingPatternEditor.qml" line="43"/>
@@ -28060,7 +28207,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/VehicleWarnings.qml" line="27"/>
         <source>No GPS Lock for Vehicle</source>
-        <translation>飛機未獲得GPS定位</translation>
+        <translation>載具未取得 GPS 定位</translation>
     </message>
     <message>
         <location filename="../src/FlyView/VehicleWarnings.qml" line="46"/>
