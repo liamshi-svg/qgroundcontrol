@@ -57,10 +57,10 @@ QGCPopupDialog {
                 }
                 if (paramController.diffParsedCount === 1) {
                     return clauses.length === 0 ? qsTr("Loaded 1 parameter from file.")
-                                                : qsTr("Loaded 1 parameter from file: %1.").arg(clauses.join(", "))
+                                                : qsTr("Loaded 1 parameter from file: %1.").arg(clauses.join(qsTr(", ", "list separator")))
                 }
                 return clauses.length === 0 ? qsTr("Loaded %1 parameters from file.").arg(paramController.diffParsedCount)
-                                            : qsTr("Loaded %1 parameters from file: %2.").arg(paramController.diffParsedCount).arg(clauses.join(", "))
+                                            : qsTr("Loaded %1 parameters from file: %2.").arg(paramController.diffParsedCount).arg(clauses.join(qsTr(", ", "list separator")))
             }
         }
 
