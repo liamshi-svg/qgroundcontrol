@@ -5920,7 +5920,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/MissionManager/ComplexMissionItem.cc" line="56"/>
         <source>&apos;%1&apos; is a built-in preset which cannot be deleted.</source>
-        <translation>‘%1’ 是一個內置預設，不能刪除。</translation>
+        <translation>「%1」是內建預設，無法刪除。</translation>
     </message>
 </context>
 <context>
@@ -8845,7 +8845,7 @@ VTOL</translation>
     <message>
         <location filename="../src/GPS/Receiver/GPSReceiverMessages.cc" line="121"/>
         <source>Receiving RTCM corrections without position messages. Turn on Forward receiver RTCM to send them to vehicles.</source>
-        <translation>已收到 RTCM 修正資料，但沒有位置訊息。請啟用「轉送接收器 RTCM」，將修正資料傳送至載具。</translation>
+        <translation>已收到 RTCM 差分改正資料，但沒有位置訊息。請啟用「轉送接收器 RTCM」，將差分改正資料傳送至載具。</translation>
     </message>
     <message>
         <location filename="../src/GPS/Receiver/GPSReceiverMessages.cc" line="131"/>
@@ -8855,13 +8855,13 @@ VTOL</translation>
     <message>
         <location filename="../src/GPS/Receiver/GPSReceiverMessages.cc" line="136"/>
         <source>The receiver produces more output than the connection carries, so corrections are being lost. Use a higher baud rate.</source>
-        <translation>接收器輸出量超過連線可承載的容量，造成修正資料遺失。請提高鮑率。</translation>
+        <translation>接收器輸出量超過連線可承載的容量，造成差分改正資料遺失。請提高鮑率。</translation>
     </message>
     <message>
         <location filename="../src/GPS/Receiver/GPSReceiverMessages.cc" line="141"/>
         <source>The receiver produces more output than the connection carries, so corrections are being lost. Use a higher baud rate or turn on Compact RTCM corrections (MSM4).</source>
         <extracomment>&quot;Compact RTCM corrections (MSM4)&quot; is the label of the base receiver setting</extracomment>
-        <translation>接收器輸出量超過連線可承載的容量，造成修正資料遺失。請提高鮑率或啟用「精簡 RTCM 修正資料（MSM4）」。</translation>
+        <translation>接收器輸出量超過連線可承載的容量，造成差分改正資料遺失。請提高鮑率或啟用「精簡 RTCM 差分改正資料（MSM4）」。</translation>
     </message>
     <message>
         <location filename="../src/GPS/Receiver/GPSReceiverMessages.cc" line="150"/>
@@ -8987,7 +8987,7 @@ VTOL</translation>
     <message>
         <location filename="../src/GPS/Core/Common/GPSReceiverConfig.cc" line="108"/>
         <source>This receiver cannot send compact (MSM4) RTCM corrections</source>
-        <translation>此接收器無法傳送精簡（MSM4）RTCM 修正資料。</translation>
+        <translation>此接收器無法傳送精簡（MSM4）RTCM 差分改正資料。</translation>
     </message>
     <message>
         <location filename="../src/GPS/Core/Common/GPSReceiverConfig.cc" line="111"/>
@@ -9220,7 +9220,7 @@ VTOL</translation>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="95"/>
         <source>QGroundControl configures a supported receiver as an RTK base station and forwards its RTCM corrections to vehicles.</source>
-        <translation>QGroundControl 會將支援的接收器設定為 RTK 基地台，並將 RTCM 差分資料轉送給載具。</translation>
+        <translation>QGroundControl 會將支援的接收器設定為 RTK 基地台，並將 RTCM 差分改正資料轉送給載具。</translation>
     </message>
 </context>
 <context>
@@ -27839,7 +27839,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/Vehicle/FactGroups/VehicleGPSFactGroup.cc" line="257"/>
         <source>Incoming correction</source>
-        <translation>接收修正資料</translation>
+        <translation>接收差分改正資料</translation>
     </message>
     <message>
         <location filename="../src/Vehicle/FactGroups/VehicleGPSFactGroup.cc" line="258"/>

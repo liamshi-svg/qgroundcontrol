@@ -14047,7 +14047,7 @@
       <extracomment>.QGC.MetaData.Facts[compactRtcmCorrections].label</extracomment>
       <location filename="../src/Settings/RTK.SettingsGroup.json"/>
       <source>Compact RTCM corrections (MSM4)</source>
-      <translation>精簡 RTCM 修正資料（MSM4）</translation>
+      <translation>精簡 RTCM 差分改正資料（MSM4）</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[forwardReceiverRtcm].shortDesc</extracomment>
@@ -17927,7 +17927,7 @@
 
       <source>Corrections Quality</source>
 
-      <translation>修正資料品質</translation>
+      <translation>差分改正資料品質</translation>
 
     </message>
 
