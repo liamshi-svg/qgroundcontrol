@@ -26202,7 +26202,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="192"/>
         <source>Bottom Layer Alt</source>
-        <translation>底圖層高度</translation>
+        <translation>底層高度</translation>
     </message>
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="195"/>

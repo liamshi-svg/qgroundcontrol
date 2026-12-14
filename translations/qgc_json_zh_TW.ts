@@ -208,6 +208,30 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[LatitudeDMS].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/QmlControls/TransformPositionController.FactMetaData.json"/>
+
+      <source>Latitude of item position in degrees, minutes, seconds</source>
+
+      <translation>項目位置的緯度（度、分、秒）</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[LongitudeDMS].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/QmlControls/TransformPositionController.FactMetaData.json"/>
+
+      <source>Longitude of item position in degrees, minutes, seconds</source>
+
+      <translation>項目位置的經度（度、分、秒）</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -488,6 +512,18 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[Trigger distance].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/CorridorScan.SettingsGroup.json"/>
+
+      <source>Distance between each triggering of the camera. 0 specifies no camera trigger.</source>
+
+      <translation>相機每次觸發之間的距離。0 表示不觸發相機。</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -581,6 +617,18 @@
       <source>Amount of overlap between images in the side facing direction.</source>
 
       <translation>側向影像之間的重疊量。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[ImageDensity].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/CameraCalc.FactMetaData.json"/>
+
+      <source>Image density at surface.</source>
+
+      <translation>地表的影像密度。</translation>
 
     </message>
 
@@ -764,6 +812,18 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[UseLoiterToAlt].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/FWLandingPattern.FactMetaData.json"/>
+
+      <source>Use a loiter to altitude item for final approach. Otherwise use a regular waypoint.</source>
+
+      <translation>最後進場時使用「盤旋至指定高度」項目；否則使用一般航點。</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -806,6 +866,30 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[SplitConcavePolygons].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/Survey.SettingsGroup.json"/>
+
+      <source>Split transects at concave polygon boundaries.</source>
+
+      <translation>在凹多邊形的邊界處分割測線。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[SplitConcavePolygons].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/Survey.SettingsGroup.json"/>
+
+      <source>Transects which cross a concave gap are split into separate segments. The vehicle still flies straight across the gap. Images are only stopped over the gap when images in turnarounds is disabled.</source>
+
+      <translation>跨越凹陷缺口的測線會分割成獨立的線段，但載具仍會直線飛越缺口。只有在停用「轉彎時拍照」時，才會在缺口上方停止拍照。</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -845,6 +929,18 @@
       <source>Altitude (rel)</source>
 
       <translation>高度（相對）</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[Altitude].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/RallyPoint.FactMetaData.json"/>
+
+      <source>Altitude</source>
+
+      <translation>高度</translation>
 
     </message>
 
@@ -1004,6 +1100,18 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[FixedOrientation].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/CameraSpec.FactMetaData.json"/>
+
+      <source>Camera orientation is fixed and cannot be changed.</source>
+
+      <translation>相機方向為固定，無法變更。</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -1079,6 +1187,18 @@
       <source>Start scanning from top of structure.</source>
 
       <translation>從結構物頂部開始掃描。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[ScanBottomAlt].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/StructureScan.SettingsGroup.json"/>
+
+      <source>Altitude for the bottommost covered area of the scan. You can adjust this value such that the Bottom Layer Alt will fly above obstacles on the ground.</source>
+
+      <translation>掃描涵蓋範圍最底部的高度。您可以調整此值，讓「底層高度」飛越地面上的障礙物。</translation>
 
     </message>
 
@@ -4264,6 +4384,42 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.mavCmdInfo[MAV_CMD_CONDITION_CHANGE_ALT].description</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/MavCmdInfoCommon.json"/>
+
+      <source>Delay the mission until the specified altitude is reached.</source>
+
+      <translation>暫停任務，直到抵達指定高度。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.mavCmdInfo[MAV_CMD_DO_SET_ACTUATOR].param5.label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/MavCmdInfoCommon.json"/>
+
+      <source>Actuator 5</source>
+
+      <translation>執行器 5</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.mavCmdInfo[MAV_CMD_DO_SET_ACTUATOR].param6.label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/MavCmdInfoCommon.json"/>
+
+      <source>Actuator 6</source>
+
+      <translation>執行器 6</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -4417,6 +4573,18 @@
       <source>Stop taking video</source>
 
       <translation>停止錄影</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[UseLoiterToAlt].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/MissionManager/VTOLLandingPattern.FactMetaData.json"/>
+
+      <source>Use a loiter to altitude item for final approach. Otherwise use a regular waypoint.</source>
+
+      <translation>最後進場時使用「盤旋至指定高度」項目；否則使用一般航點。</translation>
 
     </message>
 
@@ -9024,6 +9192,30 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[buildingLevelHeight].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/Viewer3D.SettingsGroup.json"/>
+
+      <source>Average floor-to-floor height used for 3D building visualization.</source>
+
+      <translation>3D 建築物顯示所用的平均樓層高度。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[altitudeBias].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/Viewer3D.SettingsGroup.json"/>
+
+      <source>Vertical offset for vehicle rendering in the 3D viewer.</source>
+
+      <translation>3D 檢視中載具顯示位置的垂直偏移量。</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -9378,6 +9570,13 @@
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/PlanView.SettingsGroup.json"/>
       <source>GeoMap camera tilt</source>
       <translation>GeoMap 地圖視角傾斜角度</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraMode].enumStrings</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/PlanView.SettingsGroup.json"/>
+      <source>2D,3D</source>
+      <translation>2D,3D</translation>
     </message>
 </context>
 
@@ -12916,6 +13115,30 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[telemetrySaveNotArmed].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/Mavlink.SettingsGroup.json"/>
+
+      <source>If this option is enabled a telemetry log will be saved even if vehicle was never armed.</source>
+
+      <translation>啟用此選項後，即使載具從未解鎖，也會儲存遙測記錄檔。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[gcsMavlinkSystemID].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/Mavlink.SettingsGroup.json"/>
+
+      <source>MAVLink system identifier (1-4294967295) for this ground station.</source>
+
+      <translation>此地面站使用的 MAVLink 系統識別碼（1–4294967295）。</translation>
+
+    </message>
+
   </context>
 
     <context>
@@ -13826,6 +14049,166 @@
       <source>Compact RTCM corrections (MSM4)</source>
       <translation>精簡 RTCM 修正資料（MSM4）</translation>
     </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[forwardReceiverRtcm].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Makes a passive receiver that already outputs RTCM, such as a pre-configured base station, a correction source for vehicles.</source>
+      <translation>讓已輸出 RTCM 的被動式接收器（例如預先設定好的基準站）成為載具的差分改正資料來源。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[baseReceiverManufacturers].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Detect automatically identifies the receiver family on every connection: QGroundControl listens to the receiver's output and sends read-only identification queries at each supported baud rate, then configures the family it found. Until then the settings of every supported receiver are shown. Select a manufacturer to configure only that receiver family.</source>
+      <translation>「自動偵測」會在每次連線時識別接收器系列：QGroundControl 會監聽接收器的輸出，並以每個支援的鮑率傳送唯讀的識別查詢，再設定找到的接收器系列。識別完成前，會顯示所有支援接收器的設定。選擇製造商則只設定該系列的接收器。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[connectionType].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Serial connects a receiver on a local port. TCP connects a receiver's network port or a serial-to-TCP bridge. UDP listens for the output of a receiver QGroundControl does not configure.</source>
+      <translation>「序列埠」透過本機連接埠連線接收器；「TCP」連線接收器的網路連接埠或序列轉 TCP 橋接器；「UDP」監聽 QGroundControl 不進行設定的接收器所送出的輸出。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[tcpHost].shortDesc, .QGC.MetaData.Facts[tcpHost].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Receiver host</source>
+      <translation>接收器主機</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[tcpHost].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Host name or address of the receiver or serial-to-TCP bridge.</source>
+      <translation>接收器或序列轉 TCP 橋接器的主機名稱或位址。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[tcpPort].shortDesc, .QGC.MetaData.Facts[tcpPort].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Receiver TCP port</source>
+      <translation>接收器 TCP 連接埠</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[tcpPort].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>TCP port of the receiver or serial-to-TCP bridge.</source>
+      <translation>接收器或序列轉 TCP 橋接器的 TCP 連接埠。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[udpPort].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Listens on this local port for the receiver's output. The first sender is used until it stops sending.</source>
+      <translation>在此本機連接埠監聽接收器的輸出。會持續使用第一個傳送端，直到它停止傳送為止。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[udpPort].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Receiver UDP port</source>
+      <translation>接收器 UDP 連接埠</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[autoConnect].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Connects the saved receiver at startup and reconnects it when the connection is lost or the receiver is plugged back in. Disconnect pauses this until you connect again.</source>
+      <translation>啟動時連線已儲存的接收器，並在連線中斷或接收器重新插上時自動重新連線。按下「中斷連線」會暫停此功能，直到您再次連線。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[autoConnect].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Connect the saved receiver when QGroundControl starts, reconnect it with increasing delays when the connection is lost, and reconnect a serial receiver as soon as it is plugged back in. A configured base without a saved serial device connects to an RTK receiver detected on USB instead. Disconnect pauses automatic connection until you connect again. When off, receivers connect only when you select Connect, and a lost connection is reported. Automatic connections never save settings to receiver flash.</source>
+      <translation>QGroundControl 啟動時會連線已儲存的接收器；連線中斷時以逐步拉長的間隔重新連線；序列接收器重新插上後會立即重新連線。若已設定的基準站沒有儲存序列裝置，則改為連線透過 USB 偵測到的 RTK 接收器。按下「中斷連線」會暫停自動連線，直到您再次連線。關閉此選項時，只有在您選擇「連線」時才會連線接收器，連線中斷時會發出通知。自動連線絕不會把設定儲存到接收器的快閃記憶體。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[autoConnect].keywords</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>auto connect,reconnect,startup,rtk gps</source>
+      <translation>自動連線,重新連線,啟動,auto connect,reconnect,startup,rtk gps</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[gcsPositionSource].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Source of the ground station position. Best available uses the connected GNSS receiver, then this device, and switches when the preferred source loses its fix.</source>
+      <translation>地面站位置的來源。「最佳可用來源」會優先使用已連線的 GNSS 接收器，其次是本裝置，並在優先來源失去定位時自動切換。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[gcsPositionSource].enumStrings</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Best available,GNSS receiver,This device</source>
+      <translation>最佳可用來源,GNSS 接收器,本裝置</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[gcsPositionSource].keywords</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>gcs position,ground station position,gps,gnss,rtk,nmea,location</source>
+      <translation>地面站位置,定位,gcs position,ground station position,gps,gnss,rtk,nmea,location</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[serialDevice].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Explicitly selected receiver port. Leave it empty for a configured base to connect to an RTK receiver detected on USB; generic USB serial adapters are not automatically identified as GNSS receivers.</source>
+      <translation>明確指定的接收器連接埠。若留空，已設定的基準站會連線透過 USB 偵測到的 RTK 接收器；一般的 USB 序列轉接器不會自動被識別為 GNSS 接收器。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[serialBaudRate].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Serial rate for an explicitly selected receiver. Auto (0) lets configurable receivers detect the rate; passive input requires the rate already configured on the receiver.</source>
+      <translation>明確指定接收器時使用的序列鮑率。「自動」（0）可讓可設定的接收器自行偵測鮑率；被動輸入則必須使用接收器上已設定的鮑率。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[surveyInAccuracyLimit].shortDesc, .QGC.MetaData.Facts[surveyInAccuracyLimit].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Survey-In accuracy</source>
+      <translation>基準站測量精度</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[surveyInAccuracyLimit].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Receiver-specific survey accuracy limit. Quectel applies this limit to individual observations, not to guaranteed final position accuracy.</source>
+      <translation>依接收器而定的測量精度限制。Quectel 會將此限制套用於個別觀測值，而非保證最終位置的精度。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[surveyInMinObservationDuration].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Defines the minimum observation time for the position calculation. Quectel counts accepted 1 Hz observations; elapsed time can be longer.</source>
+      <translation>定義位置計算所需的最小觀測時間。Quectel 計算的是有效的 1 Hz 觀測次數，實際經過的時間可能更長。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[receiverAveragingDuration].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>The receiver averages its position for up to this time. This is not accuracy-controlled survey-in and does not guarantee a position accuracy.</source>
+      <translation>接收器會在此時間內持續平均其位置。這不是以精度控制的基準站測量，也不保證位置精度。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[receiverAveragingDuration].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Maximum averaging time</source>
+      <translation>最長平均定位時間</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[useFixedBasePosition].shortDesc, .QGC.MetaData.Facts[useFixedBasePosition].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Base mode</source>
+      <translation>基準站模式</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[useFixedBasePosition].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Specify the RTK base mode: accuracy-controlled survey-in, fixed position, or receiver-managed averaging without an accuracy guarantee.</source>
+      <translation>指定 RTK 基準站模式：以精度控制的基準站測量、固定位置，或由接收器執行平均定位（不保證精度）。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[useFixedBasePosition].enumStrings</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Survey-In,Fixed position,Receiver-managed averaging</source>
+      <translation>基準站測量,固定位置,由接收器執行平均定位</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[compactRtcmCorrections].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
+      <source>Uses about a third less correction bandwidth, for example on slow telemetry radios. Doppler is omitted and measurements use lower resolution.</source>
+      <translation>差分改正資料的頻寬約可減少三分之一，適用於低速的遙測電台等情況。會省略都卜勒資料，量測值也會使用較低的解析度。</translation>
+    </message>
 </context>
 
   <context>
@@ -13973,6 +14356,42 @@
       <source>Minimum gimbal speed for max zoom (deg/sec)</source>
 
       <translation>最大變焦時的雲台最小速度（度/秒）</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[preserveYawLockOnPositionCommands].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/GimbalController.SettingsGroup.json"/>
+
+      <source>Preserve yaw lock state when using position commands</source>
+
+      <translation>使用位置指令時保留偏航鎖定狀態</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[preserveYawLockOnPositionCommands].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/GimbalController.SettingsGroup.json"/>
+
+      <source>When enabled, gimbal position commands will maintain the current yaw lock state instead of automatically switching to yaw follow mode.</source>
+
+      <translation>啟用後，雲台位置指令會維持目前的偏航鎖定狀態，而不會自動切換為偏航跟隨模式。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[preserveYawLockOnPositionCommands].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/GimbalController.SettingsGroup.json"/>
+
+      <source>Preserve yaw lock on position commands</source>
+
+      <translation>位置指令保留偏航鎖定</translation>
 
     </message>
 
@@ -15587,6 +16006,43 @@
       <source>Announce the remaining battery percent when it falls below the specified percentage.</source>
       <translation>當剩餘電池百分比低於指定值時進行播報。</translation>
     </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[offlineEditingDescentSpeed].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>This value defines the descent speed for multi-rotor vehicles for use in calculating mission duration.</source>
+      <translation>此值定義多旋翼載具的下降速度，用於計算任務時長。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[androidUsePosixSerial].shortDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>Makes the device's built-in serial ports available in addition to USB serial devices.</source>
+      <translation>除了 USB 序列裝置之外，也可使用本裝置的內建序列埠。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[androidUsePosixSerial].longDesc</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>If this option is enabled, the built-in serial ports (/dev/tty*) are available in addition to USB serial devices. This requires a device which allows access to the serial ports. Turning the option off closes connections that use a built-in serial port.</source>
+      <translation>啟用此選項後，除了 USB 序列裝置之外，也可使用內建序列埠（/dev/tty*）。裝置必須允許存取序列埠。關閉此選項會中斷使用內建序列埠的連線。</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[androidUsePosixSerial].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>Use built-in serial ports</source>
+      <translation>使用內建序列埠</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[androidUsePosixSerial].keywords</extracomment>
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>serial,posix,uart,tty,android</source>
+      <translation>序列埠,內建序列埠,serial,posix,uart,tty,android</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[lastNotifiedStableVersion].shortDesc, .QGC.MetaData.Facts[lastNotifiedStableVersion].label</extracomment>
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/App.SettingsGroup.json"/>
+      <source>Newest stable version the user has already been notified about.</source>
+      <translation>已通知使用者的最新穩定版本。</translation>
+    </message>
 </context>
 
   <context>
@@ -16192,6 +16648,68 @@
       <source>geomap,debug,stats,diagnostics</source>
 
       <translation>geomap,debug,stats,diagnostics,GeoMap,偵錯,統計,診斷</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraMode].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
+
+      <source>2D or 3D mode the GeoMap engine Fly View map was last left in.</source>
+
+      <translation>GeoMap 引擎的飛行畫面地圖上次停留的 2D 或 3D 模式。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraMode].enumStrings</extracomment>
+
+      <translatorcomment>Only use english comma &apos;,&apos; to separate strings</translatorcomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
+
+      <source>2D,3D</source>
+
+      <translation>2D,3D</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraMode].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
+
+      <source>GeoMap camera mode</source>
+
+      <translation>GeoMap 相機模式</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraTilt].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
+
+      <source>Tilt from top-down the GeoMap engine Fly View map was last left at.</source>
+
+      <translation>GeoMap 引擎的飛行畫面地圖上次停留的傾斜角度（以正上方俯視為 0）。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[geoMapCameraTilt].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
+
+      <source>GeoMap camera tilt</source>
+
+      <translation>GeoMap 相機傾斜角度</translation>
 
     </message>
 
@@ -17449,6 +17967,102 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[horizontalAccuracy].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>Horizontal Accuracy</source>
+
+      <translation>水平精度</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[verticalAccuracy].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>Vertical Accuracy</source>
+
+      <translation>垂直精度</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkBaseline].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>RTK Baseline</source>
+
+      <translation>RTK 基線</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkBaseline].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>Distance from the RTK base to the vehicle receiver reported in GPS_RTK. Unavailable when the vehicle does not report RTK baseline data.</source>
+
+      <translation>GPS_RTK 回報的 RTK 基準站到載具接收器的距離。載具未回報 RTK 基線資料時無法使用。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkRate].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>RTK Correction Rate</source>
+
+      <translation>RTK 差分改正速率</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkRate].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>Rate at which the vehicle receiver is receiving correction (baseline) messages.</source>
+
+      <translation>載具接收器接收差分改正（基線）訊息的速率。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkSatellites].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>RTK Satellites</source>
+
+      <translation>RTK 衛星數</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rtkSatellites].longDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/GPSFact.json"/>
+
+      <source>Satellites used in the vehicle receiver's RTK solution, or -1 when unavailable.</source>
+
+      <translation>載具接收器 RTK 解算所使用的衛星數；無法取得時為 -1。</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -18561,6 +19175,66 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[ecuIndex].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EFIFact.json"/>
+
+      <source>ECU Index</source>
+
+      <translation>ECU 索引</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[rpm].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EFIFact.json"/>
+
+      <source>RPM</source>
+
+      <translation>轉速</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[baroPress].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EFIFact.json"/>
+
+      <source>Barometric Pressure</source>
+
+      <translation>氣壓</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[intakePress].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EFIFact.json"/>
+
+      <source>Intake manifold pressure</source>
+
+      <translation>進氣歧管壓力</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[intakeTemp].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EFIFact.json"/>
+
+      <source>Intake manifold temperature</source>
+
+      <translation>進氣歧管溫度</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -18927,6 +19601,18 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[goodAttitudeEsimate].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Vehicle/FactGroups/EstimatorStatusFactGroup.json"/>
+
+      <source>Good Attitude Estimate</source>
+
+      <translation>姿態估計良好</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -19080,6 +19766,18 @@
       <source>gimbal device Id</source>
 
       <translation>雲台裝置 ID</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[gimbalDeltaYaw].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Gimbal/GimbalFact.json"/>
+
+      <source>Gimbal Delta Yaw</source>
+
+      <translation>雲台偏航差值</translation>
 
     </message>
 
@@ -20831,6 +21529,30 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.pages[GNSS Receiver].name</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/AppSettings/pages/SettingsPages.json"/>
+
+      <source>GNSS Receiver</source>
+
+      <translation>GNSS 接收器</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.pages[RTK Corrections].name</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/AppSettings/pages/SettingsPages.json"/>
+
+      <source>RTK Corrections</source>
+
+      <translation>RTK 差分改正</translation>
+
+    </message>
+
   </context>
 
   <context>
@@ -21674,6 +22396,18 @@
       <source>accuracy</source>
 
       <translation>精度,accuracy</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.groups[GroundStation Location].controls[4].properties.heading</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/AppSettings/pages/RemoteID.SettingsUI.json"/>
+
+      <source>""</source>
+
+      <translation>""</translation>
 
     </message>
 
