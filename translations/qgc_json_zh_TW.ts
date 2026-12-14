@@ -2330,7 +2330,7 @@
 
       <source>Type</source>
 
-      <translation>Type</translation>
+      <translation>類型</translation>
 
     </message>
 
@@ -8930,7 +8930,7 @@
 
       <source>Average Height for each level of the buildings</source>
 
-      <translation>建筑物每層的平均高度</translation>
+      <translation>建築物每層的平均高度</translation>
 
     </message>
 

@@ -3581,8 +3581,9 @@ Click Ok to start calibration.</source>
         <source>Moving the sliders will cause the motors to spin. Make sure the motors and propellers are clear from obstructions! The direction of the motor rotation is dependent on how the three phases of the motor are physically connected to the ESCs (if any two wires are swapped, the direction of rotation will flip). Because we cannot guarantee what order the phases are connected, the motor directions must be configured in software. When a slider is moved DOWN, the thruster should push air/water TOWARD the cable entering the housing. Click the checkbox to reverse the direction of the corresponding thruster.
 
 Blue Robotics thrusters are lubricated by water and are not designed to be run in air. Testing the thrusters in air is ok at low speeds for short periods of time. Extended operation of Blue Robotics in air may lead to overheating and permanent damage. Without water lubrication, Blue Robotics thrusters may also make some unpleasant noises when operated in air; this is normal.</source>
-        <translation>拖動滑桿會使馬達開始工作。確保馬達和槳葉沒有被阻塞住！馬達旋轉的方向取決於馬達的三根線是以何順序連線到電調的（任意交換兩根線都會使馬達轉向反轉）。我們無法保證馬達是以什麼相位與電調連線，所以馬達方向必須支援軟體設定。當滑桿拖動到低時，馬達應當將水或者空氣吸入管道並流進裝置。勾選復選框可以反轉該馬達的轉向。
-Blue Robotics的裝置設計使用水來潤滑，並非可以空轉。但是可以在低速下空轉進行短時間的測試。其它空轉操作可能會使裝置過熱並導致永久損壞。在沒有水作為潤滑時，裝置產生一些噪音是正常的。</translation>
+        <translation>移動滑桿會讓馬達開始轉動，請確認馬達與螺旋槳周圍沒有障礙物！馬達的轉向取決於馬達三相線與 ESC 的實際連接方式（任意交換其中兩條線，轉向就會反轉）。由於無法確定各相的連接順序，馬達方向必須在軟體中設定。將滑桿往下移動時，推進器應將空氣／水推向進入外殼的電纜方向。勾選核取方塊可以反轉對應推進器的方向。
+
+Blue Robotics 推進器以水潤滑，並非設計在空氣中運轉。在空氣中以低速短時間測試推進器沒有問題；但在空氣中長時間運轉可能導致過熱並造成永久損壞。沒有水潤滑時，Blue Robotics 推進器在空氣中運轉也可能發出一些不悅耳的聲音，這是正常現象。</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="194"/>
@@ -22251,10 +22252,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/QGCApplication.cc" line="360"/>
         <source>The current user does not have the correct permissions to access serial devices. You should also remove modemmanager since it also interferes.&lt;br/&gt;&lt;br/&gt;If you are using Ubuntu, execute the following commands to fix these issues:&lt;br/&gt;&lt;pre&gt;sudo usermod -a -G dialout $USER&lt;br/&gt;sudo apt-get remove modemmanager&lt;/pre&gt;</source>
-        <translation>目前使用者沒有存取串行裝置的正確權限。您還應該刪除調制解調器管理器，因為它也會干擾。
-如果您正在使用 Ubuntu， 執行以下命令來解決這些問題：
-sudo usermod -a -G dialout $USER
-sudo apt-get 移除調制解調器管理器</translation>
+        <translation>目前的使用者沒有存取序列裝置的權限。另外也應移除 modemmanager，因為它同樣會造成干擾。&lt;br/&gt;&lt;br/&gt;如果您使用 Ubuntu，請執行下列指令來修正這些問題：&lt;br/&gt;&lt;pre&gt;sudo usermod -a -G dialout $USER&lt;br/&gt;sudo apt-get remove modemmanager&lt;/pre&gt;</translation>
     </message>
     <message>
         <location filename="../src/QGCApplication.cc" line="385"/>
@@ -26099,7 +26097,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <location filename="../src/MissionManager/StructureScanComplexItem.h" line="68"/>
         <location filename="../src/MissionManager/StructureScanComplexItem.h" line="94"/>
         <source>Structure Scan</source>
-        <translation>建筑掃描</translation>
+        <translation>建築掃描</translation>
     </message>
 </context>
 <context>
@@ -26164,7 +26162,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="129"/>
         <source>Structure Height</source>
-        <translation>建筑物高度</translation>
+        <translation>建築物高度</translation>
     </message>
     <message>
         <location filename="../src/PlanView/StructureScanEditor.qml" line="136"/>
