@@ -14963,7 +14963,7 @@ Do you wish to proceed?</source>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="18"/>
         <source>Props mounted and secured?</source>
-        <translation>螺旋槳已安裝和安全?</translation>
+        <translation>螺旋槳是否已安裝並固定？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/MultiRotorChecklist.qml" line="39"/>
@@ -22231,7 +22231,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/FlyView/PreFlightBatteryCheck.qml" line="12"/>
         <source>Warning - Battery charge below %1%.</source>
-        <translation>警告 - 電池電量低於 %1%。</translation>
+        <translation>警告：電池電量低於 %1%。</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightBatteryCheck.qml" line="13"/>
@@ -22252,12 +22252,12 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/QmlControls/PreFlightCheckGroup.qml" line="59"/>
         <source> (passed)</source>
-        <translation> （透過）</translation>
+        <translation>（已通過）</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/PreFlightCheckGroup.qml" line="59"/>
         <source> (locked)</source>
-        <translation> （已鎖定）</translation>
+        <translation>（已鎖定）</translation>
     </message>
 </context>
 <context>
@@ -22367,7 +22367,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/FlyView/PreFlightSoundCheck.qml" line="9"/>
         <source>QGC audio output is disabled. Please enable it under application settings-&gt;general to hear audio warnings!</source>
-        <translation>QGC 音訊輸出被停用。請在”應用程式設定-&gt;一般“下啟用它以聽到音訊警告！</translation>
+        <translation>QGC 音訊輸出被停用。請在「應用程式設定 → 一般」下啟用它以聽到音訊警告！</translation>
     </message>
 </context>
 <context>
@@ -24559,7 +24559,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/FlyView/RoverChecklist.qml" line="18"/>
         <source>Battery mounted and secured?</source>
-        <translation>電池安裝和安全?</translation>
+        <translation>電池是否已安裝並固定？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/RoverChecklist.qml" line="39"/>
@@ -26395,7 +26395,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="18"/>
         <source>All seals in place?</source>
-        <translation>所有密封都到位了嗎?</translation>
+        <translation>所有密封件都到位了嗎？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/SubChecklist.qml" line="39"/>
@@ -27495,7 +27495,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="14"/>
         <source>VTOL Initial Checks</source>
-        <translation>VTAL 初始檢查</translation>
+        <translation>VTOL 初始檢查</translation>
     </message>
     <message>
         <location filename="../src/FlyView/VTOLChecklist.qml" line="17"/>
