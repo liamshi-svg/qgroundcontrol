@@ -226,7 +226,7 @@ private:
     static constexpr const char* _unitsJsonKey                 = "units";
     static constexpr const char* _commentJsonKey               = "comment";
     static constexpr const char* _advancedCategory             = "Advanced";
-    static constexpr const char* _commonJsonContext            = "MavCmdInfoCommon.json";  ///< Translation context
+    static constexpr const char* _commonJsonContext = "MavCmdInfoCommon.json";  ///< Translation context
 
     friend class MissionCommandTree;
 #ifdef QGC_UNITTEST_BUILD
