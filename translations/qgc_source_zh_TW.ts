@@ -21957,7 +21957,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/PlanView/PlanView.qml" line="622"/>
         <source>ROI</source>
-        <translation>感興趣區域</translation>
+        <translation>興趣區</translation>
     </message>
     <message>
         <location filename="../src/PlanView/PlanView.qml" line="590"/>
@@ -21982,7 +21982,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/PlanView/PlanView.qml" line="622"/>
         <source>Cancel ROI</source>
-        <translation>取消感興趣區域</translation>
+        <translation>取消 ROI</translation>
     </message>
     <message>
         <location filename="../src/PlanView/PlanView.qml" line="646"/>
