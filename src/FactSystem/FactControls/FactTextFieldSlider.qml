@@ -41,6 +41,12 @@ Rectangle {
     property var  _sliderMin:               sliderMin !== undefined ? sliderMin : (fact.userMin !== undefined ? fact.userMin : (allowUsingMinMax ? fact.min : undefined))
     property var  _sliderMax:               sliderMax !== undefined ? sliderMax : (fact.userMax !== undefined ? fact.userMax : (allowUsingMinMax ? fact.max : undefined))
 
+    // The label moves above the text field when the two don't fit side by side, instead of being cut off
+    property real _textFieldWidth:          textFieldPreferredWidth > 0 ? textFieldPreferredWidth : ScreenTools.implicitTextFieldWidth
+    // A checkbox label can use the checkbox's own padding and the column gap before it meets the text field
+    property real _labelWidth:              showEnableCheckbox ? enableCheckbox.implicitWidth - enableCheckbox.rightPadding : labelMetrics.advanceWidth + fieldLayout.columnSpacing
+    property bool _stackLabel:              _labelWidth + _textFieldWidth > mainLayout.width
+
     function updateSliderToClampedValue() {
         if (_showSlider && sliderLoader.item) {
             let clampedSliderValue = control.fact.value
@@ -70,6 +76,13 @@ Rectangle {
 
     QGCPalette { id: qgcPal; colorGroupEnabled: true }
 
+    TextMetrics {
+        id:             labelMetrics
+        font.family:    ScreenTools.normalFontFamily
+        font.pointSize: ScreenTools.defaultFontPointSize
+        text:           control.label
+    }
+
     ColumnLayout {
         id:         mainLayout
         x:          control._padding
@@ -77,8 +90,11 @@ Rectangle {
         width:      parent.width - control._padding * 2
         spacing:    0
 
-        RowLayout {
-            spacing: ScreenTools.defaultFontPixelWidth
+        GridLayout {
+            id:             fieldLayout
+            columns:        control._stackLabel ? 1 : 2
+            columnSpacing:  ScreenTools.defaultFontPixelWidth * (control.showEnableCheckbox ? 1 : 2)
+            rowSpacing:     ScreenTools.defaultFontPixelHeight / 4
 
             QGCCheckBox {
                 id:                 enableCheckbox
@@ -93,6 +109,7 @@ Rectangle {
                 id:                 factTextField
                 Layout.fillWidth:   !control.showEnableCheckbox
                 label:              control.showEnableCheckbox ? "" : control.label
+                vertical:           control._stackLabel
                 fact:               control.fact
                 enabled:            !control.showEnableCheckbox || enableCheckbox.checked
             }

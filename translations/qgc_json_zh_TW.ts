@@ -2500,7 +2500,7 @@
 
       <source>Set launch location</source>
 
-      <translation>設定啟動位置</translation>
+      <translation>設定起飛位置</translation>
 
     </message>
 
@@ -4002,7 +4002,7 @@
 
       <source>Get launch position</source>
 
-      <translation>取得啟動位置</translation>
+      <translation>取得起飛位置</translation>
 
     </message>
 
