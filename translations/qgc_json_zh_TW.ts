@@ -9596,6 +9596,230 @@
 
     </message>
 
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateRawSensors].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Frequency (Hz) for receiving raw sensor data from ArduPilot vehicles.</source>
+
+      <translation>從 ArduPilot 載具接收原始感測器資料的頻率（Hz）。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateRawSensors].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Raw Sensors</source>
+
+      <translation>原始感測器</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateRawSensors].keywords</extracomment>
+
+      <translatorcomment>Only use english comma ',' to separate strings</translatorcomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>stream rate,raw sensors</source>
+
+      <translation>資料串流速率,原始感測器,stream rate,raw sensors</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateExtendedStatus].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Frequency (Hz) for receiving extended status data from ArduPilot vehicles.</source>
+
+      <translation>從 ArduPilot 載具接收延伸狀態資料的頻率（Hz）。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateExtendedStatus].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Extended Status</source>
+
+      <translation>延伸狀態</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateExtendedStatus].keywords, .QGC.MetaData.Facts[streamRateExtra1].keywords, .QGC.MetaData.Facts[streamRateExtra2].keywords, .QGC.MetaData.Facts[streamRateExtra3].keywords</extracomment>
+
+      <translatorcomment>Only use english comma ',' to separate strings</translatorcomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>stream rate</source>
+
+      <translation>資料串流速率,stream rate</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateRCChannels].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Frequency (Hz) for receiving RC channel data from ArduPilot vehicles.</source>
+
+      <translation>從 ArduPilot 載具接收遙控器通道資料的頻率（Hz）。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateRCChannels].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>RC Channels</source>
+
+      <translation>遙控器通道</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateRCChannels].keywords</extracomment>
+
+      <translatorcomment>Only use english comma ',' to separate strings</translatorcomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>stream rate,rc channels</source>
+
+      <translation>資料串流速率,遙控器通道,stream rate,rc channels</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRatePosition].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Frequency (Hz) for receiving vehicle position data from ArduPilot vehicles.</source>
+
+      <translation>從 ArduPilot 載具接收載具位置資料的頻率（Hz）。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRatePosition].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Position</source>
+
+      <translation>位置</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRatePosition].keywords</extracomment>
+
+      <translatorcomment>Only use english comma ',' to separate strings</translatorcomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>stream rate,position rate</source>
+
+      <translation>資料串流速率,位置資料速率,stream rate,position rate</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateExtra1].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Frequency (Hz) for receiving extra1 telemetry from ArduPilot vehicles.</source>
+
+      <translation>從 ArduPilot 載具接收額外資料 1（extra1）遙測資料的頻率（Hz）。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateExtra1].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Extra 1</source>
+
+      <translation>額外資料 1</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateExtra2].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Frequency (Hz) for receiving extra2 telemetry from ArduPilot vehicles.</source>
+
+      <translation>從 ArduPilot 載具接收額外資料 2（extra2）遙測資料的頻率（Hz）。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateExtra2].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Extra 2</source>
+
+      <translation>額外資料 2</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateExtra3].shortDesc</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Frequency (Hz) for receiving extra3 telemetry from ArduPilot vehicles.</source>
+
+      <translation>從 ArduPilot 載具接收額外資料 3（extra3）遙測資料的頻率（Hz）。</translation>
+
+    </message>
+
+    <message>
+
+      <extracomment>.QGC.MetaData.Facts[streamRateExtra3].label</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/APMMavlinkStreamRate.SettingsGroup.json"/>
+
+      <source>Extra 3</source>
+
+      <translation>額外資料 3</translation>
+
+    </message>
+
   </context>
 
   <context>

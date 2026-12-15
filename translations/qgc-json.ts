@@ -6601,6 +6601,118 @@
             <source>Controlled By Vehicle,0 hz,1 hz,2 hz,3 hz,4 hz,5 hz,6 hz,7 hz,8 hz,9 hz,10 hz,50 hz,100 hz</source>
             <translation type="unfinished" />
         </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateRawSensors].shortDesc</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Frequency (Hz) for receiving raw sensor data from ArduPilot vehicles.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateRawSensors].label</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Raw Sensors</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateRawSensors].keywords</extracomment>
+            <translatorcomment>Only use english comma ',' to separate strings</translatorcomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>stream rate,raw sensors</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateExtendedStatus].shortDesc</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Frequency (Hz) for receiving extended status data from ArduPilot vehicles.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateExtendedStatus].label</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Extended Status</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateExtendedStatus].keywords, .QGC.MetaData.Facts[streamRateExtra1].keywords, .QGC.MetaData.Facts[streamRateExtra2].keywords, .QGC.MetaData.Facts[streamRateExtra3].keywords</extracomment>
+            <translatorcomment>Only use english comma ',' to separate strings</translatorcomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>stream rate</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateRCChannels].shortDesc</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Frequency (Hz) for receiving RC channel data from ArduPilot vehicles.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateRCChannels].label</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>RC Channels</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateRCChannels].keywords</extracomment>
+            <translatorcomment>Only use english comma ',' to separate strings</translatorcomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>stream rate,rc channels</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRatePosition].shortDesc</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Frequency (Hz) for receiving vehicle position data from ArduPilot vehicles.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRatePosition].label</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Position</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRatePosition].keywords</extracomment>
+            <translatorcomment>Only use english comma ',' to separate strings</translatorcomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>stream rate,position rate</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateExtra1].shortDesc</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Frequency (Hz) for receiving extra1 telemetry from ArduPilot vehicles.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateExtra1].label</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Extra 1</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateExtra2].shortDesc</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Frequency (Hz) for receiving extra2 telemetry from ArduPilot vehicles.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateExtra2].label</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Extra 2</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateExtra3].shortDesc</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Frequency (Hz) for receiving extra3 telemetry from ArduPilot vehicles.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <extracomment>.QGC.MetaData.Facts[streamRateExtra3].label</extracomment>
+            <location filename="../src/Settings/APMMavlinkStreamRate.SettingsGroup.json" />
+            <source>Extra 3</source>
+            <translation type="unfinished" />
+        </message>
     </context>
     <context>
         <name>App.SettingsGroup.json</name>

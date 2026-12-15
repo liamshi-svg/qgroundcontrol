@@ -181,6 +181,9 @@ private:
     ///     @param uiInfo New ui info to override existing info
     void _overrideInfo(MissionCommandUIInfo* uiInfo);
 
+    /// @return Translated category of commands whose JSON does not name one
+    static QString _defaultCategory();
+
     MAV_CMD                         _command;
     bool _commandIdLoaded = false;  ///< Only used to label load errors
     QMap<QString, QVariant>         _infoMap;
@@ -223,6 +226,7 @@ private:
     static constexpr const char* _unitsJsonKey                 = "units";
     static constexpr const char* _commentJsonKey               = "comment";
     static constexpr const char* _advancedCategory             = "Advanced";
+    static constexpr const char* _commonJsonContext = "MavCmdInfoCommon.json";  ///< Translation context
 
     friend class MissionCommandTree;
 #ifdef QGC_UNITTEST_BUILD

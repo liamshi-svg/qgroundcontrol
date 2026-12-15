@@ -68,12 +68,20 @@ const MissionCommandUIInfo& MissionCommandUIInfo::operator=(const MissionCommand
     return *this;
 }
 
+QString MissionCommandUIInfo::_defaultCategory()
+{
+    // Categories are compared by their translated text, so the default must use the same translation as the commands
+    // whose JSON names this category. Otherwise it shows up as a second, untranslated category.
+    const QString translated = JsonParsing::translator()->translate(_commonJsonContext, _advancedCategory);
+    return translated.isEmpty() ? QString::fromLatin1(_advancedCategory) : translated;
+}
+
 QString MissionCommandUIInfo::category(void) const
 {
     if (_infoMap.contains(_categoryJsonKey)) {
         return _infoMap[_categoryJsonKey].toString();
     } else {
-        return _advancedCategory;
+        return _defaultCategory();
     }
 }
 
@@ -297,7 +305,7 @@ bool MissionCommandUIInfo::loadJsonInfo(const QJsonObject& jsonObject, bool requ
     if (requireFullObject) {
         // Since this is the base of the hierarchy it must contain valid defaults for all values.
         if (!_infoAvailable(_categoryJsonKey)) {
-            _setInfoValue(_categoryJsonKey, _advancedCategory);
+            _setInfoValue(_categoryJsonKey, _defaultCategory());
         }
         if (!_infoAvailable(_friendlyNameJsonKey)) {
             _setInfoValue(_friendlyNameJsonKey, _infoValue(_rawNameJsonKey));
