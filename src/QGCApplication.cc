@@ -67,6 +67,25 @@ bool isTestRunDirectory(const QDir& dir)
     return dir.absolutePath().split(QLatin1Char('/')).contains(QCoreApplication::applicationName());
 }
 
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+// The AppImage carries a CJK font (cmake/install/BundleCjkFont.cmake), because minimal Linux installations have none
+// and would draw every Chinese character as an empty box. Fonts installed on the host take precedence.
+void loadBundledCjkFont()
+{
+    if (!QFontDatabase::families(QFontDatabase::TraditionalChinese).isEmpty()) {
+        return;
+    }
+    const QString fontPath = QCoreApplication::applicationDirPath() +
+                             QStringLiteral("/../share/qgroundcontrol/fonts/NotoSansCJKtc-Regular.otf");
+    if (!QFile::exists(fontPath)) {
+        return;
+    }
+    if (QFontDatabase::addApplicationFont(fontPath) < 0) {
+        qCWarning(QGCApplicationLog) << "Could not load bundled CJK font" << fontPath;
+    }
+}
+#endif
+
 }  // namespace
 
 QGCApplication::QGCApplication(int& argc, char* argv[], const QGCCommandLineParser::CommandLineParseResult& cli)
@@ -271,6 +290,10 @@ void QGCApplication::init()
     if (QFontDatabase::addApplicationFont(":/fonts/opensans-demibold") < 0) {
         qCWarning(QGCApplicationLog) << "Could not load /fonts/opensans-demibold font";
     }
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    loadBundledCjkFont();
+#endif
 
     if (_simpleBootTest) {
         // Since GStreamer builds are so problematic, the simple boot test initializes video and proves that the

@@ -47,6 +47,7 @@ set(APPIMAGE_PATH "${QGC_APPIMAGE_BUILD_DIR}/${CMAKE_PROJECT_NAME}-${CMAKE_SYSTE
 
 include("${CMAKE_CURRENT_LIST_DIR}/../modules/BuildConfigReader.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/../modules/Download.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/BundleCjkFont.cmake")
 
 # install(SCRIPT) runs outside the configure that loads .github/build-config.json.
 if(NOT DEFINED QGC_BUILD_CONFIG_CONTENT)
@@ -135,6 +136,13 @@ download_tool(APPIMAGETOOL appimagetool)
 if(QGC_RUN_APPIMAGELINT)
     download_tool(APPIMAGELINT appimagelint ROLLING)
 endif()
+
+# ============================================================================
+# Bundle CJK Fallback Font
+# ============================================================================
+
+message(STATUS "QGC: Bundling the CJK fallback font...")
+qgc_bundle_cjk_font("${QGC_APPIMAGE_BUILD_DIR}/tools" "${APPDIR_USR_PATH}")
 
 # ============================================================================
 # Bundle Runtime Dependencies
