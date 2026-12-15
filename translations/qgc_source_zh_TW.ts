@@ -21007,7 +21007,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="47"/>
         <source>Reset all to firmware&apos;s defaults</source>
-        <translation>全部重置為韌體&apos;s 預設值</translation>
+        <translation>全部重置為韌體預設值</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="48"/>
@@ -21018,7 +21018,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="54"/>
         <source>Reset to vehicle&apos;s configuration defaults</source>
-        <translation>重置為載具&apos;的設定預設值</translation>
+        <translation>重置為載具的設定預設值</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="66"/>
@@ -21108,7 +21108,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="57"/>
         <source>Select Reset to reset all parameters to the vehicle&apos;s configuration defaults.</source>
-        <translation>選擇重置以將所有參數重置為載具&apos;s 設定預設值。</translation>
+        <translation>選擇「重設」可將所有參數重設為載具的設定預設值。</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="92"/>
