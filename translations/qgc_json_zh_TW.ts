@@ -1534,7 +1534,7 @@
 
       <source>Send the vehicle back to the launch position.</source>
 
-      <translation>將無人機送回起飛位置。</translation>
+      <translation>將載具送回起飛位置。</translation>
 
     </message>
 
@@ -1558,7 +1558,7 @@
 
       <source>Land vehicle at the specified location.</source>
 
-      <translation>在指定位置降落無人機。</translation>
+      <translation>讓載具在指定位置降落。</translation>
 
     </message>
 
@@ -2526,7 +2526,7 @@
 
       <source>Vehicle position,Specified position</source>
 
-      <translation>無人機位置，指定位置</translation>
+      <translation>載具位置,指定位置</translation>
 
     </message>
 
@@ -3274,7 +3274,7 @@
 
       <source>Configure the vehicle mount (e.g. gimbal).</source>
 
-      <translation>設定無人機掛載（例如雲台）。</translation>
+      <translation>設定載具掛載（例如雲台）。</translation>
 
     </message>
 
@@ -3362,7 +3362,7 @@
 
       <source>Control the vehicle mount (e.g. gimbal).</source>
 
-      <translation>控制無人機支架（例如雲台）。</translation>
+      <translation>控制載具掛載（例如雲台）。</translation>
 
     </message>
 
@@ -9592,7 +9592,7 @@
 
       <source>Controlled By Vehicle,0 hz,1 hz,2 hz,3 hz,4 hz,5 hz,6 hz,7 hz,8 hz,9 hz,10 hz,50 hz,100 hz</source>
 
-      <translation>由無人機控制,0 赫茲,1 赫茲,2 赫茲,3 赫茲,4 赫茲,5 赫茲,6 赫茲,7 赫茲,8 赫茲,9 赫茲,10 赫茲,50 赫茲,100 赫茲</translation>
+      <translation>由載具控制,0 赫茲,1 赫茲,2 赫茲,3 赫茲,4 赫茲,5 赫茲,6 赫茲,7 赫茲,8 赫茲,9 赫茲,10 赫茲,50 赫茲,100 赫茲</translation>
 
     </message>
 
