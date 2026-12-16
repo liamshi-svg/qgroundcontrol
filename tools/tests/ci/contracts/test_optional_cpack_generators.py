@@ -28,7 +28,7 @@ def test_optional_generator_configuration(tmp_path: Path, module: str, generator
         f'''cmake_minimum_required(VERSION 3.25)
 project(QGroundControl VERSION 5.0.0 LANGUAGES NONE)
 list(APPEND CMAKE_MODULE_PATH "{REPO_ROOT}/cmake/install/CPack")
-set(QGC_ORG_NAME QGroundControl)
+set(QGC_ORG_NAME TTGroundControl)
 set(QGC_PACKAGE_NAME org.mavlink.qgroundcontrol)
 set(ENV{{QT_ROOT_DIR}} "")
 install(FILES payload DESTINATION . COMPONENT Runtime)

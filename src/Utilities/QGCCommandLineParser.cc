@@ -10,6 +10,7 @@
 #include <QtCore/QSettings>
 #include <QtCore/QTranslator>
 
+#include "LegacyDataImport.h"
 #include "QGCLoggingCategory.h"
 #include "qgc_version.h"
 
@@ -109,6 +110,8 @@ void initializeEarlyTranslations()
     QCoreApplication::setOrganizationName(QStringLiteral(QGC_ORG_NAME));
     QCoreApplication::setOrganizationDomain(QStringLiteral(QGC_ORG_DOMAIN));
     QSettings::setDefaultFormat(QSettings::IniFormat);
+
+    LegacyDataImport::importSettings();
 
     const QLocale locale = savedLocale();
     if (locale.name() == QLatin1String("en_US")) {

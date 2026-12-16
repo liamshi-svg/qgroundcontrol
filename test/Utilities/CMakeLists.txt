@@ -22,6 +22,8 @@ target_sources(
     PRIVATE
         DataRateTrackerTest.cc
         DataRateTrackerTest.h
+        LegacyDataImportTest.cc
+        LegacyDataImportTest.h
         QGCCommandLineParserTest.cc
         QGCCommandLineParserTest.h
         QGCMathTest.cc
@@ -45,6 +47,7 @@ qt_add_resources(
 )
 
 add_qgc_test(DataRateTrackerTest LABELS Unit Utilities)
+add_qgc_test(LegacyDataImportTest LABELS Unit Utilities)
 add_qgc_test(QGCCommandLineParserTest LABELS Unit Utilities)
 add_qgc_test(QGCMathTest LABELS Unit Utilities)
 add_qgc_test(QGCVersionCheckTest LABELS Unit Utilities)

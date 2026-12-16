@@ -22,6 +22,7 @@
 #include "GraphicsSetup.h"
 #include "JoystickManager.h"
 #include "JsonParsing.h"
+#include "LegacyDataImport.h"
 #include "LinkManager.h"
 #include "LogManager.h"
 #include "MAVLinkProtocol.h"
@@ -345,6 +346,8 @@ bool QGCApplication::_initQmlRootWindow()
 
 void QGCApplication::_initForNormalAppBoot()
 {
+    LegacyDataImport::importMapCache();
+
     (void) _initVideo();
 
     (void) _initQmlRootWindow();
