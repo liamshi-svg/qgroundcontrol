@@ -39,7 +39,8 @@ else()
 endif()
 set(CPACK_PACKAGE_FILE_NAME "TTGroundControl-installer-${_qgc_nsis_arch}")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "TTGroundControl")
-set(CPACK_PACKAGE_INSTALL_REGISTRY_KEY "${CMAKE_PROJECT_NAME}")
+# Not the project name: QGroundControl registers its own uninstaller under that.
+set(CPACK_PACKAGE_INSTALL_REGISTRY_KEY "TTGroundControl")
 # Custom shortcut commands below create both launch modes; suppress CPack's
 # default executable shortcut so the normal shortcut is not duplicated.
 set(CPACK_PACKAGE_EXECUTABLES "")
@@ -56,11 +57,14 @@ set(CPACK_NSIS_MUI_UNIICON "${QGC_WINDOWS_ICON_PATH}")
 # ----------------------------------------------------------------------------
 set(_qgc_nsis_extra_preinstall
     [=[
-    DetailPrint "Checking for previous @CMAKE_PROJECT_NAME@ installation"
+    DetailPrint "Checking for previous @CPACK_PACKAGE_INSTALL_REGISTRY_KEY@ installation"
     SetRegView 64
-    ReadRegStr $R0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CMAKE_PROJECT_NAME@" "UninstallString"
-    ReadRegStr $R3 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CMAKE_PROJECT_NAME@" "InstallLocation"
-    StrCmp $R0 "" qgc_install_continue qgc_check_uninstaller
+    StrCpy $R4 "@CPACK_PACKAGE_INSTALL_REGISTRY_KEY@"
+
+qgc_check_previous:
+    ReadRegStr $R0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\$R4" "UninstallString"
+    ReadRegStr $R3 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\$R4" "InstallLocation"
+    StrCmp $R0 "" qgc_previous_done qgc_check_uninstaller
 
 qgc_check_uninstaller:
     StrCpy $R1 $R0 1
@@ -79,13 +83,12 @@ qgc_check_uninstaller_path:
 
 qgc_cleanup_orphaned_registry:
     DetailPrint "Previous uninstaller not found; cleaning orphaned registry entries"
-    DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CMAKE_PROJECT_NAME@"
-    DeleteRegKey HKLM "Software\Microsoft\Windows\Windows Error Reporting\LocalDumps\@CMAKE_PROJECT_NAME@.exe"
-    DeleteRegKey /ifempty HKLM "Software\@QGC_ORG_NAME@\@CMAKE_PROJECT_NAME@"
-    Goto qgc_install_continue
+    DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\$R4"
+    DeleteRegKey /ifempty HKLM "Software\$R4\$R4"
+    Goto qgc_previous_done
 
 qgc_uninstall_previous:
-    DetailPrint "Uninstalling previous @CMAKE_PROJECT_NAME@ version"
+    DetailPrint "Uninstalling previous @CPACK_PACKAGE_INSTALL_REGISTRY_KEY@ version"
     StrCmp $R3 "" qgc_use_uninstaller_parent
     IfFileExists "$R3\*.*" qgc_have_previous_install_dir qgc_use_uninstaller_parent
 
@@ -101,13 +104,21 @@ qgc_have_previous_install_dir:
 qgc_uninstall_succeeded:
     Delete "$R1"
     RMDir "$R3"
-    Goto qgc_install_continue
+    Goto qgc_previous_done
 
 qgc_uninstall_failed:
     MessageBox MB_OK|MB_ICONSTOP \
-        "Could not remove the previously installed @CMAKE_PROJECT_NAME@ version." \
+        "Could not remove the previously installed @CPACK_PACKAGE_INSTALL_REGISTRY_KEY@ version." \
         /SD IDOK
     Abort
+
+qgc_previous_done:
+    ; Versions up to v1.1.1 registered under QGroundControl's key, so only the
+    ; display name tells them from a QGroundControl that has to stay installed.
+    StrCmp $R4 "@CMAKE_PROJECT_NAME@" qgc_install_continue
+    StrCpy $R4 "@CMAKE_PROJECT_NAME@"
+    ReadRegStr $R5 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\$R4" "DisplayName"
+    StrCmp $R5 "TTGROUNDCONTROL" qgc_check_previous
 
 qgc_install_continue:
 ]=]
@@ -118,7 +129,7 @@ set(_qgc_nsis_extra_install
     [=[
     SetRegView 64
     WriteRegStr HKLM \
-        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CMAKE_PROJECT_NAME@" \
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CPACK_PACKAGE_INSTALL_REGISTRY_KEY@" \
         "InstallLocation" "$INSTDIR"
     WriteRegDWORD HKLM \
         "Software\Microsoft\Windows\Windows Error Reporting\LocalDumps\@CMAKE_PROJECT_NAME@.exe" \
@@ -142,15 +153,16 @@ set(_qgc_nsis_extra_uninstall
     ; The CPack template reads these before this block runs, in the 32-bit
     ; view; re-read them under the 64-bit view the installer wrote them in.
     ReadRegStr $START_MENU SHCTX \
-        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CMAKE_PROJECT_NAME@" "StartMenu"
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CPACK_PACKAGE_INSTALL_REGISTRY_KEY@" "StartMenu"
     ReadRegStr $DO_NOT_ADD_TO_PATH SHCTX \
-        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CMAKE_PROJECT_NAME@" "DoNotAddToPath"
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CPACK_PACKAGE_INSTALL_REGISTRY_KEY@" "DoNotAddToPath"
     ReadRegStr $ADD_TO_PATH_ALL_USERS SHCTX \
-        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CMAKE_PROJECT_NAME@" "AddToPathAllUsers"
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CPACK_PACKAGE_INSTALL_REGISTRY_KEY@" "AddToPathAllUsers"
     ReadRegStr $ADD_TO_PATH_CURRENT_USER SHCTX \
-        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CMAKE_PROJECT_NAME@" "AddToPathCurrentUser"
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CPACK_PACKAGE_INSTALL_REGISTRY_KEY@" \
+        "AddToPathCurrentUser"
     ReadRegStr $INSTALL_DESKTOP SHCTX \
-        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CMAKE_PROJECT_NAME@" "InstallToDesktop"
+        "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CPACK_PACKAGE_INSTALL_REGISTRY_KEY@" "InstallToDesktop"
     ${GetParameters} $R0
     ${GetOptions} $R0 "-LEAVE_DATA=" $R1
     StrCmp $R1 "1" qgc_keep_app_data
@@ -161,8 +173,13 @@ set(_qgc_nsis_extra_uninstall
     SetShellVarContext all
 
 qgc_keep_app_data:
+    ; The dump policy is keyed by executable name, so QGroundControl shares it.
+    ReadRegStr $R0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\@CMAKE_PROJECT_NAME@" "UninstallString"
+    StrCmp $R0 "" 0 qgc_keep_dump_policy
     DeleteRegKey HKLM \
         "Software\Microsoft\Windows\Windows Error Reporting\LocalDumps\@CMAKE_PROJECT_NAME@.exe"
+
+qgc_keep_dump_policy:
 ]=]
 )
 string(CONFIGURE "${_qgc_nsis_extra_uninstall}" CPACK_NSIS_EXTRA_UNINSTALL_COMMANDS @ONLY)

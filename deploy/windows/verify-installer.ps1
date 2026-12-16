@@ -18,11 +18,16 @@ if ($Phase -eq 'Install') {
       Write-Error "Unable to resolve the current user's roaming application data directory"
       exit 1
     }
-    $settingsDir = Join-Path $settingsRoot "QGroundControl"
+    $settingsDir = Join-Path $settingsRoot "TTGroundControl"
     $settingsMarker = Join-Path $settingsDir "installer-upgrade-test.txt"
     New-Item -ItemType Directory -Force -Path $settingsDir | Out-Null
     Set-Content -Path $settingsMarker -Value "preserve during upgrade"
     $installedFiles = (Get-ChildItem -Path $oldInstallDir -Recurse -File | Measure-Object).Count
+    $uninstallRoot = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall"
+    $uninstallKey = Join-Path $uninstallRoot "TTGroundControl"
+    $qgcUninstallKey = Join-Path $uninstallRoot "QGroundControl"
+    # Versions up to v1.1.1 registered under QGroundControl's key.
+    Rename-Item -LiteralPath $uninstallKey -NewName "QGroundControl"
     Write-Host "Upgrading in place: $oldInstallDir ($installedFiles files)"
     $upgrade = Start-Process -FilePath $installerExe.FullName -ArgumentList "/S", "/D=$oldInstallDir" -Wait -NoNewWindow -PassThru
     if ($upgrade.ExitCode -ne 0) {
@@ -40,12 +45,21 @@ if ($Phase -eq 'Install') {
       Write-Error "In-place upgrade left $upgradedFiles of $installedFiles files in $oldInstallDir"
       exit 1
     }
+    # A QGroundControl under its own key has to survive. Running this uninstaller would fail the upgrade.
+    New-Item -Path $qgcUninstallKey -Force | Out-Null
+    Set-ItemProperty -LiteralPath $qgcUninstallKey -Name "DisplayName" -Value "QGroundControl"
+    Set-ItemProperty -LiteralPath $qgcUninstallKey -Name "UninstallString" -Value "$env:SystemRoot\System32\where.exe"
     Write-Host "Upgrading into a different directory: $installDir"
     Start-Process -FilePath $installerExe.FullName -ArgumentList "/S", "/D=$installDir" -Wait -NoNewWindow
     if (Test-Path $oldBinary) {
       Write-Error "Previous installation was not removed from $oldInstallDir"
       exit 1
     }
+    if (-not (Test-Path -LiteralPath $qgcUninstallKey)) {
+      Write-Error "QGroundControl's uninstall registry key was removed during upgrade"
+      exit 1
+    }
+    Remove-Item -LiteralPath $qgcUninstallKey
     if (-not (Test-Path $settingsMarker)) {
       Write-Error "Application data was removed during upgrade"
       exit 1
@@ -71,7 +85,6 @@ if ($Phase -eq 'Install') {
       Write-Error "GStreamer plugin directory not found: $pluginDir"
       exit 1
     }
-    $uninstallKey = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\QGroundControl"
     $werKey = "HKLM:\Software\Microsoft\Windows\Windows Error Reporting\LocalDumps\QGroundControl.exe"
     if (-not (Test-Path -LiteralPath $uninstallKey)) {
       Write-Error "Uninstall registry key not found: $uninstallKey"

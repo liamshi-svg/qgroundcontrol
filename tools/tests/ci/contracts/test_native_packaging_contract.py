@@ -124,7 +124,7 @@ list(APPEND CMAKE_MODULE_PATH "{CPACK_DIR.as_posix()}")
 set(CMAKE_CROSSCOMPILING {cross_compiling})
 set(CMAKE_HOST_SYSTEM_PROCESSOR {host_processor})
 set(CMAKE_SYSTEM_PROCESSOR {target_processor})
-set(QGC_ORG_NAME QGroundControl)
+set(QGC_ORG_NAME TTGroundControl)
 set(QGC_WINDOWS_ICON_PATH "{(REPO_ROOT / "deploy/windows/WindowsQGC.ico").as_posix()}")
 set(QGC_WINDOWS_INSTALL_HEADER_PATH "{(REPO_ROOT / "deploy/windows/installheader.bmp").as_posix()}")
 install(FILES payload.txt DESTINATION . COMPONENT Runtime)
@@ -152,6 +152,9 @@ include(CreateCPackNSIS)
             f'set(CPACK_INSTALL_CMAKE_PROJECTS "{build_dir.as_posix()};QGroundControl;Runtime;/")'
             in config
         )
+        # QGroundControl keeps its own uninstall key, so both can be installed.
+        assert 'set(CPACK_PACKAGE_INSTALL_REGISTRY_KEY "TTGroundControl")' in config
+        assert '$uninstallKey = Join-Path $uninstallRoot "TTGroundControl"' in verifier
         assert "-LEAVE_DATA=1" in config
         assert "DisableX64FSRedirection" in config
         assert "EnableX64FSRedirection" in config
