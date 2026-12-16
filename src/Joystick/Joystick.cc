@@ -1593,6 +1593,11 @@ QStringList Joystick::buttonActions() const
     return list;
 }
 
+QString Joystick::buttonActionDisplayName(const QString& action)
+{
+    return tr(action.toUtf8().constData());
+}
+
 void Joystick::_executeButtonAction(const QString &action, const ButtonEvent_t buttonEvent)
 {
     Vehicle *const vehicle = _pollingVehicle;

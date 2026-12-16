@@ -315,6 +315,10 @@ public:
     const QmlObjectListModel *assignableActions() const { return _availableButtonActions; }
     QStringList assignableActionTitles() const { return _availableActionTitles; }
 
+    /// Text to show for an action. The action itself is the English key used in settings and for dispatch, so pass
+    /// that one, not this text, to setButtonAction(). Names without a translation (flight modes) come back as is.
+    Q_INVOKABLE static QString buttonActionDisplayName(const QString& action);
+
     /// HOTAS/Multi-device linking (devices with same groupId act as single joystick)
     QString linkedGroupId() const { return _linkedGroupId; }
     void setLinkedGroupId(const QString &groupId);
