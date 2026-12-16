@@ -13937,6 +13937,11 @@ VTOL</translation>
         <source>Vehicle Alert</source>
         <translation>載具警示</translation>
     </message>
+    <message>
+        <location filename="../src/MainWindow/MainWindow.qml" line="140"/>
+        <source>An administrator has to sign in to open this page</source>
+        <translation>此頁面須由管理者登入後才能開啟</translation>
+    </message>
 </context>
 <context>
     <name>MapProviderSettings</name>
@@ -24858,6 +24863,26 @@ Create them again to have terrain elevation without an internet connection.</sou
         <source>%1 Version</source>
         <translation>%1 版本</translation>
     </message>
+    <message>
+        <location filename="../src/Toolbar/SelectViewDropdown.qml" line="101"/>
+        <source>Sign Out</source>
+        <translation>登出</translation>
+    </message>
+    <message>
+        <location filename="../src/Toolbar/SelectViewDropdown.qml" line="101"/>
+        <source>Administrator Sign In</source>
+        <translation>管理者登入</translation>
+    </message>
+    <message>
+        <location filename="../src/Toolbar/SelectViewDropdown.qml" line="158"/>
+        <source>Signed in as: Engineer Administrator</source>
+        <translation>目前身分：工程師管理者</translation>
+    </message>
+    <message>
+        <location filename="../src/Toolbar/SelectViewDropdown.qml" line="159"/>
+        <source>Signed in as: General User</source>
+        <translation>目前身分：一般使用者</translation>
+    </message>
 </context>
 <context>
     <name>SensorsCalibrationPanel</name>
@@ -27980,6 +28005,11 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <source>Firmware</source>
         <translation>韌體</translation>
     </message>
+    <message>
+        <location filename="../src/Vehicle/VehicleSetup/VehicleConfigView.qml" line="196"/>
+        <source>Select a page from the list.</source>
+        <translation>請從清單選擇頁面。</translation>
+    </message>
 </context>
 <context>
     <name>VehicleGPSFactGroup</name>
@@ -29168,6 +29198,260 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <location filename="../src/Utilities/QGCCommandLineParser.cc" line="475"/>
         <source>Invalid stress test count (must be &gt; 0): %1</source>
         <translation>壓力測試次數無效（必須大於 0）：%1</translation>
+    </message>
+</context>
+<context>
+    <name>AccessController</name>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="142"/>
+        <source>Plan</source>
+        <translation>規劃</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="143"/>
+        <source>Toolbar indicator settings</source>
+        <translation>工具列指示器的進階設定</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="150"/>
+        <source>Sensors calibration</source>
+        <translation>感測器校正</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="151"/>
+        <source>Radio calibration</source>
+        <translation>遙控器校正</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="152"/>
+        <source>Joystick calibration and buttons</source>
+        <translation>搖桿校正與按鈕</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="153"/>
+        <source>Overview</source>
+        <translation>總覽</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="154"/>
+        <source>Airframe</source>
+        <translation>機架</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="155"/>
+        <source>Flight Modes</source>
+        <translation>飛行模式</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="156"/>
+        <source>Battery and power</source>
+        <translation>電池與電源</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="157"/>
+        <source>ESC</source>
+        <translation>電子調速器（ESC）</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="158"/>
+        <source>Motors and actuators</source>
+        <translation>馬達與執行器</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="159"/>
+        <source>Safety, failsafes and return</source>
+        <translation>安全、失效保護與返航</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="160"/>
+        <source>Tuning</source>
+        <translation>調校</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="161"/>
+        <source>Failure injection</source>
+        <translation>故障注入</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="162"/>
+        <source>Optical Flow</source>
+        <translation>光流</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="163"/>
+        <source>Other vehicle pages</source>
+        <translation>其他載具頁面</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="164"/>
+        <source>Parameters</source>
+        <translation>參數</translation>
+    </message>
+    <message>
+        <location filename="../src/API/AccessController.cc" line="165"/>
+        <source>Firmware</source>
+        <translation>韌體</translation>
+    </message>
+</context>
+<context>
+    <name>AccessLoginDialog</name>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="26"/>
+        <source>The two PINs are different.</source>
+        <translation>兩次輸入的 PIN 不相同。</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="49"/>
+        <source>Use at least %1 characters, and not the default PIN.</source>
+        <translation>請使用至少 %1 個字元，且不可與預設 PIN 相同。</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="52"/>
+        <source>Wrong PIN.</source>
+        <translation>PIN 錯誤。</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="59"/>
+        <source>Set Administrator PIN</source>
+        <translation>設定管理者 PIN</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="59"/>
+        <source>Sign In</source>
+        <translation>登入</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="87"/>
+        <source>Choose how to use the application.</source>
+        <translation>請選擇使用身分。</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="95"/>
+        <source>General User</source>
+        <translation>一般使用者</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="102"/>
+        <source>Engineer Administrator</source>
+        <translation>工程師管理者</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="114"/>
+        <source>Administrator PIN</source>
+        <translation>管理者 PIN</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="129"/>
+        <source>The default PIN is still in use. You will set a new one after entering it.</source>
+        <translation>目前仍使用預設 PIN，輸入後須設定新的 PIN。</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="139"/>
+        <source>New PIN</source>
+        <translation>新 PIN</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="147"/>
+        <source>At least %1 characters</source>
+        <translation>至少 %1 個字元</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="150"/>
+        <source>Confirm new PIN</source>
+        <translation>確認新 PIN</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="166"/>
+        <source>Too many wrong PINs. Try again in %1 seconds.</source>
+        <translation>PIN 錯誤次數過多，請於 %1 秒後再試。</translation>
+    </message>
+</context>
+<context>
+    <name>UserAccessSettings</name>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="45"/>
+        <source>Main Screens</source>
+        <translation>主要畫面</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="46"/>
+        <source>Vehicle Configuration</source>
+        <translation>載具設定</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="47"/>
+        <source>Analyze Tools</source>
+        <translation>分析工具</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="48"/>
+        <source>Application Settings</source>
+        <translation>應用程式設定</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="54"/>
+        <source>General User Access</source>
+        <translation>一般使用者可用介面</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="55"/>
+        <source>Select what a general user can open. The Fly view is always available. Changes are saved immediately.</source>
+        <translation>勾選一般使用者可開啟的介面。飛行畫面一律可用，變更會立即儲存。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="59"/>
+        <source>Restore Defaults</source>
+        <translation>恢復預設值</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="103"/>
+        <source>Administrator PIN</source>
+        <translation>管理者 PIN</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="109"/>
+        <source>Current PIN</source>
+        <translation>目前 PIN</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="118"/>
+        <source>New PIN (at least %1 characters)</source>
+        <translation>新 PIN（至少 %1 個字元）</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="127"/>
+        <source>Confirm new PIN</source>
+        <translation>確認新 PIN</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="134"/>
+        <source>Change PIN</source>
+        <translation>變更 PIN</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="138"/>
+        <source>The two PINs are different.</source>
+        <translation>兩次輸入的 PIN 不相同。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="143"/>
+        <source>PIN changed.</source>
+        <translation>PIN 已變更。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="146"/>
+        <source>Use at least %1 characters, and not the default PIN.</source>
+        <translation>請使用至少 %1 個字元，且不可與預設 PIN 相同。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="149"/>
+        <source>Too many wrong PINs. Try again in %1 seconds.</source>
+        <translation>PIN 錯誤次數過多，請於 %1 秒後再試。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="152"/>
+        <source>Wrong PIN.</source>
+        <translation>PIN 錯誤。</translation>
     </message>
 </context>
 </TS>

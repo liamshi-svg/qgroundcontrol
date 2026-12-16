@@ -81,6 +81,8 @@ ToolIndicatorPage {
             spacing: ScreenTools.defaultFontPixelHeight / 2
 
             QGCGroupBox {
+                visible: AccessController.canAccess("settings.Comm Links")
+
                 LabelledButton {
                     label:      qsTr("Communication Links")
                     buttonText: qsTr("Configure")

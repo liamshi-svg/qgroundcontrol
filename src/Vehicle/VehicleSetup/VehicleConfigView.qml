@@ -144,8 +144,12 @@ Rectangle {
         return false
     }
 
+    function _componentAllowed(component) {
+        return AccessController.canAccess(AccessController.vehicleComponentInterface(component))
+    }
+
     function _componentVisible(component) {
-        if (!component || component.setupSource.toString() === "") {
+        if (!component || component.setupSource.toString() === "" || !_componentAllowed(component)) {
             return false
         }
         return _searchQuery.trim() === "" || _componentMatchesSearch(component)
@@ -171,6 +175,8 @@ Rectangle {
         if (_fullParameterVehicleAvailable) {
             if (_activeVehicle.autopilotPlugin.vehicleComponents.length === 0) {
                 panelLoader.setSourceComponent(noComponentsVehicleSummaryComponent)
+            } else if (!AccessController.canAccess("vehicle.summary")) {
+                _showFirstAllowedComponent()
             } else {
                 panelLoader.setSource("qrc:/qml/QGroundControl/VehicleSetup/VehicleSummary.qml")
             }
@@ -181,8 +187,21 @@ Rectangle {
         }
     }
 
+    function _showFirstAllowedComponent() {
+        const components = _activeVehicle.autopilotPlugin.vehicleComponents
+        const compIndex = components.findIndex(function(component) {
+            return component.setupSource.toString() !== "" && _componentAllowed(component)
+        })
+        if (compIndex === -1) {
+            _messagePanelText = qsTr("Select a page from the list.")
+            panelLoader.setSourceComponent(messagePanelComponent)
+        } else {
+            _navigateToComponent(compIndex, -1)
+        }
+    }
+
     function showPanel(specialName, qmlSource) {
-        if (mainWindow.allowViewSwitch()) {
+        if (mainWindow.allowViewSwitch() && mainWindow.checkAccess(AccessController.canAccess("vehicle." + specialName))) {
             _selectedSpecial = specialName
             _selectedComponentIndex = -1
             _selectedSectionIndex = -1
@@ -197,6 +216,7 @@ Rectangle {
         var components = _activeVehicle.autopilotPlugin.vehicleComponents
         if (compIndex < 0 || compIndex >= components.length) return
         var vehicleComponent = components[compIndex]
+        if (!mainWindow.checkAccess(_componentAllowed(vehicleComponent))) return
 
         _selectedSpecial = ""
 
@@ -422,7 +442,8 @@ Rectangle {
                     checked:            vehicleConfigView._selectedSpecial === "summary"
                     text:               qsTr("Overview")
                     Layout.fillWidth:   true
-                    visible:            vehicleConfigView._searchQuery.trim() === ""
+                    visible:            vehicleConfigView._searchQuery.trim() === "" &&
+                                        AccessController.canAccess("vehicle.summary")
 
                     onClicked: showSummaryPanel()
                 }
@@ -569,7 +590,8 @@ Rectangle {
                 // Optical Flow (special)
                 ConfigButton {
                     id:                 opticalFlowButton
-                    visible:            _activeVehicle ? _activeVehicle.flowImageIndex > 0 : false
+                    visible:            _activeVehicle && _activeVehicle.flowImageIndex > 0 &&
+                                        AccessController.canAccess("vehicle.opticalflow")
                     text:               qsTr("Optical Flow")
                     Layout.fillWidth:   true
                     checked:            vehicleConfigView._selectedSpecial === "opticalflow"
@@ -588,6 +610,7 @@ Rectangle {
                     visible:            QGroundControl.multiVehicleManager.parameterReadyVehicleAvailable &&
                                         !_activeVehicle.usingHighLatencyLink &&
                                         _corePlugin.showAdvancedUI &&
+                                        AccessController.canAccess("vehicle.parameters") &&
                                         vehicleConfigView._searchQuery.trim() === ""
                     text:               qsTr("Parameters")
                     Layout.fillWidth:   true
@@ -601,6 +624,7 @@ Rectangle {
                     objectName:         "vehicleConfig_firmwareButton"
                     icon.source:        "/qmlimages/FirmwareUpgradeIcon.png"
                     visible:            !ScreenTools.isMobile && _corePlugin.options.showFirmwareUpgrade &&
+                                        AccessController.canAccess("vehicle.firmware") &&
                                         vehicleConfigView._searchQuery.trim() === ""
                     text:               qsTr("Firmware")
                     Layout.fillWidth:   true

@@ -27,7 +27,8 @@ RowLayout {
     property bool   parametersReady:    QGroundControl.multiVehicleManager.parameterReadyVehicleAvailable
 
     property bool _showMainComponent: !waitForParameters || parametersReady
-    property bool _showExpand: showExpand && expandedComponent !== undefined
+    readonly property bool _expandAllowed: AccessController.canAccess("fly.indicatorSettings")
+    property bool _showExpand: showExpand && expandedComponent !== undefined && _expandAllowed
     property bool _expandedParametersReady: !expandedComponentWaitForParameters || parametersReady
     property string _waitingForParamsText: activeVehicle && activeVehicle.parameterManager.parameterDownloadSkipped ? qsTr("Parameters not available") : qsTr("Waiting for parameters...")
 
@@ -64,8 +65,8 @@ RowLayout {
         objectName:             "indicatorExpandedLoader"
         Layout.alignment:       Qt.AlignTop
         Layout.preferredWidth:  visible ? -1 : 0
-        visible:                expanded && _expandedParametersReady
-        sourceComponent:        expanded && _expandedParametersReady ? expandedComponent : undefined
+        visible:                expanded && _expandedParametersReady && _expandAllowed
+        sourceComponent:        expanded && _expandedParametersReady && _expandAllowed ? expandedComponent : undefined
 
         property var pageProperties: control.pageProperties
     }

@@ -36,6 +36,7 @@ ToolIndicatorPage {
                 Layout.fillWidth: true
                 text: qsTr("Plan")
                 imageResource: "/qmlimages/Plan.svg"
+                visible: AccessController.canAccess("plan")
                 onClicked: {
                     if (mainWindow.allowViewSwitch()) {
                         mainWindow.closeIndicatorDrawer()
@@ -50,7 +51,7 @@ ToolIndicatorPage {
                 Layout.fillWidth: true
                 text: qsTr("Analyze")
                 imageResource: "/qmlimages/Analyze.svg"
-                visible: QGroundControl.corePlugin.showAdvancedUI
+                visible: QGroundControl.corePlugin.showAdvancedUI && AccessController.canAccessAny("analyze.")
                 onClicked: {
                     if (mainWindow.allowViewSwitch()) {
                         mainWindow.closeIndicatorDrawer()
@@ -66,6 +67,7 @@ ToolIndicatorPage {
                 Layout.fillWidth: true
                 text: qsTr("Configure")
                 imageResource: "/res/GearWithPaperPlane.svg"
+                visible: AccessController.canAccessAny("vehicle.")
                 onClicked: {
                     if (mainWindow.allowViewSwitch()) {
                         mainWindow.closeIndicatorDrawer()
@@ -82,11 +84,31 @@ ToolIndicatorPage {
                 text: qsTr("Settings")
                 imageResource: "/res/qgroundcontrol_bw.png"
                 preserveImageColor: true
-                visible: !QGroundControl.corePlugin.options.combineSettingsAndSetup
+                visible: !QGroundControl.corePlugin.options.combineSettingsAndSetup &&
+                         AccessController.canAccessAny("settings.")
                 onClicked: {
                     if (mainWindow.allowViewSwitch()) {
                         mainWindow.closeIndicatorDrawer()
                         mainWindow.showSettingsTool()
+                    }
+                }
+            }
+
+            SubMenuButton {
+                objectName: AccessController.administrator ? "toolbar_signOut" : "toolbar_signIn"
+                implicitHeight: root._toolButtonHeight
+                Layout.fillWidth: true
+                text: AccessController.administrator ? qsTr("Sign Out") : qsTr("Administrator Sign In")
+                imageResource: AccessController.administrator ? "/InstrumentValueIcons/lock-closed.svg"
+                                                              : "/InstrumentValueIcons/user-solid-circle.svg"
+                onClicked: {
+                    if (mainWindow.allowViewSwitch()) {
+                        mainWindow.closeIndicatorDrawer()
+                        if (AccessController.administrator) {
+                            AccessController.logout()
+                        } else {
+                            mainWindow.showAccessLoginDialog()
+                        }
                     }
                 }
             }
@@ -130,6 +152,15 @@ ToolIndicatorPage {
                 }
 
                 QGCLabel {
+                    objectName: "toolbar_roleLabel"
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: AccessController.administrator ? qsTr("Signed in as: Engineer Administrator")
+                                                         : qsTr("Signed in as: General User")
+                    font.pointSize: ScreenTools.smallFontPointSize
+                }
+
+                QGCLabel {
                     id: versionLabel
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
@@ -157,6 +188,7 @@ ToolIndicatorPage {
                     QGCMouseArea {
                         anchors.topMargin: -(parent.y - versionLabel.y)
                         anchors.fill: parent
+                        enabled: AccessController.administrator
 
                         onClicked: (mouse) => {
                             if (mouse.modifiers & Qt.ControlModifier) {
