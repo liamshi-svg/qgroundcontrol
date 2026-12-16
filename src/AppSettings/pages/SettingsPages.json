@@ -102,6 +102,11 @@
             "divider": true
         },
         {
+            "name": "User Access",
+            "qml": "UserAccessSettings.qml",
+            "icon": "qrc:/InstrumentValueIcons/user-group.svg"
+        },
+        {
             "name": "Help",
             "qml": "HelpSettings.qml",
             "icon": "qrc:/InstrumentValueIcons/question.svg"

@@ -79,7 +79,7 @@ Item {
     }
 
     function goToSettings() {
-        if (mainWindow.allowViewSwitch()) {
+        if (mainWindow.allowViewSwitch() && mainWindow.checkAccess(AccessController.canAccess("settings.Remote ID"))) {
             globals.commingFromRIDIndicator = true
             mainWindow.showSettingsTool()
         }

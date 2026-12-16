@@ -98,6 +98,7 @@ qt_add_qml_module(
     QML_FILES
         AltFrameCombo.qml
         AltFrameDialog.qml
+        AccessLoginDialog.qml
         AppSettings.qml
         APMSubMotorDisplay.qml
         AutotuneUI.qml
