@@ -670,12 +670,7 @@ void VehicleCameraControl::setZoomLevel(qreal level)
         //-- Limit
         level = std::min(std::max(level, 0.0), 100.0);
         if(_vehicle) {
-            _vehicle->sendMavCommand(
-                _compID,                                // Target component
-                MAV_CMD_SET_CAMERA_ZOOM,                // Command id
-                false,                                  // ShowError
-                ZOOM_TYPE_RANGE,                        // Zoom type
-                static_cast<float>(level));             // Level
+            _sendLensCommand(MAV_CMD_SET_CAMERA_ZOOM, ZOOM_TYPE_RANGE, static_cast<float>(level));
         }
     }
 }
@@ -687,12 +682,7 @@ void VehicleCameraControl::setFocusLevel(qreal level)
         //-- Limit
         level = std::min(std::max(level, 0.0), 100.0);
         if(_vehicle) {
-            _vehicle->sendMavCommand(
-                _compID,                                // Target component
-                MAV_CMD_SET_CAMERA_FOCUS,               // Command id
-                false,                                  // ShowError
-                FOCUS_TYPE_RANGE,                       // Focus type
-                static_cast<float>(level));             // Level
+            _sendLensCommand(MAV_CMD_SET_CAMERA_FOCUS, FOCUS_TYPE_RANGE, static_cast<float>(level));
         }
     }
 }
@@ -742,12 +732,7 @@ void VehicleCameraControl::startZoom(int direction)
 {
     qCDebug(VehicleCameraControlLog) << "Camera start zoom" << direction;
     if(_vehicle && hasZoom()) {
-        _vehicle->sendMavCommand(
-            _compID,                                // Target component
-            MAV_CMD_SET_CAMERA_ZOOM,                // Command id
-            false,                                  // ShowError
-            ZOOM_TYPE_CONTINUOUS,                   // Zoom type
-            direction);                             // Direction (-1 wide, 1 tele)
+        _sendLensCommand(MAV_CMD_SET_CAMERA_ZOOM, ZOOM_TYPE_CONTINUOUS, direction);
     }
 }
 
@@ -755,12 +740,7 @@ void VehicleCameraControl::stopZoom()
 {
     qCDebug(VehicleCameraControlLog) << "Camera stop zoom";
     if(_vehicle && hasZoom()) {
-        _vehicle->sendMavCommand(
-            _compID,                                // Target component
-            MAV_CMD_SET_CAMERA_ZOOM,                // Command id
-            false,                                  // ShowError
-            ZOOM_TYPE_CONTINUOUS,                   // Zoom type
-            0);                                     // Direction (-1 wide, 1 tele)
+        _sendLensCommand(MAV_CMD_SET_CAMERA_ZOOM, ZOOM_TYPE_CONTINUOUS, 0);
     }
 }
 
@@ -781,12 +761,7 @@ void VehicleCameraControl::startFocus(int direction)
 {
     qCDebug(VehicleCameraControlLog) << "Camera start focus" << direction;
     if(_vehicle && hasFocus()) {
-        _vehicle->sendMavCommand(
-            _compID,                                // Target component
-            MAV_CMD_SET_CAMERA_FOCUS,               // Command id
-            false,                                  // ShowError
-            FOCUS_TYPE_CONTINUOUS,                  // Focus type
-            direction);                             // Direction (-1 in, 1 out)
+        _sendLensCommand(MAV_CMD_SET_CAMERA_FOCUS, FOCUS_TYPE_CONTINUOUS, direction);
     }
 }
 
@@ -794,13 +769,18 @@ void VehicleCameraControl::stopFocus()
 {
     qCDebug(VehicleCameraControlLog) << "Camera stop focus";
     if(_vehicle && hasFocus()) {
-        _vehicle->sendMavCommand(
-            _compID,                                // Target component
-            MAV_CMD_SET_CAMERA_FOCUS,               // Command id
-            false,                                  // ShowError
-            FOCUS_TYPE_CONTINUOUS,                  // Focus type
-            0);                                     // Direction (-1 in, 1 out)
+        _sendLensCommand(MAV_CMD_SET_CAMERA_FOCUS, FOCUS_TYPE_CONTINUOUS, 0);
     }
+}
+
+void VehicleCameraControl::_sendLensCommand(MAV_CMD command, float type, float value)
+{
+    if (_vehicle->isMavCommandPending(_compID, command)) {
+        _waitingLensCommands.insert(command, {type, value});
+        return;
+    }
+    _waitingLensCommands.remove(command);
+    _vehicle->sendMavCommand(_compID, command, false /* showError */, type, value);
 }
 
 void VehicleCameraControl::_requestCaptureStatus()
@@ -843,6 +823,10 @@ void VehicleCameraControl::_mavCommandResult(quint32 vehicleId, int component, i
         //-- Answered, or given up on: the next stream to stop or start can be
         _streamCommandPending = false;
         _syncStreams();
+    }
+    if ((result != MAV_RESULT_IN_PROGRESS) && _waitingLensCommands.contains(command)) {
+        const LensCommand waiting = _waitingLensCommands.take(command);
+        _sendLensCommand(static_cast<MAV_CMD>(command), waiting.type, waiting.value);
     }
     if (result == MAV_RESULT_IN_PROGRESS) {
         //-- Do Nothing
