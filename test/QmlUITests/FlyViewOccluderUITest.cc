@@ -4,6 +4,7 @@
 #include <utility>
 
 #include <QtCore/QPointer>
+#include <QtCore/QRegularExpression>
 #include <QtCore/QScopeGuard>
 #include <QtCore/QtMath>
 #include <QtGui/QPointingDevice>
@@ -19,6 +20,8 @@
 #include "GeoScene.h"
 #include "MapPositionTracker.h"
 #include "MockLink.h"
+#include "MultiVehicleManager.h"
+#include "QmlObjectListModel.h"
 #include "SettingsManager.h"
 #include "Vehicle.h"
 #include "VideoSettings.h"
@@ -438,5 +441,58 @@ void FlyViewOccluderUITest::_testRightVirtualJoystickAvoidsTopRightPanel()
             QCOMPARE(sceneRect(stick).x(), heldX);
             QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, center + QPoint(5, 0));
             QTRY_VERIFY_WITH_TIMEOUT(sceneRect(stick).x() > heldX, kSettleTimeoutMs);
+        });
+}
+
+// With several vehicles, the panel shows at least one of them in full, next to the camera controls and above the sticks
+void FlyViewOccluderUITest::_testMultiVehiclePanelShowsVehiclesAndCamera()
+{
+    Fact* const virtualJoystick = SettingsManager::instance()->appSettings()->virtualJoystick();
+    const QVariant savedVirtualJoystick = virtualJoystick->rawValue();
+    const auto restoreSetting = qScopeGuard([&] { virtualJoystick->setRawValue(savedVirtualJoystick); });
+    virtualJoystick->setRawValue(true);
+
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableCamera); },
+        [this](QPointer<MockLink>, Vehicle*) {
+            // The size of an 11 inch tablet
+            _window->resize(1340, 800);
+            ignoreLogMessage("API.QGCApplication.AppMessage", QtDebugMsg,
+                             QRegularExpression(QStringLiteral("Connected to Vehicle")));
+            const QPointer<MockLink> secondLink = MockLink::startPX4MockLink(MockConfiguration::OptionEnableCamera);
+            QVERIFY(secondLink);
+            const auto disconnectSecondLink = qScopeGuard([&] {
+                secondLink->disconnect();
+                QTRY_COMPARE_WITH_TIMEOUT(MultiVehicleManager::instance()->vehicles()->count(), 1,
+                                          kItemAppearTimeoutMs);
+            });
+
+            const auto sceneRect = [](QQuickItem* item) {
+                return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+            };
+            QQuickItem* const list =
+                findVisibleItem(_rootItem, QStringLiteral("multiVehicleList"), kItemAppearTimeoutMs);
+            QVERIFY2(list, "Vehicle list not visible");
+            QTRY_VERIFY_WITH_TIMEOUT(list->property("cardHeight").toReal() > 0, kSettleTimeoutMs);
+            QTRY_VERIFY2_WITH_TIMEOUT(list->height() >= list->property("cardHeight").toReal(),
+                                      qPrintable(QStringLiteral("The list is %1 high, a vehicle %2")
+                                                     .arg(list->height())
+                                                     .arg(list->property("cardHeight").toReal())),
+                                      kSettleTimeoutMs);
+
+            QQuickItem* const panel =
+                findVisibleItem(_rootItem, QStringLiteral("flyViewTopRightPanel"), kItemAppearTimeoutMs);
+            QVERIFY2(panel, "Multi vehicle panel not visible");
+            QQuickItem* const camera =
+                findVisibleItem(_rootItem, QStringLiteral("flyViewTopRightColumnLayout"), kItemAppearTimeoutMs);
+            QVERIFY2(camera, "Camera controls not visible");
+            QTRY_VERIFY2_WITH_TIMEOUT(camera->width() > 0, "Camera controls not visible", kItemAppearTimeoutMs);
+            QTRY_VERIFY2_WITH_TIMEOUT(!sceneRect(panel).intersects(sceneRect(camera)),
+                                      "The panel covers the camera controls", kSettleTimeoutMs);
+            QQuickItem* const stick =
+                findVisibleItem(_rootItem, QStringLiteral("virtualJoystickRightStick"), kItemAppearTimeoutMs);
+            QVERIFY2(stick, "Right stick not visible");
+            QTRY_VERIFY2_WITH_TIMEOUT(!sceneRect(stick).intersects(sceneRect(panel)), "The panel covers the stick",
+                                      kSettleTimeoutMs);
         });
 }

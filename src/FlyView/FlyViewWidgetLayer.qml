@@ -42,11 +42,12 @@ Item {
         toolStrip:  toolStrip.visible ? Qt.rect(toolStrip.x, toolStrip.y, toolStrip.width, toolStrip.height) : Qt.rect(0, 0, 0, 0)
         mapScale:   mapScaleRow.coversMap ? Qt.rect(mapScaleRow.x, mapScaleRow.y, mapScaleRow.width, mapScaleRow.height) : Qt.rect(mapScaleRow.x, mapScaleRow.y, 0, 0)
         topRight: {
-            if (topRightPanel.visible) {
-                return Qt.rect(topRightPanel.x, topRightPanel.y, topRightPanel.width, topRightPanel.height)
-            }
+            const panel = topRightPanel
             const column = topRightColumnLayout
-            return column.visible ? Qt.rect(column.x, column.y, column.width, column.childrenRect.height) : Qt.rect(_root.width, 0, 0, 0)
+            if (panel.visible) {
+                return Qt.rect(panel.x, panel.y, _root.width - panel.x, Math.max(panel.height, column.height))
+            }
+            return Qt.rect(column.x, column.y, column.width, column.height)
         }
         bottomRight: {
             const row = bottomRightRowLayout
@@ -66,8 +67,10 @@ Item {
     FlyViewTopRightPanel {
         id:                     topRightPanel
         anchors.top:            parent.top
-        anchors.right:          parent.right
-        maximumHeight:          parent.height - (bottomRightRowLayout.height + _margins * 4)
+        anchors.right:          topRightColumnLayout.left
+        anchors.rightMargin:    topRightColumnLayout.width > 0 ? _toolsMargin : 0
+        // Ends above the sticks, which only make way for the camera panel
+        maximumHeight:          (virtualJoystickMultiTouch.visible ? virtualJoystickMultiTouch.y : bottomRightRowLayout.y) - _margins * 4
     }
 
     FlyViewTopRightColumnLayout {
@@ -76,7 +79,6 @@ Item {
         anchors.top:        parent.top
         anchors.right:      parent.right
         spacing:            _layoutSpacing
-        visible:           !topRightPanel.visible
     }
 
     FlyViewBottomRightRowLayout {
@@ -123,11 +125,11 @@ Item {
 
         property var  bottomLoaderMargin:      _pipViewMargin >= parent.height / 2 ? parent.height / 2 : _pipViewMargin
 
-        // Beside the top right panel if that reaches down to the sticks, but within the right half of the view
+        // Beside the camera panel if that reaches down to the sticks, but within the right half of the view
         property real _rightMargin:         0
         property real _clearRightMargin: {
-            const panel = _occluders.topRight
-            if (panel.width <= 0 || y > panel.y + panel.height) {
+            const panel = topRightColumnLayout
+            if (!panel.visible || panel.width <= 0 || y > panel.y + panel.height) {
                 return toolStrip.width / 2
             }
             return Math.max(toolStrip.width / 2,
