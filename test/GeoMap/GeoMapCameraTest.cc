@@ -4,6 +4,7 @@
 
 #include <QtCore/QList>
 #include <QtCore/QRectF>
+#include <QtCore/QRegularExpression>
 #include <QtCore/QSizeF>
 #include <QtCore/QtMath>
 #include <QtGui/QQuaternion>
@@ -61,6 +62,30 @@ void GeoMapCameraTest::_positionedOnExplicitCenter()
     camera.setCenter(QGeoCoordinate(0, 0));
     QVERIFY(camera.isPositioned());
     QCOMPARE(centerSpy.count(), 1);
+}
+
+void GeoMapCameraTest::_invalidCenterIgnored()
+{
+    GeoMapCamera camera;
+    setupCamera(camera);
+    const QGeoCoordinate before = camera.center();
+    QSignalSpy centerSpy(&camera, &GeoMapCamera::centerChanged);
+
+    expectLogMessage("GeoMap.GeoMapCamera", QtWarningMsg,
+                     QRegularExpression(QStringLiteral("ignoring non-finite center")));
+    camera.setCenter(QGeoCoordinate());
+    verifyExpectedLogMessage();
+    QCOMPARE(centerSpy.count(), 0);
+    QCOMPARE(camera.center(), before);
+}
+
+void GeoMapCameraTest::_centerValidAtWorldEdge()
+{
+    GeoMapCamera camera;
+    for (const double longitude : {180.0, -180.0}) {
+        camera.setCenter(QGeoCoordinate(0, longitude));
+        QVERIFY(camera.center().isValid());
+    }
 }
 
 void GeoMapCameraTest::_clamps()

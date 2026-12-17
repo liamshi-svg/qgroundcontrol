@@ -36,6 +36,7 @@
 #include "qgc_version.h"
 
 QGC_LOGGING_CATEGORY(GuidedActionsControllerLog, "QMLControls.GuidedActionsController")
+QGC_LOGGING_CATEGORY(FlightMapPositionLog, "QMLControls.FlightMapPosition")
 
 QGeoCoordinate QGroundControlQmlGlobal::_coord = QGeoCoordinate(0.0, 0.0);
 double QGroundControlQmlGlobal::_zoom = 2;
@@ -60,10 +61,24 @@ QGroundControlQmlGlobal::QGroundControlQmlGlobal(QObject* parent)
     // Load last coordinates and zoom from config file
     QSettings settings;
     settings.beginGroup(_flightMapPositionSettingsGroup);
-    _coord.setLatitude(settings.value(_flightMapPositionLatitudeSettingsKey, _coord.latitude()).toDouble());
-    _coord.setLongitude(settings.value(_flightMapPositionLongitudeSettingsKey, _coord.longitude()).toDouble());
-    _zoom = settings.value(_flightMapZoomSettingsKey, _zoom).toDouble();
-    _heading = settings.value(_flightMapHeadingSettingsKey, _heading).toDouble();
+    const QGeoCoordinate savedCoord(
+        settings.value(_flightMapPositionLatitudeSettingsKey, _coord.latitude()).toDouble(),
+        settings.value(_flightMapPositionLongitudeSettingsKey, _coord.longitude()).toDouble());
+    if (savedCoord.isValid()) {
+        _coord = savedCoord;
+    } else {
+        // A saved NaN would blank the map on every start
+        qCWarning(FlightMapPositionLog) << "ignoring invalid saved map position" << savedCoord.latitude()
+                                        << savedCoord.longitude();
+    }
+    const double savedZoom = settings.value(_flightMapZoomSettingsKey, _zoom).toDouble();
+    if (qIsFinite(savedZoom)) {
+        _zoom = savedZoom;
+    }
+    const double savedHeading = settings.value(_flightMapHeadingSettingsKey, _heading).toDouble();
+    if (qIsFinite(savedHeading)) {
+        _heading = savedHeading;
+    }
     _flightMapPositionSettledTimer.setSingleShot(true);
     _flightMapPositionSettledTimer.setInterval(1000);
     (void) connect(&_flightMapPositionSettledTimer, &QTimer::timeout, this, []() {
@@ -205,6 +220,10 @@ bool QGroundControlQmlGlobal::linesIntersect(QPointF line1A, QPointF line1B, QPo
 
 void QGroundControlQmlGlobal::setFlightMapPosition(QGeoCoordinate& coordinate)
 {
+    if (!coordinate.isValid()) {
+        qCWarning(FlightMapPositionLog) << "ignoring invalid map position";
+        return;
+    }
     if (coordinate != flightMapPosition()) {
         _coord.setLatitude(coordinate.latitude());
         _coord.setLongitude(coordinate.longitude());
@@ -214,7 +233,7 @@ void QGroundControlQmlGlobal::setFlightMapPosition(QGeoCoordinate& coordinate)
 
 void QGroundControlQmlGlobal::setFlightMapZoom(double zoom)
 {
-    if (zoom != flightMapZoom()) {
+    if (qIsFinite(zoom) && (zoom != flightMapZoom())) {
         _zoom = zoom;
         emit flightMapZoomChanged(zoom);
     }
@@ -222,7 +241,7 @@ void QGroundControlQmlGlobal::setFlightMapZoom(double zoom)
 
 void QGroundControlQmlGlobal::setFlightMapHeading(double heading)
 {
-    if (heading != flightMapHeading()) {
+    if (qIsFinite(heading) && (heading != flightMapHeading())) {
         _heading = heading;
         emit flightMapHeadingChanged(heading);
     }

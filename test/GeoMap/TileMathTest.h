@@ -9,6 +9,7 @@ class TileMathTest : public UnitTest
 private slots:
     void _geoWorldOrigin();
     void _geoWorldRoundTrip();
+    void _worldEdgeIsValid();
     void _latitudeClamp();
     void _metersPerPixel();
     void _tileZoom0();

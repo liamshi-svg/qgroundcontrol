@@ -30,7 +30,12 @@ QPointF geoToWorld(const QGeoCoordinate& coord)
 
 QGeoCoordinate worldToGeo(const QPointF& world)
 {
-    const double lon = qRadiansToDegrees(world.x() / kEarthRadius);
+    double lon = qRadiansToDegrees(world.x() / kEarthRadius);
+    // The world edge rounds to just past 180, which QGeoCoordinate turns into NaN.
+    // Points really outside the world stay invalid.
+    if ((std::abs(lon) > 180.0) && (std::abs(lon) < (180.0 + 1e-9))) {
+        lon = std::copysign(180.0, lon);
+    }
     const double lat = qRadiansToDegrees(2.0 * std::atan(std::exp(world.y() / kEarthRadius)) - M_PI_2);
     return QGeoCoordinate(lat, lon, 0);
 }

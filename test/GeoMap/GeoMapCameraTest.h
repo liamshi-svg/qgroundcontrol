@@ -9,6 +9,8 @@ class GeoMapCameraTest : public UnitTest
 private slots:
     void _defaults();
     void _positionedOnExplicitCenter();
+    void _invalidCenterIgnored();
+    void _centerValidAtWorldEdge();
     void _clamps();
     void _fieldOfView();
     void _reset();
