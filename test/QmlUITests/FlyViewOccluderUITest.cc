@@ -396,3 +396,47 @@ void FlyViewOccluderUITest::_testMapMarkerHandsDragToMap()
             }
         });
 }
+
+// The right stick stays clear of the camera panel, and does not move while it is held
+void FlyViewOccluderUITest::_testRightVirtualJoystickAvoidsTopRightPanel()
+{
+    Fact* const virtualJoystick = SettingsManager::instance()->appSettings()->virtualJoystick();
+    const QVariant savedVirtualJoystick = virtualJoystick->rawValue();
+    const auto restoreSetting = qScopeGuard([&] { virtualJoystick->setRawValue(savedVirtualJoystick); });
+    virtualJoystick->setRawValue(true);
+
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableCamera); },
+        [this](QPointer<MockLink>, Vehicle*) {
+            QQuickItem* const panel =
+                findVisibleItem(_rootItem, QStringLiteral("flyViewTopRightColumnLayout"), kItemAppearTimeoutMs);
+            QVERIFY2(panel, "Top right column not visible");
+            QQuickItem* const leftStick =
+                findVisibleItem(_rootItem, QStringLiteral("virtualJoystickLeftStick"), kItemAppearTimeoutMs);
+            QVERIFY2(leftStick, "Left stick not visible");
+            QQuickItem* const stick =
+                findVisibleItem(_rootItem, QStringLiteral("virtualJoystickRightStick"), kItemAppearTimeoutMs);
+            QVERIFY2(stick, "Right stick not visible");
+            const auto sceneRect = [](QQuickItem* item) {
+                return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+            };
+            const auto panelRect = [panel] { return panel->mapRectToScene(panel->childrenRect()); };
+            // Short enough that the camera panel, which appears once the camera has been found, reaches the sticks
+            _window->resize(_window->width(), 460);
+            QTRY_VERIFY_WITH_TIMEOUT(panelRect().bottom() > sceneRect(stick).top(), kItemAppearTimeoutMs);
+
+            QTRY_VERIFY2_WITH_TIMEOUT(!sceneRect(stick).intersects(panelRect()), "The right stick covers the panel",
+                                      kSettleTimeoutMs);
+            QVERIFY2(!sceneRect(stick).intersects(sceneRect(leftStick)), "The sticks overlap");
+
+            const QPoint center = sceneRect(stick).center().toPoint();
+            QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, center);
+            QVERIFY(stick->property("touchActive").toBool());
+            const qreal heldX = sceneRect(stick).x();
+            panel->setVisible(false);
+            QTest::mouseMove(_window, center + QPoint(5, 0));
+            QCOMPARE(sceneRect(stick).x(), heldX);
+            QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, center + QPoint(5, 0));
+            QTRY_VERIFY_WITH_TIMEOUT(sceneRect(stick).x() > heldX, kSettleTimeoutMs);
+        });
+}

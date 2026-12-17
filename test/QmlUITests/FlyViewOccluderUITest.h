@@ -19,6 +19,7 @@ private slots:
     void _testFlyViewWidgetsKeepGesturesOffMap();
     void _testPlanViewPanelsKeepGesturesOffMap();
     void _testMapMarkerHandsDragToMap();
+    void _testRightVirtualJoystickAvoidsTopRightPanel();
 
 private:
     /// Drags and scrolls at \a start in the window, and reports whether the map moved. Restores the map.
