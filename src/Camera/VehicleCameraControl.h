@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QtCore/QMap>
 #include <QtCore/QSet>
 
 #include "MAVLinkLib.h"
@@ -273,6 +274,8 @@ private:
     /// start those of them it doesn't transmit: one command at a time, the next once the camera answered the last.
     void _syncStreams();
     void _sendStreamCommand(MAV_CMD command, quint8 streamID);
+    /// Sends a zoom or focus command, once the camera answered the last one of its kind. Only the latest waits.
+    void _sendLensCommand(MAV_CMD command, float type, float value);
 
     QStringList     _loadExclusions         (QDomNode option);
     QStringList     _loadUpdates            (QDomNode option);
@@ -334,6 +337,15 @@ protected:
     /// The camera has yet to answer a stream's start or stop command. The vehicle refuses a command to a component
     /// that it awaits the answer to the same command from, so the next one waits.
     bool _streamCommandPending = false;
+
+    struct LensCommand
+    {
+        float type;
+        float value;
+    };
+
+    /// Zoom and focus commands that wait for the answer to the last one: the vehicle would refuse them until then.
+    QMap<int, LensCommand> _waitingLensCommands;
     ThermalViewMode                     _thermalMode        = THERMAL_BLEND;
     double                              _thermalOpacity     = 85.0;
     bool                                _hasTrackingRectCapability = false;

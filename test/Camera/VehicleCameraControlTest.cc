@@ -520,13 +520,28 @@ void VehicleCameraControlTest::_testZoomTriggersCameraSettingsRequest()
     // And the fresh settings update QGC's stale zoom level
     QVERIFY_TRUE_WAIT(qFuzzyCompare(camera->zoomLevel(), 50.0), TestTimeout::longMs());
 
-    // Continuous zoom (start/stop) must trigger a refresh as well
+    const auto zoomCommandCount = [this]() {
+        return _mockLink->receivedMavCommandCount(MAV_CMD_SET_CAMERA_ZOOM, MAV_COMP_ID_CAMERA);
+    };
+
+    // Continuous zoom (start/stop) must trigger a refresh as well. The camera gets the stop command although it has
+    // yet to answer the start command.
     const int baselineAfterSetZoom = settingsRequestCount();
+    const int commandsBeforeStart = zoomCommandCount();
     camera->startZoom(1);
     camera->stopZoom();
+    QTRY_COMPARE_WITH_TIMEOUT(zoomCommandCount(), commandsBeforeStart + 2, TestTimeout::longMs());
     QTRY_VERIFY2_WITH_TIMEOUT(settingsRequestCount() > baselineAfterSetZoom,
                               "QGC did not re-request CAMERA_SETTINGS after startZoom/stopZoom were accepted",
                               TestTimeout::longMs());
+
+    // Of the levels set while the camera has yet to answer, it gets the last one
+    const int commandsBeforeLevels = zoomCommandCount();
+    camera->setZoomLevel(20.0);
+    camera->setZoomLevel(30.0);
+    camera->setZoomLevel(40.0);
+    QVERIFY_TRUE_WAIT(qFuzzyCompare(camera->zoomLevel(), 40.0), TestTimeout::longMs());
+    QCOMPARE(zoomCommandCount(), commandsBeforeLevels + 2);
 }
 
 void VehicleCameraControlTest::_testExtraStreamsStartAndStop()
