@@ -70,7 +70,7 @@ Item {
         anchors.right:          topRightColumnLayout.left
         anchors.rightMargin:    topRightColumnLayout.width > 0 ? _toolsMargin : 0
         // Ends above the sticks, which only make way for the camera panel
-        maximumHeight:          (virtualJoystickMultiTouch.visible ? virtualJoystickMultiTouch.y : bottomRightRowLayout.y) - _margins * 4
+        maximumHeight:          (virtualJoystickMultiTouch.visible ? virtualJoystickMultiTouch.y : bottomRightRowLayout.y) - _toolsMargin
     }
 
     FlyViewTopRightColumnLayout {

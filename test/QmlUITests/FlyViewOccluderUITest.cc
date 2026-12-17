@@ -451,6 +451,11 @@ void FlyViewOccluderUITest::_testMultiVehiclePanelShowsVehiclesAndCamera()
     const QVariant savedVirtualJoystick = virtualJoystick->rawValue();
     const auto restoreSetting = qScopeGuard([&] { virtualJoystick->setRawValue(savedVirtualJoystick); });
     virtualJoystick->setRawValue(true);
+    // Large, as on a tablet
+    Fact* const uiScale = SettingsManager::instance()->appSettings()->uiScalePercent();
+    const QVariant savedUiScale = uiScale->rawValue();
+    const auto restoreUiScale = qScopeGuard([&] { uiScale->setRawValue(savedUiScale); });
+    uiScale->setRawValue(150);
 
     runWithMockLink(
         [] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableCamera); },
