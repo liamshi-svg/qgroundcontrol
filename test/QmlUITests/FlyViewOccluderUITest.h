@@ -9,5 +9,7 @@ class FlyViewOccluderUITest : public QmlUITestBase
 
 private slots:
     void _testVehicleUnderWidgetRecenters();
+    void _testVirtualJoystickDragMovesStickNotMap_data();
+    void _testVirtualJoystickDragMovesStickNotMap();
     void _testCollapsedPipOccludesRestoreButtonOnly();
 };

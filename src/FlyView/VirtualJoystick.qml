@@ -58,6 +58,7 @@ Item {
 
     JoystickThumbPad {
         id:                     leftStick
+        objectName:             "virtualJoystickLeftStick"
         anchors.leftMargin:     xPositionDelta
         anchors.bottomMargin:   -yPositionDelta
         anchors.left:           parent.left
@@ -70,6 +71,7 @@ Item {
 
     JoystickThumbPad {
         id:                     rightStick
+        objectName:             "virtualJoystickRightStick"
         anchors.rightMargin:    -xPositionDelta
         anchors.bottomMargin:   -yPositionDelta
         anchors.right:          parent.right

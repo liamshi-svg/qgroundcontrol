@@ -30,7 +30,8 @@ Item {
     property alias camera: geoCamera
 
     // Same contract as FlightMap: block pinch-to-zoom while virtual joystick
-    // thumbs are down (issue #13450)
+    // thumbs are down (issue #13450). Left drags are blocked as well: the drag
+    // handlers can take the grab over from the joystick pads
     property bool pinchZoomDisabledByVirtualJoysticks: false
 
     // Same contract as FlightMap: plain left-click/tap (no drag, no modifier)
@@ -392,6 +393,7 @@ Item {
         DragHandler {
             id: panHandler
             target: null
+            enabled: !root.pinchZoomDisabledByVirtualJoysticks
             acceptedButtons: Qt.LeftButton
             // Plain drag only: Shift/Ctrl+left-drag are the orbit/look gestures below
             acceptedModifiers: Qt.NoModifier
@@ -458,6 +460,7 @@ Item {
         DragHandler {
             id: shiftOrbitHandler
             target: null
+            enabled: !root.pinchZoomDisabledByVirtualJoysticks
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             acceptedButtons: Qt.LeftButton
             acceptedModifiers: Qt.ShiftModifier
@@ -482,6 +485,7 @@ Item {
         DragHandler {
             id: lookHandler
             target: null
+            enabled: !root.pinchZoomDisabledByVirtualJoysticks
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             acceptedButtons: Qt.LeftButton
             acceptedModifiers: Qt.ControlModifier
