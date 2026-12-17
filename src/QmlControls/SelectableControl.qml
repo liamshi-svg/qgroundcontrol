@@ -65,6 +65,9 @@ Control {
             }
 
             onPressAndHold: _showSelectionUI = true
+
+            // Do not zoom a map below the control
+            onWheel: (wheel) => { wheel.accepted = true }
         }
     }
 }

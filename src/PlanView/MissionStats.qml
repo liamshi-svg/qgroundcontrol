@@ -87,6 +87,8 @@ Rectangle {
         return hoursText + ":" + minutesText + ":" + secondsText
     }
 
+    DeadMouseArea { anchors.fill: parent }
+
     QGCFlickable {
         anchors.margins: _margins
         anchors.fill: parent

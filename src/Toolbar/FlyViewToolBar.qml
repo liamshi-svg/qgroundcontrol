@@ -26,6 +26,8 @@ Item {
 
     QGCPalette { id: qgcPal }
 
+    DeadMouseArea { anchors.fill: parent }
+
     QGCFlickable {
         anchors.fill:       parent
         contentWidth:       toolBarLayout.width

@@ -34,6 +34,12 @@ Item {
     // handlers can take the grab over from the joystick pads
     property bool pinchZoomDisabledByVirtualJoysticks: false
 
+    // The default permissions let a gesture take its points over from any item, so a drag that starts on a button,
+    // slider or panel above the map moved the map. Items keep what they grabbed; the map markers hand a drag over
+    // themselves (see GeoMapMarkerMouseArea)
+    readonly property int _gestureGrabPermissions: PointerHandler.CanTakeOverFromHandlersOfDifferentType
+                                                   | PointerHandler.ApprovesTakeOverByAnything
+
     // Same contract as FlightMap: plain left-click/tap (no drag, no modifier)
     // in viewport coordinates; consumers convert via surfaceCoordinateAt
     signal mapClicked(var position)
@@ -393,6 +399,7 @@ Item {
         DragHandler {
             id: panHandler
             target: null
+            grabPermissions: root._gestureGrabPermissions
             enabled: !root.pinchZoomDisabledByVirtualJoysticks
             acceptedButtons: Qt.LeftButton
             // Plain drag only: Shift/Ctrl+left-drag are the orbit/look gestures below
@@ -422,6 +429,7 @@ Item {
         DragHandler {
             id: orbitHandler
             target: null
+            grabPermissions: root._gestureGrabPermissions
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             acceptedButtons: Qt.RightButton | Qt.MiddleButton
             // Unmodified only: macOS synthesizes Ctrl+left-click as a right-click
@@ -460,6 +468,7 @@ Item {
         DragHandler {
             id: shiftOrbitHandler
             target: null
+            grabPermissions: root._gestureGrabPermissions
             enabled: !root.pinchZoomDisabledByVirtualJoysticks
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             acceptedButtons: Qt.LeftButton
@@ -485,6 +494,7 @@ Item {
         DragHandler {
             id: lookHandler
             target: null
+            grabPermissions: root._gestureGrabPermissions
             enabled: !root.pinchZoomDisabledByVirtualJoysticks
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             acceptedButtons: Qt.LeftButton
@@ -512,6 +522,7 @@ Item {
         DragHandler {
             id: metaLookHandler
             target: null
+            grabPermissions: root._gestureGrabPermissions
             enabled: Qt.platform.os === "osx"
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -537,6 +548,7 @@ Item {
         PinchHandler {
             id: pinchHandler
             target: null
+            grabPermissions: root._gestureGrabPermissions
             enabled: !root.pinchZoomDisabledByVirtualJoysticks
             onActiveChanged: {
                 if (active) {

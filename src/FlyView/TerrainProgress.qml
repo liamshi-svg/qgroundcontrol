@@ -46,6 +46,8 @@ Rectangle {
 
     QGCPalette { id: qgcPal }
 
+    DeadMouseArea { anchors.fill: parent }
+
     ColumnLayout {
         id:                 mainLayout
         anchors.margins:    _margins
