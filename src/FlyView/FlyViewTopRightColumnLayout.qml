@@ -19,6 +19,8 @@ ColumnLayout {
     Loader {
         id:                 photoVideoControlLoader
         Layout.alignment:   Qt.AlignRight
+        // Takes no room for a camera without controls
+        visible:            item && item.hasControls
         sourceComponent:    globals.activeVehicle && globals.activeVehicle.cameraManager ? photoVideoControlComponent : undefined
 
         Component {

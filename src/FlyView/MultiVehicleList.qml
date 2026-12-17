@@ -15,6 +15,9 @@ Item {
     property var    _activeVehicle:       QGroundControl.multiVehicleManager.activeVehicle
     property var    selectedVehicles:     QGroundControl.multiVehicleManager.selectedVehicles
 
+    // All cards have the same height
+    readonly property real cardHeight: vehicleList.count > 0 ? (vehicleList.contentHeight + vehicleList.spacing) / vehicleList.count - vehicleList.spacing : 0
+
     implicitHeight: vehicleList.contentHeight
 
     function armAvailable() {
