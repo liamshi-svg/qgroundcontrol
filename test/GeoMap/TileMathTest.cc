@@ -34,6 +34,16 @@ void TileMathTest::_geoWorldRoundTrip()
     }
 }
 
+void TileMathTest::_worldEdgeIsValid()
+{
+    for (const double longitude : {180.0, -180.0}) {
+        const QGeoCoordinate edge = worldToGeo(geoToWorld(QGeoCoordinate(0, longitude)));
+        QVERIFY(edge.isValid());
+        QCOMPARE(edge.longitude(), longitude);
+    }
+    QVERIFY(!worldToGeo(QPointF((worldSize() / 2.0) + 1.0, 0)).isValid());
+}
+
 void TileMathTest::_latitudeClamp()
 {
     const QPointF clamped = geoToWorld(QGeoCoordinate(89.0, 10.0));

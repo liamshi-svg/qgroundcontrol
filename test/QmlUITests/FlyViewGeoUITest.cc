@@ -966,6 +966,35 @@ void FlyViewGeoUITest::_testMapViewSharedWithPlanView()
     stopUI();
 }
 
+// Panned to the east or west edge of the world, the map keeps a valid position to share and save
+void FlyViewGeoUITest::_testMapSurvivesWorldEdge()
+{
+    startUI();
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+
+    QQuickItem* const viewport = findVisibleItem(_rootItem, QStringLiteral("geoMapViewport"), kItemAppearTimeoutMs);
+    QVERIFY2(viewport, "GeoMap 3D viewport not visible");
+    QQuickItem* const map = viewport->parentItem();
+    auto* const cam = map->findChild<GeoMapCamera*>(QStringLiteral("geoMapCamera"));
+    QVERIFY2(cam, "GeoMapCamera not found");
+
+    for (const GeoMapCamera::Mode mode : {GeoMapCamera::Mode::Mode2D, GeoMapCamera::Mode::Mode3D}) {
+        cam->setMode(mode);
+        QVERIFY(QMetaObject::invokeMethod(map, "completeCameraAnimations"));
+        for (const double longitude : {180.0, -180.0}) {
+            cam->setCenter(kMapCenter);
+            cam->setCenter(QGeoCoordinate(0, longitude));
+            QVERIFY(cam->center().isValid());
+            QCOMPARE(QGroundControlQmlGlobal::flightMapPosition().longitude(), longitude);
+            QVERIFY(qIsFinite(cam->cameraPosition().x()));
+        }
+    }
+
+    stopUI();
+}
+
 // The heading is shared with the Plan View map in both directions, as the position and zoom are; the 2D/3D mode and
 // the tilt are each view's own
 void FlyViewGeoUITest::_testHeadingSharedWithPlanViewModeAndTiltAreNot()

@@ -29,6 +29,7 @@ private slots:
     void _testCircleEditHandles();
     void _testLoiterRadiusEdit();
     void _testMapViewSharedWithPlanView();
+    void _testMapSurvivesWorldEdge();
     void _testHeadingSharedWithPlanViewModeAndTiltAreNot();
     void _testResizeKeepsSharedZoom();
     void _testPipExitAppliesSharedZoom();
