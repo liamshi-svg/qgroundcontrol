@@ -72,6 +72,7 @@ Item {
 
     FlyViewTopRightColumnLayout {
         id:                 topRightColumnLayout
+        objectName:         "flyViewTopRightColumnLayout"
         anchors.top:        parent.top
         anchors.right:      parent.right
         spacing:            _layoutSpacing
@@ -104,7 +105,7 @@ Item {
         id:                         virtualJoystickMultiTouch
         z:                          QGroundControl.zOrderTopMost + 1
         anchors.right:              parent.right
-        anchors.rightMargin:        anchors.leftMargin
+        anchors.rightMargin:        _rightMargin
         height:                     Math.min(parent.height * 0.25, ScreenTools.defaultFontPixelWidth * 16)
         visible:                    _virtualJoystickEnabled && !QGroundControl.videoManager.fullScreen && !(_activeVehicle ? _activeVehicle.usingHighLatencyLink : false)
         anchors.bottom:             parent.bottom
@@ -122,6 +123,17 @@ Item {
 
         property var  bottomLoaderMargin:      _pipViewMargin >= parent.height / 2 ? parent.height / 2 : _pipViewMargin
 
+        // Beside the top right panel if that reaches down to the sticks, but within the right half of the view
+        property real _rightMargin:         0
+        property real _clearRightMargin: {
+            const panel = _occluders.topRight
+            if (panel.width <= 0 || y > panel.y + panel.height) {
+                return toolStrip.width / 2
+            }
+            return Math.max(toolStrip.width / 2,
+                            Math.min(_root.width - panel.x + _toolsMargin, _root.width / 2 - height - anchors.leftMargin))
+        }
+
         property real rootWidth:            _root.width
         property var  itemX:                virtualJoystickMultiTouch.x   // real X on screen
 
@@ -138,6 +150,15 @@ Item {
                 virtualJoystickMultiTouch.item.calibration = false
             }
         }
+    }
+
+    // A stick must not move away from the thumb that holds it
+    Binding {
+        target:      virtualJoystickMultiTouch
+        property:    "_rightMargin"
+        value:       virtualJoystickMultiTouch._clearRightMargin
+        when:        !(virtualJoystickMultiTouch.item && virtualJoystickMultiTouch.item.stickActive)
+        restoreMode: Binding.RestoreNone
     }
 
     FlyViewToolStrip {
