@@ -242,7 +242,13 @@ FlyViewOccluderUITest::MapReaction FlyViewOccluderUITest::_mapReactionAt(GeoMapC
         for (int step = 1; step <= kSteps; ++step) {
             const QPoint point = start + (delta * step / kSteps);
             if (touch) {
+                // Touch moves within one frame are delivered as one, unlike those of a finger
+                QSignalSpy frameSpy(_window, &QQuickWindow::frameSwapped);
                 QTest::touchEvent(_window, touchDevice()).move(0, point);
+                _window->update();
+                if (!frameSpy.wait(kSettleTimeoutMs)) {
+                    QTest::qFail("No frame was rendered during the touch drag", __FILE__, __LINE__);
+                }
             } else {
                 QTest::mouseMove(_window, point);
             }
