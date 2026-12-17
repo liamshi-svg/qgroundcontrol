@@ -492,6 +492,7 @@ GeoMapView {
     // ROI Location visuals
     GeoMapMissionLabel {
         id: roiLocationItem
+        objectName: "flyViewROIMarker"
         scene: root.scene
         surfaceModel: root.surfaceModel
         visible: root._activeVehicle && root._activeVehicle.isROIEnabled
@@ -526,10 +527,11 @@ GeoMapView {
             }
         }
 
-        MouseArea {
+        GeoMapMarkerMouseArea {
             anchors.fill: parent
-            onClicked: (position) => {
-                const windowPosition = mapToItem(globals.parent, position.x, position.y)
+            marker: roiLocationItem
+            onMarkerClicked: {
+                const windowPosition = mapToItem(globals.parent, mouseX, mouseY)
                 const dropPanel = roiEditDropPanelComponent.createObject(mainWindow, { clickRect: Qt.rect(windowPosition.x, windowPosition.y, 0, 0) })
                 dropPanel.open()
             }

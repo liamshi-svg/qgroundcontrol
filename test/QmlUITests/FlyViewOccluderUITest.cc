@@ -1,6 +1,7 @@
 #include "FlyViewOccluderUITest.h"
 
 #include <memory>
+#include <utility>
 
 #include <QtCore/QPointer>
 #include <QtCore/QScopeGuard>
@@ -28,6 +29,12 @@ namespace {
 // Generous ceilings: first appearance of loader/engine-gated items vs. QTRY settle polling
 constexpr int kItemAppearTimeoutMs = 10000;
 constexpr int kSettleTimeoutMs = 5000;
+
+QPointingDevice* touchDevice()
+{
+    static const std::unique_ptr<QPointingDevice> device(QTest::createTouchDevice());
+    return device.get();
+}
 }  // namespace
 
 // Map following treats the Fly View widgets as occluders: a vehicle hidden under
@@ -109,7 +116,6 @@ void FlyViewOccluderUITest::_testVirtualJoystickDragMovesStickNotMap()
             QVERIFY2(stick, qPrintable(stickName));
             QTRY_VERIFY_WITH_TIMEOUT(stick->width() > 0, kSettleTimeoutMs);
 
-            static const std::unique_ptr<QPointingDevice> touchDevice(QTest::createTouchDevice());
             const QPoint start = stick->mapToScene(QPointF(stick->width() / 2, stick->height() / 2)).toPoint();
             const int reach = qCeil(stick->width());
             const QGeoCoordinate mapCenter = cam->center();
@@ -117,7 +123,7 @@ void FlyViewOccluderUITest::_testVirtualJoystickDragMovesStickNotMap()
             QVERIFY(mapClickedSpy.isValid());
 
             if (touch) {
-                QTest::touchEvent(_window, touchDevice.get()).press(0, start);
+                QTest::touchEvent(_window, touchDevice()).press(0, start);
             } else {
                 QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, start);
             }
@@ -125,7 +131,7 @@ void FlyViewOccluderUITest::_testVirtualJoystickDragMovesStickNotMap()
             for (int step = 1; step <= kSteps; ++step) {
                 const QPoint point = start - QPoint(0, reach * step / kSteps);
                 if (touch) {
-                    QTest::touchEvent(_window, touchDevice.get()).move(0, point);
+                    QTest::touchEvent(_window, touchDevice()).move(0, point);
                 } else {
                     QTest::mouseMove(_window, point);
                 }
@@ -135,15 +141,15 @@ void FlyViewOccluderUITest::_testVirtualJoystickDragMovesStickNotMap()
 
             const QPoint end = start - QPoint(0, reach);
             if (touch) {
-                QTest::touchEvent(_window, touchDevice.get()).release(0, end);
+                QTest::touchEvent(_window, touchDevice()).release(0, end);
             } else {
                 QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, end);
             }
             QTRY_VERIFY_WITH_TIMEOUT(!stick->property("touchActive").toBool(), kSettleTimeoutMs);
 
             if (touch) {
-                QTest::touchEvent(_window, touchDevice.get()).press(0, start);
-                QTest::touchEvent(_window, touchDevice.get()).release(0, start);
+                QTest::touchEvent(_window, touchDevice()).press(0, start);
+                QTest::touchEvent(_window, touchDevice()).release(0, start);
             } else {
                 QTest::mouseClick(_window, Qt::LeftButton, Qt::NoModifier, start);
             }
@@ -158,15 +164,15 @@ void FlyViewOccluderUITest::_testVirtualJoystickDragMovesStickNotMap()
                 QVERIFY2(otherStick, "Other stick not visible");
                 const QPoint otherStart =
                     otherStick->mapToScene(QPointF(otherStick->width() / 2, otherStick->height() / 2)).toPoint();
-                QTest::touchEvent(_window, touchDevice.get()).press(0, start).press(1, otherStart);
+                QTest::touchEvent(_window, touchDevice()).press(0, start).press(1, otherStart);
                 for (int step = 1; step <= kSteps; ++step) {
                     const QPoint offset(0, reach * step / kSteps);
-                    QTest::touchEvent(_window, touchDevice.get()).move(0, start - offset).move(1, otherStart - offset);
+                    QTest::touchEvent(_window, touchDevice()).move(0, start - offset).move(1, otherStart - offset);
                 }
                 QTRY_COMPARE_WITH_TIMEOUT(stick->property("yAxis").toReal(), 1.0, kSettleTimeoutMs);
                 QTRY_COMPARE_WITH_TIMEOUT(otherStick->property("yAxis").toReal(), 1.0, kSettleTimeoutMs);
                 QCOMPARE(cam->center(), mapCenter);
-                QTest::touchEvent(_window, touchDevice.get()).release(0, end).release(1, otherStart - QPoint(0, reach));
+                QTest::touchEvent(_window, touchDevice()).release(0, end).release(1, otherStart - QPoint(0, reach));
                 QTRY_VERIFY_WITH_TIMEOUT(!otherStick->property("touchActive").toBool(), kSettleTimeoutMs);
             }
         });
@@ -215,4 +221,172 @@ void FlyViewOccluderUITest::_testCollapsedPipOccludesRestoreButtonOnly()
     QCOMPARE(pipOccluderSize(), pipView->size());
 
     stopUI();
+}
+
+FlyViewOccluderUITest::MapReaction FlyViewOccluderUITest::_mapReactionAt(GeoMapCamera* camera, const QPoint& start)
+{
+    const QGeoCoordinate center = camera->center();
+    const double distance = camera->distance();
+
+    // Long enough to end outside a button, so nothing is clicked
+    constexpr int kDragLength = 120;
+    constexpr int kSteps = 5;
+    const QPoint delta(0, (start.y() > (_window->height() / 2)) ? -kDragLength : kDragLength);
+    bool panned = false;
+    for (const bool touch : {false, true}) {
+        if (touch) {
+            QTest::touchEvent(_window, touchDevice()).press(0, start);
+        } else {
+            QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, start);
+        }
+        for (int step = 1; step <= kSteps; ++step) {
+            const QPoint point = start + (delta * step / kSteps);
+            if (touch) {
+                QTest::touchEvent(_window, touchDevice()).move(0, point);
+            } else {
+                QTest::mouseMove(_window, point);
+            }
+        }
+        if (touch) {
+            QTest::touchEvent(_window, touchDevice()).release(0, start + delta);
+        } else {
+            QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, start + delta);
+        }
+        const bool moved = camera->center().distanceTo(center) > 0.01;
+        camera->setCenter(center);
+        // Free map and markers pan with both, so one of them alone is a failure either way
+        if (touch && (moved != panned)) {
+            QTest::qFail("The map reacts differently to touch and mouse drags", __FILE__, __LINE__);
+        }
+        panned = panned || moved;
+    }
+
+    QTest::wheelEvent(_window, start, QPoint(0, 120));
+    const bool zoomed = !qFuzzyCompare(camera->distance(), distance);
+
+    camera->setDistance(distance);
+    camera->setCenter(center);
+    return {panned, zoomed};
+}
+
+void FlyViewOccluderUITest::_verifyWidgetKeepsGestures(GeoMapCamera* camera, const QString& objectName,
+                                                       const QPointF& fraction)
+{
+    QQuickItem* const item = findVisibleItem(_rootItem, objectName, kItemAppearTimeoutMs);
+    QVERIFY2(item, qPrintable(objectName));
+    QTRY_VERIFY_WITH_TIMEOUT(item->width() > 0 && item->height() > 0, kSettleTimeoutMs);
+    const QPointF position(item->width() * fraction.x(), item->height() * fraction.y());
+    const MapReaction reaction = _mapReactionAt(camera, item->mapToScene(position).toPoint());
+    QVERIFY2(!reaction.panned, qPrintable(QStringLiteral("A drag on %1 panned the map").arg(objectName)));
+    QVERIFY2(!reaction.zoomed, qPrintable(QStringLiteral("A scroll on %1 zoomed the map").arg(objectName)));
+}
+
+// Drags and scrolls that start on a button or panel are not for the map, the ones on the free map are
+void FlyViewOccluderUITest::_testFlyViewWidgetsKeepGesturesOffMap()
+{
+    runWithMockLink([] { return MockLink::startPX4MockLink(); },
+                    [this](QPointer<MockLink>, Vehicle*) {
+                        QQuickItem* const mapItem =
+                            findVisibleItem(_rootItem, QStringLiteral("geoMapViewport"), kItemAppearTimeoutMs);
+                        QVERIFY2(mapItem, "GeoMap 3D viewport not visible");
+                        auto* const camera =
+                            mapItem->parentItem()->findChild<GeoMapCamera*>(QStringLiteral("geoMapCamera"));
+                        QVERIFY2(camera, "GeoMapCamera not found");
+                        auto* const positionTracker = mapItem->parentItem()->findChild<MapPositionTracker*>();
+                        QVERIFY2(positionTracker, "MapPositionTracker not found");
+                        // The one-shot centering on the first vehicle position would also move the map
+                        QTRY_VERIFY_WITH_TIMEOUT(positionTracker->firstVehiclePositionReceived(), kItemAppearTimeoutMs);
+
+                        const std::pair<const char*, QPointF> widgets[] = {
+                            {"toolbar_qgcLogo", {0.5, 0.5}},
+                            {"toolbar_mainStatusIndicator", {0.5, 0.5}},
+                            {"toolbar_flightModeIndicator", {0.5, 0.5}},
+                            {"flyToolStrip_takeoffButton", {0.5, 0.5}},
+                            {"geoMapModeButton", {0.5, 0.5}},
+                            {"geoMapCompassButton", {0.5, 0.5}},
+                            // Telemetry values, then the compass
+                            {"flyViewBottomRightRowLayout", {0.1, 0.95}},
+                            {"flyViewBottomRightRowLayout", {0.8, 0.7}},
+                        };
+                        for (const auto& [objectName, fraction] : widgets) {
+                            _verifyWidgetKeepsGestures(camera, QString::fromLatin1(objectName), fraction);
+                            if (QTest::currentTestFailed()) {
+                                return;
+                            }
+                        }
+
+                        const MapReaction freeMap =
+                            _mapReactionAt(camera, QPoint(_window->width() * 2 / 5, _window->height() * 2 / 5));
+                        QVERIFY2(freeMap.panned, "A drag on the free map did not pan it");
+                        QVERIFY2(freeMap.zoomed, "A scroll on the free map did not zoom it");
+                    });
+}
+
+void FlyViewOccluderUITest::_testPlanViewPanelsKeepGesturesOffMap()
+{
+    setUseGeoMapPlanEngine(true);
+    startUI();
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+    QVERIFY(clickToolSelectDropdownButton(QStringLiteral("toolbar_viewPlan")));
+    QQuickItem* const map = findVisibleItem(_rootItem, QStringLiteral("planView_map"), kItemAppearTimeoutMs);
+    QVERIFY2(map, "Plan map not visible");
+    auto* const camera = map->findChild<GeoMapCamera*>(QStringLiteral("geoMapCamera"));
+    QVERIFY2(camera, "GeoMapCamera not found");
+    const QGeoCoordinate center(47.397742, 8.545594);
+    map->setProperty("center", QVariant::fromValue(center));
+    map->setProperty("zoomLevel", 15.0);
+    QTRY_VERIFY_WITH_TIMEOUT(camera->center().distanceTo(center) < 1.0, kSettleTimeoutMs);
+
+    const std::pair<const char*, QPointF> widgets[] = {
+        {"geoMapModeButton", {0.5, 0.5}},
+        {"planView_rightPanelToggle", {0.5, 0.5}},
+        {"planView_rightPanel", {0.2, 0.1}},
+        {"planView_rightPanel", {0.2, 0.6}},
+    };
+    for (const auto& [objectName, fraction] : widgets) {
+        _verifyWidgetKeepsGestures(camera, QString::fromLatin1(objectName), fraction);
+        if (QTest::currentTestFailed()) {
+            return;
+        }
+    }
+
+    const MapReaction freeMap = _mapReactionAt(camera, QPoint(_window->width() * 2 / 5, _window->height() * 2 / 5));
+    QVERIFY2(freeMap.panned, "A drag on the free map did not pan it");
+    QVERIFY2(freeMap.zoomed, "A scroll on the free map did not zoom it");
+}
+
+// A marker that cannot be dragged belongs to the map: a drag which starts on it pans the map, more than once
+void FlyViewOccluderUITest::_testMapMarkerHandsDragToMap()
+{
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(); },
+        [this](QPointer<MockLink>, Vehicle* vehicle) {
+            QQuickItem* const mapItem =
+                findVisibleItem(_rootItem, QStringLiteral("geoMapViewport"), kItemAppearTimeoutMs);
+            QVERIFY2(mapItem, "GeoMap 3D viewport not visible");
+            QQuickItem* const geoMap = mapItem->parentItem();
+            auto* const camera = geoMap->findChild<GeoMapCamera*>(QStringLiteral("geoMapCamera"));
+            QVERIFY2(camera, "GeoMapCamera not found");
+            auto* const positionTracker = geoMap->findChild<MapPositionTracker*>();
+            QVERIFY2(positionTracker, "MapPositionTracker not found");
+            QTRY_VERIFY_WITH_TIMEOUT(positionTracker->firstVehiclePositionReceived(), kItemAppearTimeoutMs);
+            QTRY_VERIFY_WITH_TIMEOUT(vehicle->homePosition().isValid(), kItemAppearTimeoutMs);
+
+            // Clear of the vehicle in the middle of the map
+            QVariant roiCoordinate;
+            const QPointF roiPosition(mapItem->width() * 0.35, mapItem->height() * 0.4);
+            QVERIFY(QMetaObject::invokeMethod(geoMap, "surfaceCoordinateAt", Q_RETURN_ARG(QVariant, roiCoordinate),
+                                              Q_ARG(QVariant, roiPosition)));
+            vehicle->guidedModeROI(roiCoordinate.value<QGeoCoordinate>(), 0.0);
+
+            QQuickItem* const marker =
+                findVisibleItem(_rootItem, QStringLiteral("flyViewROIMarker"), kItemAppearTimeoutMs);
+            QVERIFY2(marker, "ROI marker not visible");
+            for (int drag = 0; drag < 2; ++drag) {
+                const QPoint start = marker->mapToScene(QPointF(marker->width() / 2, marker->height() / 2)).toPoint();
+                QVERIFY2(_mapReactionAt(camera, start).panned, "A drag on the ROI marker did not pan the map");
+            }
+        });
 }

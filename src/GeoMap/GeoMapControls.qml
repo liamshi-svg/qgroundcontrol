@@ -50,6 +50,7 @@ Row {
         MouseArea {
             id: modeMouseArea
             anchors.fill: parent
+            onWheel: (wheel) => { wheel.accepted = true }
             onClicked: {
                 if (root._camera) {
                     root._camera.mode = (root._camera.mode === GeoMapCamera.Mode2D)
@@ -118,6 +119,7 @@ Row {
         MouseArea {
             id: compassMouseArea
             anchors.fill: parent
+            onWheel: (wheel) => { wheel.accepted = true }
             onClicked: {
                 if (root.geoMap) {
                     root.geoMap.animateHeadingToNorth()

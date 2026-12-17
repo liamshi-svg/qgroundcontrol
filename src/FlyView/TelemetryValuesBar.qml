@@ -22,6 +22,8 @@ Item {
         color:      qgcPal.window
         radius:     ScreenTools.defaultFontPixelWidth / 2
         opacity:    0.75
+
+        DeadMouseArea { anchors.fill: parent }
     }
 
     ColumnLayout {

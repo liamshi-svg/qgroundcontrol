@@ -731,6 +731,7 @@ Item {
 
                     QGCMouseArea {
                         anchors.fill: parent
+                        onWheel: (wheel) => { wheel.accepted = true }
                         onClicked: {
                             terrainButton.checked = true
                             missionStatsButton.checked = false
@@ -755,6 +756,7 @@ Item {
 
                     QGCMouseArea {
                         anchors.fill: parent
+                        onWheel: (wheel) => { wheel.accepted = true }
                         onClicked: {
                             missionStatsButton.checked = true
                             terrainButton.checked = false
@@ -777,6 +779,7 @@ Item {
 
                     QGCMouseArea {
                         anchors.fill: parent
+                        onWheel: (wheel) => { wheel.accepted = true }
                         onClicked: missionStatus._toggleMissionStatusVisibility()
                     }
                 }

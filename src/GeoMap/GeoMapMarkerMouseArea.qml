@@ -1,7 +1,7 @@
 import QtQuick
 
 /// Click and drag handling shared by the GeoMap point markers: a press that stays under the drag threshold is a click,
-/// past it a draggable marker reports where the cursor drags it to.
+/// past it a draggable marker reports where the cursor drags it to, and any other marker leaves the drag to the map.
 MouseArea {
     id: root
 
@@ -21,9 +21,6 @@ MouseArea {
         return root.marker.mapToItem(root.marker.parent, mouse.x, mouse.y)
     }
 
-    // The map pan DragHandler would otherwise take over past the drag threshold
-    preventStealing: root.draggable
-
     onPressed: (mouse) => {
         // Modified drags are the map's orbit and look gestures
         if (mouse.modifiers !== Qt.NoModifier) {
@@ -38,11 +35,18 @@ MouseArea {
     }
 
     onPositionChanged: (mouse) => {
-        if (!root.draggable || !pressed) {
+        if (!pressed) {
             return
         }
         const pos = _parentPosition(mouse)
         if (!_moved && Math.hypot(pos.x - _pressPosition.x, pos.y - _pressPosition.y) < Qt.styleHints.startDragDistance) {
+            return
+        }
+        if (!root.draggable) {
+            // The map gestures do not take a drag from an item, and only a hidden area lets go of its grab.
+            // Not enabled, which the markers bind
+            visible = false
+            visible = true
             return
         }
         _moved = true

@@ -26,6 +26,8 @@ Rectangle {
 
     QGCPalette { id: qgcPal }
 
+    DeadMouseArea { anchors.fill: parent }
+
     QGCLabel {
         id:                     titleLabel
         anchors.top:            parent.bottom
