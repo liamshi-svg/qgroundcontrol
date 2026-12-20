@@ -11,7 +11,12 @@ target_sources(
         AirspaceCoreTest.h
 )
 
-target_include_directories(QGCUnitTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src/Toolbar)
+target_include_directories(
+    QGCUnitTests
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_SOURCE_DIR}/src/Toolbar
+)
 target_link_libraries(QGCUnitTests PRIVATE AirspaceCore)
 
 add_qgc_test(AccessControllerTest LABELS Unit)

@@ -8,4 +8,10 @@ qt_add_library(
 
 target_include_directories(AirspaceCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-target_link_libraries(AirspaceCore PUBLIC Qt6::Core Qt6::Gui Qt6::Positioning)
+target_link_libraries(
+    AirspaceCore
+    PUBLIC
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Positioning
+)

@@ -85,6 +85,7 @@ QString AirspaceMonitor::dataSource() const
 {
     return _catalog ? _catalog->source : QString();
 }
+
 QString AirspaceMonitor::datasetDate() const
 {
     return _catalog ? _catalog->date : QString();
