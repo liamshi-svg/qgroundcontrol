@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 
 import QGroundControl
@@ -22,7 +23,7 @@ SettingsPage {
         let interfaces = []
         for (let i = 0; i < settingsPagesModel.count; i++) {
             const page = settingsPagesModel.get(i)
-            if (page.name === "Divider" || page.nameKey === "User Access" ||
+            if (page.name === "Divider" || page.nameKey === "User Access" || page.nameKey === "Civil Airspace" ||
                     (typeof page.pageVisible === "function" && !page.pageVisible())) {
                 continue
             }
@@ -47,6 +48,66 @@ SettingsPage {
             { heading: qsTr("Analyze Tools"), interfaces: _analyzeInterfaces() },
             { heading: qsTr("Application Settings"), interfaces: _settingsInterfaces() }
         ]
+    }
+
+    QGCGroupBox {
+        Layout.fillWidth: true
+        heading: qsTr("Administrator Sign-In")
+        headingDescription: qsTr("Use this option only on a device you trust. Signing out clears the remembered sign-in.")
+
+        QGCCheckBoxSlider {
+            objectName: "userAccess_rememberAdministrator"
+            Layout.fillWidth: true
+            text: qsTr("Keep administrator signed in")
+            checked: AccessController.rememberAdministrator
+            onClicked: {
+                if (!AccessController.setRememberAdministrator(checked)) {
+                    settingsStatus.text = qsTr("Could not save the sign-in preference.")
+                } else {
+                    settingsStatus.text = ""
+                }
+                checked = Qt.binding(() => AccessController.rememberAdministrator)
+            }
+        }
+    }
+
+    QGCGroupBox {
+        Layout.fillWidth: true
+        heading: qsTr("Sign-In Cover Photo")
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: ScreenTools.defaultFontPixelWidth
+
+            QGCButton {
+                objectName: "userAccess_chooseLoginCover"
+                text: qsTr("Choose photo")
+                onClicked: coverFileDialog.open()
+            }
+
+            QGCButton {
+                objectName: "userAccess_resetLoginCover"
+                enabled: AccessController.loginCover.toString() !== "qrc:/res/LoginCover.jpg"
+                text: qsTr("Restore default photo")
+                onClicked: settingsStatus.text = AccessController.resetLoginCover()
+                    ? qsTr("Default photo restored.") : qsTr("Could not restore the default photo.")
+            }
+        }
+    }
+
+    QGCLabel {
+        id: settingsStatus
+        Layout.fillWidth: true
+        visible: text !== ""
+        wrapMode: Text.WordWrap
+    }
+
+    FileDialog {
+        id: coverFileDialog
+        title: qsTr("Choose sign-in cover photo")
+        nameFilters: [qsTr("Photos (*.jpg *.jpeg *.png *.webp)")]
+        onAccepted: settingsStatus.text = AccessController.setLoginCover(selectedFile)
+            ? qsTr("Cover photo saved.") : qsTr("Could not read or save the photo.")
     }
 
     QGCGroupBox {

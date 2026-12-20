@@ -105,6 +105,7 @@ qt_add_qml_module(
         GeoMapPathRibbon.qml
         GeoMapPin.qml
         GeoMapPolygon.qml
+        GeoMapAirspaceLayer.qml
         GeoMapPolygonVisuals.qml
         GeoMapPolyline.qml
         GeoMapPolylineVisuals.qml

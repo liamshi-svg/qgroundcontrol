@@ -154,6 +154,7 @@ qt_add_qml_module(
         QGCDelayButton.qml
         QGCDynamicObjectManager.qml
         QGCFileDialog.qml
+        AirspaceMapModel.qml
         QGCFlickable.qml
         QGCFlickableScrollIndicator.qml
         QGCGroupBox.js

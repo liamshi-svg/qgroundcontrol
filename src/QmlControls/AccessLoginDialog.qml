@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 
 import QGroundControl
 import QGroundControl.Controls
 
 /// Signs the administrator in with a PIN. The default PIN has to be replaced before it signs in.
-QGCPopupDialog {
+Popup {
     id: root
 
     /// Asks for the role first, shown when the application starts
@@ -24,7 +25,6 @@ QGCPopupDialog {
         if (_changingPin) {
             if (newPinField.text !== confirmPinField.text) {
                 errorLabel.text = qsTr("The two PINs are different.")
-                preventClose = true
                 return
             }
             result = AccessController.changePin(_defaultPin, newPinField.text)
@@ -36,9 +36,9 @@ QGCPopupDialog {
         }
 
         if (result === AccessController.PinResult.Accepted) {
+            close()
             return
         }
-        preventClose = true
         switch (result) {
         case AccessController.PinResult.ChangeRequired:
             _defaultPin = pinField.text
@@ -56,17 +56,63 @@ QGCPopupDialog {
         _lockoutSeconds = AccessController.lockoutSecondsRemaining()
     }
 
-    title: _changingPin ? qsTr("Set Administrator PIN") : qsTr("Sign In")
-    buttons: chooseRole ? 0 : (Dialog.Ok | Dialog.Cancel)
-    acceptButtonEnabled: _changingPin ? (newPinField.text !== "" && confirmPinField.text !== "")
-                                      : (pinField.text !== "" && _lockoutSeconds === 0)
+    property int _previousVisibility: Window.Windowed
+    readonly property bool _canSubmit: _changingPin ? (newPinField.text !== "" && confirmPinField.text !== "")
+                                                    : (pinField.text !== "" && _lockoutSeconds === 0)
+    readonly property real _spacing: ScreenTools.defaultFontPixelHeight * 0.65
+    readonly property real _cardPadding: _spacing * 2
 
-    onAccepted: _submit()
+    parent: Overlay.overlay
+    width: parent ? parent.width : 0
+    height: parent ? parent.height : 0
+    padding: 0
+    modal: true
+    focus: true
+    closePolicy: chooseRole ? Popup.NoAutoClose : Popup.CloseOnEscape
+
+    onAboutToShow: {
+        _previousVisibility = mainWindow.visibility
+        mainWindow.accessLoginVisible = true
+        if (!ScreenTools.isMobile && !ScreenTools.isFakeMobile && _previousVisibility !== Window.FullScreen) {
+            mainWindow.showFullScreen()
+        }
+    }
+
     onOpened: {
         if (!chooseRole) {
             pinField.forceActiveFocus()
         }
     }
+
+    onClosed: {
+        Qt.inputMethod.hide()
+        if (!ScreenTools.isMobile && !ScreenTools.isFakeMobile && _previousVisibility !== Window.FullScreen) {
+            mainWindow.visibility = _previousVisibility
+        }
+        mainWindow.accessLoginVisible = false
+        destroy()
+    }
+
+    background: Rectangle {
+        color: "#101923"
+
+        Image {
+            anchors.fill: parent
+            source: AccessController.loginCover
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: false
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0; color: "#28101a26" }
+                GradientStop { position: 1; color: "#99203044" }
+            }
+        }
+    }
+
 
     Timer {
         interval: 1000
@@ -75,106 +121,174 @@ QGCPopupDialog {
         onTriggered: root._lockoutSeconds = AccessController.lockoutSecondsRemaining()
     }
 
-    ColumnLayout {
-        spacing: ScreenTools.defaultFontPixelHeight / 2
+    contentItem: ScrollView {
+        id: loginScroll
+        clip: true
+        contentWidth: availableWidth
+        contentHeight: Math.max(availableHeight, card.height + root._cardPadding * 2)
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
-        ColumnLayout {
-            visible: root.chooseRole
-            spacing: ScreenTools.defaultFontPixelHeight / 2
+        Item {
+            width: loginScroll.availableWidth
+            height: loginScroll.contentHeight
 
-            QGCLabel {
-                Layout.preferredWidth: root._fieldWidth
-                text: qsTr("Choose how to use the application.")
-                wrapMode: Text.WordWrap
-            }
+            Rectangle {
+                id: card
+                anchors.centerIn: parent
+                width: Math.min(root._fieldWidth + root._cardPadding * 2, parent.width - root._spacing * 2)
+                height: form.implicitHeight + root._cardPadding * 2
+                radius: ScreenTools.defaultBorderRadius
+                color: QGroundControl.globalPalette.windowCard
+                border.color: QGroundControl.globalPalette.borderSubtle
 
-            QGCButton {
-                objectName: "accessLogin_generalUserButton"
-                Layout.fillWidth: true
-                primary: true
-                text: qsTr("General User")
-                onClicked: root.close()
-            }
+                ColumnLayout {
+                    id: form
+                    width: card.width - root._cardPadding * 2
+                    x: root._cardPadding
+                    y: root._cardPadding
+                    spacing: root._spacing
 
-            QGCButton {
-                objectName: "accessLogin_administratorButton"
-                Layout.fillWidth: true
-                text: qsTr("Engineer Administrator")
-                onClicked: {
-                    root.chooseRole = false
-                    pinField.forceActiveFocus()
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        text: QGroundControl.appDisplayName
+                        font.pointSize: ScreenTools.smallFontPointSize
+                        font.bold: true
+                        color: QGroundControl.globalPalette.textSecondary
+                    }
+
+                    QGCLabel {
+                        objectName: "popupDialog_title"
+                        Layout.fillWidth: true
+                        text: root._changingPin ? qsTr("Set Administrator PIN") : qsTr("Sign In")
+                        font.pointSize: ScreenTools.largeFontPointSize
+                        font.bold: true
+                        wrapMode: Text.WordWrap
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        visible: root.chooseRole
+                        spacing: ScreenTools.defaultFontPixelHeight / 2
+
+                        QGCLabel {
+                            Layout.fillWidth: true
+                            text: qsTr("Choose how to use the application.")
+                            wrapMode: Text.WordWrap
+                        }
+
+                        QGCButton {
+                            objectName: "accessLogin_generalUserButton"
+                            Layout.fillWidth: true
+                            primary: true
+                            text: qsTr("General User")
+                            onClicked: root.close()
+                        }
+
+                        QGCButton {
+                            objectName: "accessLogin_administratorButton"
+                            Layout.fillWidth: true
+                            text: qsTr("Engineer Administrator")
+                            onClicked: {
+                                root.chooseRole = false
+                                pinField.forceActiveFocus()
+                            }
+                        }
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        visible: !root.chooseRole && !root._changingPin
+                        spacing: ScreenTools.defaultFontPixelHeight / 2
+
+                        QGCLabel { text: qsTr("Administrator PIN") }
+
+                        QGCTextField {
+                            id: pinField
+                            objectName: "accessLogin_pinField"
+                            Layout.fillWidth: true
+                            echoMode: TextInput.Password
+                            inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
+                            enabled: root._lockoutSeconds === 0
+                            onAccepted: if (root._canSubmit) root._submit()
+                        }
+
+                        QGCLabel {
+                            Layout.fillWidth: true
+                            visible: AccessController.defaultPinActive
+                            text: qsTr("The default PIN is still in use. You will set a new one after entering it.")
+                            font.pointSize: ScreenTools.smallFontPointSize
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        visible: root._changingPin
+                        spacing: ScreenTools.defaultFontPixelHeight / 2
+
+                        QGCLabel { text: qsTr("New PIN") }
+
+                        QGCTextField {
+                            id: newPinField
+                            objectName: "accessLogin_newPinField"
+                            Layout.fillWidth: true
+                            echoMode: TextInput.Password
+                            inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
+                            placeholderText: qsTr("At least %1 characters").arg(AccessController.minimumPinLength)
+                        }
+
+                        QGCLabel { text: qsTr("Confirm new PIN") }
+
+                        QGCTextField {
+                            id: confirmPinField
+                            objectName: "accessLogin_confirmPinField"
+                            Layout.fillWidth: true
+                            echoMode: TextInput.Password
+                            inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
+                            onAccepted: if (root._canSubmit) root._submit()
+                        }
+                    }
+
+                    QGCLabel {
+                        objectName: "accessLogin_lockoutLabel"
+                        Layout.fillWidth: true
+                        visible: root._lockoutSeconds > 0
+                        text: qsTr("Too many wrong PINs. Try again in %1 seconds.").arg(root._lockoutSeconds)
+                        color: QGroundControl.globalPalette.errorText
+                        wrapMode: Text.WordWrap
+                    }
+
+                    QGCLabel {
+                        id: errorLabel
+                        objectName: "accessLogin_errorLabel"
+                        Layout.fillWidth: true
+                        visible: text !== "" && root._lockoutSeconds === 0
+                        color: QGroundControl.globalPalette.errorText
+                        wrapMode: Text.WordWrap
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: !root.chooseRole
+                        spacing: root._spacing
+
+                        QGCButton {
+                            objectName: "popupDialog_rejectButton"
+                            Layout.fillWidth: true
+                            text: qsTr("Cancel")
+                            onClicked: root.close()
+                        }
+
+                        QGCButton {
+                            objectName: "popupDialog_acceptButton"
+                            Layout.fillWidth: true
+                            text: qsTr("Sign In")
+                            primary: true
+                            enabled: root._canSubmit
+                            onClicked: root._submit()
+                        }
+                    }
                 }
             }
-        }
-
-        ColumnLayout {
-            visible: !root.chooseRole && !root._changingPin
-            spacing: ScreenTools.defaultFontPixelHeight / 2
-
-            QGCLabel { text: qsTr("Administrator PIN") }
-
-            QGCTextField {
-                id: pinField
-                objectName: "accessLogin_pinField"
-                Layout.preferredWidth: root._fieldWidth
-                echoMode: TextInput.Password
-                inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                enabled: root._lockoutSeconds === 0
-                onAccepted: if (root.acceptButtonEnabled) root._accept()
-            }
-
-            QGCLabel {
-                Layout.preferredWidth: root._fieldWidth
-                visible: AccessController.defaultPinActive
-                text: qsTr("The default PIN is still in use. You will set a new one after entering it.")
-                font.pointSize: ScreenTools.smallFontPointSize
-                wrapMode: Text.WordWrap
-            }
-        }
-
-        ColumnLayout {
-            visible: root._changingPin
-            spacing: ScreenTools.defaultFontPixelHeight / 2
-
-            QGCLabel { text: qsTr("New PIN") }
-
-            QGCTextField {
-                id: newPinField
-                objectName: "accessLogin_newPinField"
-                Layout.preferredWidth: root._fieldWidth
-                echoMode: TextInput.Password
-                inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                placeholderText: qsTr("At least %1 characters").arg(AccessController.minimumPinLength)
-            }
-
-            QGCLabel { text: qsTr("Confirm new PIN") }
-
-            QGCTextField {
-                id: confirmPinField
-                objectName: "accessLogin_confirmPinField"
-                Layout.preferredWidth: root._fieldWidth
-                echoMode: TextInput.Password
-                inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                onAccepted: if (root.acceptButtonEnabled) root._accept()
-            }
-        }
-
-        QGCLabel {
-            objectName: "accessLogin_lockoutLabel"
-            Layout.preferredWidth: root._fieldWidth
-            visible: root._lockoutSeconds > 0
-            text: qsTr("Too many wrong PINs. Try again in %1 seconds.").arg(root._lockoutSeconds)
-            color: QGroundControl.globalPalette.errorText
-            wrapMode: Text.WordWrap
-        }
-
-        QGCLabel {
-            id: errorLabel
-            objectName: "accessLogin_errorLabel"
-            Layout.preferredWidth: root._fieldWidth
-            visible: text !== "" && root._lockoutSeconds === 0
-            color: QGroundControl.globalPalette.errorText
-            wrapMode: Text.WordWrap
         }
     }
 }

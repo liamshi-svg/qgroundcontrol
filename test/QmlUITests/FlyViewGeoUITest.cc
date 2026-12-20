@@ -252,8 +252,8 @@ void FlyViewGeoUITest::_testCameraViewRestoredAtStartup()
 }
 
 // Mode and tilt changes reach the settings once they settle, on entering PiP and when the UI closes, but not
-// while in PiP, which forces its own 2D top-down view. The heading is shared with the other views as it changes,
-// but not while in PiP either: the full view gets the shared heading back, as it does the shared zoom.
+// while in PiP, which shows the full view's mode and tilt at a smaller size. The heading is shared with the other
+// views as it changes, but not while in PiP either: the full view gets the shared heading back.
 void FlyViewGeoUITest::_testCameraViewSavedOutsidePip()
 {
     const auto fullViewGuard = startWithMapInFullView();
@@ -298,8 +298,8 @@ void FlyViewGeoUITest::_testCameraViewSavedOutsidePip()
 
     QSignalSpy modeSpy(modeFact, &Fact::rawValueChanged);
     QSignalSpy tiltSpy(tiltFact, &Fact::rawValueChanged);
-    QCOMPARE(cam->mode(), GeoMapCamera::Mode::Mode2D);
-    QTRY_COMPARE_WITH_TIMEOUT(cam->tilt(), 0.0, kSettleTimeoutMs);
+    QCOMPARE(cam->mode(), GeoMapCamera::Mode::Mode3D);
+    QTRY_COMPARE_WITH_TIMEOUT(cam->tilt(), GeoMapCamera::kDefault3DTilt, kSettleTimeoutMs);
     constexpr double kPipHeading = 45.0;
     cam->setHeading(kPipHeading);
 

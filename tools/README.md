@@ -64,6 +64,7 @@ tools/
 ├── validate_cmake_presets.py # CMake presets against the locked cmake package's schema (hook)
 ├── validate_configs.py      # Cross-field checks for build-config.json and link exceptions
 ├── pyproject.toml, uv.lock  # Locked Python tooling groups
+├── AirspaceUpdater/        # Separate program that downloads and installs the airspace data (never packaged)
 ├── analyzers/               # analyze.py backends and QGC-specific analyzers
 ├── branding/                # TTGroundControl branding assets and tools
 ├── ci/                      # GitHub Actions entrypoints, grouped by CI concern
