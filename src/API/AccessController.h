@@ -59,8 +59,11 @@ public:
     bool isAdministrator() const { return _administrator; }
 
     bool isDefaultPinActive() const { return _pinHash.isEmpty(); }
+
     bool rememberAdministrator() const { return _rememberAdministrator; }
+
     QUrl loginCover() const;
+
     QVariantMap airspaceOptions() const { return _airspaceOptions; }
 
     /// Interfaces with a fixed list, as {id, title}. The analyze and settings pages come from their own models.

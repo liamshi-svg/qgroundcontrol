@@ -19,23 +19,35 @@ class AirspaceMonitor : public QObject
     Q_PROPERTY(QString datasetDate READ datasetDate NOTIFY resultChanged)
 
 public:
-    enum State { Loading, MissingData, Disconnected, WaitingForPosition, Stale, Clear, Yellow, Red };
+    enum State
+    {
+        Loading,
+        MissingData,
+        Disconnected,
+        WaitingForPosition,
+        Stale,
+        Clear,
+        Yellow,
+        Red
+    };
     Q_ENUM(State)
 
-    explicit AirspaceMonitor(QObject *parent = nullptr);
+    explicit AirspaceMonitor(QObject* parent = nullptr);
 
     State state() const { return _state; }
+
     QStringList details() const { return _details; }
+
     QString datasetDate() const;
 
     Q_INVOKABLE void resetVehicle(bool connected);
-    Q_INVOKABLE void acceptPosition(const QGeoCoordinate &coordinate);
+    Q_INVOKABLE void acceptPosition(const QGeoCoordinate& coordinate);
     Q_INVOKABLE QVariantMap mapPolygons(double south, double west, double north, double east) const;
 
 signals:
     void resultChanged();
     void catalogChanged();
-    void redAlert(const QStringList &newReasons);
+    void redAlert(const QStringList& newReasons);
 
 private:
     struct Catalog;

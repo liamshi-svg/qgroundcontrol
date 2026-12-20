@@ -116,16 +116,17 @@ AccessController::AccessController(QObject* parent)
     _pinIterations = settings.value(accessSettingsKey(kPinIterationsKey)).toInt();
     _failedAttempts = settings.value(accessSettingsKey(kFailedAttemptsKey)).toInt();
     _lockoutUntilMSecs = settings.value(accessSettingsKey(kLockoutUntilKey)).toLongLong();
-    _rememberAdministrator = _pinHash.size() == kPinHashBytes && !_pinSalt.isEmpty() && _pinIterations > 0
-        && lockoutSecondsRemaining() == 0
-        && settings.value(accessSettingsKey(kRememberedPinSaltKey)).toByteArray() == _pinSalt.toHex();
+    _rememberAdministrator = _pinHash.size() == kPinHashBytes && !_pinSalt.isEmpty() && _pinIterations > 0 &&
+                             lockoutSecondsRemaining() == 0 &&
+                             settings.value(accessSettingsKey(kRememberedPinSaltKey)).toByteArray() == _pinSalt.toHex();
     _administrator = _rememberAdministrator;
     const auto savedAirspace = settings.value(accessSettingsKey(kAirspaceOptionsKey)).toMap();
     _airspaceOptions = {
         {QStringLiteral("enabled"), savedAirspace.value(QStringLiteral("enabled"), true).toBool()},
         {QStringLiteral("alerts"), savedAirspace.value(QStringLiteral("alerts"), true).toBool()},
         {QStringLiteral("map"), savedAirspace.value(QStringLiteral("map"), true).toBool()},
-        {QStringLiteral("redPercent"), std::clamp(savedAirspace.value(QStringLiteral("redPercent"), 35).toInt(), 10, 90)},
+        {QStringLiteral("redPercent"),
+         std::clamp(savedAirspace.value(QStringLiteral("redPercent"), 35).toInt(), 10, 90)},
     };
 
 #ifdef QGC_UNITTEST_BUILD
@@ -228,14 +229,14 @@ QString AccessController::settingsPageInterface(const QString& pageNameKey)
 
 bool AccessController::operatorCanAccess(const QString& interfaceId) const
 {
-    return interfaceId != QLatin1String(kUserAccessInterface) && interfaceId != QLatin1String(kAirspaceSettingsInterface)
-        && _operatorInterfaces.contains(interfaceId);
+    return interfaceId != QLatin1String(kUserAccessInterface) &&
+           interfaceId != QLatin1String(kAirspaceSettingsInterface) && _operatorInterfaces.contains(interfaceId);
 }
 
 bool AccessController::setOperatorAccess(const QString& interfaceId, bool allowed)
 {
-    if (!_administrator || interfaceId.isEmpty() || interfaceId == QLatin1String(kUserAccessInterface)
-        || interfaceId == QLatin1String(kAirspaceSettingsInterface)) {
+    if (!_administrator || interfaceId.isEmpty() || interfaceId == QLatin1String(kUserAccessInterface) ||
+        interfaceId == QLatin1String(kAirspaceSettingsInterface)) {
         qCWarning(AccessControllerLog) << "Operator access change refused:" << interfaceId;
         return false;
     }
@@ -359,8 +360,8 @@ bool AccessController::setAirspaceOption(const QString& option, int value)
         return false;
     }
     auto updated = _airspaceOptions;
-    updated.insert(option, option == QStringLiteral("redPercent")
-        ? QVariant(std::clamp(value, 10, 90)) : QVariant(value != 0));
+    updated.insert(option,
+                   option == QStringLiteral("redPercent") ? QVariant(std::clamp(value, 10, 90)) : QVariant(value != 0));
     if (updated == _airspaceOptions) {
         return true;
     }

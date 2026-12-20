@@ -18,27 +18,26 @@ namespace {
 class QGeoTiledMapQGCPrivate final : public QGeoTiledMapPrivate
 {
 public:
-    explicit QGeoTiledMapQGCPrivate(QGeoTiledMappingManagerEngineQGC *engine)
+    explicit QGeoTiledMapQGCPrivate(QGeoTiledMappingManagerEngineQGC* engine)
         : QGeoTiledMapPrivate(engine)
-    {
-    }
+    {}
 
     QGeoTiledMapScene fallbackScene;
 
 protected:
-    void changeCameraData(const QGeoCameraData &cameraData) override
+    void changeCameraData(const QGeoCameraData& cameraData) override
     {
         QGeoTiledMapPrivate::changeCameraData(cameraData);
         _updateFallback();
     }
 
-    void changeViewportSize(const QSize &size) override
+    void changeViewportSize(const QSize& size) override
     {
         QGeoTiledMapPrivate::changeViewportSize(size);
         _updateFallback();
     }
 
-    void setVisibleArea(const QRectF &area) override
+    void setVisibleArea(const QRectF& area) override
     {
         QGeoTiledMapPrivate::setVisibleArea(area);
         _updateFallback();
@@ -47,7 +46,7 @@ protected:
 private:
     void _updateFallback()
     {
-        const auto &visible = m_mapScene->visibleTiles();
+        const auto& visible = m_mapScene->visibleTiles();
         if (visible.isEmpty()) {
             fallbackScene.setVisibleTiles({});
             return;
@@ -70,7 +69,7 @@ private:
         const auto missing = visible - m_mapScene->texturedTiles();
         QSet<QGeoTileSpec> placeholderTiles;
         QHash<QGeoTileSpec, QSharedPointer<QGeoTileTexture>> newPlaceholders;
-        for (const auto &target : missing) {
+        for (const auto& target : missing) {
             if (fallbackScene.texturedTiles().contains(target)) {
                 placeholderTiles.insert(target);
                 continue;
@@ -92,8 +91,7 @@ private:
                 const qreal width = texture->image.width() / divisions;
                 const qreal height = texture->image.height() / divisions;
                 const QRectF source((target.x() - parent.x() * divisions) * width,
-                                    (target.y() - parent.y() * divisions) * height,
-                                    width, height);
+                                    (target.y() - parent.y() * divisions) * height, width, height);
                 auto fallback = QSharedPointer<QGeoTileTexture>::create();
                 fallback->spec = target;
                 fallback->image = QImage(tileSize, tileSize, QImage::Format_ARGB32_Premultiplied);
@@ -117,9 +115,9 @@ private:
     }
 };
 
-} // namespace
+}  // namespace
 
-QGeoTiledMapQGC::QGeoTiledMapQGC(QGeoTiledMappingManagerEngineQGC *engine, QObject *parent)
+QGeoTiledMapQGC::QGeoTiledMapQGC(QGeoTiledMappingManagerEngineQGC* engine, QObject* parent)
     : QGeoTiledMap(*new QGeoTiledMapQGCPrivate(engine), engine, parent)
 {
     qCDebug(QGeoTiledMapQGCLog) << this;
@@ -130,7 +128,7 @@ QGeoTiledMapQGC::~QGeoTiledMapQGC()
     qCDebug(QGeoTiledMapQGCLog) << this;
 }
 
-QSGNode *QGeoTiledMapQGC::updateSceneGraph(QSGNode *node, QQuickWindow *window)
+QSGNode* QGeoTiledMapQGC::updateSceneGraph(QSGNode* node, QQuickWindow* window)
 {
     if (!node) {
         node = new QSGNode;
@@ -138,15 +136,13 @@ QSGNode *QGeoTiledMapQGC::updateSceneGraph(QSGNode *node, QQuickWindow *window)
         node->appendChildNode(new QSGNode);
     }
 
-    auto *const background = node->firstChild();
-    auto *const foreground = node->lastChild();
-    auto *const d = static_cast<QGeoTiledMapQGCPrivate *>(QObject::d_ptr.data());
-    if (auto *scene = d->fallbackScene.updateSceneGraph(background->firstChild(), window);
-        scene && !scene->parent()) {
+    auto* const background = node->firstChild();
+    auto* const foreground = node->lastChild();
+    auto* const d = static_cast<QGeoTiledMapQGCPrivate*>(QObject::d_ptr.data());
+    if (auto* scene = d->fallbackScene.updateSceneGraph(background->firstChild(), window); scene && !scene->parent()) {
         background->appendChildNode(scene);
     }
-    if (auto *scene = QGeoTiledMap::updateSceneGraph(foreground->firstChild(), window);
-        scene && !scene->parent()) {
+    if (auto* scene = QGeoTiledMap::updateSceneGraph(foreground->firstChild(), window); scene && !scene->parent()) {
         foreground->appendChildNode(scene);
     }
     return node;

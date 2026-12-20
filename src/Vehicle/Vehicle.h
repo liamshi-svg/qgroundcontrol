@@ -772,7 +772,7 @@ public slots:
 signals:
     void coordinateChanged              (QGeoCoordinate coordinate);
     void mavlinkMessageReceived         (const mavlink_message_t& message);
-    void globalPositionSampleReceived   (const QGeoCoordinate& coordinate);
+    void globalPositionSampleReceived(const QGeoCoordinate& coordinate);
     void homePositionChanged            (const QGeoCoordinate& homePosition);
     void armedPositionChanged();
     void armedChanged                   (bool armed);

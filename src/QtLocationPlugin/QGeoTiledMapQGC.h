@@ -15,7 +15,7 @@ public:
     QGeoMap::Capabilities capabilities() const final;
 
 protected:
-    QSGNode *updateSceneGraph(QSGNode *node, QQuickWindow *window) override;
+    QSGNode* updateSceneGraph(QSGNode* node, QQuickWindow* window) override;
 
 private:
     // void evaluateCopyrights(const QSet<QGeoTileSpec> &visibleTiles) final;
