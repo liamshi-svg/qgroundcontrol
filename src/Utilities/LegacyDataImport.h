@@ -2,8 +2,8 @@
 
 #include <QtCore/QString>
 
-/// Copies user data that releases up to v1.1.1 stored under QGroundControl's organization name. The originals are
-/// left in place, because an installed QGroundControl uses the same files.
+/// Copies user data that earlier releases stored under QGroundControl's organization name or under the application
+/// name "QGroundControl Daily". The originals are left in place, because an installed QGroundControl may use them.
 namespace LegacyDataImport {
 
 struct Paths
@@ -15,6 +15,9 @@ struct Paths
 
 /// Locations the running application uses under the given organization name
 [[nodiscard]] Paths pathsForOrganization(const QString& organization);
+
+/// Locations an application of the given name uses under the given organization name
+[[nodiscard]] Paths pathsForApplication(const QString& organization, const QString& application);
 
 /// Copies the settings file and the files kept beside it, unless the destination already has settings.
 /// Must run before anything writes QSettings.

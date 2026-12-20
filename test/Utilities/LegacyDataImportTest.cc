@@ -45,6 +45,20 @@ void LegacyDataImportTest::_organizationSelectsPaths()
     QVERIFY(second.mapCacheDir.contains(QStringLiteral("SecondOrg")));
 }
 
+void LegacyDataImportTest::_applicationSelectsPaths()
+{
+    const QString organization = QCoreApplication::organizationName();
+    const QString application = QCoreApplication::applicationName();
+    const Paths daily = LegacyDataImport::pathsForApplication(QStringLiteral("SomeOrg"), QStringLiteral("Daily App"));
+    const Paths fixed = LegacyDataImport::pathsForApplication(QStringLiteral("SomeOrg"), QStringLiteral("Fixed App"));
+
+    QCOMPARE(QCoreApplication::organizationName(), organization);
+    QCOMPARE(QCoreApplication::applicationName(), application);
+    QVERIFY(daily.settingsFile.contains(QStringLiteral("Daily App")));
+    QVERIFY(fixed.settingsFile.contains(QStringLiteral("Fixed App")));
+    QVERIFY(daily.settingsFile != fixed.settingsFile);
+}
+
 void LegacyDataImportTest::_importSettingsCopiesAndKeepsOriginals()
 {
     const QTemporaryDir root;
