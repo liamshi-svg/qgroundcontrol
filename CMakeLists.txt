@@ -505,14 +505,6 @@ qgc_restore_check_results()
 
 add_subdirectory(src)
 
-# The airspace updater is a separate program. It has no install rules and is never part of a release package.
-if(QGC_BUILD_AIRSPACE_UPDATER
-   AND NOT ANDROID
-   AND NOT IOS
-)
-    add_subdirectory(tools/AirspaceUpdater)
-endif()
-
 if(QGC_BUILD_TESTING)
     add_subdirectory(test)
     # Exclude test directory from translation scanning
