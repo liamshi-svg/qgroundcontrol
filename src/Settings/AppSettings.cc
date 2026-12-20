@@ -1,12 +1,14 @@
 #include "AppSettings.h"
-#include "QGCFileHelper.h"
-#include "QGCPalette.h"
+
 #include "AppMessages.h"
 #include "FirmwarePluginManager.h"
+#include "LegacyDataImport.h"
+#include "LinkManager.h"
 #include "QGCApplication.h"
+#include "QGCFileHelper.h"
 #include "QGCLoggingCategory.h"
 #include "QGCMAVLink.h"
-#include "LinkManager.h"
+#include "QGCPalette.h"
 
 #ifdef Q_OS_ANDROID
 #include "AndroidInterface.h"
@@ -14,6 +16,7 @@
 
 #include <ranges>
 
+#include <QtConcurrent/QtConcurrentRun>
 #include <QtCore/QCoreApplication>
 #include <QtCore/QDir>
 #include <QtCore/QFileInfo>
@@ -125,6 +128,7 @@ void AppSettings::updateAndroidSavePath()
     }
 
     savePath()->setRawValue(QDir(rootPath).filePath(QCoreApplication::applicationName()));
+    (void) QtConcurrent::run([rootPath]() { LegacyDataImport::importSaveFolder(rootPath); });
 }
 #endif
 
@@ -189,6 +193,10 @@ DECLARE_SETTINGGROUP(App, "")
             rootDir = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
         }
         savePathFact->setRawValue(rootDir.filePath(QCoreApplication::applicationName()));
+        if (!QGC::runningUnitTests() && !qgcApp()->simpleBootTest()) {
+            (void) QtConcurrent::run(
+                [rootPath = rootDir.absolutePath()]() { LegacyDataImport::importSaveFolder(rootPath); });
+        }
 #endif
     }
 

@@ -27,6 +27,15 @@ void importSettings(const Paths& from, const Paths& to);
 /// database and while no other instance is writing to the source.
 void importMapCache(const Paths& from, const Paths& to);
 
+/// Copies the files of the save folder that earlier releases kept under the name "QGroundControl Daily" into
+/// the one named after the running application. Existing files are kept and the originals stay. A marker file in the
+/// destination records that it was done, so files the user deletes later do not come back. Meant to run off the main
+/// thread, because the folder can hold large videos.
+void importSaveFolder(const QString& source, const QString& destination);
+
+/// Same, for the folders of this application and the legacy name inside the given root folder
+void importSaveFolder(const QString& rootPath);
+
 /// Same as above, from the legacy organization name to the current one
 void importSettings();
 void importMapCache();
