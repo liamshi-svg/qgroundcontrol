@@ -98,6 +98,39 @@ void LegacyDataImportTest::_importSettingsKeepsExistingSettings()
     QVERIFY(!QFile::exists(root.filePath(QStringLiteral("New/ParameterFactMetaData.json"))));
 }
 
+void LegacyDataImportTest::_importSaveFolderCopiesOnce()
+{
+    const QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString source = root.filePath(QStringLiteral("Old"));
+    const QString destination = root.filePath(QStringLiteral("New"));
+    QVERIFY(writeImportTestFile(source + QStringLiteral("/Missions/a.plan"), "plan a"));
+    QVERIFY(writeImportTestFile(source + QStringLiteral("/Telemetry/log.tlog"), "telemetry"));
+    QVERIFY(writeImportTestFile(source + QStringLiteral("/Missions/shared.plan"), "old"));
+    QVERIFY(writeImportTestFile(destination + QStringLiteral("/Missions/shared.plan"), "new"));
+
+    LegacyDataImport::importSaveFolder(source, destination);
+
+    QCOMPARE(readImportTestFile(destination + QStringLiteral("/Missions/a.plan")), QByteArray("plan a"));
+    QCOMPARE(readImportTestFile(destination + QStringLiteral("/Telemetry/log.tlog")), QByteArray("telemetry"));
+    QCOMPARE(readImportTestFile(destination + QStringLiteral("/Missions/shared.plan")), QByteArray("new"));
+    QCOMPARE(readImportTestFile(source + QStringLiteral("/Missions/a.plan")), QByteArray("plan a"));
+    QVERIFY(QFile::exists(destination + QStringLiteral("/.imported-from-QGroundControl-Daily")));
+
+    // A file the user deletes afterwards is not brought back by the next start
+    QVERIFY(QFile::remove(destination + QStringLiteral("/Missions/a.plan")));
+    LegacyDataImport::importSaveFolder(source, destination);
+    QVERIFY(!QFile::exists(destination + QStringLiteral("/Missions/a.plan")));
+}
+
+void LegacyDataImportTest::_importSaveFolderWithoutLegacyFolderCreatesNothing()
+{
+    const QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LegacyDataImport::importSaveFolder(root.filePath(QStringLiteral("Old")), root.filePath(QStringLiteral("New")));
+    QVERIFY(!QDir(root.filePath(QStringLiteral("New"))).exists());
+}
+
 void LegacyDataImportTest::_importMapCacheCopiesDatabaseAndLog()
 {
     const QTemporaryDir root;

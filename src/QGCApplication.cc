@@ -130,7 +130,6 @@ QGCApplication::QGCApplication(int& argc, char* argv[], const QGCCommandLinePars
         }
     } else {
         applicationName = QStringLiteral(QGC_APP_STORAGE_NAME);
-
     }
     setApplicationName(applicationName);
     setApplicationDisplayName(QStringLiteral(QGC_APP_DISPLAY_NAME));

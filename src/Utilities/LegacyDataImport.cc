@@ -2,6 +2,7 @@
 
 #include <QtCore/QCoreApplication>
 #include <QtCore/QDir>
+#include <QtCore/QDirIterator>
 #include <QtCore/QFile>
 #include <QtCore/QFileInfo>
 #include <QtCore/QSettings>
@@ -19,6 +20,7 @@ namespace {
 
 constexpr QLatin1StringView kLegacyOrganization = QLatin1StringView("QGroundControl");
 constexpr QLatin1StringView kLegacyApplication = QLatin1StringView("QGroundControl Daily");
+constexpr QLatin1StringView kSaveFolderMarker = QLatin1StringView(".imported-from-QGroundControl-Daily");
 constexpr QLatin1StringView kMapDatabase = QLatin1StringView("qgcMapCache.db");
 
 /// Copies through a temporary name, so that an interrupted copy never looks like a complete file.
@@ -119,6 +121,62 @@ void importMapCache(const Paths& from, const Paths& to)
     if (!copyIfMissing(source + walSuffix, destination + walSuffix) || !copyIfMissing(source, destination)) {
         (void) QFile::remove(destination + walSuffix);
     }
+}
+
+void importSaveFolder(const QString& source, const QString& destination)
+{
+    const QDir sourceDir(source);
+    const QString marker = QDir(destination).filePath(kSaveFolderMarker);
+    if (!sourceDir.exists() || QFile::exists(marker)) {
+        return;
+    }
+
+    qint64 requiredBytes = 0;
+    QStringList files;
+    QDirIterator it(source, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString path = it.next();
+        if (path.endsWith(QStringLiteral(".import"))) {
+            continue;
+        }
+        files.append(sourceDir.relativeFilePath(path));
+        requiredBytes += it.fileInfo().size();
+    }
+
+    if (!QDir().mkpath(destination)) {
+        qCWarning(LegacyDataImportLog) << "Could not create" << destination;
+        return;
+    }
+    const qint64 availableBytes = QStorageInfo(destination).bytesAvailable();
+    if ((availableBytes >= 0) && (availableBytes / 2 < requiredBytes)) {
+        qCWarning(LegacyDataImportLog) << "Not enough disk space to copy the old save folder, bytes required:"
+                                       << requiredBytes << "available:" << availableBytes;
+        return;
+    }
+
+    bool allCopied = true;
+    const QDir destinationDir(destination);
+    for (const QString& relativePath : std::as_const(files)) {
+        allCopied = copyIfMissing(sourceDir.filePath(relativePath), destinationDir.filePath(relativePath)) && allCopied;
+    }
+    if (!allCopied) {
+        return;  // No marker, so the next start tries again
+    }
+
+    QFile markerFile(marker);
+    if (markerFile.open(QIODevice::WriteOnly)) {
+        markerFile.write(source.toUtf8());
+    }
+}
+
+void importSaveFolder(const QString& rootPath)
+{
+    const QString current = QCoreApplication::applicationName();
+    if (rootPath.isEmpty() || (current == kLegacyApplication)) {
+        return;
+    }
+    const QDir root(rootPath);
+    importSaveFolder(root.filePath(kLegacyApplication), root.filePath(current));
 }
 
 void importSettings()

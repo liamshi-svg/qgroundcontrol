@@ -12,6 +12,8 @@ private slots:
     void _importSettingsCopiesAndKeepsOriginals();
     void _importSettingsKeepsExistingSettings();
     void _importMapCacheCopiesDatabaseAndLog();
+    void _importSaveFolderCopiesOnce();
+    void _importSaveFolderWithoutLegacyFolderCreatesNothing();
     void _importMapCacheKeepsExistingDatabase();
     void _importWithoutLegacyDataCreatesNothing();
 };
