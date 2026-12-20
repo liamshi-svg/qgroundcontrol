@@ -42,11 +42,12 @@ Item {
         toolStrip:  toolStrip.visible ? Qt.rect(toolStrip.x, toolStrip.y, toolStrip.width, toolStrip.height) : Qt.rect(0, 0, 0, 0)
         mapScale:   mapScaleRow.coversMap ? Qt.rect(mapScaleRow.x, mapScaleRow.y, mapScaleRow.width, mapScaleRow.height) : Qt.rect(mapScaleRow.x, mapScaleRow.y, 0, 0)
         topRight: {
-            if (topRightPanel.visible) {
-                return Qt.rect(topRightPanel.x, topRightPanel.y, topRightPanel.width, topRightPanel.height)
-            }
+            const panel = topRightPanel
             const column = topRightColumnLayout
-            return column.visible ? Qt.rect(column.x, column.y, column.width, column.childrenRect.height) : Qt.rect(_root.width, 0, 0, 0)
+            if (panel.visible) {
+                return Qt.rect(panel.x, panel.y, _root.width - panel.x, Math.max(panel.height, column.height))
+            }
+            return Qt.rect(column.x, column.y, column.width, column.height)
         }
         bottomRight: {
             const row = bottomRightRowLayout
@@ -66,16 +67,18 @@ Item {
     FlyViewTopRightPanel {
         id:                     topRightPanel
         anchors.top:            parent.top
-        anchors.right:          parent.right
-        maximumHeight:          parent.height - (bottomRightRowLayout.height + _margins * 4)
+        anchors.right:          topRightColumnLayout.left
+        anchors.rightMargin:    topRightColumnLayout.width > 0 ? _toolsMargin : 0
+        // Ends above the sticks, which only make way for the camera panel
+        maximumHeight:          (virtualJoystickMultiTouch.visible ? virtualJoystickMultiTouch.y : bottomRightRowLayout.y) - _toolsMargin
     }
 
     FlyViewTopRightColumnLayout {
         id:                 topRightColumnLayout
+        objectName:         "flyViewTopRightColumnLayout"
         anchors.top:        parent.top
         anchors.right:      parent.right
         spacing:            _layoutSpacing
-        visible:           !topRightPanel.visible
     }
 
     FlyViewBottomRightRowLayout {
@@ -104,7 +107,7 @@ Item {
         id:                         virtualJoystickMultiTouch
         z:                          QGroundControl.zOrderTopMost + 1
         anchors.right:              parent.right
-        anchors.rightMargin:        anchors.leftMargin
+        anchors.rightMargin:        _rightMargin
         height:                     Math.min(parent.height * 0.25, ScreenTools.defaultFontPixelWidth * 16)
         visible:                    _virtualJoystickEnabled && !QGroundControl.videoManager.fullScreen && !(_activeVehicle ? _activeVehicle.usingHighLatencyLink : false)
         anchors.bottom:             parent.bottom
@@ -122,6 +125,17 @@ Item {
 
         property var  bottomLoaderMargin:      _pipViewMargin >= parent.height / 2 ? parent.height / 2 : _pipViewMargin
 
+        // Beside the camera panel if that reaches down to the sticks, but within the right half of the view
+        property real _rightMargin:         0
+        property real _clearRightMargin: {
+            const panel = topRightColumnLayout
+            if (!panel.visible || panel.width <= 0 || y > panel.y + panel.height) {
+                return toolStrip.width / 2
+            }
+            return Math.max(toolStrip.width / 2,
+                            Math.min(_root.width - panel.x + _toolsMargin, _root.width / 2 - height - anchors.leftMargin))
+        }
+
         property real rootWidth:            _root.width
         property var  itemX:                virtualJoystickMultiTouch.x   // real X on screen
 
@@ -138,6 +152,15 @@ Item {
                 virtualJoystickMultiTouch.item.calibration = false
             }
         }
+    }
+
+    // A stick must not move away from the thumb that holds it
+    Binding {
+        target:      virtualJoystickMultiTouch
+        property:    "_rightMargin"
+        value:       virtualJoystickMultiTouch._clearRightMargin
+        when:        !(virtualJoystickMultiTouch.item && virtualJoystickMultiTouch.item.stickActive)
+        restoreMode: Binding.RestoreNone
     }
 
     FlyViewToolStrip {

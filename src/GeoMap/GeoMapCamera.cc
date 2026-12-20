@@ -130,6 +130,11 @@ void GeoMapCamera::setCenter(const QGeoCoordinate& center)
 
 void GeoMapCamera::_setCenterWorld(const QPointF& world)
 {
+    // An invalid coordinate is NaN, which clamp passes through and which blanks the whole scene
+    if (!std::isfinite(world.x()) || !std::isfinite(world.y())) {
+        qCWarning(GeoMapCameraLog) << "ignoring non-finite center";
+        return;
+    }
     const double half = TileMath::worldSize() / 2.0;
     const QPointF clamped(std::clamp(world.x(), -half, half), std::clamp(world.y(), -half, half));
     const bool firstPosition = !_positioned;

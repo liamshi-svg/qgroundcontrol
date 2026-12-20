@@ -17,6 +17,8 @@ target_sources(
         PreFlightCheckModelTest.h
         QGCCheckBoxSliderTest.cc
         QGCCheckBoxSliderTest.h
+        QGroundControlQmlGlobalTest.cc
+        QGroundControlQmlGlobalTest.h
         QmlObjectListModelTest.cc
         QmlObjectListModelTest.h
         QmlUnitsConversionTest.cc
@@ -36,6 +38,7 @@ add_qgc_test(ObjectItemModelBaseTest LABELS Unit)
 add_qgc_test(ObjectListModelBaseTest LABELS Unit)
 add_qgc_test(PreFlightCheckModelTest LABELS Unit)
 add_qgc_test(QGCCheckBoxSliderTest LABELS Unit)
+add_qgc_test(QGroundControlQmlGlobalTest LABELS Unit)
 add_qgc_test(QmlObjectListModelTest LABELS Unit)
 add_qgc_test(QmlUnitsConversionTest LABELS Unit)
 add_qgc_test(RCToParamDialogControllerTest LABELS Unit)

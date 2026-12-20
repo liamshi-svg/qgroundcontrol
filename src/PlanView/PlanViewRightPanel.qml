@@ -68,6 +68,7 @@ Item {
 
         QGCMouseArea {
             anchors.fill: parent
+            onWheel: (wheel) => { wheel.accepted = true }
 
             onClicked: {
                 if (panelOpenCloseButton._expanded) {

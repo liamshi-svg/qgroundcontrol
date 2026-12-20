@@ -15,6 +15,8 @@ Rectangle {
     property bool _noGPSLockVisible:    _activeVehicle && _activeVehicle.requiresGpsFix && !_activeVehicle.coordinate.isValid
     property bool _prearmErrorVisible:  _activeVehicle && !_activeVehicle.armed && _activeVehicle.prearmError && !_activeVehicle.healthAndArmingCheckReport.supported
 
+    DeadMouseArea { anchors.fill: parent }
+
     Column {
         id:         warningsCol
         spacing:    ScreenTools.defaultFontPixelHeight

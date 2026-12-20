@@ -26,6 +26,8 @@ Rectangle {
     radius: _margins
     color: QGroundControl.globalPalette.toolbarBackground
 
+    DeadMouseArea { anchors.fill: parent }
+
     // Scrolls sideways when the map is too narrow for the tools
     QGCFlickable {
         objectName: root.objectName + "Flickable"

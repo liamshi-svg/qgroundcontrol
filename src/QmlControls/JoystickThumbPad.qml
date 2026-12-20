@@ -251,6 +251,13 @@ Item {
         }
     }
 
+    // Do not zoom the map below the pad
+    MouseArea {
+        anchors.fill:       parent
+        acceptedButtons:    Qt.NoButton
+        onWheel: (wheel) => { wheel.accepted = true }
+    }
+
     MultiPointTouchArea {
         anchors.fill:           parent
         anchors.bottomMargin:   yAxisReCenter ? 0 : -_hatWidthHalf

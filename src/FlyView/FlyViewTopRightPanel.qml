@@ -9,6 +9,7 @@ import QGroundControl.FlightMap
 
 Rectangle {
     id:             topRightPanel
+    objectName:     "flyViewTopRightPanel"
     width:          contentWidth
     height:         Math.max(contentHeight, minimumHeight)
     color:          qgcPal.toolbarBackground
@@ -20,15 +21,12 @@ Rectangle {
     property bool  _multipleVehicles:       QGroundControl.multiVehicleManager.vehicles.count > 1
     property var   vehicles:                QGroundControl.multiVehicleManager.vehicles
     property var   selectedVehicles:        QGroundControl.multiVehicleManager.selectedVehicles
-    property real  contentWidth:            Math.max(
-                                                multiVehicleList.implicitWidth,
-                                                swipeViewContainer.implicitWidth
-                                            ) + ScreenTools.defaultFontPixelHeight
+    property real  contentWidth:            buttonsColumnLayout.implicitWidth + topRightPanelColumnLayout.anchors.margins * 2
     property real  contentHeight:           Math.min(
                                                 maximumHeight,
                                                 topRightPanelColumnLayout.implicitHeight + topRightPanelColumnLayout.anchors.margins * 2
                                             )
-    property real  minimumHeight:           swipeViewContainer.implicitHeight
+    property real  minimumHeight:           buttonsColumnLayout.implicitHeight + topRightPanelColumnLayout.anchors.margins * 2
     property real  maximumHeight
 
     QGCPalette { id: qgcPal }
@@ -45,6 +43,7 @@ Rectangle {
 
         MultiVehicleList {
             id:                    multiVehicleList
+            objectName:            "multiVehicleList"
             Layout.fillWidth:      true
             Layout.fillHeight:     true
 
@@ -82,151 +81,85 @@ Rectangle {
 
         }
 
-        Rectangle {
-            id:                     swipeViewContainer
+        ColumnLayout {
+            id:                     buttonsColumnLayout
+            objectName:             "multiVehicleButtons"
             Layout.fillWidth:       true
-            implicitHeight:         swipePages.implicitHeight
-            implicitWidth:          swipePages.implicitWidth
-            color:                  "transparent"
+            spacing:                ScreenTools.defaultFontPixelHeight / 4
 
-            QGCSwipeView {
-                id:                swipePages
-                anchors.fill:      parent
-                spacing:           ScreenTools.defaultFontPixelHeight
-                implicitHeight:    Math.max(buttonsPage.implicitHeight, photoVideoPage.implicitHeight)
-                implicitWidth:     Math.max(buttonsPage.implicitWidth, photoVideoPage.implicitWidth)
+            RowLayout {
+                Layout.fillWidth:   true
 
-                MvPanelPage {
-                    id:                buttonsPage
-                    implicitHeight:    buttonsColumnLayout.implicitHeight + ScreenTools.defaultFontPixelHeight * 2
-                    implicitWidth:     buttonsColumnLayout.implicitWidth + ScreenTools.defaultFontPixelHeight * 2
-
-                    ColumnLayout {
-                        id:                     buttonsColumnLayout
-                        anchors.right:          parent.right
-                        anchors.left:           parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing:                ScreenTools.defaultFontPixelHeight / 2
-                        implicitHeight:         Math.max(selectionRowLayout.height, actionRowLayout.height) + ScreenTools.defaultFontPixelHeight * 2
-                        implicitWidth:          Math.max(selectionRowLayout.width, actionRowLayout.width) + ScreenTools.defaultFontPixelHeight * 4
-
-                        QGCLabel {
-                            text: {
-                                let ids = Array.from({length: selectedVehicles.count}, (_, i) =>
-                                    selectedVehicles.get(i).id
-                                ).sort((a, b) => a - b)
-                                .join(", ")
-                                return qsTr("Vehicles Selected: ") + (ids ? ids : "-")
-                            }
-                            Layout.alignment:   Qt.AlignHCenter
-                        }
-
-                        RowLayout {
-                            id:                 selectionRowLayout
-                            Layout.alignment:   Qt.AlignHCenter
-
-                            QGCButton {
-                                text:                  qsTr("Select All")
-                                enabled:               multiVehicleList.selectedVehicles && multiVehicleList.selectedVehicles.count !== QGroundControl.multiVehicleManager.vehicles.count
-                                onClicked:             multiVehicleList.selectAll()
-                            }
-
-                            QGCButton {
-                                text:                  qsTr("Deselect All")
-                                enabled:               multiVehicleList.selectedVehicles && multiVehicleList.selectedVehicles.count > 0
-                                onClicked:             multiVehicleList.deselectAll()
-                            }
-
-                        }
-
-
-                        QGCLabel {
-                            text:              qsTr("Multi Vehicle Actions")
-                            Layout.alignment:  Qt.AlignHCenter
-                        }
-
-                        RowLayout {
-                            id:                actionRowLayout
-                            Layout.alignment:  Qt.AlignHCenter
-
-                            QGCButton {
-                                text:                  qsTr("Arm")
-                                enabled:               multiVehicleList.armAvailable()
-                                onClicked:             _guidedController.confirmAction(_guidedController.actionMVArm)
-                                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2.75
-                                leftPadding:           0
-                                rightPadding:          0
-                            }
-
-                            QGCButton {
-                                text:                  qsTr("Disarm")
-                                enabled:               multiVehicleList.disarmAvailable()
-                                onClicked:             _guidedController.confirmAction(_guidedController.actionMVDisarm)
-                                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2.75
-                                leftPadding:           0
-                                rightPadding:          0
-                            }
-
-                            QGCButton {
-                                text:                  qsTr("Start")
-                                enabled:               multiVehicleList.startAvailable()
-                                onClicked:             _guidedController.confirmAction(_guidedController.actionMVStartMission)
-                                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2.75
-                                leftPadding:           0
-                                rightPadding:          0
-                            }
-
-                            QGCButton {
-                                text:                  qsTr("Pause")
-                                enabled:               multiVehicleList.pauseAvailable()
-                                onClicked:             _guidedController.confirmAction(_guidedController.actionMVPause)
-                                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2.75
-                                leftPadding:           0
-                                rightPadding:          0
-                            }
-                        }
+                QGCLabel {
+                    Layout.fillWidth:       true
+                    Layout.minimumWidth:    ScreenTools.defaultFontPixelWidth * 14
+                    Layout.preferredWidth:  Layout.minimumWidth
+                    elide:                  Text.ElideRight
+                    text: {
+                        let ids = Array.from({length: selectedVehicles.count}, (_, i) =>
+                            selectedVehicles.get(i).id
+                        ).sort((a, b) => a - b)
+                        .join(", ")
+                        return qsTr("Vehicles Selected: ") + (ids ? ids : "-")
                     }
-                } // Page 1
+                }
 
-                MvPanelPage {
+                QGCButton {
+                    text:                  qsTr("Select All")
+                    enabled:               multiVehicleList.selectedVehicles && multiVehicleList.selectedVehicles.count !== QGroundControl.multiVehicleManager.vehicles.count
+                    onClicked:             multiVehicleList.selectAll()
+                }
 
-                    id:                  photoVideoPage
-                    implicitHeight:      photoVideoControlLoader.implicitHeight + ScreenTools.defaultFontPixelHeight * 2
-                    implicitWidth:       photoVideoControlLoader.implicitWidth + ScreenTools.defaultFontPixelHeight * 2
+                QGCButton {
+                    text:                  qsTr("Deselect All")
+                    enabled:               multiVehicleList.selectedVehicles && multiVehicleList.selectedVehicles.count > 0
+                    onClicked:             multiVehicleList.deselectAll()
+                }
+            }
 
-                    // We use a Loader to load the photoVideoControlComponent only when the active vehicle is not null
-                    // This make it easier to implement PhotoVideoControl without having to check for the mavlink camera
-                    // to be null all over the place
+            QGCLabel {
+                text:              qsTr("Multi Vehicle Actions")
+                Layout.alignment:  Qt.AlignHCenter
+            }
 
-                    Loader {
-                        id:                         photoVideoControlLoader
-                        anchors.horizontalCenter:   parent.horizontalCenter
-                        sourceComponent:            globals.activeVehicle ? photoVideoControlComponent : undefined
+            RowLayout {
+                id:                actionRowLayout
+                Layout.alignment:  Qt.AlignHCenter
 
-                        Component {
-                            id: photoVideoControlComponent
+                QGCButton {
+                    text:                  qsTr("Arm")
+                    enabled:               multiVehicleList.armAvailable()
+                    onClicked:             _guidedController.confirmAction(_guidedController.actionMVArm)
+                    Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2.75
+                    leftPadding:           0
+                    rightPadding:          0
+                }
 
-                            PhotoVideoControl {
-                            }
-                        }
-                    }
-                } // Page 2
-            } // QGCSwipeView
+                QGCButton {
+                    text:                  qsTr("Disarm")
+                    enabled:               multiVehicleList.disarmAvailable()
+                    onClicked:             _guidedController.confirmAction(_guidedController.actionMVDisarm)
+                    Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2.75
+                    leftPadding:           0
+                    rightPadding:          0
+                }
 
-            QGCPageIndicator {
-                id:                       pageIndicator
-                count:                    swipePages.count
-                currentIndex:             swipePages.currentIndex
-                anchors.bottom:           parent.bottom
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.margins:          ScreenTools.defaultFontPixelHeight / 4
+                QGCButton {
+                    text:                  qsTr("Start")
+                    enabled:               multiVehicleList.startAvailable()
+                    onClicked:             _guidedController.confirmAction(_guidedController.actionMVStartMission)
+                    Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2.75
+                    leftPadding:           0
+                    rightPadding:          0
+                }
 
-                delegate: Rectangle {
-                    height:    ScreenTools.defaultFontPixelHeight  / 2
-                    width:     height
-                    radius:    width / 2
-                    color:     model.index === pageIndicator.currentIndex ? qgcPal.textPrimary : qgcPal.textSecondary
-                    opacity:   model.index === pageIndicator.currentIndex ? 0.9 : 0.3
+                QGCButton {
+                    text:                  qsTr("Pause")
+                    enabled:               multiVehicleList.pauseAvailable()
+                    onClicked:             _guidedController.confirmAction(_guidedController.actionMVPause)
+                    Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2.75
+                    leftPadding:           0
+                    rightPadding:          0
                 }
             }
         }
