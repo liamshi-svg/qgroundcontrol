@@ -21,7 +21,10 @@ ApplicationWindow {
     readonly property alias civilAirspaceMonitor: civilAirspace
     readonly property bool civilAirspaceEnabled: AccessController.airspaceOptions.enabled
 
-    AirspaceMonitor { id: civilAirspace }
+    AirspaceMonitor {
+        id: civilAirspace
+        extraDirectory: QGroundControl.settingsManager.appSettings.savePath.rawValue + "/Airspace"
+    }
     // The special casing for android prevents white bars from showing up on the edges of the screen with newer android versions
     flags:      Qt.Window | (ScreenTools.isAndroid ? Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : 0)
 

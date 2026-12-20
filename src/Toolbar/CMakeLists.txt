@@ -41,7 +41,7 @@ qt_add_qml_module(
         VideoStreamIndicator.qml
 )
 
-target_link_libraries(ToolbarModule PRIVATE Qt6::Concurrent Qt6::Positioning Qt6::Gui)
+target_link_libraries(ToolbarModule PRIVATE AirspaceCore Qt6::Concurrent Qt6::Positioning Qt6::Gui)
 
 qt_add_resources(
     ${CMAKE_PROJECT_NAME} toolbar_resources

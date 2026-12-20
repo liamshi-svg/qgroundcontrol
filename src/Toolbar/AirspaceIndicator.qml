@@ -10,8 +10,8 @@ import QGroundControl.Toolbar
 Item {
     id: root
 
-    readonly property bool showIndicator: mainWindow.civilAirspaceEnabled
     readonly property var monitor: mainWindow.civilAirspaceMonitor
+    readonly property bool showIndicator: mainWindow.civilAirspaceEnabled && monitor.dataAvailable
     readonly property bool _alertsEnabled: AccessController.airspaceOptions.alerts
     readonly property var _vehicle: QGroundControl.multiVehicleManager.activeVehicle
     readonly property bool _connected: showIndicator && _vehicle !== null && _vehicle !== undefined

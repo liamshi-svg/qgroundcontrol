@@ -12,6 +12,7 @@ SettingsPage {
     objectName: "settingsPage_CivilAirspace"
 
     readonly property var _options: AccessController.airspaceOptions
+    readonly property var _monitor: mainWindow.civilAirspaceMonitor
 
     QGCGroupBox {
         Layout.fillWidth: true
@@ -50,6 +51,39 @@ SettingsPage {
         }
     }
 
+    QGCGroupBox {
+        Layout.fillWidth: true
+        heading: qsTr("Airspace Data")
+        headingDescription: qsTr("The data comes from the public GIS of the Civil Aeronautics Administration, and its terms of use have not been evaluated. It is not part of this app: add or update it with the TTGCS airspace updater, then press Reload.")
+
+        QGCLabel {
+            objectName: "civilAirspace_dataStatus"
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            text: root._monitor.dataAvailable ? qsTr("Data date: %1").arg(root._monitor.datasetDate || qsTr("Unknown"))
+                                              : qsTr("No airspace data is loaded.")
+        }
+
+        QGCLabel {
+            Layout.fillWidth: true
+            visible: root._monitor.dataAvailable
+            wrapMode: Text.WrapAnywhere
+            text: qsTr("Loaded from: %1").arg(root._monitor.dataSource)
+        }
+
+        QGCLabel {
+            objectName: "civilAirspace_dataFolder"
+            Layout.fillWidth: true
+            wrapMode: Text.WrapAnywhere
+            text: qsTr("Folder for airspace data: %1").arg(ScreenTools.isMobile ? root._monitor.extraDirectory : root._monitor.dataFolder)
+        }
+
+        QGCButton {
+            objectName: "civilAirspace_reload"
+            text: qsTr("Reload")
+            onClicked: root._monitor.reload()
+        }
+    }
     QGCGroupBox {
         Layout.fillWidth: true
         heading: qsTr("Map Appearance")

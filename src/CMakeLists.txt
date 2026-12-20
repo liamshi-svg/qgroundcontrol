@@ -57,6 +57,7 @@ add_subdirectory(PlanView)
 add_subdirectory(QmlControls)
 add_subdirectory(Settings)
 add_subdirectory(Terrain)
+add_subdirectory(AirspaceCore)
 add_subdirectory(AppSettings)
 add_subdirectory(FirstRunPromptDialogs)
 add_subdirectory(Toolbar)
@@ -142,6 +143,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         PlanViewModule
         QGroundControlControlsModule
         QGroundControlModule
+        AirspaceCore
         ToolbarModule
         VehicleSetupModule
 )

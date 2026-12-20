@@ -29634,6 +29634,46 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <source>Red fill opacity: %1%</source>
         <translation>紅區填色不透明度：%1%</translation>
     </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="56"/>
+        <source>Airspace Data</source>
+        <translation>空域圖資</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="57"/>
+        <source>The data comes from the public GIS of the Civil Aeronautics Administration, and its terms of use have not been evaluated. It is not part of this app: add or update it with the TTGCS airspace updater, then press Reload.</source>
+        <translation>資料來自交通部民用航空局的公開 GIS，尚未評估其使用條件。圖資不包含在本程式內，請用 TTGCS 空域圖資更新器加入或更新，再按「重新載入」。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="64"/>
+        <source>No airspace data is loaded.</source>
+        <translation>尚未載入空域圖資。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="63"/>
+        <source>Data date: %1</source>
+        <translation>圖資日期：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="63"/>
+        <source>Unknown</source>
+        <translation>未知</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="71"/>
+        <source>Loaded from: %1</source>
+        <translation>載入位置：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="78"/>
+        <source>Folder for airspace data: %1</source>
+        <translation>圖資資料夾：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="83"/>
+        <source>Reload</source>
+        <translation>重新載入</translation>
+    </message>
 </context>
 <context>
     <name>GeoMapAirspaceLayer</name>
