@@ -18,6 +18,7 @@ namespace LegacyDataImport {
 namespace {
 
 constexpr QLatin1StringView kLegacyOrganization = QLatin1StringView("QGroundControl");
+constexpr QLatin1StringView kLegacyApplication = QLatin1StringView("QGroundControl Daily");
 constexpr QLatin1StringView kMapDatabase = QLatin1StringView("qgcMapCache.db");
 
 /// Copies through a temporary name, so that an interrupted copy never looks like a complete file.
@@ -44,8 +45,15 @@ bool copyIfMissing(const QString& source, const QString& destination)
 
 Paths pathsForOrganization(const QString& organization)
 {
+    return pathsForApplication(organization, QCoreApplication::applicationName());
+}
+
+Paths pathsForApplication(const QString& organization, const QString& application)
+{
     const QString currentOrganization = QCoreApplication::organizationName();
+    const QString currentApplication = QCoreApplication::applicationName();
     QCoreApplication::setOrganizationName(organization);
+    QCoreApplication::setApplicationName(application);
 
     Paths paths;
     // Apple platforms name the settings file after the organization domain, so there it is the same for both names.
@@ -59,6 +67,7 @@ Paths pathsForOrganization(const QString& organization)
     paths.mapCacheDir += QStringLiteral("/QGCMapCache");
 
     QCoreApplication::setOrganizationName(currentOrganization);
+    QCoreApplication::setApplicationName(currentApplication);
     return paths;
 }
 
@@ -114,12 +123,19 @@ void importMapCache(const Paths& from, const Paths& to)
 
 void importSettings()
 {
-    importSettings(pathsForOrganization(kLegacyOrganization), pathsForOrganization(QStringLiteral(QGC_ORG_NAME)));
+    const QString organization = QStringLiteral(QGC_ORG_NAME);
+    const Paths to = pathsForApplication(organization, QStringLiteral(QGC_APP_STORAGE_NAME));
+    // The first source that has settings wins; once the destination has settings the later ones do nothing
+    importSettings(pathsForApplication(organization, kLegacyApplication), to);
+    importSettings(pathsForApplication(kLegacyOrganization, kLegacyApplication), to);
 }
 
 void importMapCache()
 {
-    importMapCache(pathsForOrganization(kLegacyOrganization), pathsForOrganization(QStringLiteral(QGC_ORG_NAME)));
+    const QString organization = QStringLiteral(QGC_ORG_NAME);
+    const Paths to = pathsForApplication(organization, QStringLiteral(QGC_APP_STORAGE_NAME));
+    importMapCache(pathsForApplication(organization, kLegacyApplication), to);
+    importMapCache(pathsForApplication(kLegacyOrganization, kLegacyApplication), to);
 }
 
 }  // namespace LegacyDataImport
