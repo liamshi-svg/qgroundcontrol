@@ -60,6 +60,9 @@ ApplicationWindow {
                 nextPromptIdIndex++
             } else {
                 currentDialog = null
+                if (!AccessController.administrator) {
+                    showAccessLoginDialog(true /* chooseRole */)
+                }
             }
         }
     }
@@ -108,11 +111,7 @@ ApplicationWindow {
         // Check for explicit navigation block (e.g. calibration in progress)
         if (globals.navigationBlockedReason !== "") {
             if (showErrorOnDisallow) {
-                validationErrorToast.text = globals.navigationBlockedReason
-                if (validationErrorToast.visible) {
-                    validationErrorToast.close()
-                }
-                validationErrorToast.open()
+                _showNavigationToast(globals.navigationBlockedReason)
             }
             return false
         }
@@ -122,16 +121,58 @@ ApplicationWindow {
         }
         var allowed = globals.validationErrorCount <= previousValidationErrorCount
         if (!allowed && showErrorOnDisallow) {
-            validationErrorToast.text = qsTr("Please correct the invalid value before continuing")
-            if (validationErrorToast.visible) {
-                validationErrorToast.close()
-            }
-            validationErrorToast.open()
+            _showNavigationToast(qsTr("Please correct the invalid value before continuing"))
         }
         return allowed
     }
 
+    function _showNavigationToast(message) {
+        validationErrorToast.text = message
+        if (validationErrorToast.visible) {
+            validationErrorToast.close()
+        }
+        validationErrorToast.open()
+    }
+
+    /// Every route into a view passes through here, not only the menus which hide what the user may not open
+    function checkAccess(allowed) {
+        if (!allowed) {
+            _showNavigationToast(qsTr("An administrator has to sign in to open this page"))
+        }
+        return allowed
+    }
+
+    function showAccessLoginDialog(chooseRole = false) {
+        accessLoginDialogFactory.open({ chooseRole: chooseRole })
+    }
+
+    QGCPopupDialogFactory {
+        id: accessLoginDialogFactory
+
+        dialogComponent: accessLoginDialogComponent
+    }
+
+    Component {
+        id: accessLoginDialogComponent
+
+        AccessLoginDialog {
+        }
+    }
+
+    Connections {
+        target: AccessController
+
+        // Views and drawers are created for the role that opened them
+        function onAdministratorChanged() {
+            closeIndicatorDrawer()
+            showFlyView()
+        }
+    }
+
     function showPlanView() {
+        if (!checkAccess(AccessController.canAccess("plan"))) {
+            return
+        }
         flyView.visible = false
         planView.visible = true
         toolDrawer.visible = false
@@ -152,27 +193,43 @@ ApplicationWindow {
     }
 
     function showAnalyzeTool() {
+        if (!checkAccess(AccessController.canAccessAny("analyze."))) {
+            return
+        }
         showTool(qsTr("Analyze Tools"), "qrc:/qml/QGroundControl/AnalyzeView/AnalyzeView.qml", "/qmlimages/Analyze.svg")
     }
 
     function showVehicleConfig() {
+        if (!checkAccess(AccessController.canAccessAny("vehicle."))) {
+            return
+        }
         showTool(qsTr("Vehicle Configuration"), "qrc:/qml/QGroundControl/VehicleSetup/VehicleConfigView.qml", "/qmlimages/Gears.svg")
     }
 
     function showVehicleConfigParametersPage() {
+        if (!checkAccess(AccessController.canAccess("vehicle.parameters"))) {
+            return
+        }
         showVehicleConfig()
         toolDrawerLoader.item.showParametersPanel()
     }
 
     function showKnownVehicleComponentConfigPage(knownVehicleComponent) {
-        showVehicleConfig()
         let vehicleComponent = globals.activeVehicle.autopilotPlugin.findKnownVehicleComponent(knownVehicleComponent)
-        if (vehicleComponent) {
+        if (vehicleComponent && !checkAccess(AccessController.canAccess(AccessController.vehicleComponentInterface(vehicleComponent)))) {
+            return
+        }
+        showVehicleConfig()
+        if (vehicleComponent && toolDrawerLoader.item) {
             toolDrawerLoader.item.showVehicleComponentPanel(vehicleComponent)
         }
     }
 
     function showSettingsTool(settingsPage = "") {
+        if (!checkAccess(settingsPage !== "" ? AccessController.canAccess(AccessController.settingsPageInterface(settingsPage))
+                                             : AccessController.canAccessAny("settings."))) {
+            return
+        }
         showTool(qsTr("Application Settings"), "qrc:/qml/QGroundControl/Controls/AppSettings.qml", "/res/QGCLogoWhite")
         if (settingsPage !== "") {
             toolDrawerLoader.item.showSettingsPage(settingsPage)
@@ -772,6 +829,9 @@ ApplicationWindow {
     // Called by AnalyzeView to create an analyze page item owned by mainWindow.
     // The caller sets the visual parent to panelContainer after creation.
     function createAnalyzePage(source) {
+        if (!checkAccess(AccessController.canAccess(AccessController.analyzePageInterface(source)))) {
+            return null
+        }
         if (_inPanelAnalyzePage) {
             _inPanelAnalyzePage.destroy()
             _inPanelAnalyzePage = null
@@ -795,6 +855,7 @@ ApplicationWindow {
     function createWindowedAnalyzePage(title, source, requiresVehicle, existingItem) {
         var windowedPage = windowedAnalyzePage.createObject(mainWindow)
         windowedPage.title = title
+        windowedPage.interfaceId = AccessController.analyzePageInterface(source)
         windowedPage.requiresVehicle = requiresVehicle
         if (existingItem) {
             windowedPage.adoptItem(existingItem)
@@ -814,6 +875,16 @@ ApplicationWindow {
 
             property alias source: loader.source
             property bool requiresVehicle: false
+            property string interfaceId
+
+            Connections {
+                target: AccessController
+                function onAdministratorChanged() {
+                    if (!AccessController.canAccess(interfaceId)) {
+                        close()
+                    }
+                }
+            }
 
             function adoptItem(item) {
                 loader.visible = false

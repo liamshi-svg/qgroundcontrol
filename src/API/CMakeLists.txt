@@ -3,8 +3,11 @@
 # Core plugin architecture and QML component interfaces
 # ============================================================================
 
-target_sources(${CMAKE_PROJECT_NAME}
+target_sources(
+    ${CMAKE_PROJECT_NAME}
     PRIVATE
+        AccessController.cc
+        AccessController.h
         QGCCorePlugin.cc
         QGCCorePlugin.h
         QGCOptions.cc

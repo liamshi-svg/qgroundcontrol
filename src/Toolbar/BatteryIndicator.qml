@@ -557,7 +557,8 @@ Item {
 
             QGCGroupBox {
                 visible: _activeVehicle.autopilotPlugin.knownVehicleComponentAvailable(AutoPilotPlugin.KnownPowerVehicleComponent) &&
-                            QGroundControl.corePlugin.showAdvancedUI
+                            QGroundControl.corePlugin.showAdvancedUI &&
+                            AccessController.canAccess("vehicle.power")
 
                 LabelledButton {
                     label:      qsTr("Vehicle Power")

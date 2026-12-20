@@ -14,6 +14,7 @@
 #include <QtQuickControls2/QQuickStyle>
 #include <QtSvg/QSvgRenderer>
 
+#include "AccessController.h"
 #include "AppSettings.h"
 #include "AudioOutput.h"
 #include "ColoredSvgImageProvider.h"
@@ -164,7 +165,11 @@ QGCApplication::QGCApplication(int& argc, char* argv[], const QGCCommandLinePars
 
     if (fClearSettingsOptions) {
         // User requested settings to be cleared on command line
-        settings.clear();
+        if (testRun) {
+            settings.clear();
+        } else {
+            AccessController::clearOtherSettings(settings);
+        }
 
         // Clear parameter cache
         QDir paramDir(ParameterManager::parameterCacheDir());
@@ -177,7 +182,7 @@ QGCApplication::QGCApplication(int& argc, char* argv[], const QGCCommandLinePars
         // toolbox is started since that will write some settings.
         if (settings.contains(_settingsVersionKey)) {
             if (settings.value(_settingsVersionKey).toInt() != QGC_SETTINGS_VERSION) {
-                settings.clear();
+                AccessController::clearOtherSettings(settings);
                 _settingsUpgraded = true;
             }
         }
