@@ -8,9 +8,12 @@ class LegacyDataImportTest : public PortableTest
 
 private slots:
     void _organizationSelectsPaths();
+    void _applicationSelectsPaths();
     void _importSettingsCopiesAndKeepsOriginals();
     void _importSettingsKeepsExistingSettings();
     void _importMapCacheCopiesDatabaseAndLog();
+    void _importSaveFolderCopiesOnce();
+    void _importSaveFolderWithoutLegacyFolderCreatesNothing();
     void _importMapCacheKeepsExistingDatabase();
     void _importWithoutLegacyDataCreatesNothing();
 };

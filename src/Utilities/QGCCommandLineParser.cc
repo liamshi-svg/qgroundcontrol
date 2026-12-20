@@ -102,11 +102,8 @@ QLocale savedLocale()
 
 void initializeEarlyTranslations()
 {
-#ifdef QGC_DAILY_BUILD
-    QCoreApplication::setApplicationName(QStringLiteral("%1 Daily").arg(QLatin1String(QGC_APP_NAME)));
-#else
-    QCoreApplication::setApplicationName(QStringLiteral(QGC_APP_NAME));
-#endif
+    QCoreApplication::setApplicationName(QStringLiteral(QGC_APP_STORAGE_NAME));
+
     QCoreApplication::setOrganizationName(QStringLiteral(QGC_ORG_NAME));
     QCoreApplication::setOrganizationDomain(QStringLiteral(QGC_ORG_DOMAIN));
     QSettings::setDefaultFormat(QSettings::IniFormat);

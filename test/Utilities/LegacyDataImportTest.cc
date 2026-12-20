@@ -45,6 +45,20 @@ void LegacyDataImportTest::_organizationSelectsPaths()
     QVERIFY(second.mapCacheDir.contains(QStringLiteral("SecondOrg")));
 }
 
+void LegacyDataImportTest::_applicationSelectsPaths()
+{
+    const QString organization = QCoreApplication::organizationName();
+    const QString application = QCoreApplication::applicationName();
+    const Paths daily = LegacyDataImport::pathsForApplication(QStringLiteral("SomeOrg"), QStringLiteral("Daily App"));
+    const Paths fixed = LegacyDataImport::pathsForApplication(QStringLiteral("SomeOrg"), QStringLiteral("Fixed App"));
+
+    QCOMPARE(QCoreApplication::organizationName(), organization);
+    QCOMPARE(QCoreApplication::applicationName(), application);
+    QVERIFY(daily.settingsFile.contains(QStringLiteral("Daily App")));
+    QVERIFY(fixed.settingsFile.contains(QStringLiteral("Fixed App")));
+    QVERIFY(daily.settingsFile != fixed.settingsFile);
+}
+
 void LegacyDataImportTest::_importSettingsCopiesAndKeepsOriginals()
 {
     const QTemporaryDir root;
@@ -82,6 +96,39 @@ void LegacyDataImportTest::_importSettingsKeepsExistingSettings()
 
     QCOMPARE(readImportTestFile(to.settingsFile), QByteArray("new"));
     QVERIFY(!QFile::exists(root.filePath(QStringLiteral("New/ParameterFactMetaData.json"))));
+}
+
+void LegacyDataImportTest::_importSaveFolderCopiesOnce()
+{
+    const QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString source = root.filePath(QStringLiteral("Old"));
+    const QString destination = root.filePath(QStringLiteral("New"));
+    QVERIFY(writeImportTestFile(source + QStringLiteral("/Missions/a.plan"), "plan a"));
+    QVERIFY(writeImportTestFile(source + QStringLiteral("/Telemetry/log.tlog"), "telemetry"));
+    QVERIFY(writeImportTestFile(source + QStringLiteral("/Missions/shared.plan"), "old"));
+    QVERIFY(writeImportTestFile(destination + QStringLiteral("/Missions/shared.plan"), "new"));
+
+    LegacyDataImport::importSaveFolder(source, destination);
+
+    QCOMPARE(readImportTestFile(destination + QStringLiteral("/Missions/a.plan")), QByteArray("plan a"));
+    QCOMPARE(readImportTestFile(destination + QStringLiteral("/Telemetry/log.tlog")), QByteArray("telemetry"));
+    QCOMPARE(readImportTestFile(destination + QStringLiteral("/Missions/shared.plan")), QByteArray("new"));
+    QCOMPARE(readImportTestFile(source + QStringLiteral("/Missions/a.plan")), QByteArray("plan a"));
+    QVERIFY(QFile::exists(destination + QStringLiteral("/.imported-from-QGroundControl-Daily")));
+
+    // A file the user deletes afterwards is not brought back by the next start
+    QVERIFY(QFile::remove(destination + QStringLiteral("/Missions/a.plan")));
+    LegacyDataImport::importSaveFolder(source, destination);
+    QVERIFY(!QFile::exists(destination + QStringLiteral("/Missions/a.plan")));
+}
+
+void LegacyDataImportTest::_importSaveFolderWithoutLegacyFolderCreatesNothing()
+{
+    const QTemporaryDir root;
+    QVERIFY(root.isValid());
+    LegacyDataImport::importSaveFolder(root.filePath(QStringLiteral("Old")), root.filePath(QStringLiteral("New")));
+    QVERIFY(!QDir(root.filePath(QStringLiteral("New"))).exists());
 }
 
 void LegacyDataImportTest::_importMapCacheCopiesDatabaseAndLog()

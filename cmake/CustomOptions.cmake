@@ -21,6 +21,10 @@ set(QGC_APP_NAME
     "QGroundControl"
     CACHE STRING "Application name"
 )
+set(QGC_APP_STORAGE_NAME
+    "TTGroundControl"
+    CACHE STRING "Application name that settings and data folders are stored under (no version, so upgrades keep them)"
+)
 set(QGC_APP_DISPLAY_NAME
     "TTGROUNDCONTROL"
     CACHE STRING "Application display name"
