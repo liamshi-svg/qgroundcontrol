@@ -1718,7 +1718,7 @@
 
       <source>Climb,Neutral,Descend</source>
 
-      <translation>爬升、空檔、下降</translation>
+      <translation>爬升,中立,下降</translation>
 
     </message>
 
@@ -1828,7 +1828,7 @@
 
       <source>Disable,Enable,Enable+reset</source>
 
-      <translation>停用，啟用，啟用+重置</translation>
+      <translation>停用,啟用,啟用+重設</translation>
 
     </message>
 
@@ -1854,7 +1854,7 @@
 
       <source>Disable,Enable,Enable+reset,Enable+reset route only</source>
 
-      <translation>停用，啟用，啟用+重置，僅啟用+重置路由</translation>
+      <translation>停用,啟用,啟用+重設,僅啟用+重設路由</translation>
 
     </message>
 

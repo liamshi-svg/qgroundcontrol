@@ -55,13 +55,14 @@ ColumnLayout {
 
         QGCComboBox {
             id: buttonActionCombo
-            model: joystick.assignableActionTitles
+            // Shows translated names; the action passed to the joystick stays the untranslated key
+            model: joystick.assignableActionTitles.map((action) => joystick.buttonActionDisplayName(action))
             sizeToContents: true
 
-            onActivated: (index) => { joystick.setButtonAction(buttonAssignmentRow.selectedButtonIndex, textAt(index)) }
+            onActivated: (index) => { joystick.setButtonAction(buttonAssignmentRow.selectedButtonIndex, joystick.assignableActionTitles[index]) }
 
             function _findCurrentButtonAction() {
-                let buttonActionIndex = find(joystick.buttonActions[buttonAssignmentRow.selectedButtonIndex])
+                let buttonActionIndex = joystick.assignableActionTitles.indexOf(joystick.buttonActions[buttonAssignmentRow.selectedButtonIndex])
                 if (buttonActionIndex < 0) {
                     buttonActionIndex = 0
                 }
@@ -96,11 +97,11 @@ ColumnLayout {
         }
         Repeater {
             model: buttonAssignmentRow._assignedButtonModel
-            QGCLabel { text: buttonAction }
+            QGCLabel { text: joystick.buttonActionDisplayName(buttonAction) }
         }
         Repeater {
             model: buttonAssignmentRow._assignedButtonModel
-            QGCLabel { text: repeat ? "Repeat" : "" }
+            QGCLabel { text: repeat ? qsTr("Repeat") : "" }
         }
     }
 

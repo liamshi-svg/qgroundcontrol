@@ -152,7 +152,7 @@
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMAirframeComponent.qml" line="197"/>
         <source>Invalid setting for FRAME_TYPE. Click to Reset.</source>
-        <translation>FRAME_TYPE 參數設定無效。點選重置</translation>
+        <translation>FRAME_TYPE 參數設定無效。點選重設</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMAirframeComponent.h" line="17"/>
@@ -2114,7 +2114,7 @@
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMFollowComponent.qml" line="226"/>
         <source>Reset To Supported Settings</source>
-        <translation>重置到支援的設定</translation>
+        <translation>重設到支援的設定</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/APM/APMFollowComponent.qml" line="238"/>
@@ -6492,7 +6492,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/AutoPilotPlugins/Common/ESP8266Component.qml" line="452"/>
         <source>Reset Counters</source>
-        <translation>重置計數器</translation>
+        <translation>重設計數器</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/ESP8266Component.cc" line="5"/>
@@ -7155,7 +7155,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/QmlControls/FactValueGrid.cc" line="361"/>
         <source>Settings version %1 for %2 is not supported. Setup will be reset to defaults.</source>
-        <translation>不支援 %1 的 %2 設定版本。設定將重置為預設值。</translation>
+        <translation>不支援 %1 的 %2 設定版本。設定將重設為預設值。</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/FactValueGrid.cc" line="361"/>
@@ -10848,7 +10848,7 @@ VTOL</translation>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="494"/>
         <source>Disarm</source>
-        <translation>加鎖</translation>
+        <translation>上鎖</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="495"/>
@@ -11003,12 +11003,12 @@ VTOL</translation>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="506"/>
         <source>Next Video Stream</source>
-        <translation>下一個影片流</translation>
+        <translation>下一個視訊串流</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="507"/>
         <source>Previous Video Stream</source>
-        <translation>上一個影片流</translation>
+        <translation>上一個視訊串流</translation>
     </message>
     <message>
         <location filename="../src/Joystick/Joystick.h" line="508"/>
@@ -21007,18 +21007,18 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="47"/>
         <source>Reset all to firmware&apos;s defaults</source>
-        <translation>全部重置為韌體預設值</translation>
+        <translation>全部重設為韌體預設值</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="48"/>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="56"/>
         <source>Reset All</source>
-        <translation>全部重置</translation>
+        <translation>全部重設</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="54"/>
         <source>Reset to vehicle&apos;s configuration defaults</source>
-        <translation>重置為載具的設定預設值</translation>
+        <translation>重設為載具的設定預設值</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditor.qml" line="66"/>
@@ -21139,7 +21139,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="135"/>
         <source>Reset To Default</source>
-        <translation>重置為預設值</translation>
+        <translation>重設為預設值</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/ParameterEditorDialog.qml" line="190"/>
@@ -22404,7 +22404,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/QGCApplication.cc" line="385"/>
         <source>The format for %1 saved settings has been modified. Your saved settings have been reset to defaults.</source>
-        <translation>%1的格式已被更改。您之前儲存的設定已經被重置。</translation>
+        <translation>%1的格式已被更改。您之前儲存的設定已經被重設。</translation>
     </message>
     <message>
         <location filename="../src/QGCApplication.cc" line="425"/>
@@ -22987,7 +22987,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/QmlControls/QGCPopupDialog.qml" line="163"/>
         <source>Reset</source>
-        <translation>重置</translation>
+        <translation>重設</translation>
     </message>
     <message>
         <location filename="../src/QmlControls/QGCPopupDialog.qml" line="166"/>
@@ -23051,7 +23051,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/QtLocationPlugin/QGeoFileTileCacheQGC.cpp" line="213"/>
         <source>The Offline Map Cache database has been upgraded. Your old map cache sets have been reset.</source>
-        <translation>離線地圖快取資料庫已升級。你舊的地圖快取集合已被重置。</translation>
+        <translation>離線地圖快取資料庫已升級。你舊的地圖快取集合已被重設。</translation>
     </message>
 </context>
 <context>
