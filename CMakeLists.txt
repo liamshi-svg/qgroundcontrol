@@ -351,6 +351,7 @@ set(QGC_APP_RESOURCES
     "${CMAKE_SOURCE_DIR}/resources/CameraGimbal.png"
     "${CMAKE_SOURCE_DIR}/resources/chevron-double-right.svg"
     "${CMAKE_SOURCE_DIR}/resources/GeoFence.svg"
+    "${CMAKE_SOURCE_DIR}/resources/LoginCover.jpg"
     "${CMAKE_SOURCE_DIR}/resources/QGCLogoFull.png"
     "${CMAKE_SOURCE_DIR}/resources/QGCLogoBlack.png"
     "${CMAKE_SOURCE_DIR}/resources/QGCLogoWhite.png"
@@ -503,6 +504,14 @@ include(CheckResultCache)
 qgc_restore_check_results()
 
 add_subdirectory(src)
+
+# The airspace updater is a separate program. It has no install rules and is never part of a release package.
+if(QGC_BUILD_AIRSPACE_UPDATER
+   AND NOT ANDROID
+   AND NOT IOS
+)
+    add_subdirectory(tools/AirspaceUpdater)
+endif()
 
 if(QGC_BUILD_TESTING)
     add_subdirectory(test)

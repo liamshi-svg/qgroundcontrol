@@ -22,6 +22,7 @@ GeoMapView {
     id: root
 
     allowGCSLocationCenter: true
+    showCivilAirspace: true
     allowVehicleLocationCenter: true
     keepVehicleCentered: QGroundControl.settingsManager.flyViewSettings.keepMapCenteredOnVehicle.rawValue
 

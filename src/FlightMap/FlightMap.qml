@@ -23,9 +23,58 @@ Map {
     property alias  firstVehiclePositionReceived:   _positionTracker.firstVehiclePositionReceived ///< true: first vehicle position update was responded to
     property alias  positionTracker:                _positionTracker                            ///< Auto-centering policy, for derived maps to layer follow behavior on
     property bool   planView:                       false   ///< true: map being using for Plan view, items should be draggable
+    property bool   showCivilAirspace:              false
 
     property var    _activeVehicle:             QGroundControl.multiVehicleManager.activeVehicle
     property var    _activeVehicleCoordinate:   _activeVehicle ? _activeVehicle.coordinate : QtPositioning.coordinate()
+
+    AirspaceMapModel {
+        id: airspaceViewport
+        anchors.fill: parent
+        visible: _map.showCivilAirspace && mainWindow.civilAirspaceEnabled
+                 && AccessController.airspaceOptions.map
+        monitor: mainWindow.civilAirspaceMonitor
+        center: _map.center
+        zoomLevel: _map.zoomLevel
+        projection: [center, zoomLevel, _map.bearing, _map.tilt, _map.fieldOfView, _map.mapReady]
+        coordinateAt: (point) => _map.mapReady ? _map.toCoordinate(point, false) : QtPositioning.coordinate()
+    }
+
+    MapItemView {
+        // Keep both airspace layers in the same frame when their model changes.
+        incubateDelegates: false
+        model: airspaceViewport.polygons
+        delegate: MapPolygon {
+            required property var modelData
+            autoFadeIn: false
+            border.width: 0
+            color: Qt.rgba(1, 0, 0, AccessController.airspaceOptions.redPercent / 100)
+            geoShape: QtPositioning.polygon(modelData.outer, modelData.holes)
+        }
+    }
+
+    MapItemView {
+        incubateDelegates: false
+        model: airspaceViewport.yellowLines
+        delegate: MapPolyline {
+            required property var modelData
+            autoFadeIn: false
+            line.color: "#ffff00"
+            line.width: 2
+            path: modelData
+        }
+    }
+
+    QGCLabel {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: ScreenTools.defaultFontPixelHeight
+        visible: airspaceViewport.visible && airspaceViewport.monitor.datasetDate !== "" && airspaceViewport.limited
+        text: qsTranslate("GeoMapAirspaceLayer", "Some civil airspace boundaries are hidden at this scale. Zoom in to see details.")
+        color: "white"
+        style: Text.Outline
+        styleColor: "black"
+    }
 
     function setVisibleRegion(region) {
         // This works around a bug on Qt where if you set a visibleRegion and then the user moves or zooms the map

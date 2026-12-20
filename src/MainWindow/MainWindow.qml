@@ -17,6 +17,14 @@ import QGroundControl.Toolbar
 ApplicationWindow {
     id:         mainWindow
     visible:    true
+    property bool accessLoginVisible: false
+    readonly property alias civilAirspaceMonitor: civilAirspace
+    readonly property bool civilAirspaceEnabled: AccessController.airspaceOptions.enabled
+
+    AirspaceMonitor {
+        id: civilAirspace
+        extraDirectory: QGroundControl.settingsManager.appSettings.savePath.rawValue + "/Airspace"
+    }
     // The special casing for android prevents white bars from showing up on the edges of the screen with newer android versions
     flags:      Qt.Window | (ScreenTools.isAndroid ? Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : 0)
 
@@ -30,12 +38,14 @@ ApplicationWindow {
 
     Component.onCompleted: {
         // Start the sequence of first run prompt(s)
-        firstRunPromptManager.nextPrompt()
+        // After the window size is restored: the sign-in switches to full screen and back to this size
+        Qt.callLater(firstRunPromptManager.nextPrompt)
     }
 
     /// Saves main window position and size and re-opens it in the same position and size next time
     MainWindowSavedState {
         window: mainWindow
+        suspendSaving: mainWindow.accessLoginVisible
     }
 
     QtObject {
@@ -143,7 +153,9 @@ ApplicationWindow {
     }
 
     function showAccessLoginDialog(chooseRole = false) {
-        accessLoginDialogFactory.open({ chooseRole: chooseRole })
+        if (!accessLoginVisible) {
+            accessLoginDialogFactory.open({ chooseRole: chooseRole })
+        }
     }
 
     QGCPopupDialogFactory {
@@ -687,6 +699,8 @@ ApplicationWindow {
         indicatorDrawer.indicatorItem = indicatorItem
         indicatorDrawer.open()
     }
+
+    signal dismissMapClickPanel()
 
     function closeIndicatorDrawer() {
         indicatorDrawer.close()

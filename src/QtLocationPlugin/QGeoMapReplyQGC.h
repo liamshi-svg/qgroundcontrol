@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QtCore/QElapsedTimer>
 #include <QtCore/QPointer>
 #include <QtLocation/private/qgeotiledmapreply_p.h>
 #include <QtNetwork/QNetworkReply>
@@ -37,6 +38,7 @@ private:
     QPointer<QNetworkAccessManager> _networkManager;
     QPointer<QNetworkReply> _networkReply;
     QNetworkRequest _request;
+    QElapsedTimer _tileTimer;
     bool m_initialized = false;
 
     static QByteArray _bingNoTileImage;

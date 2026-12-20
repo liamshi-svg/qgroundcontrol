@@ -72,6 +72,7 @@ qt_add_qml_module(
         # Hand-coded pages and components
         AppLogging.qml
         BluetoothSettings.qml
+        CivilAirspaceSettings.qml
         DebugWindow.qml
         HelpSettings.qml
         LinkConfigurationManager.qml

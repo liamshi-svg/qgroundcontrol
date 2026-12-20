@@ -385,6 +385,7 @@ Item {
                 allowGCSLocationCenter: true
                 allowVehicleLocationCenter: true
                 planView: true
+                showCivilAirspace: true
 
                 zoomLevel: QGroundControl.flightMapZoom
                 center: QGroundControl.flightMapPosition

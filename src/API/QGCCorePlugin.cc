@@ -330,6 +330,7 @@ VideoReceiver *QGCCorePlugin::createVideoReceiver(QObject *parent)
 const QVariantList &QGCCorePlugin::toolBarIndicators()
 {
     static const QVariantList toolBarIndicatorList = QVariantList({
+        QVariant::fromValue(QUrl(QStringLiteral("qrc:/qml/QGroundControl/Toolbar/AirspaceIndicator.qml"))),
         QVariant::fromValue(QUrl::fromUserInput(QStringLiteral("qrc:/qml/QGroundControl/Toolbar/GPSIndicator.qml"))),
         QVariant::fromValue(
             QUrl::fromUserInput(QStringLiteral("qrc:/qml/QGroundControl/Toolbar/VideoStreamIndicator.qml"))),

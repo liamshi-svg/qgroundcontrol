@@ -158,6 +158,58 @@ void AccessControllerTest::_testPinIsNotStored()
     }
 }
 
+void AccessControllerTest::_testRememberAdministrator()
+{
+    AccessController controller(nullptr);
+    controller.logout();
+    QVERIFY(!controller.rememberAdministrator());
+    QVERIFY(!controller.setRememberAdministrator(true));
+
+    signIn(controller);
+    QVERIFY(controller.setRememberAdministrator(true));
+    AccessController restored(nullptr);
+    QVERIFY(restored.rememberAdministrator());
+    QVERIFY(restored.isAdministrator());
+    restored.logout();
+    QVERIFY(!restored.isAdministrator());
+    QVERIFY(!AccessController(nullptr).rememberAdministrator());
+
+    QVERIFY(controller.setRememberAdministrator(true));
+    QCOMPARE(controller.changePin(kTestPin, QStringLiteral("engineer-43")), PinResult::Accepted);
+    QVERIFY(!AccessController(nullptr).rememberAdministrator());
+
+    QVERIFY(controller.setRememberAdministrator(true));
+    QSettings settings;
+    AccessController::clearOtherSettings(settings);
+    settings.sync();
+    QVERIFY(!AccessController(nullptr).rememberAdministrator());
+}
+
+void AccessControllerTest::_testAirspaceOptions()
+{
+    const QString enabled = QStringLiteral("enabled");
+    const QString redPercent = QStringLiteral("redPercent");
+    const QString settingsPage = AccessController::settingsPageInterface(QStringLiteral("Civil Airspace"));
+    AccessController controller(nullptr);
+    controller.logout();
+
+    QVERIFY(controller.airspaceOptions().value(enabled).toBool());
+    QCOMPARE(controller.airspaceOptions().value(redPercent).toInt(), 35);
+    QVERIFY(!controller.setAirspaceOption(enabled, false));
+    QVERIFY(!controller.canAccess(settingsPage));
+
+    signIn(controller);
+    QVERIFY(controller.canAccess(settingsPage));
+    QVERIFY(!controller.setAirspaceOption(QStringLiteral("unknown"), 1));
+    QVERIFY(controller.setAirspaceOption(enabled, false));
+    QVERIFY(controller.setAirspaceOption(redPercent, 150));
+
+    const AccessController restarted(nullptr);
+    QVERIFY(!restarted.airspaceOptions().value(enabled).toBool());
+    QCOMPARE(restarted.airspaceOptions().value(redPercent).toInt(), 90);
+    QVERIFY(!restarted.operatorCanAccess(settingsPage));
+}
+
 void AccessControllerTest::_testLockoutSurvivesRestart()
 {
     AccessController controller(nullptr);

@@ -7,10 +7,15 @@
 #include <QtCore/QApplicationStatic>
 #include <QtCore/QCryptographicHash>
 #include <QtCore/QDateTime>
+#include <QtCore/QDir>
+#include <QtCore/QFile>
 #include <QtCore/QFileInfo>
 #include <QtCore/QHash>
 #include <QtCore/QRandomGenerator>
+#include <QtCore/QSaveFile>
 #include <QtCore/QSettings>
+#include <QtCore/QStandardPaths>
+#include <QtGui/QImageReader>
 #include <QtNetwork/QPasswordDigestor>
 #include <QtQml/QJSEngine>
 
@@ -30,6 +35,7 @@ constexpr const char* kPinSaltKey = "pinSalt";
 constexpr const char* kPinIterationsKey = "pinIterations";
 constexpr const char* kFailedAttemptsKey = "failedAttempts";
 constexpr const char* kLockoutUntilKey = "lockoutUntil";
+constexpr const char* kRememberedPinSaltKey = "rememberedAdministratorPinSalt";
 
 constexpr int kPinIterations = 100000;
 constexpr int kPinHashBytes = 32;
@@ -39,12 +45,20 @@ constexpr qint64 kMaxLockoutMSecs = 15 * 60 * 1000;
 
 /// Changes what the operator can open, so it can never be opened up to the operator
 constexpr const char* kUserAccessInterface = "settings.User Access";
+constexpr const char* kAirspaceSettingsInterface = "settings.Civil Airspace";
+constexpr const char* kAirspaceOptionsKey = "civilAirspace";
 
 constexpr const char* kOtherVehicleInterface = "vehicle.other";
 
 QString accessSettingsKey(const char* key)
 {
     return QStringLiteral("%1/%2").arg(QLatin1String(kSettingsGroup), QLatin1String(key));
+}
+
+QString loginCoverPath()
+{
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    return path.isEmpty() ? QString() : QDir(path).filePath(QStringLiteral("login-cover.jpg"));
 }
 
 QVariantMap interfaceEntry(const char* id, const QString& title)
@@ -102,10 +116,22 @@ AccessController::AccessController(QObject* parent)
     _pinIterations = settings.value(accessSettingsKey(kPinIterationsKey)).toInt();
     _failedAttempts = settings.value(accessSettingsKey(kFailedAttemptsKey)).toInt();
     _lockoutUntilMSecs = settings.value(accessSettingsKey(kLockoutUntilKey)).toLongLong();
+    _rememberAdministrator = _pinHash.size() == kPinHashBytes && !_pinSalt.isEmpty() && _pinIterations > 0 &&
+                             lockoutSecondsRemaining() == 0 &&
+                             settings.value(accessSettingsKey(kRememberedPinSaltKey)).toByteArray() == _pinSalt.toHex();
+    _administrator = _rememberAdministrator;
+    const auto savedAirspace = settings.value(accessSettingsKey(kAirspaceOptionsKey)).toMap();
+    _airspaceOptions = {
+        {QStringLiteral("enabled"), savedAirspace.value(QStringLiteral("enabled"), true).toBool()},
+        {QStringLiteral("alerts"), savedAirspace.value(QStringLiteral("alerts"), true).toBool()},
+        {QStringLiteral("map"), savedAirspace.value(QStringLiteral("map"), true).toBool()},
+        {QStringLiteral("redPercent"),
+         std::clamp(savedAirspace.value(QStringLiteral("redPercent"), 35).toInt(), 10, 90)},
+    };
 
 #ifdef QGC_UNITTEST_BUILD
     // The UI tests exercise every view
-    _administrator = QGC::runningUnitTests();
+    _administrator = _administrator || QGC::runningUnitTests();
 #endif
 }
 
@@ -126,7 +152,7 @@ void AccessController::clearOtherSettings(QSettings& settings)
     QVariantHash saved;
     const QStringList keys = settings.allKeys();
     for (const QString& key : keys) {
-        if (key.startsWith(accessSettingsKey(""))) {
+        if (key.startsWith(accessSettingsKey("")) && key != accessSettingsKey(kRememberedPinSaltKey)) {
             saved.insert(key, settings.value(key));
         }
     }
@@ -203,12 +229,14 @@ QString AccessController::settingsPageInterface(const QString& pageNameKey)
 
 bool AccessController::operatorCanAccess(const QString& interfaceId) const
 {
-    return interfaceId != QLatin1String(kUserAccessInterface) && _operatorInterfaces.contains(interfaceId);
+    return interfaceId != QLatin1String(kUserAccessInterface) &&
+           interfaceId != QLatin1String(kAirspaceSettingsInterface) && _operatorInterfaces.contains(interfaceId);
 }
 
 bool AccessController::setOperatorAccess(const QString& interfaceId, bool allowed)
 {
-    if (!_administrator || interfaceId.isEmpty() || interfaceId == QLatin1String(kUserAccessInterface)) {
+    if (!_administrator || interfaceId.isEmpty() || interfaceId == QLatin1String(kUserAccessInterface) ||
+        interfaceId == QLatin1String(kAirspaceSettingsInterface)) {
         qCWarning(AccessControllerLog) << "Operator access change refused:" << interfaceId;
         return false;
     }
@@ -249,7 +277,104 @@ AccessController::PinResult AccessController::login(const QString& pin)
 
 void AccessController::logout()
 {
+    _saveRememberAdministrator(false);
     _setAdministrator(false);
+}
+
+bool AccessController::setRememberAdministrator(bool remember)
+{
+    return _administrator && !isDefaultPinActive() && _saveRememberAdministrator(remember);
+}
+
+bool AccessController::_saveRememberAdministrator(bool remember)
+{
+    QSettings settings;
+    const QString key = accessSettingsKey(kRememberedPinSaltKey);
+    if (remember) {
+        settings.setValue(key, _pinSalt.toHex());
+    } else {
+        settings.remove(key);
+    }
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        qCWarning(AccessControllerLog) << "Could not save the administrator sign-in preference:" << settings.status();
+        return false;
+    }
+    if (_rememberAdministrator != remember) {
+        _rememberAdministrator = remember;
+        emit rememberAdministratorChanged();
+    }
+    return true;
+}
+
+QUrl AccessController::loginCover() const
+{
+    const QString cover = loginCoverPath();
+    return QFileInfo::exists(cover) ? QUrl::fromLocalFile(cover) : QUrl(QStringLiteral("qrc:/res/LoginCover.jpg"));
+}
+
+bool AccessController::setLoginCover(const QUrl& source)
+{
+    if (!_administrator || (!source.isLocalFile() && source.scheme() != QStringLiteral("content"))) {
+        return false;
+    }
+    const QString destination = loginCoverPath();
+    if (destination.isEmpty() || !QDir().mkpath(QFileInfo(destination).absolutePath())) {
+        return false;
+    }
+    QImageReader reader(source.isLocalFile() ? source.toLocalFile() : source.toString());
+    reader.setAutoTransform(true);
+    const QSize size = reader.size();
+    if (!size.isValid()) {
+        return false;
+    }
+    const QSize cap(1920, 1920);
+    if (size.width() > cap.width() || size.height() > cap.height()) {
+        reader.setScaledSize(size.scaled(cap, Qt::KeepAspectRatio));
+    }
+    const QImage image = reader.read();
+    QSaveFile file(destination);
+    if (image.isNull() || !file.open(QIODevice::WriteOnly) || !image.save(&file, "JPEG", 90) || !file.commit()) {
+        return false;
+    }
+    emit loginCoverChanged();
+    return true;
+}
+
+bool AccessController::resetLoginCover()
+{
+    if (!_administrator) {
+        return false;
+    }
+    const QString cover = loginCoverPath();
+    if (QFileInfo::exists(cover) && !QFile::remove(cover)) {
+        return false;
+    }
+    emit loginCoverChanged();
+    return true;
+}
+
+bool AccessController::setAirspaceOption(const QString& option, int value)
+{
+    if (!_administrator || !_airspaceOptions.contains(option)) {
+        return false;
+    }
+    auto updated = _airspaceOptions;
+    updated.insert(option,
+                   option == QStringLiteral("redPercent") ? QVariant(std::clamp(value, 10, 90)) : QVariant(value != 0));
+    if (updated == _airspaceOptions) {
+        return true;
+    }
+    QSettings settings;
+    settings.setValue(accessSettingsKey(kAirspaceOptionsKey), updated);
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        qCWarning(AccessControllerLog) << "Could not save civil airspace settings:" << settings.status();
+        return false;
+    }
+    _airspaceOptions = std::move(updated);
+    emit airspaceOptionsChanged();
+    return true;
 }
 
 AccessController::PinResult AccessController::changePin(const QString& currentPin, const QString& newPin)
@@ -270,6 +395,7 @@ AccessController::PinResult AccessController::changePin(const QString& currentPi
     _pinHash = _derivePinHash(newPin, _pinSalt, _pinIterations);
 
     QSettings settings;
+    settings.remove(accessSettingsKey(kRememberedPinSaltKey));
     settings.setValue(accessSettingsKey(kPinHashKey), QString::fromLatin1(_pinHash.toHex()));
     settings.setValue(accessSettingsKey(kPinSaltKey), QString::fromLatin1(_pinSalt.toHex()));
     settings.setValue(accessSettingsKey(kPinIterationsKey), _pinIterations);
@@ -280,6 +406,10 @@ AccessController::PinResult AccessController::changePin(const QString& currentPi
 
     if (defaultPinWasActive) {
         emit defaultPinActiveChanged();
+    }
+    if (_rememberAdministrator) {
+        _rememberAdministrator = false;
+        emit rememberAdministratorChanged();
     }
     return PinResult::Accepted;
 }

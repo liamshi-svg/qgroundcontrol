@@ -5,7 +5,11 @@ qt_add_qml_module(
     URI QGroundControl.Toolbar
     VERSION 1.0
     RESOURCE_PREFIX /qml
+    SOURCES
+        AirspaceMonitor.cc
+        AirspaceMonitor.h
     QML_FILES
+        AirspaceIndicator.qml
         BatteryIndicator.qml
         EscIndicator.qml
         EscIndicatorPage.qml
@@ -35,7 +39,15 @@ qt_add_qml_module(
         TelemetryRSSIIndicator.qml
         VehicleMessageList.qml
         VideoStreamIndicator.qml
-    NO_PLUGIN
+)
+
+target_link_libraries(
+    ToolbarModule
+    PRIVATE
+        AirspaceCore
+        Qt6::Concurrent
+        Qt6::Positioning
+        Qt6::Gui
 )
 
 qt_add_resources(

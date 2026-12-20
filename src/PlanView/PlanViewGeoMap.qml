@@ -18,6 +18,7 @@ import QGroundControl.GeoMap
 /// views, like the position and zoom (see GeoMapView).
 GeoMapView {
     id: root
+    showCivilAirspace: true
 
     property var planMasterController
     property rect centerViewport: Qt.rect(0, 0, width, height) ///< Part of the map not covered by Plan View tools

@@ -29,12 +29,19 @@ GeoMap {
     /// Camera controls (2D/3D toggle and compass), optionally followed by the map scale, at the top left
     property bool showControls: false
     property bool showScale: false
+    property bool showCivilAirspace: false
     property real controlsLeftMargin: ScreenTools.defaultFontPixelWidth * 0.75
     property real controlsTopMargin: ScreenTools.defaultFontPixelWidth * 0.75
 
     readonly property bool isSatelliteMap: _mapTypeSetting.indexOf("Satellite") > -1 || _mapTypeSetting.indexOf("Hybrid") > -1
 
     readonly property string _mapTypeSetting: QGroundControl.settingsManager.flightMapSettings.mapType.rawValue
+
+    Loader {
+        anchors.fill: parent
+        active: root.showCivilAirspace
+        sourceComponent: GeoMapAirspaceLayer { mapView: root }
+    }
 
     // Breaks the center/zoomLevel <-> camera cycle: camera moves echo into them and must not be written back
     property bool _echoingCamera: false
