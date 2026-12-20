@@ -8,9 +8,12 @@ qt_add_qml_module(
     SOURCES
         AirspaceMonitor.cc
         AirspaceMonitor.h
+        DeviceBattery.cc
+        DeviceBattery.h
     QML_FILES
         AirspaceIndicator.qml
         BatteryIndicator.qml
+        DeviceBatteryIndicator.qml
         EscIndicator.qml
         EscIndicatorPage.qml
         FlightModeIndicator.qml

@@ -29526,6 +29526,17 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
 </context>
 <context>
+    <name>DeviceBatteryIndicator</name>
+    <message>
+        <source>Device battery %1%</source>
+        <translation>裝置電量 %1%</translation>
+    </message>
+    <message>
+        <source>Device battery %1% (charging)</source>
+        <translation>裝置電量 %1%（充電中）</translation>
+    </message>
+</context>
+<context>
     <name>AirspaceIndicator</name>
     <message>
         <source>Loading airspace data</source>
