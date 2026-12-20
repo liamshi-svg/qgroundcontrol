@@ -17,6 +17,12 @@ Rectangle {
     property var  _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
     property var  _currentPage:   null
     property var  _currentItem:   null
+    readonly property var _pages: QGroundControl.corePlugin ? QGroundControl.corePlugin.analyzePages.filter(_pageAllowed) : []
+
+    function _pageAllowed(page) {
+        return AccessController.canAccess(AccessController.analyzePageInterface(page.url))
+    }
+
     // Destroy the in-panel page item while panelContainer is still alive, before the
     // loader clears the source and tears down this component.
     Component.onDestruction: mainWindow.destroyInPanelAnalyzePage()
@@ -89,11 +95,11 @@ Rectangle {
 
             Repeater {
                 id:     buttonRepeater
-                model:  QGroundControl.corePlugin ? QGroundControl.corePlugin.analyzePages : []
+                model:  _root._pages
 
                 Component.onCompleted: {
                     if (count > 0) {
-                        _currentPage = QGroundControl.corePlugin.analyzePages[0]
+                        _currentPage = _root._pages[0]
                         panelContainer.title = _currentPage.title
                         _updatePanelSource()
                     }

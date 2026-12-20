@@ -128,6 +128,7 @@ Item {
 
                         QGCButton {
                             text:       qsTr("All Video Settings")
+                            visible:    AccessController.canAccess("settings.Video")
                             onClicked: {
                                 if (mainWindow.allowViewSwitch()) {
                                     mainWindow.closeIndicatorDrawer()

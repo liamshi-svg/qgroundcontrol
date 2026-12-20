@@ -45,8 +45,12 @@ Rectangle {
         return entry && typeof entry.sections === "function" ? entry.sections() : []
     }
 
+    function _pageAllowed(nameKey) {
+        return AccessController.canAccess(AccessController.settingsPageInterface(nameKey))
+    }
+
     function _pageAvailable(entry) {
-        if (!entry || entry.name === "Divider" ||
+        if (!entry || entry.name === "Divider" || !_pageAllowed(entry.nameKey) ||
                 (typeof entry.pageVisible === "function" && !entry.pageVisible())) {
             return false
         }
@@ -258,7 +262,7 @@ Rectangle {
                     property var    visiblePageSections: pageSections.filter(function(section) {
                         return section.visible
                     })
-                    property bool pageAvailable: pageVisible() &&
+                    property bool pageAvailable: pageVisible() && settingsView._pageAllowed(model.nameKey ?? "") &&
                                                  (pageSections.length === 0 || visiblePageSections.length > 0)
                     property bool isSelected: settingsView._selectedPageIndex === index
                     property bool hasMultipleSections: visiblePageSections.length > 1

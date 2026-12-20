@@ -249,7 +249,8 @@ Item {
                     label:              qsTr("Flight Modes")
                     buttonText:         qsTr("Configure")
                     visible:            _activeVehicle.autopilotPlugin.knownVehicleComponentAvailable(AutoPilotPlugin.KnownFlightModesVehicleComponent) &&
-                                            QGroundControl.corePlugin.showAdvancedUI
+                                            QGroundControl.corePlugin.showAdvancedUI &&
+                                            AccessController.canAccess("vehicle.flightModes")
 
                     onClicked: {
                         mainWindow.showKnownVehicleComponentConfigPage(AutoPilotPlugin.KnownFlightModesVehicleComponent)

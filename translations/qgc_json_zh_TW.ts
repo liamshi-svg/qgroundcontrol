@@ -21707,6 +21707,18 @@
 
     <message>
 
+      <extracomment>.pages[User Access].name</extracomment>
+
+      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/AppSettings/pages/SettingsPages.json"/>
+
+      <source>User Access</source>
+
+      <translation>使用者權限</translation>
+
+    </message>
+
+    <message>
+
       <extracomment>.pages[Help].name</extracomment>
 
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/AppSettings/pages/SettingsPages.json"/>

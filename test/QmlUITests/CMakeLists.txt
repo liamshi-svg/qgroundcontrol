@@ -9,6 +9,8 @@ target_sources(
         ${CMAKE_CURRENT_SOURCE_DIR}/QmlUITestBase.h
         ${CMAKE_CURRENT_SOURCE_DIR}/VehicleConfigUITestBase.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/VehicleConfigUITestBase.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/AccessControlUITest.cc
+        ${CMAKE_CURRENT_SOURCE_DIR}/AccessControlUITest.h
         ${CMAKE_CURRENT_SOURCE_DIR}/TopLevelViewsTest.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/TopLevelViewsTest.h
         ${CMAKE_CURRENT_SOURCE_DIR}/PX4VehicleConfigUITest.cc
@@ -89,6 +91,7 @@ set_source_files_properties(
 target_include_directories(QGCUnitTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_qgc_test(TopLevelViewsTest LABELS Integration NoSanitizer TIMEOUT 120)
+add_qgc_test(AccessControlUITest LABELS Integration NoSanitizer TIMEOUT 180)
 add_qgc_test(PX4VehicleConfigUITest LABELS Integration NoSanitizer TIMEOUT 180)
 add_qgc_test(APMVehicleConfigUITest LABELS Integration NoSanitizer TIMEOUT 360)
 add_qgc_test(ToolbarIndicatorUITest LABELS Integration NoSanitizer TIMEOUT 180 SHARDS 3)
