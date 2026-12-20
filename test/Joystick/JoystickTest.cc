@@ -1,13 +1,31 @@
 #include "JoystickTest.h"
 
+#include <QtCore/QPointer>
+#include <QtCore/QRegularExpression>
+#include <QtCore/QSettings>
+#include <QtCore/QTranslator>
+
 #include "Joystick.h"
 #include "JoystickSDL.h"
 #include "MockJoystick.h"
 #include "SDLJoystick.h"
 
-#include <QtCore/QPointer>
-#include <QtCore/QRegularExpression>
-#include <QtCore/QSettings>
+namespace {
+
+/// Translates one button action, as an installed language would
+class ArmActionTranslator : public QTranslator
+{
+public:
+    QString translate(const char* context, const char* sourceText, const char*, int) const override
+    {
+        const bool match = (qstrcmp(context, "Joystick") == 0) && (qstrcmp(sourceText, "Arm") == 0);
+        return match ? QStringLiteral("Translated Arm") : QString();
+    }
+
+    bool isEmpty() const override { return false; }
+};
+
+}  // namespace
 
 void JoystickTest::initTestCase()
 {
@@ -973,6 +991,35 @@ void JoystickTest::_buttonActionAvailableListRebuildTest()
     // Assignment and its presence in the available list must both survive
     QCOMPARE(js->getButtonAction(1), vehicleOnlyAction);
     QVERIFY(js->assignableActionTitles().contains(vehicleOnlyAction));
+}
+
+// Only the text shown for an action is translated: the action lists and the stored assignment must keep the
+// English key, or an assignment made in one language is lost in another.
+void JoystickTest::_buttonActionDisplayNameTest()
+{
+    const QString armAction = QStringLiteral("Arm");
+    const QString joystickName = QStringLiteral("Display Name Test");
+
+    _seedButtonActionSetting(joystickName, 0, armAction);
+
+    _mockJoystick = std::unique_ptr<MockJoystick>(MockJoystick::create(joystickName, 4, 16, 1));
+    QVERIFY(_mockJoystick->isValid());
+    _pumpEvents();
+    _discoveredJoysticks = JoystickSDL::discover();
+    JoystickSDL* js = _findJoystickByInstanceId(_mockJoystick->instanceId());
+    QVERIFY(js != nullptr);
+
+    ArmActionTranslator translator;
+    QVERIFY(QCoreApplication::installTranslator(&translator));
+    js->_buildAvailableButtonsActionList(nullptr);
+
+    QCOMPARE(Joystick::buttonActionDisplayName(armAction), QStringLiteral("Translated Arm"));
+    // Flight mode names have no translation here and are shown unchanged
+    QCOMPARE(Joystick::buttonActionDisplayName(QStringLiteral("Position")), QStringLiteral("Position"));
+
+    QVERIFY(js->assignableActionTitles().contains(armAction));
+    QCOMPARE(js->buttonActions().constFirst(), armAction);
+    QCOMPARE(js->getButtonAction(0), armAction);
 }
 
 UT_REGISTER_TEST(JoystickTest, TestLabel::Unit, TestLabel::Joystick)

@@ -71,6 +71,7 @@ private slots:
     void _buttonActionUnknownActionPreservedTest();
     void _buttonActionUnknownActionSaveRoundTripTest();
     void _buttonActionAvailableListRebuildTest();
+    void _buttonActionDisplayNameTest();
 
     // Connection state tests
     void _connectionStateTest();
