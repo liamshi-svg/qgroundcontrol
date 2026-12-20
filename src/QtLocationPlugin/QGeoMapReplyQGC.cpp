@@ -46,6 +46,7 @@ bool QGeoTiledMapReplyQGC::init()
     }
 
     m_initialized = true;
+    _tileTimer.start();
 
     _initDataFromResources();
 
@@ -94,6 +95,8 @@ void QGeoTiledMapReplyQGC::_initDataFromResources()
 
 void QGeoTiledMapReplyQGC::_networkReplyFinished()
 {
+    qCDebug(QGeoTiledMapReplyQGCLog) << "Tile network finished" << tileSpec().zoom() << tileSpec().x()
+                                    << tileSpec().y() << "elapsed ms" << _tileTimer.elapsed();
     QNetworkReply* const reply = qobject_cast<QNetworkReply*>(sender());
     if (!reply) {
         setError(QGeoTiledMapReply::UnknownError, tr("Unexpected Error"));
@@ -189,6 +192,8 @@ void QGeoTiledMapReplyQGC::_networkReplySslErrors(const QList<QSslError> &errors
 
 void QGeoTiledMapReplyQGC::_cacheReply(QGCCacheTile *tile)
 {
+    qCDebug(QGeoTiledMapReplyQGCLog) << "Tile cache hit" << tileSpec().zoom() << tileSpec().x()
+                                    << tileSpec().y() << "elapsed ms" << _tileTimer.elapsed();
     if (tile) {
         setMapImageData(tile->img);
         setMapImageFormat(tile->format);
@@ -202,6 +207,8 @@ void QGeoTiledMapReplyQGC::_cacheReply(QGCCacheTile *tile)
 
 void QGeoTiledMapReplyQGC::_cacheError(QGCMapTask::TaskType type, QStringView errorString)
 {
+    qCDebug(QGeoTiledMapReplyQGCLog) << "Tile cache miss" << tileSpec().zoom() << tileSpec().x()
+                                    << tileSpec().y() << "elapsed ms" << _tileTimer.elapsed();
     Q_UNUSED(errorString);
 
     if (type != QGCMapTask::TaskType::taskFetchTile) {
