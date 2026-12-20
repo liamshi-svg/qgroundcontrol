@@ -15,6 +15,8 @@ private slots:
     void _testAccessIsSavedAndReset();
     void _testDefaultPinMustBeChanged();
     void _testPinIsNotStored();
+    void _testRememberAdministrator();
+    void _testAirspaceOptions();
     void _testLockoutSurvivesRestart();
     void _testClearSettingsKeepsAccess();
     void _testInterfaceIds();

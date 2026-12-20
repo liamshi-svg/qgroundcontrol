@@ -8,6 +8,7 @@ Rectangle {
     id: control
 
     property string text: ""
+    property color textColor: QGroundControl.globalPalette.indicatorText
     property real fontPointSize: ScreenTools.smallFontPointSize
 
     width: statusLabel.implicitWidth + ScreenTools.defaultFontPixelWidth
@@ -20,7 +21,7 @@ Rectangle {
 
         anchors.centerIn: parent
         text: control.text
-        color: QGroundControl.globalPalette.indicatorText
+        color: control.textColor
         font.pointSize: control.fontPointSize
         font.bold: true
     }

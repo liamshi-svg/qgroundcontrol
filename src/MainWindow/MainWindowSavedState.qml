@@ -8,6 +8,7 @@ import QGroundControl.Controls
 
 Item {
     property Window window
+    property bool suspendSaving: false
 
     property bool _enabled: !ScreenTools.isMobile && !ScreenTools.isFakeMobile && QGroundControl.corePlugin.options.enableSaveMainWindowPosition
 
@@ -69,7 +70,7 @@ Item {
     }
 
     function saveSettings() {
-        if (_enabled) {
+        if (_enabled && !suspendSaving) {
             switch(window.visibility) {
             case ApplicationWindow.Windowed:
                 s.x = window.x;

@@ -29,6 +29,9 @@ class AccessController : public QObject
 
     Q_PROPERTY(bool administrator READ isAdministrator NOTIFY administratorChanged)
     Q_PROPERTY(bool defaultPinActive READ isDefaultPinActive NOTIFY defaultPinActiveChanged)
+    Q_PROPERTY(bool rememberAdministrator READ rememberAdministrator NOTIFY rememberAdministratorChanged)
+    Q_PROPERTY(QUrl loginCover READ loginCover NOTIFY loginCoverChanged)
+    Q_PROPERTY(QVariantMap airspaceOptions READ airspaceOptions NOTIFY airspaceOptionsChanged)
     Q_PROPERTY(int minimumPinLength MEMBER kMinimumPinLength CONSTANT)
     Q_PROPERTY(QVariantList mainInterfaces READ mainInterfaces CONSTANT)
     Q_PROPERTY(QVariantList vehicleInterfaces READ vehicleInterfaces CONSTANT)
@@ -56,6 +59,9 @@ public:
     bool isAdministrator() const { return _administrator; }
 
     bool isDefaultPinActive() const { return _pinHash.isEmpty(); }
+    bool rememberAdministrator() const { return _rememberAdministrator; }
+    QUrl loginCover() const;
+    QVariantMap airspaceOptions() const { return _airspaceOptions; }
 
     /// Interfaces with a fixed list, as {id, title}. The analyze and settings pages come from their own models.
     QVariantList mainInterfaces() const;
@@ -78,6 +84,10 @@ public:
 
     Q_INVOKABLE AccessController::PinResult login(const QString& pin);
     Q_INVOKABLE void logout();
+    Q_INVOKABLE bool setRememberAdministrator(bool remember);
+    Q_INVOKABLE bool setLoginCover(const QUrl& source);
+    Q_INVOKABLE bool resetLoginCover();
+    Q_INVOKABLE bool setAirspaceOption(const QString& option, int value);
     Q_INVOKABLE AccessController::PinResult changePin(const QString& currentPin, const QString& newPin);
 
     /// Seconds until another PIN attempt is accepted, 0 when there is no lockout
@@ -91,16 +101,22 @@ signals:
     void administratorChanged();
     void defaultPinActiveChanged();
     void operatorAccessChanged();
+    void rememberAdministratorChanged();
+    void loginCoverChanged();
+    void airspaceOptionsChanged();
 
 private:
     PinResult _verifyPin(const QString& pin);
     void _setAdministrator(bool administrator);
     void _saveOperatorInterfaces();
+    bool _saveRememberAdministrator(bool remember);
 
     static QByteArray _derivePinHash(const QString& pin, const QByteArray& salt, int iterations);
     static QStringList _defaultOperatorInterfaces();
 
     bool _administrator = false;
+    bool _rememberAdministrator = false;
+    QVariantMap _airspaceOptions;
     QStringList _operatorInterfaces;
     QByteArray _pinHash;
     QByteArray _pinSalt;

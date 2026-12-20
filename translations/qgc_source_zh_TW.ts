@@ -29296,7 +29296,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
 <context>
     <name>AccessLoginDialog</name>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="26"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="27"/>
         <source>The two PINs are different.</source>
         <translation>兩次輸入的 PIN 不相同。</translation>
     </message>
@@ -29311,147 +29311,337 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <translation>PIN 錯誤。</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="59"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="162"/>
         <source>Set Administrator PIN</source>
         <translation>設定管理者 PIN</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="59"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="162"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="284"/>
         <source>Sign In</source>
         <translation>登入</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="87"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="175"/>
         <source>Choose how to use the application.</source>
         <translation>請選擇使用身分。</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="95"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="183"/>
         <source>General User</source>
         <translation>一般使用者</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="102"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="190"/>
         <source>Engineer Administrator</source>
         <translation>工程師管理者</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="114"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="203"/>
         <source>Administrator PIN</source>
         <translation>管理者 PIN</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="129"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="218"/>
         <source>The default PIN is still in use. You will set a new one after entering it.</source>
         <translation>目前仍使用預設 PIN，輸入後須設定新的 PIN。</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="139"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="229"/>
         <source>New PIN</source>
         <translation>新 PIN</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="147"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="237"/>
         <source>At least %1 characters</source>
         <translation>至少 %1 個字元</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="150"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="240"/>
         <source>Confirm new PIN</source>
         <translation>確認新 PIN</translation>
     </message>
     <message>
-        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="166"/>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="256"/>
         <source>Too many wrong PINs. Try again in %1 seconds.</source>
         <translation>PIN 錯誤次數過多，請於 %1 秒後再試。</translation>
+    </message>
+    <message>
+        <location filename="../src/QmlControls/AccessLoginDialog.qml" line="277"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
     <name>UserAccessSettings</name>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="45"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="46"/>
         <source>Main Screens</source>
         <translation>主要畫面</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="46"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="47"/>
         <source>Vehicle Configuration</source>
         <translation>載具設定</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="47"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="48"/>
         <source>Analyze Tools</source>
         <translation>分析工具</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="48"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="49"/>
         <source>Application Settings</source>
         <translation>應用程式設定</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="54"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="115"/>
         <source>General User Access</source>
         <translation>一般使用者可用介面</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="55"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="116"/>
         <source>Select what a general user can open. The Fly view is always available. Changes are saved immediately.</source>
         <translation>勾選一般使用者可開啟的介面。飛行畫面一律可用，變更會立即儲存。</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="59"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="120"/>
         <source>Restore Defaults</source>
         <translation>恢復預設值</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="103"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="165"/>
         <source>Administrator PIN</source>
         <translation>管理者 PIN</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="109"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="171"/>
         <source>Current PIN</source>
         <translation>目前 PIN</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="118"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="180"/>
         <source>New PIN (at least %1 characters)</source>
         <translation>新 PIN（至少 %1 個字元）</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="127"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="189"/>
         <source>Confirm new PIN</source>
         <translation>確認新 PIN</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="134"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="196"/>
         <source>Change PIN</source>
         <translation>變更 PIN</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="138"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="200"/>
         <source>The two PINs are different.</source>
         <translation>兩次輸入的 PIN 不相同。</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="143"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="205"/>
         <source>PIN changed.</source>
         <translation>PIN 已變更。</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="146"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="208"/>
         <source>Use at least %1 characters, and not the default PIN.</source>
         <translation>請使用至少 %1 個字元，且不可與預設 PIN 相同。</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="149"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="211"/>
         <source>Too many wrong PINs. Try again in %1 seconds.</source>
         <translation>PIN 錯誤次數過多，請於 %1 秒後再試。</translation>
     </message>
     <message>
-        <location filename="../src/AppSettings/UserAccessSettings.qml" line="152"/>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="214"/>
         <source>Wrong PIN.</source>
         <translation>PIN 錯誤。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="55"/>
+        <source>Administrator Sign-In</source>
+        <translation>管理者登入</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="56"/>
+        <source>Use this option only on a device you trust. Signing out clears the remembered sign-in.</source>
+        <translation>請只在信任的裝置上使用此選項。登出時會清除記住的登入。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="61"/>
+        <source>Keep administrator signed in</source>
+        <translation>保持管理者登入</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="65"/>
+        <source>Could not save the sign-in preference.</source>
+        <translation>無法儲存登入偏好。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="76"/>
+        <source>Sign-In Cover Photo</source>
+        <translation>登入封面照片</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="84"/>
+        <source>Choose photo</source>
+        <translation>選擇照片</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="91"/>
+        <source>Restore default photo</source>
+        <translation>還原預設照片</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="93"/>
+        <source>Default photo restored.</source>
+        <translation>已還原預設照片。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="93"/>
+        <source>Could not restore the default photo.</source>
+        <translation>無法還原預設照片。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="107"/>
+        <source>Choose sign-in cover photo</source>
+        <translation>選擇登入封面照片</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="108"/>
+        <source>Photos (*.jpg *.jpeg *.png *.webp)</source>
+        <translation>照片 (*.jpg *.jpeg *.png *.webp)</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="110"/>
+        <source>Cover photo saved.</source>
+        <translation>已儲存封面照片。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/UserAccessSettings.qml" line="110"/>
+        <source>Could not read or save the photo.</source>
+        <translation>無法讀取或儲存照片。</translation>
+    </message>
+</context>
+<context>
+    <name>AirspaceIndicator</name>
+    <message>
+        <source>Loading airspace data</source>
+        <translation>正在載入空域圖資</translation>
+    </message>
+    <message>
+        <source>Airspace data unavailable</source>
+        <translation>空域圖資無法使用</translation>
+    </message>
+    <message>
+        <source>Airspace: disconnected</source>
+        <translation>空域：尚未連線</translation>
+    </message>
+    <message>
+        <source>Waiting for position</source>
+        <translation>等待座標</translation>
+    </message>
+    <message>
+        <source>Position data stale</source>
+        <translation>座標逾時</translation>
+    </message>
+    <message>
+        <source>No loaded zone matched</source>
+        <translation>未命中已載入區域</translation>
+    </message>
+    <message>
+        <source>Airspace: yellow zone</source>
+        <translation>空域：黃區</translation>
+    </message>
+    <message>
+        <source>Airspace: red zone</source>
+        <translation>空域：紅區</translation>
+    </message>
+    <message>
+        <source>Civil airspace</source>
+        <translation>民航空域提醒</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>關閉</translation>
+    </message>
+    <message>
+        <source>Data date: %1</source>
+        <translation>圖資日期：%1</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>未知</translation>
+    </message>
+    <message>
+        <source>This check uses the loaded snapshot and horizontal position only.</source>
+        <translation>依已載入的圖資快照及水平座標判斷。</translation>
+    </message>
+    <message>
+        <source>Red airspace zone</source>
+        <translation>民航空域紅區警示</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>確定</translation>
+    </message>
+    <message>
+        <source>OK acknowledges this notice only.</source>
+        <translation>按下「確定」表示已閱讀這則警示。</translation>
+    </message>
+</context>
+<context>
+    <name>CivilAirspaceSettings</name>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="18"/>
+        <source>Civil Airspace</source>
+        <translation>空域電子圍籬</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="19"/>
+        <source>Uses the offline airspace snapshot for map display and alerts.</source>
+        <translation>依離線空域圖資顯示地圖範圍並發出警示。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="24"/>
+        <source>Enable civil airspace</source>
+        <translation>啟用空域電子圍籬</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="34"/>
+        <source>Show boundaries on the map</source>
+        <translation>在地圖上顯示空域範圍</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="44"/>
+        <source>Show red-zone pop-up alerts</source>
+        <translation>彈出紅區警示</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="55"/>
+        <source>Map Appearance</source>
+        <translation>地圖外觀</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="56"/>
+        <source>Red zones use a translucent fill. Yellow zones show only their outlines.</source>
+        <translation>禁航區（紅區）以半透明紅色顯示，限航區（黃區）只顯示黃色邊線。</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="61"/>
+        <source>Red fill opacity: %1%</source>
+        <translation>紅區填色不透明度：%1%</translation>
+    </message>
+</context>
+<context>
+    <name>GeoMapAirspaceLayer</name>
+    <message>
+        <location filename="../src/GeoMap/GeoMapAirspaceLayer.qml" line="62"/>
+        <location filename="../src/FlightMap/FlightMap.qml" line="70"/>
+        <source>Some civil airspace boundaries are hidden at this scale. Zoom in to see details.</source>
+        <translation>目前比例尺只顯示部分空域範圍。放大地圖可查看詳細範圍。</translation>
     </message>
 </context>
 </TS>

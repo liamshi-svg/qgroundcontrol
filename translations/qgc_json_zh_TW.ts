@@ -21538,6 +21538,12 @@
     <name>SettingsPages.json</name>
 
     <message>
+      <extracomment>.pages[Civil Airspace].name</extracomment>
+      <location filename="../src/AppSettings/pages/SettingsPages.json"/>
+      <source>Civil Airspace</source>
+      <translation>空域電子圍籬</translation>
+    </message>
+    <message>
 
       <extracomment>.pages[General].name</extracomment>
 

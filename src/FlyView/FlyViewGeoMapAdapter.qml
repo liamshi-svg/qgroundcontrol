@@ -150,8 +150,15 @@ Item {
         id: mapClickDropPanelComponent
 
         FlyViewMapClickDropPanel {
+            id: dropPanel
+
             gotoIndicator: geoMapControl.gotoIndicator
             orbitIndicator: geoMapControl.orbitIndicator
+
+            Connections {
+                target: mainWindow
+                function onDismissMapClickPanel() { dropPanel.close() }
+            }
         }
     }
 

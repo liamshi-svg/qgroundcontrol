@@ -351,6 +351,7 @@ set(QGC_APP_RESOURCES
     "${CMAKE_SOURCE_DIR}/resources/CameraGimbal.png"
     "${CMAKE_SOURCE_DIR}/resources/chevron-double-right.svg"
     "${CMAKE_SOURCE_DIR}/resources/GeoFence.svg"
+    "${CMAKE_SOURCE_DIR}/resources/LoginCover.jpg"
     "${CMAKE_SOURCE_DIR}/resources/QGCLogoFull.png"
     "${CMAKE_SOURCE_DIR}/resources/QGCLogoBlack.png"
     "${CMAKE_SOURCE_DIR}/resources/QGCLogoWhite.png"
