@@ -614,28 +614,19 @@ Item {
         scene: geoScene
         surfaceModel: patchModel
         coordinate: gcsIndicator._gcsPosition
-        anchorPoint: Qt.point(gcsImage.width / 2, gcsImage.height / 2)
-        width: gcsImage.width
-        height: gcsImage.height
+        anchorPoint: Qt.point(gcsMarker.width / 2, gcsMarker.height / 2)
+        width: gcsMarker.width
+        height: gcsMarker.height
         visible: root.showGCSLocation && gcsIndicator._gcsPosition.isValid
 
-        readonly property var _gcsPosition: QGroundControl.positionManager.gcsPosition
-        readonly property real _gcsHeading: QGroundControl.positionManager.gcsHeading
+        readonly property var _gcsPosition: QGroundControl.positionManager.gcsLastKnownPosition
 
-        Image {
-            id: gcsImage
-            source: isNaN(gcsIndicator._gcsHeading) ? "/res/QGCLogoFull.png" : "/res/QGCLogoArrow.svg"
-            mipmap: true
-            antialiasing: true
-            fillMode: Image.PreserveAspectFit
-            height: ScreenTools.defaultFontPixelHeight * (isNaN(gcsIndicator._gcsHeading) ? 1.75 : 2.5)
-            sourceSize.height: height
-            transform: Rotation {
-                origin.x: gcsImage.width / 2
-                origin.y: gcsImage.height / 2
-                // Camera heading rotates map north on screen; the arrow follows
-                angle: isNaN(gcsIndicator._gcsHeading) ? 0 : gcsIndicator._gcsHeading + geoCamera.heading
-            }
+        GcsMapMarker {
+            id: gcsMarker
+            heading: QGroundControl.positionManager.gcsHeading
+            // Camera heading rotates map north on screen; the arrow follows
+            rotationOffset: geoCamera.heading
+            stale: QGroundControl.positionManager.gcsPositionStale
         }
     }
 

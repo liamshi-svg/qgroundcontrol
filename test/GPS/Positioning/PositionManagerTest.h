@@ -16,6 +16,7 @@ private slots:
     void _producerLoss();
     void _selectionStatusMatchesPublication_data();
     void _selectionStatusMatchesPublication();
+    void _lastKnownPositionOutlivesFreshness();
     void _automaticRejectionMatchesPublication_data();
     void _automaticRejectionMatchesPublication();
     void _automaticFailoverAndRecovery();

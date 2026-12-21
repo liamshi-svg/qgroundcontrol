@@ -10052,6 +10052,14 @@ VTOL</translation>
     </message>
 </context>
 <context>
+    <name>GcsMapMarker</name>
+    <message>
+        <location filename="../src/QmlControls/GcsMapMarker.qml" line="43"/>
+        <source>Position outdated</source>
+        <translation>定位過時</translation>
+    </message>
+</context>
+<context>
     <name>GimbalIndicator</name>
     <message>
         <location filename="../src/Toolbar/GimbalIndicator.qml" line="192"/>

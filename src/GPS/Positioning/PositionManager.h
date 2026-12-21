@@ -35,6 +35,8 @@ class PositionManager : public QObject
     Q_PROPERTY(qreal gcsHeading READ gcsHeading NOTIFY gcsHeadingChanged FINAL)
     Q_PROPERTY(qreal gcsPositionHorizontalAccuracy READ gcsPositionHorizontalAccuracy NOTIFY
                    gcsPositionHorizontalAccuracyChanged FINAL)
+    Q_PROPERTY(QGeoCoordinate gcsLastKnownPosition READ gcsLastKnownPosition NOTIFY gcsLastKnownPositionChanged FINAL)
+    Q_PROPERTY(bool gcsPositionStale READ gcsPositionStale NOTIFY gcsPositionStaleChanged FINAL)
 
     friend class PositionManagerTest;
 
@@ -116,6 +118,12 @@ public:
 
     QGeoCoordinate gcsPosition() const { return _published.position; }
 
+    /// The newest position that was published, kept after it expires so the map can go on showing it. For display
+    /// only: anything that acts on the ground-station position must use gcsPosition().
+    QGeoCoordinate gcsLastKnownPosition() const { return _lastKnownPosition; }
+
+    bool gcsPositionStale() const { return _positionStale; }
+
     qreal gcsHeading() const { return _published.heading; }
 
     qreal gcsPositionHorizontalAccuracy() const { return _published.horizontalAccuracy; }
@@ -131,6 +139,8 @@ signals:
     void gcsPositionChanged(QGeoCoordinate gcsPosition);
     void gcsHeadingChanged(qreal gcsHeading);
     void gcsPositionHorizontalAccuracyChanged(qreal gcsPositionHorizontalAccuracy);
+    void gcsLastKnownPositionChanged(QGeoCoordinate gcsLastKnownPosition);
+    void gcsPositionStaleChanged(bool gcsPositionStale);
 
 private:
     struct Publication
@@ -190,6 +200,8 @@ private:
     SourceStatus _sourceStatus = SourceStatus::NoSource;
     QGeoPositionInfoSource::Error _gcsPositioningError = QGeoPositionInfoSource::NoError;
     Publication _published;
+    QGeoCoordinate _lastKnownPosition;
+    bool _positionStale = false;
 
     struct Notified
     {
