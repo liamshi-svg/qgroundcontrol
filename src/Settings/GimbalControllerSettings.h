@@ -14,6 +14,7 @@ public:
     DEFINE_SETTING_NAME_GROUP()
 
     DEFINE_SETTINGFACT(enableOnScreenControl)
+    DEFINE_SETTINGFACT(showPitchButtons)
     DEFINE_SETTINGFACT(clickAndDrag)
     DEFINE_SETTINGFACT(cameraVFov)
     DEFINE_SETTINGFACT(cameraHFov)

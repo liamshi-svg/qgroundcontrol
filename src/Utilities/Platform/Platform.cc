@@ -389,6 +389,14 @@ std::optional<int> Platform::initialize(int argc, char* argv[],
     setWindowsErrorModes(args.quietWindowsAsserts);
 #endif
 
+#ifdef Q_OS_ANDROID
+    // With the threaded render loop, going to the background can block the GUI thread until the app is in front
+    // again, which stops vehicle handling.
+    if (!qEnvironmentVariableIsSet("QSG_RENDER_LOOP")) {
+        (void) qputenv("QSG_RENDER_LOOP", "basic");
+    }
+#endif
+
 #ifdef Q_OS_MACOS
     disableAppNapViaInfoDict();
 #endif

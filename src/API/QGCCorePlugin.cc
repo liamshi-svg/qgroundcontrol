@@ -334,7 +334,6 @@ const QVariantList &QGCCorePlugin::toolBarIndicators()
         QVariant::fromValue(QUrl::fromUserInput(QStringLiteral("qrc:/qml/QGroundControl/Toolbar/GPSIndicator.qml"))),
         QVariant::fromValue(
             QUrl::fromUserInput(QStringLiteral("qrc:/qml/QGroundControl/Toolbar/VideoStreamIndicator.qml"))),
-        QVariant::fromValue(QUrl(QStringLiteral("qrc:/qml/QGroundControl/Toolbar/DeviceBatteryIndicator.qml"))),
     });
 
     return toolBarIndicatorList;

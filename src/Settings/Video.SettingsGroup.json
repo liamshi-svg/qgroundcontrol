@@ -151,6 +151,15 @@
             "keywords": "rtp,jitter,latency,rtsp,rtx,retransmission,advanced"
         },
         {
+            "name": "manualStreamOverride",
+            "shortDesc": "Plays the video source set here, not the stream a MAVLink camera announces.",
+            "longDesc": "A MAVLink camera announces its own video stream, which is played in place of the video source below. Enable this to play the video source set here instead, for example when the camera announces a stream that cannot be reached from this computer.",
+            "type": "bool",
+            "default": false,
+            "label": "Override camera stream",
+            "keywords": "override,manual,camera stream,mavlink camera,auto,video source"
+        },
+        {
             "name": "rtspAutoReconnect",
             "shortDesc": "Reconnects a lost or failed video stream of any transport: RTSP, UDP, TCP or MPEG-TS.",
             "longDesc": "Applies to every network video stream, whatever its transport, whether it is the configured source or one a camera announces. When enabled, a stream that is lost or fails reconnects after 1 s, then after waits that double up to 30 s. When disabled, the stream stops after its first failure. USB cameras don't use this setting.",

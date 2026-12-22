@@ -285,22 +285,12 @@ Map {
     MapQuickItem {
         anchorPoint.x:  sourceItem.width / 2
         anchorPoint.y:  sourceItem.height / 2
-        visible:        gcsPosition.isValid && !planView
-        coordinate:     gcsPosition
+        visible:        QGroundControl.positionManager.gcsLastKnownPosition.isValid && !planView
+        coordinate:     QGroundControl.positionManager.gcsLastKnownPosition
 
-        sourceItem: Image {
-            id:             mapItemImage
-            source:         isNaN(gcsHeading) ? "/res/QGCLogoFull.png" : "/res/QGCLogoArrow.svg"
-            mipmap:         true
-            antialiasing:   true
-            fillMode:       Image.PreserveAspectFit
-            height:         ScreenTools.defaultFontPixelHeight * (isNaN(gcsHeading) ? 1.75 : 2.5 )
-            sourceSize.height: height
-            transform: Rotation {
-                origin.x:       mapItemImage.width  / 2
-                origin.y:       mapItemImage.height / 2
-                angle:          isNaN(gcsHeading) ? 0 : gcsHeading
-            }
+        sourceItem: GcsMapMarker {
+            heading:    gcsHeading
+            stale:      QGroundControl.positionManager.gcsPositionStale
         }
     }
 } // Map

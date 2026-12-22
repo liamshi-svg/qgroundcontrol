@@ -29,7 +29,11 @@ Item {
     DeadMouseArea { anchors.fill: parent }
 
     QGCFlickable {
-        anchors.fill:       parent
+        id:                 toolBarFlickable
+        anchors.top:        parent.top
+        anchors.bottom:     parent.bottom
+        anchors.left:       parent.left
+        anchors.right:      deviceBatteryPanel.left
         contentWidth:       toolBarLayout.width
         flickableDirection: Flickable.HorizontalFlick
 
@@ -109,7 +113,7 @@ Item {
             Item {
                 id:     centerPanel
                 // center panel takes up all remaining space in toolbar between left and right panels
-                width:  Math.max(guidedActionConfirm.visible ? guidedActionConfirm.width : 0, control.width - (leftPanel.width + rightPanel.width))
+                width:  Math.max(guidedActionConfirm.visible ? guidedActionConfirm.width : 0, toolBarFlickable.width - (leftPanel.width + rightPanel.width))
                 height: parent.height
 
                 Rectangle {
@@ -142,6 +146,25 @@ Item {
                     height: parent.height
                 }
             }
+        }
+    }
+
+    // Outside of the Flickable, so it stays at the right end however many vehicle indicators there are
+    Rectangle {
+        id:             deviceBatteryPanel
+        objectName:     "toolbar_deviceBatteryPanel"
+        anchors.top:    parent.top
+        anchors.bottom: parent.bottom
+        anchors.right:  parent.right
+        width:          deviceBatteryIndicator.showIndicator ? deviceBatteryIndicator.width + ScreenTools.defaultFontPixelHeight * 0.66 * 2 : 0
+        color:          qgcPal.windowTransparent
+
+        DeviceBatteryIndicator {
+            id:                 deviceBatteryIndicator
+            anchors.centerIn:   parent
+            height:             parent.height
+            width:              implicitWidth
+            visible:            showIndicator
         }
     }
 

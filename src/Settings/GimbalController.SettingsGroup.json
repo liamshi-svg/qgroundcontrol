@@ -10,6 +10,15 @@
             "label": "Enable on Screen Camera Control"
         },
         {
+            "name": "showPitchButtons",
+            "shortDesc": "Show gimbal pitch buttons on the video",
+            "longDesc": "Shows buttons over the Fly View video that tilt the gimbal up or down by 5 degrees per click, return it to level, or point it straight down.",
+            "type": "bool",
+            "default": false,
+            "label": "Show gimbal pitch buttons",
+            "keywords": "gimbal,pitch,tilt,buttons,camera,up,down"
+        },
+        {
             "name": "clickAndDrag",
             "shortDesc": "Use click and drag control instead of click to point",
             "type": "bool",

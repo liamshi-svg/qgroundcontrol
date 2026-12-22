@@ -117,6 +117,7 @@ qt_add_qml_module(
         FileButton.qml
         FixStatusDot.qml
         FlightModeMenu.qml
+        GcsMapMarker.qml
         HeightIndicator.qml
         HorizontalFactValueGrid.qml
         IndicatorButton.qml

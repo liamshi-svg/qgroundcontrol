@@ -114,9 +114,11 @@ VideoStreamResolver::Settings VideoStreamResolver::snapshot(VideoSettings* video
 {
     Settings settings;
     settings.videoSource = videoSettings->videoSource()->rawValue().toString();
-    settings.udpUrl = videoSettings->udpUrl()->rawValue().toString();
-    settings.tcpUrl = videoSettings->tcpUrl()->rawValue().toString();
-    settings.rtspUrl = videoSettings->rtspUrl()->rawValue().toString();
+    // A pasted address often carries a line break or blanks, which make the URL invalid
+    settings.udpUrl = videoSettings->udpUrl()->rawValue().toString().trimmed();
+    settings.tcpUrl = videoSettings->tcpUrl()->rawValue().toString().trimmed();
+    settings.rtspUrl = videoSettings->rtspUrl()->rawValue().toString().trimmed();
+    settings.manualOverride = videoSettings->manualStreamOverride()->rawValue().toBool();
     settings.rtspTimeoutSec = videoSettings->rtspTimeout()->rawValue().toUInt();
     settings.lowLatency = videoSettings->lowLatencyMode()->rawValue().toBool();
     settings.rtpJitterLatencyMs = static_cast<int>(
@@ -132,7 +134,9 @@ VideoStreamResolver::Settings VideoStreamResolver::snapshot(VideoSettings* video
 
 double VideoStreamResolver::forcedAspectRatio(const Settings& settings, const QGCVideoStreamInfo* streamInfo, Role role)
 {
-    return ((role == Role::Primary) && !isAutoStream(streamInfo)) ? settings.forcedAspectRatio : 0.0;
+    return ((role == Role::Primary) && (settings.manualOverride || !isAutoStream(streamInfo)))
+               ? settings.forcedAspectRatio
+               : 0.0;
 }
 
 VideoReceiver::DisplayConfig VideoStreamResolver::displayConfig(const Settings& settings,
@@ -149,7 +153,7 @@ std::optional<VideoReceiver::Config> VideoStreamResolver::resolve(const Settings
                                                                   const QGCVideoStreamInfo* streamInfo, Role role)
 {
     QString uri;
-    if (isAutoStream(streamInfo)) {
+    if (!settings.manualOverride && isAutoStream(streamInfo)) {
         uri = autoStreamUri(*streamInfo);
     } else if (role == Role::Primary) {
         uri = manualUri(settings);

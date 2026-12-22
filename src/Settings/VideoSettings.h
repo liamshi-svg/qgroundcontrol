@@ -38,6 +38,7 @@ public:
     DEFINE_SETTINGFACT(lowLatencyMode)
     DEFINE_SETTINGFACT(rtpJitterLatencyMs)
     /// For streams of every transport, despite its name, which is the one settings are stored under.
+    DEFINE_SETTINGFACT(manualStreamOverride)
     DEFINE_SETTINGFACT(rtspAutoReconnect)
     DEFINE_SETTINGFACT(videoBackend)
     DEFINE_SETTINGFACT(forceVideoDecoder)

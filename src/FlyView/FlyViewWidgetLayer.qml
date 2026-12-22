@@ -172,6 +172,41 @@ Item {
         visible:                !QGroundControl.videoManager.fullScreen
     }
 
+    // Right of the tool strip and above the PiP view and the stick pad, whatever their size on this screen
+    GimbalPitchButtons {
+        id:     gimbalPitchButtons
+        x:      toolStrip.visible ? toolStrip.x + toolStrip.width + _toolsMargin : _toolsMargin
+        z:      QGroundControl.zOrderWidgets
+        placed: !!mapControl && mapControl.pipState.state !== mapControl.pipState.fullState
+
+        function _topOfOccluder(rect) {
+            return rect.width > 0 && rect.x < x + width && rect.x + rect.width > x ? rect.y : _root.height
+        }
+
+        readonly property real _freeHeight: Math.min(_topOfOccluder(_occluders.pipView),
+                                                     _topOfOccluder(_occluders.virtualJoystickLeft),
+                                                     _topOfOccluder(_occluders.virtualJoystickRight)) - _toolsMargin * 2
+        readonly property bool _wantCompact: _freeHeight < fullHeight
+        readonly property real _wantY: _toolsMargin + Math.max(0, (_freeHeight - (_wantCompact ? compactHeight : fullHeight)) / 2)
+    }
+
+    // Stays put while a button is held, as a stick does
+    Binding {
+        target:         gimbalPitchButtons
+        property:       "compact"
+        value:          gimbalPitchButtons._wantCompact
+        when:           !gimbalPitchButtons.pressed
+        restoreMode:    Binding.RestoreNone
+    }
+
+    Binding {
+        target:         gimbalPitchButtons
+        property:       "y"
+        value:          gimbalPitchButtons._wantY
+        when:           !gimbalPitchButtons.pressed
+        restoreMode:    Binding.RestoreNone
+    }
+
     VehicleWarnings {
         anchors.centerIn:   parent
         z:                  QGroundControl.zOrderTopMost

@@ -412,6 +412,17 @@ void PositionManager::_emitChanges()
     if (std::exchange(_notified.publication.position, position) != position) {
         emit gcsPositionChanged(position);
     }
+    // Read the current publication again: a slot above may have changed it.
+    const QGeoCoordinate lastKnown = _published.position.isValid() ? _published.position : _lastKnownPosition;
+    const bool stale = lastKnown.isValid() && !_published.position.isValid();
+    const bool lastKnownChanged = std::exchange(_lastKnownPosition, lastKnown) != lastKnown;
+    const bool staleChanged = std::exchange(_positionStale, stale) != stale;
+    if (lastKnownChanged) {
+        emit gcsLastKnownPositionChanged(lastKnown);
+    }
+    if (staleChanged) {
+        emit gcsPositionStaleChanged(_positionStale);
+    }
 }
 
 void PositionManager::_setPositioningError(QGeoPositionInfoSource::Error error)

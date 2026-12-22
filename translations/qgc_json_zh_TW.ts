@@ -11471,6 +11471,26 @@
         <source>record,quality,file size,bit rate,usb camera,uvc,webcam,qt multimedia</source>
         <translation>錄影,畫質,檔案大小,位元率,usb camera,uvc,webcam,qt multimedia</translation>
     </message>
+    <message>
+        <location filename="../src/Settings/Video.SettingsGroup.json"/>
+        <source>Override camera stream</source>
+        <translation>覆寫相機影像串流</translation>
+    </message>
+    <message>
+        <location filename="../src/Settings/Video.SettingsGroup.json"/>
+        <source>Plays the video source set here, not the stream a MAVLink camera announces.</source>
+        <translation>改播此處設定的影像來源，而不是 MAVLink 相機自行宣告的串流。</translation>
+    </message>
+    <message>
+        <location filename="../src/Settings/Video.SettingsGroup.json"/>
+        <source>A MAVLink camera announces its own video stream, which is played in place of the video source below. Enable this to play the video source set here instead, for example when the camera announces a stream that cannot be reached from this computer.</source>
+        <translation>MAVLink 相機會宣告自己的影像串流，並以它取代下方設定的影像來源。啟用此項後，改播此處設定的影像來源，例如相機宣告的串流無法從這台電腦連到時。</translation>
+    </message>
+    <message>
+        <location filename="../src/Settings/Video.SettingsGroup.json"/>
+        <source>override,manual,camera stream,mavlink camera,auto,video source</source>
+        <translation>覆寫,手動,相機串流,MAVLink 相機,自動,影像來源,override,manual,camera stream,mavlink camera,auto,video source</translation>
+    </message>
 </context>
 
   <context>
@@ -14619,6 +14639,26 @@
 
     </message>
 
+    <message>
+        <location filename="../src/Settings/GimbalController.SettingsGroup.json"/>
+        <source>Show gimbal pitch buttons</source>
+        <translation>顯示雲台俯仰按鈕</translation>
+    </message>
+    <message>
+        <location filename="../src/Settings/GimbalController.SettingsGroup.json"/>
+        <source>Show gimbal pitch buttons on the video</source>
+        <translation>在影像上顯示雲台俯仰按鈕</translation>
+    </message>
+    <message>
+        <location filename="../src/Settings/GimbalController.SettingsGroup.json"/>
+        <source>Shows buttons over the Fly View video that tilt the gimbal up or down by 5 degrees per click, return it to level, or point it straight down.</source>
+        <translation>在飛行畫面的影像上顯示按鈕：每按一下讓雲台向上或向下俯仰 5 度，也可回到水平或直接朝正下方。</translation>
+    </message>
+    <message>
+        <location filename="../src/Settings/GimbalController.SettingsGroup.json"/>
+        <source>gimbal,pitch,tilt,buttons,camera,up,down</source>
+        <translation>雲台,俯仰,傾斜,按鈕,相機,向上,向下,gimbal,pitch,tilt,buttons,camera,up,down</translation>
+    </message>
   </context>
 
   <context>
@@ -16830,6 +16870,12 @@
     </message>
 
 
+
+    <message><extracomment>.QGC.MetaData.Facts[showGripperButton].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show the gripper button in the Fly View when the vehicle has a gripper</source><translation>載具配備夾爪時，在飛行畫面顯示夾爪按鈕</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[showGripperButton].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show gripper button</source><translation>顯示夾爪按鈕</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[showGripperButton].keywords</extracomment><translatorcomment>Only use english comma ',' to separate strings</translatorcomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>gripper,payload</source><translation>gripper,payload,夾爪,酬載</translation></message>
 
     <message><extracomment>.QGC.MetaData.Facts[allowForceArm].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show a Force Arm button in the main status indicator. Force arming bypasses pre-arm checks. Use with caution.</source><translation>在主狀態指示器顯示「強制解鎖」按鈕。強制解鎖會略過解鎖前檢查，請謹慎使用。</translation></message>
 
@@ -23452,6 +23498,11 @@
         <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
         <source>tile</source>
         <translation>小視窗</translation>
+    </message>
+    <message>
+        <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
+        <source>MAVLink camera stream is automatically configured</source>
+        <translation>MAVLink 相機的影像串流已自動設定</translation>
     </message>
 </context>
 

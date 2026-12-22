@@ -64,6 +64,7 @@ Item {
         cameraTrackingEnabled:   !!(videoStreaming.camera && videoStreaming.camera.trackingEnabled)
     }
 
+
     OnScreenCameraTrackingController {
         id:                      cameraTrackingController
         anchors.fill:            parent

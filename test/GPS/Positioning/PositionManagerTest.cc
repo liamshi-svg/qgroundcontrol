@@ -78,6 +78,33 @@ void PositionManagerTest::_selectionStatusMatchesPublication()
     QCOMPARE(reports.size(), 1);
 }
 
+void PositionManagerTest::_lastKnownPositionOutlivesFreshness()
+{
+    ManualScheduler scheduler;
+    PositionSource source;
+    PositionManager service(nullptr, &scheduler);
+    service.setInternalPositionSource(&source, Status::WaitingForFix);
+    QVERIFY(!service.gcsLastKnownPosition().isValid());
+    QVERIFY(!service.gcsPositionStale());
+
+    source.publish(fix(scheduler).position);
+    QCOMPARE(service.gcsLastKnownPosition().latitude(), 47);
+    QVERIFY(!service.gcsPositionStale());
+
+    QSignalSpy stale(&service, &PositionManager::gcsPositionStaleChanged);
+    QVERIFY(scheduler.advanceBy(std::chrono::seconds(5)));
+    QVERIFY(!service.gcsPosition().isValid());
+    QVERIFY(!service.acceptedObservation());
+    QCOMPARE(service.gcsLastKnownPosition().latitude(), 47);
+    QVERIFY(service.gcsPositionStale());
+    QCOMPARE(stale.size(), 1);
+
+    source.publish(fix(scheduler, 48).position);
+    QCOMPARE(service.gcsLastKnownPosition().latitude(), 48);
+    QVERIFY(!service.gcsPositionStale());
+    QCOMPARE(stale.size(), 2);
+}
+
 void PositionManagerTest::_automaticRejectionMatchesPublication_data()
 {
     QTest::addColumn<bool>("providedHealth");
