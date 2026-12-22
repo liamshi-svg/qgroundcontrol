@@ -84,6 +84,7 @@ Item {
         QGCLabel {
             anchors.centerIn: parent
             text: battery.percent
+            renderType: Text.NativeRendering
             font.pointSize: ScreenTools.smallFontPointSize
             font.bold: true
         }
