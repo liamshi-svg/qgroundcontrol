@@ -53,6 +53,15 @@ Rectangle {
                 font.pointSize: ScreenTools.smallFontPointSize
             }
 
+            // Many gimbal cameras only accept step zoom, not an absolute zoom level
+            QGCButton {
+                objectName: "photoVideoControl_zoomInButton"
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2
+                text: "+"
+                onClicked: _camera.stepZoom(1)
+            }
+
             QGCSlider {
                 objectName: "photoVideoControl_zoomSlider"
                 Layout.alignment: Qt.AlignHCenter
@@ -63,6 +72,14 @@ Rectangle {
                 value: _camera.zoomLevel
                 live: true
                 onMoved: _camera.zoomLevel = value
+            }
+
+            QGCButton {
+                objectName: "photoVideoControl_zoomOutButton"
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2
+                text: "-"
+                onClicked: _camera.stepZoom(-1)
             }
         }
 

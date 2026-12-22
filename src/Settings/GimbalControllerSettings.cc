@@ -23,6 +23,7 @@ DECLARE_SETTINGGROUP(GimbalController, "GimbalController")
 }
 
 DECLARE_SETTINGSFACT(GimbalControllerSettings, enableOnScreenControl)
+DECLARE_SETTINGSFACT(GimbalControllerSettings, showPitchButtons)
 DECLARE_SETTINGSFACT(GimbalControllerSettings, clickAndDrag)
 DECLARE_SETTINGSFACT(GimbalControllerSettings, cameraVFov)
 DECLARE_SETTINGSFACT(GimbalControllerSettings, cameraHFov)

@@ -211,13 +211,14 @@ void VideoManager::_connectSettings()
             source->scheduleApply();
         }
     };
-    for (Fact* const fact : {_videoSettings->videoSource(), _videoSettings->udpUrl(), _videoSettings->tcpUrl(),
-                             _videoSettings->rtspUrl(), _videoSettings->rtspTimeout(), _videoSettings->lowLatencyMode(),
-                             _videoSettings->rtpJitterLatencyMs(), _videoSettings->softwareDecoderThreads(),
-                             _videoSettings->rtspAutoReconnect(), _videoSettings->disableWhenDisarmed(),
-                             // Which sources there are, and what the camera source plays.
-                             _videoSettings->maxVideoTiles(), _videoSettings->uvcTileCamera(),
-                             _videoSettings->uvcTileCameraAsMainPicture()}) {
+    for (Fact* const fact :
+         {_videoSettings->videoSource(), _videoSettings->udpUrl(), _videoSettings->tcpUrl(), _videoSettings->rtspUrl(),
+          _videoSettings->rtspTimeout(), _videoSettings->lowLatencyMode(), _videoSettings->rtpJitterLatencyMs(),
+          _videoSettings->softwareDecoderThreads(), _videoSettings->rtspAutoReconnect(),
+          _videoSettings->disableWhenDisarmed(), _videoSettings->manualStreamOverride(),
+          // Which sources there are, and what the camera source plays.
+          _videoSettings->maxVideoTiles(), _videoSettings->uvcTileCamera(),
+          _videoSettings->uvcTileCameraAsMainPicture()}) {
         (void) connect(fact, &Fact::rawValueChanged, this, reconfigure);
     }
 
@@ -559,7 +560,8 @@ void VideoManager::_updateStateNow()
     const NoVideoReason noVideoReason = _videoStopped           ? NoVideoReason::Stopped
                                         : disabledWhileDisarmed ? NoVideoReason::DisabledWhileDisarmed
                                                                 : NoVideoReason::Waiting;
-    const bool autoStreamConfigured = VideoStreamResolver::isAutoStream(_primaryStream->streamInfo());
+    const bool autoStreamConfigured = !_videoSettings->manualStreamOverride()->rawValue().toBool() &&
+                                      VideoStreamResolver::isAutoStream(_primaryStream->streamInfo());
     const bool isStreamSource = VideoStreamResolver::isNetworkSource(videoSource) || autoStreamConfigured;
     const int tilesAllowed =
         static_cast<int>(std::min(_videoSettings->maxVideoTiles()->rawValue().toUInt(), kMaxVideoTiles));

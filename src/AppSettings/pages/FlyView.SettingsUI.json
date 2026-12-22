@@ -31,6 +31,9 @@
                     "setting": "flyViewSettings.showSimpleCameraControl"
                 },
                 {
+                    "setting": "gimbalControllerSettings.showPitchButtons"
+                },
+                {
                     "setting": "flyViewSettings.updateHomePosition"
                 },
                 {

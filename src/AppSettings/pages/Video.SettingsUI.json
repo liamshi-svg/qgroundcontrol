@@ -20,6 +20,9 @@
             "headingDescription": "autoStreamConfig ? qsTr(\"MAVLink camera stream is automatically configured\") : \"\"",
             "controls": [
                 {
+                    "setting": "videoSettings.manualStreamOverride"
+                },
+                {
                     "setting": "videoSettings.videoSource",
                     "control": "combobox",
                     "enableWhen": "!autoStreamConfig"
