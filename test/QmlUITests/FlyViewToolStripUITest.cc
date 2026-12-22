@@ -2,6 +2,7 @@
 
 #include <QtCore/QScopeGuard>
 #include <QtQuick/QQuickItem>
+#include <QtQuick/QQuickWindow>
 #include <QtTest/QTest>
 
 #include "Fact.h"
@@ -53,4 +54,23 @@ void FlyViewToolStripUITest::_testGripperSettingOnlyHidesGripper()
                         QTRY_VERIFY(gripperButton->isVisible());
                         QTRY_COMPARE(otherButtons(), before);
                     });
+}
+
+void FlyViewToolStripUITest::_testDeviceBatteryStaysAtRightEnd()
+{
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(); },
+        [this](QPointer<MockLink>, Vehicle*) {
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("toolbar_flightModeIndicator"), TestTimeout::mediumMs()));
+            QQuickItem* const panel = findItem(_rootItem, QStringLiteral("toolbar_deviceBatteryPanel"));
+            QVERIFY(panel);
+            QQuickItem* const indicators = findItem(_rootItem, QStringLiteral("flyViewToolBarIndicators"));
+            QVERIFY(indicators);
+
+            // This machine may have no battery: the place of the panel must not depend on that
+            panel->setWidth(100);
+            const auto left = [](const QQuickItem* item) { return item->mapToScene(QPointF()).x(); };
+            QTRY_COMPARE(left(panel) + panel->width(), qreal(_window->width()));
+            QTRY_VERIFY(left(indicators) + indicators->width() <= left(panel) + 0.5);
+        });
 }
