@@ -16871,6 +16871,12 @@
 
 
 
+    <message><extracomment>.QGC.MetaData.Facts[showGripperButton].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show the gripper button in the Fly View when the vehicle has a gripper</source><translation>載具配備夾爪時，在飛行畫面顯示夾爪按鈕</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[showGripperButton].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show gripper button</source><translation>顯示夾爪按鈕</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[showGripperButton].keywords</extracomment><translatorcomment>Only use english comma ',' to separate strings</translatorcomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>gripper,payload</source><translation>gripper,payload,夾爪,酬載</translation></message>
+
     <message><extracomment>.QGC.MetaData.Facts[allowForceArm].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show a Force Arm button in the main status indicator. Force arming bypasses pre-arm checks. Use with caution.</source><translation>在主狀態指示器顯示「強制解鎖」按鈕。強制解鎖會略過解鎖前檢查，請謹慎使用。</translation></message>
 
     <message><extracomment>.QGC.MetaData.Facts[allowForceArm].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Allow Force Arm</source><translation>允許強制解鎖</translation></message>

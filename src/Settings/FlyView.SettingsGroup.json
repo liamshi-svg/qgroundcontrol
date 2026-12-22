@@ -171,6 +171,14 @@
             "default": false,
             "label": "Allow Force Arm",
             "keywords": "force arm,arming,pre-arm"
+        },
+        {
+            "name": "showGripperButton",
+            "shortDesc": "Show the gripper button in the Fly View when the vehicle has a gripper",
+            "type": "bool",
+            "default": true,
+            "label": "Show gripper button",
+            "keywords": "gripper,payload"
         }
     ]
 }
