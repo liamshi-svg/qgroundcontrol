@@ -258,15 +258,6 @@
             "keywords": "serial,posix,uart,tty,android"
         },
         {
-            "name": "tiandituToken",
-            "shortDesc": "Personal API token for accessing TianDiTu map tiles.",
-            "longDesc": "Your personal access token for TianDiTu maps",
-            "type": "string",
-            "default": "",
-            "label": "TianDiTu",
-            "keywords": "token,api key,tianditu"
-        },
-        {
             "name": "mapboxToken",
             "shortDesc": "Personal API token for accessing Mapbox map tiles and styling.",
             "longDesc": "Your personal access token for Mapbox maps",

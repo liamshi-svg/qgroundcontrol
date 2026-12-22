@@ -33,7 +33,6 @@ With **Fetch elevation data** checked, **Add New Set** creates a second tile set
 
 API tokens for accessing additional map providers:
 
-- **TianDiTu** — token for TianDiTu maps
 - **Mapbox** — access token for Mapbox
 - **Esri** — token for Esri/ArcGIS maps
 - **VWorld** — token for VWorld maps (South Korea)

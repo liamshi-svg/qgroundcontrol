@@ -11,7 +11,6 @@
 #include "GenericMapProvider.h"
 #include "GoogleMapProvider.h"
 #include "MapboxMapProvider.h"
-#include "TianDiTuProvider.h"
 #include "QGCLoggingCategory.h"
 
 QGC_LOGGING_CATEGORY(QGCMapUrlEngineLog, "QtLocationPlugin.QGCMapUrlEngine")
@@ -41,8 +40,6 @@ const QList<SharedMapProvider> UrlFactory::_providers = {
     _provider<BingSatelliteMapProvider>(7),
     _provider<BingHybridMapProvider>(8),
 
-    _provider<TianDiTuRoadProvider>(9),
-    _provider<TianDiTuSatelliteProvider>(10),
     _provider<StatkartTopoMapProvider>(11),
     _provider<StatkartBaseMapProvider>(12),
     _provider<SvalbardMapProvider>(13),

@@ -38,9 +38,11 @@ public:
     static const QList<std::shared_ptr<const MapProvider>>& getProviders() { return _providers; }
 
     /// Cache ids of providers that were removed. The tile cache deletes their tiles.
+    /// 9: TianDiTu Road
+    /// 10: TianDiTu Satellite
     /// 40: Auterion Copernicus elevation
     /// 41: Tilezen terrarium elevation
-    static constexpr std::array<int, 2> kRetiredCacheIds = {40, 41};
+    static constexpr std::array<int, 4> kRetiredCacheIds = {9, 10, 40, 41};
 
     static QStringList getElevationProviderTypes();
     static QStringList getProviderTypes();
