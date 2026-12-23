@@ -84,7 +84,7 @@ private:
     void _restartStream();
     void _startSession();
     void _stopSession();
-    /// After a failure: reconnects with backoff, or gives up.
+    /// After a failure: stops the session, then reconnects with backoff, or gives up.
     void _recover(const PipelineSession::Failure& failure);
     /// The supervisor halted the stream after @p message.
     void _onHalted(const QString& message);

@@ -194,7 +194,6 @@ void GstReceiverWorker::_startSession()
     _watchdog.start(_requested.config.timeout, GStreamer::SourceFactory::connectGracePeriod(_requested.config.uri));
 
     if (const std::optional<PipelineSession::Failure> failure = _session->start()) {
-        _stopSession();
         _recover(*failure);
         return;
     }
@@ -228,8 +227,9 @@ void GstReceiverWorker::_stopSession()
 
 void GstReceiverWorker::_recover(const PipelineSession::Failure& failure)
 {
-    // Ahead of the state that follows from it.
+    // Ahead of what follows from it: the end of decoding, which stopping the session tells, and the state.
     _updateStatus(&Status::failure, failure.cause);
+    _stopSession();
     const StreamSupervisor::FailureOutcome outcome = _supervisor->sessionFailed(
         failure.message,
         failure.permanent ? StreamSupervisor::Failure::Permanent : StreamSupervisor::Failure::Transient,
@@ -304,7 +304,6 @@ void GstReceiverWorker::_onWatchdogTick()
             qCDebug(GstVideoReceiverLog) << "Stream timeout, no frames for" << result.silentMs << "ms"
                                          << _redactedUri();
             _session->snapshot(QStringLiteral("pipeline-watchdog-timeout"));
-            _stopSession();
             _recover({.reason = QStringLiteral("source watchdog"),
                       .message = QCoreApplication::translate("GstVideoReceiver", "No video received for %1 s.")
                                      .arg(result.silentMs / 1000),
@@ -322,6 +321,10 @@ VideoStreamFailure::Cause GstReceiverWorker::_silenceCause() const
 void GstReceiverWorker::_checkListening()
 {
     if (_supervisor->phase() != StreamSupervisor::Phase::Connecting) {
+        return;
+    }
+    // Silence is what the end of a stream leaves behind: it tells nothing new.
+    if (_status.failure.cause == VideoStreamFailure::Cause::StreamEnded) {
         return;
     }
     const std::optional<VideoStreamUri::Transport> transport =
@@ -375,7 +378,6 @@ void GstReceiverWorker::onSessionGraphicsDeviceLost()
 void GstReceiverWorker::onSessionFailed(const PipelineSession::Failure& failure)
 {
     qCDebug(GstVideoReceiverLog) << "Stream failed:" << failure.reason << _redactedUri();
-    _stopSession();
     _recover(failure);
 }
 

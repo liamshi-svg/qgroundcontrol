@@ -22,7 +22,7 @@ struct VideoStreamFailure
         // The source is reached, but its data doesn't arrive.
         NoData,       ///< None since the stream was started.
         DataStopped,  ///< There was some since the stream was started.
-        StreamEnded,  ///< The source ended the stream.
+        StreamEnded,  ///< The source ended the stream, and a listening one has got no data since.
 
         // Data arrives, but no picture comes of it.
         UnrecognizedData,  ///< RTP packets that yield no video, as when they carry another codec than the URI names.

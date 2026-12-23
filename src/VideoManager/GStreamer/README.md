@@ -111,13 +111,14 @@ MockLink's `MockVideoStreamServer` (`src/Comms/MockLink`, Debug builds only) ser
 `VideoReceiver::failure` (`../Receiver/VideoStreamFailure.h`, which `VideoStreamController` forwards) tells why a stream
 shows no picture, also while it reconnects, when `errorOccurred` stays quiet. It is the condition as it is, however
 short: how long one has to last before the user is told is up to whoever tells them. The worker keeps it in its
-`GstReceiverStatus`, ahead of the state that follows from it, and takes it from three places:
+`GstReceiverStatus`, ahead of the end of decoding and the state that follow from it, and takes it from three places:
 
 - **The source isn't reached, or its data stops**: `PipelineSession::Failure::cause`, from the error's GStreamer code
   and RTSP status, never from its text, or the stream watchdog.
 - **A source that listens on a UDP port** never times out before its first data. The worker's watchdog tick tells
   whether nothing arrives (`NoData`) or RTP packets that yield no video (`UnrecognizedData`), as when the camera sends
-  another codec than the URI names. Nothing counts the packets of MPEG-TS over UDP: that is always `NoData`.
+  another codec than the URI names. Nothing counts the packets of MPEG-TS over UDP: that is always `NoData`. A stream
+  that ended stays `StreamEnded` meanwhile, as whoever tells the user may give it another time to return.
 - **The data isn't decoded**: `DecodingBranch::Listener::onDecoderFault()`, at each decoder that fails or stalls, while
   `onDecoderFailed()` waits until the decoder is given up.
 
