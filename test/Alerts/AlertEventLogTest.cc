@@ -172,6 +172,8 @@ void AlertEventLogTest::_testReopen_data()
     QTest::addColumn<bool>("reopens");
 
     // The alert itself comes 10 s after the condition, so counting to the alert would never reopen
+    QTest::newRow("at once") << QStringLiteral("VID-121") << qint64(0) << true;
+    QTest::newRow("before the end") << QStringLiteral("VID-121") << qint64(-1) << false;
     QTest::newRow("at the limit") << QStringLiteral("VID-121") << qint64(10000) << true;
     QTest::newRow("past the limit") << QStringLiteral("VID-121") << qint64(10001) << false;
     QTest::newRow("other detail") << QStringLiteral("VID-122") << qint64(5000) << true;

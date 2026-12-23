@@ -289,7 +289,7 @@ void PipelineSession::setRecording(const std::optional<RecordingBranch::Request>
     }
 }
 
-void PipelineSession::restartDecoder(const char* reason, VideoStreamFailure::Cause fault, const QString& cause)
+void PipelineSession::restartDecoder(const char* reason, const VideoStreamFailure& fault, const QString& cause)
 {
     if (_decoding && !_tearingDown()) {
         _decoding->restartDecoder(reason, fault, cause);
@@ -488,7 +488,7 @@ void PipelineSession::_onBusError(GstMessage* message)
         if (isPermanentError(message, error.get())) {
             _decoding->failDecoder(description);
         } else {
-            _decoding->restartDecoder("decoder error", VideoStreamFailure::Cause::DecodeFailed, description);
+            _decoding->restartDecoder("decoder error", {.cause = VideoStreamFailure::Cause::DecodeFailed}, description);
         }
         return;
     }

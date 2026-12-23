@@ -181,7 +181,8 @@ bool AlertEventLog::_canReopen(const AlertEvent& event, const Moment& began)
         return false;
     }
     const qint64 endMonoMs = event.startMonoMs + *event.durationMs;
-    return (began.monoMs - endMonoMs) <= REOPEN_WINDOW.count();
+    const qint64 gapMs = began.monoMs - endMonoMs;
+    return (gapMs >= 0) && (gapMs <= REOPEN_WINDOW.count());
 }
 
 bool AlertEventLog::_isValidCode(const QString& code)

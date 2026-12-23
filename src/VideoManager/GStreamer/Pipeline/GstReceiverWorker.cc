@@ -296,7 +296,8 @@ void GstReceiverWorker::_onWatchdogTick()
                                          << _redactedUri();
             _session->snapshot(QStringLiteral("pipeline-decoder-timeout"));
             _session->restartDecoder(
-                "decoder watchdog", VideoStreamFailure::Cause::DecoderStalled,
+                "decoder watchdog",
+                {.cause = VideoStreamFailure::Cause::DecoderStalled, .silentMs = result.silentMs},
                 QCoreApplication::translate("GstVideoReceiver", "The video decoder gave no picture for %1 s.")
                     .arg(result.silentMs / 1000));
             return;
@@ -396,13 +397,13 @@ void GstReceiverWorker::onDecoderNameChanged(const QString& name)
     _updateStatus(&Status::decoderName, name);
 }
 
-void GstReceiverWorker::onDecoderFault(VideoStreamFailure::Cause cause)
+void GstReceiverWorker::onDecoderFault(const VideoStreamFailure& failure)
 {
     // The decoders tried after one that stalled, or for a stream that has none, may fail in ways that tell less.
-    if ((cause == VideoStreamFailure::Cause::DecodeFailed) && _status.failure.decoding()) {
+    if ((failure.cause == VideoStreamFailure::Cause::DecodeFailed) && _status.failure.decoding()) {
         return;
     }
-    _updateStatus(&Status::failure, {.cause = cause});
+    _updateStatus(&Status::failure, failure);
 }
 
 void GstReceiverWorker::onDecoderFailed(const QString& cause)

@@ -1,6 +1,7 @@
 #include "VideoAlertJudge.h"
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 namespace {
@@ -9,6 +10,7 @@ using VideoAlertCause = VideoStreamFailure::Cause;
 
 const QString VIDEO_ALERT_CATEGORY = QStringLiteral("VID");
 constexpr int VIDEO_ALERT_CAUSE_LENGTH = 6;  // "VID-12"
+constexpr qint64 VIDEO_ALERT_HISTORY_MS = 120000;
 
 QString videoAlertCode(VideoAlertCause cause)
 {
@@ -102,18 +104,26 @@ VideoAlertJudge::VideoAlertJudge(AlertEventLog& log, const QString& subject)
 
 const AlertEvent* VideoAlertJudge::alert() const
 {
-    return _log.openEvent(_subject, VIDEO_ALERT_CATEGORY);
+    return _log.openEvent(_streamKey(), VIDEO_ALERT_CATEGORY);
 }
 
 void VideoAlertJudge::update(const Observation& observation)
 {
     const Moment now = _log.now();
+    _remember(now);
     if (!observation.wanted || (observation.source != _source)) {
-        _reset(AlertEvent::EndReason::Excluded, now);
+        _reset(now);
         _source = observation.source;
     }
     if (!observation.wanted) {
         return;
+    }
+
+    const bool shownAgain = std::exchange(_hidden, !observation.displayed) && observation.displayed;
+    if (shownAgain && observation.failure.decoding()) {
+        _staleFailure = observation.failure;
+    } else if (_staleFailure != observation.failure) {
+        _staleFailure.reset();
     }
 
     if ((std::exchange(_state, observation.state) != observation.state) &&
@@ -126,37 +136,46 @@ void VideoAlertJudge::update(const Observation& observation)
         if (VideoStreamFailure{.cause = cause}.decoding()) {
             cause = Cause::None;
         }
-        // The event tells more than the condition, which may be a later one that isn't an alert yet
-        const AlertEvent* const shown = alert();
-        const QString code = shown ? shown->code : (_condition ? _condition->code : QString());
+        const QString code = _condition ? _condition->code : QString();
         if (isSameVideoAlertCause(code, QStringLiteral("VID-130")) && (code != QLatin1StringView("VID-133"))) {
-            (void) _log.end(_subject, VIDEO_ALERT_CATEGORY, AlertEvent::EndReason::Excluded, now);
+            _end(AlertEvent::EndReason::Excluded, now);
             _condition.reset();
         }
     }
 
     if (cause != Cause::None) {
         _follow(observation, cause, now);
-    }
-    if (_recovered(observation, now)) {
-        (void) _log.end(_subject, VIDEO_ALERT_CATEGORY, AlertEvent::EndReason::Recovered, *_fineSince);
-        _condition.reset();
-        _unrecognizedAtMs.reset();
-    } else if (cause != Cause::None) {
         _raiseWhenDue(observation, cause, now);
+    }
+    if (_isFine(observation)) {
+        _recover(*observation.silentMs, now);
+    } else {
+        _fineSince.reset();
     }
     // After an alert was raised, which tells of the time before
     _hadPicture = _hadPicture || observation.decoding;
 }
 
-void VideoAlertJudge::_reset(AlertEvent::EndReason reason, const Moment& now)
+QString VideoAlertJudge::_streamKey() const
 {
-    (void) _log.end(_subject, VIDEO_ALERT_CATEGORY, reason, now);
+    return _subject + QLatin1Char('\n') + _source;
+}
+
+void VideoAlertJudge::_end(AlertEvent::EndReason reason, const Moment& ended)
+{
+    (void) _log.end(_streamKey(), VIDEO_ALERT_CATEGORY, reason, ended);
+}
+
+void VideoAlertJudge::_reset(const Moment& now)
+{
+    _end(AlertEvent::EndReason::Excluded, now);
     _condition.reset();
     _fineSince.reset();
     _connectingSince.reset();
     _unrecognizedAtMs.reset();
+    _staleFailure.reset();
     _state = VideoReceiver::State::Stopped;
+    _hidden = false;
     _hadPicture = false;
 }
 
@@ -182,7 +201,9 @@ void VideoAlertJudge::_follow(const Observation& observation, Cause cause, const
         _condition->code = code;
         return;
     }
-    // An alert on display stays until the new condition is one too, or the stream recovers
+    if (_condition->raised) {
+        _end(AlertEvent::EndReason::Superseded, now);
+    }
     _condition = Condition{.code = code, .began = _beginningOf(observation, cause, now)};
 }
 
@@ -190,7 +211,9 @@ void VideoAlertJudge::_raiseWhenDue(const Observation& observation, Cause cause,
 {
     const bool halted = observation.state == VideoReceiver::State::Stopped;
     const qint64 lastedMs = now.monoMs - _condition->began.monoMs;
-    if (!_condition->raised && !halted && (lastedMs < videoAlertDelay(observation.failure, cause).count())) {
+    // Shown again, the decoder gets its time before what it did earlier counts
+    const std::chrono::milliseconds delay = _staleFailure ? DECODE_DELAY : videoAlertDelay(observation.failure, cause);
+    if (!_condition->raised && !halted && (lastedMs < delay.count())) {
         return;
     }
     _condition->raised = true;
@@ -198,28 +221,42 @@ void VideoAlertJudge::_raiseWhenDue(const Observation& observation, Cause cause,
     if (shown && (shown->code == _condition->code)) {
         return;
     }
-    (void) _log.raise({.subject = _subject,
+    (void) _log.raise({.subject = _streamKey(),
                        .code = _condition->code,
                        .severity = AlertEvent::Severity::Warning,
                        .ctx = _context(observation),
                        .began = _condition->began});
 }
 
-bool VideoAlertJudge::_recovered(const Observation& observation, const Moment& now)
+bool VideoAlertJudge::_isFine(const Observation& observation)
 {
+    if (!observation.silentMs || (*observation.silentMs > FRAME_GAP.count())) {
+        return false;
+    }
     const bool failing = observation.failure.cause != Cause::None;
     const bool arriving =
         (observation.state == VideoReceiver::State::Streaming) && (!failing || observation.failure.decoding());
     // A failure is told ahead of the end of decoding
     const bool showing = observation.decoding && !failing;
-    if (!(observation.displayed ? showing : arriving)) {
-        _fineSince.reset();
-        return false;
-    }
+    return observation.displayed ? showing : arriving;
+}
+
+void VideoAlertJudge::_recover(qint64 silentMs, const Moment& now)
+{
     if (!_fineSince) {
         _fineSince = now;
     }
-    return (now.monoMs - _fineSince->monoMs) >= RECOVERY_TIME.count();
+    if (_condition && _condition->raised) {
+        // Up to the last frame: the time after it may be the next interruption
+        if ((now.monoMs - silentMs - _fineSince->monoMs) < RECOVERY_TIME.count()) {
+            return;
+        }
+        _end(AlertEvent::EndReason::Recovered, *_fineSince);
+    }
+    // What isn't an alert yet is over at once: interruptions don't add up
+    _condition.reset();
+    _connectingSince.reset();
+    _unrecognizedAtMs.reset();
 }
 
 VideoAlertJudge::Cause VideoAlertJudge::_steadyCause(const VideoStreamFailure& failure, const Moment& now)
@@ -236,12 +273,38 @@ VideoAlertJudge::Cause VideoAlertJudge::_steadyCause(const VideoStreamFailure& f
 VideoAlertJudge::Moment VideoAlertJudge::_beginningOf(const Observation& observation, Cause cause,
                                                       const Moment& now) const
 {
-    if ((cause == Cause::DataStopped) && (observation.failure.silentMs > 0)) {
-        const qint64 silentMs = std::min(observation.failure.silentMs, now.monoMs);
-        return {.monoMs = now.monoMs - silentMs, .utc = now.utc.addMSecs(-silentMs)};
+    const bool stopped = (cause == Cause::DataStopped) || (cause == Cause::DecoderStalled);
+    if (stopped && !_staleFailure && (observation.failure.silentMs > 0)) {
+        return _momentBefore(now, observation.failure.silentMs);
     }
     const bool waited = (cause == Cause::NoData) || (cause == Cause::UnrecognizedData);
     return (waited && !_condition && _connectingSince) ? *_connectingSince : now;
+}
+
+void VideoAlertJudge::_remember(const Moment& now)
+{
+    while (!_history.isEmpty() && ((now.monoMs - _history.constFirst().monoMs) > VIDEO_ALERT_HISTORY_MS)) {
+        _history.removeFirst();
+    }
+    _history.append(now);
+}
+
+VideoAlertJudge::Moment VideoAlertJudge::_momentBefore(const Moment& now, qint64 ms) const
+{
+    Moment moment{.monoMs = std::max<qint64>(now.monoMs - ms, 0), .utc = {}};
+    const auto later =
+        std::upper_bound(_history.cbegin(), _history.cend(), moment.monoMs,
+                         [](qint64 monoMs, const Moment& remembered) { return monoMs < remembered.monoMs; });
+    if (later == _history.cbegin()) {
+        return moment;
+    }
+    // Counting the system time back from now would hide that the clock was set in between
+    const Moment& known = *std::prev(later);
+    const qint64 sinceMs = moment.monoMs - known.monoMs;
+    if (known.utc.isValid() && (sinceMs <= AlertEventLog::CLOCK_JUMP_TOLERANCE.count())) {
+        moment.utc = known.utc.addMSecs(sinceMs);
+    }
+    return moment;
 }
 
 QJsonObject VideoAlertJudge::_context(const Observation& observation) const

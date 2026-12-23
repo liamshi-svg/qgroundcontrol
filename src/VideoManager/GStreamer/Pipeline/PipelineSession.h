@@ -87,7 +87,7 @@ public:
     void setVideoSink(const GstQgc::SinkBin* sink);
     void setRecording(const std::optional<RecordingBranch::Request>& request);
     /// DecodingBranch::restartDecoder().
-    void restartDecoder(const char* reason, VideoStreamFailure::Cause fault, const QString& cause);
+    void restartDecoder(const char* reason, const VideoStreamFailure& fault, const QString& cause);
 
     bool displaying() const;
     /// The RTP packets that arrived since the session started, whether or not they hold video; 0 for a source that

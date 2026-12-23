@@ -49,7 +49,7 @@ public:
         virtual void onDecoderNameChanged(const QString& name) = 0;
         /// A decoder failed, or none could be inserted: each time, also when another decoder takes over at once, and
         /// ahead of the onDecoderFailed() it may lead to.
-        virtual void onDecoderFault(VideoStreamFailure::Cause cause) = 0;
+        virtual void onDecoderFault(const VideoStreamFailure& failure) = 0;
         /// The decoder is given up for @p cause, a sentence for the user: kMaxDecoderRestarts replacements in a row
         /// produced no frame, one couldn't be inserted, or no decoder takes the stream. The stream goes on without a
         /// picture while the branch tries a decoder again. Not repeated for the tries that fail: the next report
@@ -99,7 +99,7 @@ public:
     /// Replaces the decoder and resets the sink, leaving the rest of the pipeline (and a recording) running. Gives the
     /// decoder up instead once it keeps failing. @p reason is for the log, @p cause for the user, @p fault for
     /// Listener::onDecoderFault().
-    void restartDecoder(const char* reason, VideoStreamFailure::Cause fault, const QString& cause);
+    void restartDecoder(const char* reason, const VideoStreamFailure& fault, const QString& cause);
     /// Gives the decoder up for @p cause without replacing it first: it reported a plugin as missing, which one
     /// plugged right away would miss as well (Cause::NoDecoder).
     void failDecoder(const QString& cause);

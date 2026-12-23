@@ -14,6 +14,11 @@ private slots:
     void _testQuickReturnIsNoAlert();
     void _testReconnectingKeepsTheTime();
     void _testRecoveryTakesSteadyPicture();
+    void _testBriefReturnIsNoRecovery_data();
+    void _testBriefReturnIsNoRecovery();
+    void _testInterruptionsDoNotAddUp();
+    void _testClockSetDuringTheSilence();
+    void _testDecoderGetsTimeWhenShownAgain();
     void _testCauseChange();
     void _testUnrecognizedPacketsWithGaps();
     void _testUnrecognizedPacketsThatEnd();
@@ -22,5 +27,6 @@ private slots:
     void _testBackgroundDropsDecoderAlertsOnly();
     void _testRepeatedInterruptionsAreOneEvent();
     void _testSourceChangeEndsEvent();
+    void _testNewSourceKeepsOldEventClosed();
     void _testContextHoldsNoAddress();
 };

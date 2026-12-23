@@ -99,7 +99,7 @@ private:
     void onSessionGraphicsDeviceLost() override;
     void onDecodingChanged(bool decoding) override;
     void onDecoderNameChanged(const QString& name) override;
-    void onDecoderFault(VideoStreamFailure::Cause cause) override;
+    void onDecoderFault(const VideoStreamFailure& failure) override;
     void onDecoderFailed(const QString& cause) override;
     void onRecordingFileOpened(const QString& file) override;
     void onRecordingFileClosed(const QString& file, const QString& error) override;
