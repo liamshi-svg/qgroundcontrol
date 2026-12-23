@@ -94,6 +94,7 @@ void StreamWatchdogTest::_testFirstFrameGrace()
         const StreamWatchdog::Result result = watchdog.check(kWatchdogNowMs + silentStallMs, false);
         QCOMPARE(result.stall, StreamWatchdog::Stall::Source);
         QCOMPARE(result.silentMs, silentStallMs);
+        QCOMPARE(result.sinceMs, kWatchdogNowMs);
     }
 
     // Once frames flow, the timeout applies.
@@ -182,7 +183,7 @@ void StreamWatchdogTest::_testFrameRuns()
     QCOMPARE(watchdog.arrival(), VideoStreamArrival{});
 }
 
-void StreamWatchdogTest::_testTimeWithoutPicture()
+void StreamWatchdogTest::_testStallTellsTheLastPicture()
 {
     StreamWatchdog watchdog;
     watchdog.start(std::chrono::seconds(1));
@@ -194,19 +195,19 @@ void StreamWatchdogTest::_testTimeWithoutPicture()
     StreamWatchdog::Result result = watchdog.check(kWatchdogNowMs + 6001, true);
     QCOMPARE(result.stall, StreamWatchdog::Stall::Decoder);
     QCOMPARE(result.silentMs, qint64(2001));
-    QCOMPARE(result.withoutPictureMs, qint64(6001));
+    QCOMPARE(result.sinceMs, kWatchdogNowMs);
 
     (void) watchdog.noteSinkFrame(kWatchdogNowMs + 1000);
     watchdog.excuseSinkSilence(kWatchdogNowMs + 4000);
     result = watchdog.check(kWatchdogNowMs + 6001, true);
     QCOMPARE(result.silentMs, qint64(2001));
-    QCOMPARE(result.withoutPictureMs, qint64(5001));
+    QCOMPARE(result.sinceMs, kWatchdogNowMs + 1000);
 
     // The pictures of another output are not this one's
     watchdog.forgetPictures();
     watchdog.startSinkClock(kWatchdogNowMs + 3000);
     result = watchdog.check(kWatchdogNowMs + 6001, true);
-    QCOMPARE(result.withoutPictureMs, qint64(3001));
+    QCOMPARE(result.sinceMs, kWatchdogNowMs + 3000);
 }
 
 UT_REGISTER_TEST(StreamWatchdogTest, TestLabel::Unit)

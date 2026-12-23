@@ -18,6 +18,7 @@ private slots:
     void _testBriefReturnIsNoRecovery();
     void _testInterruptionsDoNotAddUp();
     void _testClockSetDuringTheSilence();
+    void _testLateReportKeepsTheBeginning();
     void _testDecoderGetsTimeWhenShownAgain();
     void _testDecoderFailingAnewAlertsAtOnce();
     void _testDataAndPicturesDoNotAddUp();

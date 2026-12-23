@@ -10,6 +10,8 @@
 #include <QtNetwork/QTcpServer>
 #include <QtNetwork/QUdpSocket>
 
+#include "MonotonicClock.h"
+
 namespace {
 
 using GstReceiverTest::FileFormat;
@@ -333,7 +335,9 @@ void GstVideoReceiverReconnectTest::_testStoppedDataIsToldUntilItReturns()
 
     stream.sender.stop();
     QVERIFY(stream.waitForFailure(Cause::DataStopped));
-    QVERIFY(stream.receiver->failure().silentMs >= std::chrono::milliseconds(kShortWatchdogTimeout).count());
+    const qint64 silentSinceMs = stream.receiver->failure().silentSinceMs;
+    QVERIFY(silentSinceMs > 0);
+    QVERIFY((MonotonicClock::nowMs() - silentSinceMs) >= std::chrono::milliseconds(kShortWatchdogTimeout).count());
     // The next session listens, and hears nothing either: the same interruption, for as long as it lasts.
     stream.failureSpy.clear();
     QVERIFY(stream.waitForState(State::Connecting));

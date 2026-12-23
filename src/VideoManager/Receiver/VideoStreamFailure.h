@@ -43,9 +43,10 @@ struct VideoStreamFailure
     Cause cause = Cause::None;
     /// The status of the RTSP response the failure is about; 0 without one.
     int rtspStatus = 0;
-    /// NoData, DataStopped, DecoderStalled: how long no data, or no picture, had come when the watchdog told; 0 when
-    /// something else did.
-    qint64 silentMs = 0;
+    /// NoData, DataStopped, DecoderStalled, when the watchdog told: since when no data, or no picture, has come, on
+    /// MonotonicClock. A time rather than a duration, which would be off by as long as the report takes to arrive. 0
+    /// when something else told.
+    qint64 silentSinceMs = 0;
 };
 
 Q_DECLARE_METATYPE(VideoStreamFailure)

@@ -304,7 +304,7 @@ void GstReceiverWorker::_onWatchdogTick()
             _session->snapshot(QStringLiteral("pipeline-decoder-timeout"));
             _session->restartDecoder(
                 "decoder watchdog",
-                {.cause = VideoStreamFailure::Cause::DecoderStalled, .silentMs = result.withoutPictureMs},
+                {.cause = VideoStreamFailure::Cause::DecoderStalled, .silentSinceMs = result.sinceMs},
                 QCoreApplication::translate("GstVideoReceiver", "The video decoder gave no picture for %1 s.")
                     .arg(result.silentMs / 1000));
             return;
@@ -316,7 +316,7 @@ void GstReceiverWorker::_onWatchdogTick()
                       .message = QCoreApplication::translate("GstVideoReceiver", "No video received for %1 s.")
                                      .arg(result.silentMs / 1000),
                       .permanent = false,
-                      .cause = {.cause = _silenceCause(), .silentMs = result.silentMs}});
+                      .cause = {.cause = _silenceCause(), .silentSinceMs = result.sinceMs}});
             return;
     }
 }

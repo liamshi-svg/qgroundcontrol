@@ -1057,8 +1057,9 @@ void GstVideoReceiverPipelineTest::_testStallCountsFromTheLastPicture()
     QVERIFY(stream.waitForFailure(VideoStreamFailure::Cause::DecoderStalled));
     const std::optional<VideoFrameRun> pictures = stream.receiver->arrival().pictures;
     QVERIFY(pictures);
-    const qint64 lateMs = MonotonicClock::nowMs() - pictures->lastMs - stream.receiver->failure().silentMs;
-    QVERIFY2((lateMs >= 0) && (lateMs < 800), qPrintable(QString::number(lateMs)));
+    QCOMPARE(stream.receiver->failure().silentSinceMs, pictures->lastMs);
+    // The replacement's time began after that
+    QVERIFY((MonotonicClock::nowMs() - pictures->lastMs) >= 3000);
 
     // Another stream begins without the frames of this one
     VideoReceiver::Config config = stream.receiver->config();

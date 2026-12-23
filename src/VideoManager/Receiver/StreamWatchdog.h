@@ -32,9 +32,9 @@ public:
     {
         Stall stall = Stall::None;
         qint64 silentMs = 0;  ///< How long the stalled side has gone without a frame.
-        /// Stall::Decoder: how long no picture came, whether or not one was due: since the last one, or else since
-        /// the first startSinkClock().
-        qint64 withoutPictureMs = 0;
+        /// When the last frame came, or else the first one was due. For Stall::Decoder that is the last picture, or the
+        /// first startSinkClock(): silentMs leaves out the time in which none was due.
+        qint64 sinceMs = 0;
     };
 
     /// How long the sink may go without a frame while displaying.
@@ -79,7 +79,9 @@ public:
     Result check(qint64 nowMs, bool displaying);
 
 private:
-    /// Noted on one thread at a time, read on any.
+    /// One thread notes, another reads. A read may meet a run that is just beginning, and then finds it shorter than it
+    /// is, never longer. That holds as long as each meter has a single writer, and is reset only by the thread that
+    /// reads it, once the probe that notes is gone.
     class RunMeter
     {
     public:

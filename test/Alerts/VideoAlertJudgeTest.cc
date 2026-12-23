@@ -66,7 +66,7 @@ struct JudgeBench
     void fail(JudgeCause cause, JudgeStreamState state = JudgeStreamState::Reconnecting, qint64 silentMs = 0)
     {
         arriving = false;
-        stream.failure = {.cause = cause, .silentMs = silentMs};
+        stream.failure = {.cause = cause, .silentSinceMs = (silentMs > 0) ? (monoMs - silentMs) : 0};
         stream.decoding = false;
         stream.state = state;
         judge.update(stream);
@@ -300,6 +300,31 @@ void VideoAlertJudgeTest::_testClockSetDuringTheSilence()
         QCOMPARE(bench.judge.alert()->startUtc, stoppedUtc);
         QCOMPARE(bench.judge.alert()->raisedUtc, bench.utc);
         QVERIFY(bench.judge.alert()->clockJumped);
+    }
+}
+
+void VideoAlertJudgeTest::_testLateReportKeepsTheBeginning()
+{
+    for (const JudgeCause cause : {JudgeCause::DataStopped, JudgeCause::DecoderStalled}) {
+        JudgeBench bench;
+        bench.play();
+        bench.run(20000);
+        const qint64 lastFrameMs = bench.monoMs;
+        const QDateTime lastFrameUtc = bench.utc;
+        bench.arriving = false;
+        bench.run(6000);
+
+        // The watchdog told now, which arrives 700 ms later
+        bench.monoMs += 700;
+        bench.utc = bench.utc.addMSecs(700);
+        bench.stream.failure = {.cause = cause, .silentSinceMs = lastFrameMs};
+        bench.stream.decoding = false;
+        bench.judge.update(bench.stream);
+
+        QVERIFY(bench.judge.alert());
+        QCOMPARE(bench.judge.alert()->startMonoMs, 20000);
+        QCOMPARE(bench.judge.alert()->startUtc, lastFrameUtc);
+        QCOMPARE(bench.judge.alert()->raisedUtc, bench.utc);
     }
 }
 

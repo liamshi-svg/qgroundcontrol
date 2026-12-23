@@ -64,11 +64,11 @@ std::chrono::milliseconds videoAlertDelay(const VideoStreamFailure& failure, Vid
         case VideoAlertCause::PortUnavailable:
             return VideoAlertJudge::CONNECT_DELAY;
         case VideoAlertCause::NoData:
-            return (failure.silentMs > 0) ? std::chrono::milliseconds{0} : VideoAlertJudge::LISTEN_DELAY;
+            return (failure.silentSinceMs > 0) ? std::chrono::milliseconds{0} : VideoAlertJudge::LISTEN_DELAY;
         case VideoAlertCause::UnrecognizedData:
             return VideoAlertJudge::LISTEN_DELAY;
         case VideoAlertCause::DataStopped:
-            return (failure.silentMs > 0) ? std::chrono::milliseconds{0} : VideoAlertJudge::INTERRUPTION_DELAY;
+            return (failure.silentSinceMs > 0) ? std::chrono::milliseconds{0} : VideoAlertJudge::INTERRUPTION_DELAY;
         case VideoAlertCause::StreamEnded:
             return VideoAlertJudge::INTERRUPTION_DELAY;
         case VideoAlertCause::DecodeFailed:
@@ -275,8 +275,8 @@ VideoAlertJudge::Moment VideoAlertJudge::_beginningOf(const Observation& observa
                                                       const Moment& now) const
 {
     const bool stopped = (cause == Cause::DataStopped) || (cause == Cause::DecoderStalled);
-    if (stopped && !_staleFailure && (observation.failure.silentMs > 0)) {
-        return _momentAt(std::max<qint64>(now.monoMs - observation.failure.silentMs, 0));
+    if (stopped && !_staleFailure && (observation.failure.silentSinceMs > 0)) {
+        return _momentAt(std::max<qint64>(_log.sinceStart(observation.failure.silentSinceMs), 0));
     }
     const bool waited = (cause == Cause::NoData) || (cause == Cause::UnrecognizedData);
     return (waited && !_condition && _connectingSince) ? *_connectingSince : now;

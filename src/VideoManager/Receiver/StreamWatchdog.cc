@@ -119,7 +119,7 @@ StreamWatchdog::Result StreamWatchdog::check(qint64 nowMs, bool displaying)
         const qint64 sourceTimeoutMs = firstFrameSeen ? _timeoutMs : (_timeoutMs + *_firstFrameGraceMs);
         const qint64 sourceSilentMs = nowMs - lastSourceFrameMs;
         if (sourceSilentMs > sourceTimeoutMs) {
-            return {.stall = Stall::Source, .silentMs = sourceSilentMs};
+            return {.stall = Stall::Source, .silentMs = sourceSilentMs, .sinceMs = lastSourceFrameMs};
         }
     }
 
@@ -128,13 +128,14 @@ StreamWatchdog::Result StreamWatchdog::check(qint64 nowMs, bool displaying)
         // stall.
         const qint64 sinkTimeoutMs =
             _sinkTimeoutMs + (_sinkFrameSeen.load(std::memory_order_relaxed) ? 0 : _firstSinkFrameGraceMs);
-        const qint64 sinkSilentMs = nowMs - _lastSinkFrameMs.load(std::memory_order_relaxed);
+        const qint64 lastSinkFrameMs = _lastSinkFrameMs.load(std::memory_order_relaxed);
+        const qint64 sinkSilentMs = nowMs - lastSinkFrameMs;
         if (sinkSilentMs > sinkTimeoutMs) {
             const std::optional<VideoFrameRun> pictures = _pictures.run();
-            const qint64 sinceMs = pictures ? pictures->lastMs : _picturesDueMs;
+            const qint64 dueMs = (_picturesDueMs > 0) ? _picturesDueMs : lastSinkFrameMs;
             return {.stall = Stall::Decoder,
                     .silentMs = sinkSilentMs,
-                    .withoutPictureMs = (sinceMs > 0) ? (nowMs - sinceMs) : sinkSilentMs};
+                    .sinceMs = pictures ? pictures->lastMs : dueMs};
         }
     }
 

@@ -127,8 +127,8 @@ none, clears what is told of the decoder. The Qt Multimedia and FFmpeg receivers
 
 `VideoReceiver::arrival` (`../Receiver/VideoStreamArrival.h`) tells since when frames have kept coming, and the last
 one: the stream's data, and the pictures at the output. The watchdog notes them as they arrive, apart from its own
-clocks, which also move when it gives a decoder more time. `VideoStreamFailure::silentMs` of a stalled decoder counts
-from the last such picture.
+clocks, which also move when it gives a decoder more time. `VideoStreamFailure::silentSinceMs` of a stalled decoder
+is the time of the last such picture.
 
 ### `gstqgc` — QGC's video sink
 
