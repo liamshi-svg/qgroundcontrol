@@ -308,7 +308,7 @@ void GstReceiverWorker::_onWatchdogTick()
                       .message = QCoreApplication::translate("GstVideoReceiver", "No video received for %1 s.")
                                      .arg(result.silentMs / 1000),
                       .permanent = false,
-                      .cause = {.cause = _silenceCause()}});
+                      .cause = {.cause = _silenceCause(), .silentMs = result.silentMs}});
             return;
     }
 }
@@ -323,8 +323,9 @@ void GstReceiverWorker::_checkListening()
     if (_supervisor->phase() != StreamSupervisor::Phase::Connecting) {
         return;
     }
-    // Silence is what the end of a stream leaves behind: it tells nothing new.
-    if (_status.failure.cause == VideoStreamFailure::Cause::StreamEnded) {
+    // Silence is what a stream that ended or was cut off leaves behind: it tells nothing new.
+    if ((_status.failure.cause == VideoStreamFailure::Cause::StreamEnded) ||
+        (_status.failure.cause == VideoStreamFailure::Cause::DataStopped)) {
         return;
     }
     const std::optional<VideoStreamUri::Transport> transport =

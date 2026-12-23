@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include <QtCore/QMetaType>
+#include <QtCore/QtTypes>
 
 /// Why a VideoReceiver's stream shows no picture, as far as its backend can tell. The causes follow the way of a frame:
 /// the source is reached, its data arrives, the data is decoded.
@@ -42,6 +43,8 @@ struct VideoStreamFailure
     Cause cause = Cause::None;
     /// The status of the RTSP response the failure is about; 0 without one.
     int rtspStatus = 0;
+    /// NoData, DataStopped: how long no data had come when the watchdog told; 0 when something else did.
+    qint64 silentMs = 0;
 };
 
 Q_DECLARE_METATYPE(VideoStreamFailure)
