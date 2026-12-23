@@ -54,6 +54,8 @@ public:
     [[nodiscard]] static QDateTime buildDate();
 
     [[nodiscard]] Moment now() const;
+    /// A time of the monotonic clock, as Moment::monoMs counts it
+    [[nodiscard]] qint64 sinceStart(qint64 monotonicMs) const { return monotonicMs - _baseMs; }
 
     /// Records that @a alert is being shown, and returns its event id; empty when its code is malformed.
     QString raise(const Alert& alert);

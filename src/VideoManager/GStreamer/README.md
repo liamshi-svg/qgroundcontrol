@@ -122,8 +122,13 @@ short: how long one has to last before the user is told is up to whoever tells t
 - **The data isn't decoded**: `DecodingBranch::Listener::onDecoderFault()`, at each decoder that fails or stalls, while
   `onDecoderFailed()` waits until the decoder is given up.
 
-A picture clears it, as do a stop and a restart, and data clears what is told of the source. The Qt Multimedia and
-FFmpeg receivers tell no cause.
+A picture clears it, as do a stop and a restart, and data clears what is told of the source. Another video output, or
+none, clears what is told of the decoder. The Qt Multimedia and FFmpeg receivers tell no cause.
+
+`VideoReceiver::arrival` (`../Receiver/VideoStreamArrival.h`) tells since when frames have kept coming, and the last
+one: the stream's data, and the pictures at the output. The watchdog notes them as they arrive, apart from its own
+clocks, which also move when it gives a decoder more time. `VideoStreamFailure::silentMs` of a stalled decoder counts
+from the last such picture.
 
 ### `gstqgc` — QGC's video sink
 

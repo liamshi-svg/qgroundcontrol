@@ -60,7 +60,12 @@ void GstReceiverWorker::apply(const Request& request)
             _onConfigChanged(previous.config);
         }
         if ((request.videoSink != previous.videoSink) && _session) {
+            // The new sink gets a decoder of its own, whose failure is news even when it is the same again.
+            if (_status.failure.decoding()) {
+                _updateStatus(&Status::failure, VideoStreamFailure{});
+            }
             _session->setVideoSink(_requested.videoSink.get());
+            _updateArrival();
         }
         if (request.reconnects != previous.reconnects) {
             _supervisor->reconnectNow();
@@ -219,6 +224,7 @@ void GstReceiverWorker::_stopSession()
     session->shutdown();
     // Deleted from the event loop: this may run inside one of its calls. Its leftover work is dropped with it.
     session->deleteLater();
+    _updateArrival();
 
     if (_recording) {
         _recording->nextPart();
@@ -279,6 +285,7 @@ void GstReceiverWorker::_onWatchdogTick()
         }
     }
     _sampleStats();
+    _updateArrival();
     _checkListening();
 
     if (_recording && _recording->partDue()) {
@@ -297,7 +304,7 @@ void GstReceiverWorker::_onWatchdogTick()
             _session->snapshot(QStringLiteral("pipeline-decoder-timeout"));
             _session->restartDecoder(
                 "decoder watchdog",
-                {.cause = VideoStreamFailure::Cause::DecoderStalled, .silentMs = result.silentMs},
+                {.cause = VideoStreamFailure::Cause::DecoderStalled, .silentMs = result.withoutPictureMs},
                 QCoreApplication::translate("GstVideoReceiver", "The video decoder gave no picture for %1 s.")
                     .arg(result.silentMs / 1000));
             return;
@@ -357,6 +364,11 @@ void GstReceiverWorker::_sampleStats()
     }
 }
 
+void GstReceiverWorker::_updateArrival()
+{
+    _updateStatus(&Status::arrival, _session ? _watchdog.arrival() : VideoStreamArrival{});
+}
+
 QString GstReceiverWorker::_redactedUri() const
 {
     return QGCNetworkHelper::redactedUrlForLogging(_requested.config.uri);
@@ -365,6 +377,7 @@ QString GstReceiverWorker::_redactedUri() const
 void GstReceiverWorker::onSessionStreaming()
 {
     _hadData = true;
+    _updateArrival();
     // The decoder is inserted before this report, and may have failed already.
     if (!_status.failure.decoding()) {
         _updateStatus(&Status::failure, VideoStreamFailure{});
@@ -389,6 +402,7 @@ void GstReceiverWorker::onDecodingChanged(bool decoding)
         _decoderFailureReported = false;
         _updateStatus(&Status::failure, VideoStreamFailure{});
     }
+    _updateArrival();
     _updateStatus(&Status::decoding, decoding);
 }
 

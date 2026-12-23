@@ -20,6 +20,7 @@
 #include "GstScoped.h"
 #include "HwBuffers/HwBuffers.h"
 #include "MockVideoStreamServer.h"
+#include "MonotonicClock.h"
 
 #if defined(QGC_HAS_ANY_GPU_PATH)
 #include <QtCore/QLoggingCategory>
@@ -1016,6 +1017,55 @@ void GstVideoReceiverPipelineTest::_testStreamNoDecoderTakesTellsSo()
     // The data that arrives doesn't settle it.
     QCOMPARE(stream.receiver->state(), State::Streaming);
     QCOMPARE(stream.receiver->failure().cause, VideoStreamFailure::Cause::NoDecoder);
+
+    // Without an output nothing is decoded, so nothing fails to. A new output's decoder is told of anew.
+    stream.receiver->setVideoOutput(nullptr);
+    QVERIFY(stream.waitForFailure(VideoStreamFailure::Cause::None));
+    stream.receiver->setVideoOutput(stream.output);
+    QVERIFY(stream.waitForFailure(VideoStreamFailure::Cause::NoDecoder));
+    QCOMPARE(stream.errorSpy.count(), 1);
+}
+
+void GstVideoReceiverPipelineTest::_testStallCountsFromTheLastPicture()
+{
+    Receiver stream(udpListenUri(), /*autoReconnect=*/false, GstReceiverTest::kShortWatchdogTimeout);
+    QVERIFY(stream.startStreaming());
+    QVERIFY(stream.display());
+    QVERIFY(stream.receiver->arrival().data);
+    QVERIFY(stream.receiver->arrival().pictures);
+
+    // The stream goes on, but none of it reaches a decoder any more
+    bool dropping = false;
+    QVERIFY(runOnPipeline(stream.receiver.get(), [&dropping](GstElement* pipeline) {
+        const GStreamer::GstElementPtr valve =
+            GstReceiverTest::branchHead(pipeline, GStreamer::PipelineBranch::Decoding, "valve");
+        const GStreamer::GstPadPtr pad =
+            GStreamer::adoptPad(valve ? gst_element_get_static_pad(valve.get(), "sink") : nullptr);
+        dropping = pad && gst_pad_add_probe(
+                              pad.get(), GST_PAD_PROBE_TYPE_BUFFER,
+                              [](GstPad*, GstPadProbeInfo*, gpointer) { return GST_PAD_PROBE_DROP; }, nullptr, nullptr);
+    }));
+    QVERIFY(dropping);
+    QElapsedTimer dropped;
+    dropped.start();
+    QVERIFY_TRUE_WAIT(dropped.elapsed() >= 1000, TestTimeout::mediumMs());
+
+    // The decoder that replaces a failed one gets its whole time, which doesn't move the last picture
+    ignoreLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg,
+                     QRegularExpression(QStringLiteral("^Decoder error from .*injected decoder failure")));
+    QVERIFY(stream.postError("decodebin3", GST_STREAM_ERROR, GST_STREAM_ERROR_DECODE, "injected decoder failure"));
+    QVERIFY(stream.waitForFailure(VideoStreamFailure::Cause::DecoderStalled));
+    const std::optional<VideoFrameRun> pictures = stream.receiver->arrival().pictures;
+    QVERIFY(pictures);
+    const qint64 lateMs = MonotonicClock::nowMs() - pictures->lastMs - stream.receiver->failure().silentMs;
+    QVERIFY2((lateMs >= 0) && (lateMs < 800), qPrintable(QString::number(lateMs)));
+
+    // Another stream begins without the frames of this one
+    VideoReceiver::Config config = stream.receiver->config();
+    config.lowLatency = !config.lowLatency;
+    stream.receiver->setConfig(config);
+    QVERIFY(stream.waitForState(State::Connecting));
+    QCOMPARE(stream.receiver->arrival(), VideoStreamArrival{});
 }
 
 void GstVideoReceiverPipelineTest::_testSilentFlowErrorStaysInItsBranch_data()

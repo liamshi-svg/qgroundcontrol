@@ -34,8 +34,8 @@ struct JudgeBench
         .state = JudgeStreamState::Connecting,
         .transport = JudgeTransport::RtpUdpH264,
     };
-    /// No more frames come, which the receiver hasn't noticed
-    bool frozen = false;
+    /// Frames come at each tick. The receiver may not have noticed yet that they don't.
+    bool arriving = false;
 
     JudgeBench() { judge.update(stream); }
 
@@ -44,15 +44,28 @@ struct JudgeBench
         for (qint64 passed = 0; passed < ms; passed += JUDGE_TICK_MS) {
             monoMs += JUDGE_TICK_MS;
             utc = utc.addMSecs(JUDGE_TICK_MS);
-            if (frozen) {
-                stream.silentMs = stream.silentMs.value_or(0) + JUDGE_TICK_MS;
+            if (arriving) {
+                noteFrame();
             }
             judge.update(stream);
         }
     }
 
+    void noteFrame()
+    {
+        const auto note = [this](std::optional<VideoFrameRun>& run) {
+            const bool goesOn = run && ((monoMs - run->lastMs) <= VideoFrameRun::MAX_GAP_MS);
+            run = {.beganMs = goesOn ? run->beganMs : monoMs, .lastMs = monoMs};
+        };
+        note(stream.arrival.data);
+        if (stream.displayed) {
+            note(stream.arrival.pictures);
+        }
+    }
+
     void fail(JudgeCause cause, JudgeStreamState state = JudgeStreamState::Reconnecting, qint64 silentMs = 0)
     {
+        arriving = false;
         stream.failure = {.cause = cause, .silentMs = silentMs};
         stream.decoding = false;
         stream.state = state;
@@ -61,8 +74,8 @@ struct JudgeBench
 
     void play()
     {
-        frozen = false;
-        stream.silentMs = 0;
+        arriving = true;
+        noteFrame();
         stream.failure = {};
         stream.decoding = stream.displayed;
         stream.state = JudgeStreamState::Streaming;
@@ -234,7 +247,7 @@ void VideoAlertJudgeTest::_testBriefReturnIsNoRecovery()
     // Half a second of frames, then none: the watchdog takes 3 s to tell
     bench.play();
     bench.run(500);
-    bench.frozen = true;
+    bench.arriving = false;
     bench.run(3000);
     QCOMPARE(bench.code(), QStringLiteral("VID-122"));
     bench.fail(JudgeCause::DataStopped, JudgeStreamState::Reconnecting, 3000);
@@ -276,7 +289,7 @@ void VideoAlertJudgeTest::_testClockSetDuringTheSilence()
         bench.play();
         bench.run(20000);
         const QDateTime stoppedUtc = bench.utc;
-        bench.frozen = true;
+        bench.arriving = false;
         bench.run(1000);
         bench.utc = bench.utc.addSecs(3600);
         bench.run(5000);
@@ -312,6 +325,61 @@ void VideoAlertJudgeTest::_testDecoderGetsTimeWhenShownAgain()
         QCOMPARE(bench.judge.alert()->startMonoMs, shownMs);
         QCOMPARE(bench.log.events().size(), 2);
     }
+}
+
+void VideoAlertJudgeTest::_testDecoderFailingAnewAlertsAtOnce()
+{
+    JudgeBench bench;
+    bench.play();
+    bench.run(10000);
+    bench.fail(JudgeCause::NoDecoder, JudgeStreamState::Streaming);
+    bench.stream.displayed = false;
+    bench.run(5000);
+
+    // Shown before the receiver took the old failure back, then told the same of the new decoder
+    bench.stream.displayed = true;
+    bench.run(500);
+    QVERIFY(!bench.judge.alert());
+    bench.stream.failure = {};
+    bench.judge.update(bench.stream);
+    bench.fail(JudgeCause::NoDecoder, JudgeStreamState::Streaming);
+    QCOMPARE(bench.code(), QStringLiteral("VID-131"));
+    QCOMPARE(bench.log.events().size(), 2);
+}
+
+void VideoAlertJudgeTest::_testDataAndPicturesDoNotAddUp()
+{
+    JudgeBench bench;
+    bench.stream.displayed = false;
+    bench.play();
+    bench.run(5000);
+    bench.fail(JudgeCause::DataStopped, JudgeStreamState::Reconnecting, 3000);
+    bench.run(2000);
+    bench.play();
+    bench.run(1500);
+
+    const qint64 shownMs = bench.log.now().monoMs;
+    bench.stream.displayed = true;
+    bench.play();
+    bench.run(1500);
+    QCOMPARE(bench.code(), QStringLiteral("VID-122"));
+    bench.run(500);
+    QVERIFY(!bench.judge.alert());
+    const AlertEvent& event = bench.log.events().constFirst();
+    QCOMPARE(event.startMonoMs + event.durationMs.value(), shownMs);
+
+    // The other way round, though the data never paused
+    bench.fail(JudgeCause::DecodeFailed, JudgeStreamState::Streaming);
+    bench.run(7000);
+    bench.fail(JudgeCause::DataStopped, JudgeStreamState::Reconnecting, 3000);
+    bench.play();
+    bench.run(1500);
+    bench.stream.displayed = false;
+    bench.play();
+    bench.run(1500);
+    QCOMPARE(bench.code(), QStringLiteral("VID-122"));
+    bench.run(500);
+    QVERIFY(!bench.judge.alert());
 }
 
 void VideoAlertJudgeTest::_testCauseChange()

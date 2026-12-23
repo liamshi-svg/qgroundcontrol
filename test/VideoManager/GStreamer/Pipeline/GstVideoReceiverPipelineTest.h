@@ -39,6 +39,7 @@ private slots:
     void _testResolutionChangeUpdatesVideoSize();
     void _testMissingDecoderIsNamed();
     void _testStreamNoDecoderTakesTellsSo();
+    void _testStallCountsFromTheLastPicture();
     void _testSilentFlowErrorStaysInItsBranch_data();
     void _testSilentFlowErrorStaysInItsBranch();
 };

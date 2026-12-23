@@ -179,6 +179,7 @@ void DecodingBranch::setVideoSink(const GstQgc::SinkBin* sink)
     _retryBackoff.reset();
     _removeDecoder();
     _sinkFrameProbe.remove();
+    _context.watchdog->forgetPictures();
     _retireSinkCounts();
     _sink.reset();
     _qvideosink.reset();

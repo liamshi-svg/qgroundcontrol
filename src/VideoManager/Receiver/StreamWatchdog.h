@@ -7,6 +7,8 @@
 
 #include <QtCore/QtTypes>
 
+#include "VideoStreamArrival.h"
+
 /// Health of one receiver's stream: notices when frames stop arriving. StreamSupervisor paces the reconnects.
 ///
 /// It watches two sides: the source, whose frames are the stream as it arrives, and the sink, whose frames are the
@@ -30,6 +32,9 @@ public:
     {
         Stall stall = Stall::None;
         qint64 silentMs = 0;  ///< How long the stalled side has gone without a frame.
+        /// Stall::Decoder: how long no picture came, whether or not one was due: since the last one, or else since
+        /// the first startSinkClock().
+        qint64 withoutPictureMs = 0;
     };
 
     /// How long the sink may go without a frame while displaying.
@@ -63,11 +68,30 @@ public:
     /// next sink frame is the first.
     void startSinkClock(qint64 nowMs);
 
+    /// The output is another one, or none: the pictures of the one before no longer count. None may be on its way.
+    void forgetPictures();
+
+    /// The frames noted since start(), and the pictures since forgetPictures() too.
+    VideoStreamArrival arrival() const;
+
     /// The first check without a source frame starts the source timeout, where the first frame has one. @p displaying:
     /// sink frames are due, as once a decoder is inserted.
     Result check(qint64 nowMs, bool displaying);
 
 private:
+    /// Noted on one thread at a time, read on any.
+    class RunMeter
+    {
+    public:
+        void reset();
+        void note(qint64 nowMs);
+        std::optional<VideoFrameRun> run() const;
+
+    private:
+        std::atomic<qint64> _beganMs = 0;
+        std::atomic<qint64> _lastMs = 0;
+    };
+
     qint64 _timeoutMs = 0;
     /// nullopt: the first frame may take any time.
     std::optional<qint64> _firstFrameGraceMs = 0;
@@ -77,4 +101,8 @@ private:
     std::atomic<qint64> _lastSourceFrameMs = 0;
     std::atomic<qint64> _lastSinkFrameMs = 0;
     std::atomic<bool> _sinkFrameSeen = false;
+    RunMeter _data;
+    RunMeter _pictures;
+    /// The first startSinkClock() since the pictures were forgotten; 0 before.
+    qint64 _picturesDueMs = 0;
 };

@@ -149,4 +149,64 @@ void StreamWatchdogTest::_testSinkLimits()
     QCOMPARE(watchdog.check(kWatchdogNowMs + 37001, true).stall, StreamWatchdog::Stall::Decoder);
 }
 
+void StreamWatchdogTest::_testFrameRuns()
+{
+    StreamWatchdog watchdog;
+    watchdog.start(std::chrono::seconds(3));
+    QCOMPARE(watchdog.arrival(), VideoStreamArrival{});
+
+    // A gap counts however soon the next frame follows it, as between two looks at the run
+    for (const qint64 ms : {0, 1900, 2100}) {
+        (void) watchdog.noteSourceFrame(kWatchdogNowMs + ms);
+    }
+    QCOMPARE(watchdog.arrival().data,
+             (VideoFrameRun{.beganMs = kWatchdogNowMs + 1900, .lastMs = kWatchdogNowMs + 2100}));
+    QVERIFY(!watchdog.arrival().pictures);
+
+    // One frame a second is steady
+    for (int second = 10; second <= 15; second++) {
+        (void) watchdog.noteSinkFrame(kWatchdogNowMs + (second * 1000));
+    }
+    const VideoFrameRun pictures{.beganMs = kWatchdogNowMs + 10000, .lastMs = kWatchdogNowMs + 15000};
+    QCOMPARE(watchdog.arrival().pictures, pictures);
+
+    // Time that is only excused brings no picture
+    watchdog.excuseSinkSilence(kWatchdogNowMs + 16000);
+    watchdog.startSinkClock(kWatchdogNowMs + 17000);
+    QCOMPARE(watchdog.arrival().pictures, pictures);
+
+    watchdog.forgetPictures();
+    QVERIFY(!watchdog.arrival().pictures);
+    QVERIFY(watchdog.arrival().data);
+    watchdog.start(std::chrono::seconds(3));
+    QCOMPARE(watchdog.arrival(), VideoStreamArrival{});
+}
+
+void StreamWatchdogTest::_testTimeWithoutPicture()
+{
+    StreamWatchdog watchdog;
+    watchdog.start(std::chrono::seconds(1));
+    (void) watchdog.noteSourceFrame(kWatchdogNowMs + 6001);
+
+    // Before the first picture it counts from the first decoder, whatever replaced that
+    watchdog.startSinkClock(kWatchdogNowMs);
+    watchdog.startSinkClock(kWatchdogNowMs + 4000);
+    StreamWatchdog::Result result = watchdog.check(kWatchdogNowMs + 6001, true);
+    QCOMPARE(result.stall, StreamWatchdog::Stall::Decoder);
+    QCOMPARE(result.silentMs, qint64(2001));
+    QCOMPARE(result.withoutPictureMs, qint64(6001));
+
+    (void) watchdog.noteSinkFrame(kWatchdogNowMs + 1000);
+    watchdog.excuseSinkSilence(kWatchdogNowMs + 4000);
+    result = watchdog.check(kWatchdogNowMs + 6001, true);
+    QCOMPARE(result.silentMs, qint64(2001));
+    QCOMPARE(result.withoutPictureMs, qint64(5001));
+
+    // The pictures of another output are not this one's
+    watchdog.forgetPictures();
+    watchdog.startSinkClock(kWatchdogNowMs + 3000);
+    result = watchdog.check(kWatchdogNowMs + 6001, true);
+    QCOMPARE(result.withoutPictureMs, qint64(3001));
+}
+
 UT_REGISTER_TEST(StreamWatchdogTest, TestLabel::Unit)

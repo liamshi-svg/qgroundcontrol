@@ -119,8 +119,11 @@ void VideoAlertJudge::update(const Observation& observation)
         return;
     }
 
-    const bool shownAgain = std::exchange(_hidden, !observation.displayed) && observation.displayed;
-    if (shownAgain && observation.failure.decoding()) {
+    const bool wasHidden = std::exchange(_hidden, !observation.displayed);
+    if ((wasHidden != _hidden) || !_isFine(observation)) {
+        _notFineMs = now.monoMs;
+    }
+    if (wasHidden && observation.displayed && observation.failure.decoding()) {
         _staleFailure = observation.failure;
     } else if (_staleFailure != observation.failure) {
         _staleFailure.reset();
@@ -148,9 +151,7 @@ void VideoAlertJudge::update(const Observation& observation)
         _raiseWhenDue(observation, cause, now);
     }
     if (_isFine(observation)) {
-        _recover(*observation.silentMs, now);
-    } else {
-        _fineSince.reset();
+        _recover(observation);
     }
     // After an alert was raised, which tells of the time before
     _hadPicture = _hadPicture || observation.decoding;
@@ -170,7 +171,7 @@ void VideoAlertJudge::_reset(const Moment& now)
 {
     _end(AlertEvent::EndReason::Excluded, now);
     _condition.reset();
-    _fineSince.reset();
+    _notFineMs = now.monoMs;
     _connectingSince.reset();
     _unrecognizedAtMs.reset();
     _staleFailure.reset();
@@ -230,9 +231,6 @@ void VideoAlertJudge::_raiseWhenDue(const Observation& observation, Cause cause,
 
 bool VideoAlertJudge::_isFine(const Observation& observation)
 {
-    if (!observation.silentMs || (*observation.silentMs > FRAME_GAP.count())) {
-        return false;
-    }
     const bool failing = observation.failure.cause != Cause::None;
     const bool arriving =
         (observation.state == VideoReceiver::State::Streaming) && (!failing || observation.failure.decoding());
@@ -241,17 +239,20 @@ bool VideoAlertJudge::_isFine(const Observation& observation)
     return observation.displayed ? showing : arriving;
 }
 
-void VideoAlertJudge::_recover(qint64 silentMs, const Moment& now)
+void VideoAlertJudge::_recover(const Observation& observation)
 {
-    if (!_fineSince) {
-        _fineSince = now;
-    }
     if (_condition && _condition->raised) {
-        // Up to the last frame: the time after it may be the next interruption
-        if ((now.monoMs - silentMs - _fineSince->monoMs) < RECOVERY_TIME.count()) {
+        const std::optional<VideoFrameRun>& frames =
+            observation.displayed ? observation.arrival.pictures : observation.arrival.data;
+        if (!frames) {
             return;
         }
-        _end(AlertEvent::EndReason::Recovered, *_fineSince);
+        // Up to the last frame: the time after it may be the next interruption
+        const qint64 beganMs = std::max(_log.sinceStart(frames->beganMs), _notFineMs);
+        if ((_log.sinceStart(frames->lastMs) - beganMs) < RECOVERY_TIME.count()) {
+            return;
+        }
+        _end(AlertEvent::EndReason::Recovered, _momentAt(beganMs));
     }
     // What isn't an alert yet is over at once: interruptions don't add up
     _condition.reset();
@@ -275,7 +276,7 @@ VideoAlertJudge::Moment VideoAlertJudge::_beginningOf(const Observation& observa
 {
     const bool stopped = (cause == Cause::DataStopped) || (cause == Cause::DecoderStalled);
     if (stopped && !_staleFailure && (observation.failure.silentMs > 0)) {
-        return _momentBefore(now, observation.failure.silentMs);
+        return _momentAt(std::max<qint64>(now.monoMs - observation.failure.silentMs, 0));
     }
     const bool waited = (cause == Cause::NoData) || (cause == Cause::UnrecognizedData);
     return (waited && !_condition && _connectingSince) ? *_connectingSince : now;
@@ -289,12 +290,12 @@ void VideoAlertJudge::_remember(const Moment& now)
     _history.append(now);
 }
 
-VideoAlertJudge::Moment VideoAlertJudge::_momentBefore(const Moment& now, qint64 ms) const
+VideoAlertJudge::Moment VideoAlertJudge::_momentAt(qint64 monoMs) const
 {
-    Moment moment{.monoMs = std::max<qint64>(now.monoMs - ms, 0), .utc = {}};
+    Moment moment{.monoMs = monoMs, .utc = {}};
     const auto later =
-        std::upper_bound(_history.cbegin(), _history.cend(), moment.monoMs,
-                         [](qint64 monoMs, const Moment& remembered) { return monoMs < remembered.monoMs; });
+        std::upper_bound(_history.cbegin(), _history.cend(), monoMs,
+                         [](qint64 time, const Moment& remembered) { return time < remembered.monoMs; });
     if (later == _history.cbegin()) {
         return moment;
     }

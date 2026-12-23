@@ -228,6 +228,7 @@ void GstVideoReceiver::_applyStuckStatus(bool frameShown)
         status.decoderName.clear();
         // Not what stopped it: errorOccurred() told that.
         status.failure = {};
+        status.arrival = {};
     }
     _applyStatus(status);
 }
@@ -244,6 +245,7 @@ void GstVideoReceiver::_applyStatus(const GstReceiverStatus& status)
 {
     // First, so that whoever follows the state or decoding() finds the reason for the change.
     setFailure(status.failure);
+    setArrival(status.arrival);
     setState(status.state);
     const bool wasDecoding = decoding();
     setDecoding(status.decoding);

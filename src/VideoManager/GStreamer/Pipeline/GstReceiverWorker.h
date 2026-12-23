@@ -92,6 +92,7 @@ private:
     std::optional<RecordingBranch::Request> _recordingRequest() const;
     void _onWatchdogTick();
     void _sampleStats();
+    void _updateArrival();
     QString _redactedUri() const;
 
     void onSessionStreaming() override;

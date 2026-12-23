@@ -19,6 +19,8 @@ private slots:
     void _testInterruptionsDoNotAddUp();
     void _testClockSetDuringTheSilence();
     void _testDecoderGetsTimeWhenShownAgain();
+    void _testDecoderFailingAnewAlertsAtOnce();
+    void _testDataAndPicturesDoNotAddUp();
     void _testCauseChange();
     void _testUnrecognizedPacketsWithGaps();
     void _testUnrecognizedPacketsThatEnd();

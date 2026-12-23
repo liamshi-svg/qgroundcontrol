@@ -9,6 +9,7 @@
 
 #include "AlertEventLog.h"
 #include "VideoReceiver.h"
+#include "VideoStreamArrival.h"
 #include "VideoStreamFailure.h"
 #include "VideoStreamUri.h"
 
@@ -29,9 +30,8 @@ public:
         /// The picture is on display. While it isn't, nothing is decoded, and that is no fault.
         bool displayed = false;
         bool decoding = false;
-        /// How long ago the last frame came: the last picture while displayed, else the last data. No value before the
-        /// first one. An alert is over only once this tells that frames keep coming.
-        std::optional<qint64> silentMs{};
+        /// An alert is over only once this tells that frames keep coming: pictures while displayed, else data.
+        VideoStreamArrival arrival{};
         VideoReceiver::State state = VideoReceiver::State::Stopped;
         VideoStreamFailure failure{};
         std::optional<VideoStreamUri::Transport> transport{};
@@ -42,8 +42,6 @@ public:
     static constexpr std::chrono::milliseconds INTERRUPTION_DELAY{3000};
     static constexpr std::chrono::milliseconds DECODE_DELAY{6000};
     static constexpr std::chrono::milliseconds RECOVERY_TIME{2000};
-    /// Frames further apart than this don't make a steady stream.
-    static constexpr std::chrono::milliseconds FRAME_GAP{1500};
     /// Packets that yield no video may come with gaps, which don't make them silence.
     static constexpr std::chrono::milliseconds PACKET_GAP{3000};
 
@@ -75,23 +73,24 @@ private:
     void _follow(const Observation& observation, Cause cause, const Moment& now);
     void _raiseWhenDue(const Observation& observation, Cause cause, const Moment& now);
     /// Ends what a stream that is fine has recovered from.
-    void _recover(qint64 silentMs, const Moment& now);
+    void _recover(const Observation& observation);
     /// The failure's cause, with the gaps between unrecognized packets left out.
     Cause _steadyCause(const VideoStreamFailure& failure, const Moment& now);
     Moment _beginningOf(const Observation& observation, Cause cause, const Moment& now) const;
     void _remember(const Moment& now);
-    /// The moment @a ms before @a now, with the system time as it was then.
-    Moment _momentBefore(const Moment& now, qint64 ms) const;
+    /// A moment since the program started, with the system time as it was then.
+    Moment _momentAt(qint64 monoMs) const;
     QJsonObject _context(const Observation& observation) const;
 
     AlertEventLog& _log;
     const QString _subject;
     QString _source;
     std::optional<Condition> _condition;
-    std::optional<Moment> _fineSince;
+    /// When the stream was last seen not fine, or judged by its other frames: earlier ones prove no recovery.
+    qint64 _notFineMs = 0;
     std::optional<Moment> _connectingSince;
     std::optional<qint64> _unrecognizedAtMs;
-    /// The decoder's failure from before the picture was hidden, which the receiver tells until it decodes again.
+    /// The decoder's failure from before the picture was hidden, as long as the receiver hasn't told anything else.
     std::optional<VideoStreamFailure> _staleFailure;
     QList<Moment> _history;  // Of the last updates, oldest first
     VideoReceiver::State _state = VideoReceiver::State::Stopped;

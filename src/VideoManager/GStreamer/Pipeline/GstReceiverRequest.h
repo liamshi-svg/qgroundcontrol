@@ -7,6 +7,7 @@
 #include <QtCore/QString>
 
 #include "VideoReceiver.h"
+#include "VideoStreamArrival.h"
 #include "VideoStreamFailure.h"
 #include "VideoStreamStats.h"
 
@@ -46,6 +47,8 @@ struct GstReceiverStatus
     /// About once a second while streaming, and invalid once the session stops.
     VideoStreamStats stats;
     VideoStreamFailure failure;
+    /// As often as stats, and with the first frame.
+    VideoStreamArrival arrival;
 };
 
 Q_DECLARE_METATYPE(GstReceiverStatus)
