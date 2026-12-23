@@ -106,6 +106,24 @@ MockLink's `MockVideoStreamServer` (`src/Comms/MockLink`, Debug builds only) ser
   requests, isn't reported, nor one that a suspended machine or a stopped process gave no time. The timer stops once the
   worker of a receiver that wants no stream is through with what it was posted.
 
+### Failure causes
+
+`VideoReceiver::failure` (`../Receiver/VideoStreamFailure.h`, which `VideoStreamController` forwards) tells why a stream
+shows no picture, also while it reconnects, when `errorOccurred` stays quiet. It is the condition as it is, however
+short: how long one has to last before the user is told is up to whoever tells them. The worker keeps it in its
+`GstReceiverStatus`, ahead of the state that follows from it, and takes it from three places:
+
+- **The source isn't reached, or its data stops**: `PipelineSession::Failure::cause`, from the error's GStreamer code
+  and RTSP status, never from its text, or the stream watchdog.
+- **A source that listens on a UDP port** never times out before its first data. The worker's watchdog tick tells
+  whether nothing arrives (`NoData`) or RTP packets that yield no video (`UnrecognizedData`), as when the camera sends
+  another codec than the URI names. Nothing counts the packets of MPEG-TS over UDP: that is always `NoData`.
+- **The data isn't decoded**: `DecodingBranch::Listener::onDecoderFault()`, at each decoder that fails or stalls, while
+  `onDecoderFailed()` waits until the decoder is given up.
+
+A picture clears it, as do a stop and a restart, and data clears what is told of the source. The Qt Multimedia and
+FFmpeg receivers tell no cause.
+
 ### `gstqgc` — QGC's video sink
 
 QGC's own video sink and the bin around it (`Sink/gstqgc/`), bridging the pipeline into Qt. Only QGC creates the sink,

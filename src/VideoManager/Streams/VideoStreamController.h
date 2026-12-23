@@ -196,6 +196,8 @@ public:
     double forcedAspectRatio() const { return _forcedAspectRatio; }
     /// The receiver's VideoReceiver::stats(); invalid without a receiver.
     VideoStreamStats stats() const;
+    /// The receiver's VideoReceiver::failure(); no cause without a receiver.
+    VideoStreamFailure failure() const;
     /// The URI the receiver plays, without user info or query values, for display, or the local camera's description;
     /// empty without a stream or a camera.
     QString uri() const;
@@ -217,13 +219,15 @@ signals:
     void aspectRatioChanged();
     void forcedAspectRatioChanged();
     void statsChanged();
+    void failureChanged(const VideoStreamFailure& failure);
     void streamInfoChanged();
     void uriChanged();
     /// The thermal stream came into use, or has been out of use for kIdleGrace.
     void idleChanged();
     void recordingStarted(const QString& file);
     void recordingFinished(const QString& file, const QString& error);
-    void errorOccurred(const QString& message);
+    /// VideoReceiver::errorOccurred().
+    void errorOccurred(const QString& message, const VideoStreamFailure& failure = {});
 
 private:
     /// What the receiver is (or will be) configured with; nullopt when there is no stream to play.

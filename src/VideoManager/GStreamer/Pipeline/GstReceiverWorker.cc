@@ -6,10 +6,12 @@
 #include <QtCore/QCoreApplication>
 #include <QtCore/QThread>
 #include <QtCore/QTimer>
+#include <QtCore/QUrl>
 
 #include "GstSourceFactory.h"
 #include "GstVideoReceiver.h"
 #include "QGCNetworkHelper.h"
+#include "VideoStreamUri.h"
 #include "gstqgc/GstQgcSinkStats.h"
 
 namespace {
@@ -79,7 +81,7 @@ void GstReceiverWorker::apply(const Request& request)
 void GstReceiverWorker::_onActiveChanged()
 {
     _supervisor->startOver();
-    _decoderFailureReported = false;
+    _forgetFailures();
     if (_requested.active) {
         _dotDumper.setReceiverName(_requested.name);
     } else {
@@ -166,9 +168,16 @@ void GstReceiverWorker::_reconcile()
 void GstReceiverWorker::_restartStream()
 {
     _supervisor->startOver();
-    _decoderFailureReported = false;
+    _forgetFailures();
     _stopSession();
     _reconcile();
+}
+
+void GstReceiverWorker::_forgetFailures()
+{
+    _decoderFailureReported = false;
+    _hadData = false;
+    _updateStatus(&Status::failure, VideoStreamFailure{});
 }
 
 void GstReceiverWorker::_startSession()
@@ -194,6 +203,7 @@ void GstReceiverWorker::_startSession()
     _session->setVideoSink(_requested.videoSink.get());
     _session->setRecording(_recordingRequest());
     _statsTicks = 0;
+    _rtpPacketsAtCheck = 0;
     _watchdogTimer->start();
 }
 
@@ -218,6 +228,8 @@ void GstReceiverWorker::_stopSession()
 
 void GstReceiverWorker::_recover(const PipelineSession::Failure& failure)
 {
+    // Ahead of the state that follows from it.
+    _updateStatus(&Status::failure, failure.cause);
     const StreamSupervisor::FailureOutcome outcome = _supervisor->sessionFailed(
         failure.message,
         failure.permanent ? StreamSupervisor::Failure::Permanent : StreamSupervisor::Failure::Transient,
@@ -234,7 +246,7 @@ void GstReceiverWorker::_onHalted(const QString& message)
 {
     qCWarning(GstVideoReceiverLog) << "Video stream stopped:" << message;
     _endRecording();
-    emit errorOccurred(message);
+    emit errorOccurred(message, _status.failure);
 }
 
 void GstReceiverWorker::_endRecording()
@@ -267,6 +279,7 @@ void GstReceiverWorker::_onWatchdogTick()
         }
     }
     _sampleStats();
+    _checkListening();
 
     if (_recording && _recording->partDue()) {
         _recording->nextPart();
@@ -283,7 +296,7 @@ void GstReceiverWorker::_onWatchdogTick()
                                          << _redactedUri();
             _session->snapshot(QStringLiteral("pipeline-decoder-timeout"));
             _session->restartDecoder(
-                "decoder watchdog",
+                "decoder watchdog", VideoStreamFailure::Cause::DecoderStalled,
                 QCoreApplication::translate("GstVideoReceiver", "The video decoder gave no picture for %1 s.")
                     .arg(result.silentMs / 1000));
             return;
@@ -295,9 +308,34 @@ void GstReceiverWorker::_onWatchdogTick()
             _recover({.reason = QStringLiteral("source watchdog"),
                       .message = QCoreApplication::translate("GstVideoReceiver", "No video received for %1 s.")
                                      .arg(result.silentMs / 1000),
-                      .permanent = false});
+                      .permanent = false,
+                      .cause = {.cause = _silenceCause()}});
             return;
     }
+}
+
+VideoStreamFailure::Cause GstReceiverWorker::_silenceCause() const
+{
+    return _hadData ? VideoStreamFailure::Cause::DataStopped : VideoStreamFailure::Cause::NoData;
+}
+
+void GstReceiverWorker::_checkListening()
+{
+    if (_supervisor->phase() != StreamSupervisor::Phase::Connecting) {
+        return;
+    }
+    const std::optional<VideoStreamUri::Transport> transport =
+        VideoStreamUri::transportFor(QUrl(_requested.config.uri));
+    if (!transport || !VideoStreamUri::listens(*transport)) {
+        return;
+    }
+
+    const quint64 packets = _session->rtpPacketsReceived();
+    const bool arriving = packets > std::exchange(_rtpPacketsAtCheck, packets);
+    // A stream that had data and gets none since is one that was cut off, whatever its next session sees.
+    const bool unrecognized = arriving && !_hadData;
+    _updateStatus(&Status::failure,
+                  {.cause = unrecognized ? VideoStreamFailure::Cause::UnrecognizedData : _silenceCause()});
 }
 
 void GstReceiverWorker::_sampleStats()
@@ -321,6 +359,11 @@ QString GstReceiverWorker::_redactedUri() const
 
 void GstReceiverWorker::onSessionStreaming()
 {
+    _hadData = true;
+    // The decoder is inserted before this report, and may have failed already.
+    if (!_status.failure.decoding()) {
+        _updateStatus(&Status::failure, VideoStreamFailure{});
+    }
     _supervisor->sessionStreaming();
 }
 
@@ -340,6 +383,7 @@ void GstReceiverWorker::onDecodingChanged(bool decoding)
 {
     if (decoding) {
         _decoderFailureReported = false;
+        _updateStatus(&Status::failure, VideoStreamFailure{});
     }
     _updateStatus(&Status::decoding, decoding);
 }
@@ -347,6 +391,15 @@ void GstReceiverWorker::onDecodingChanged(bool decoding)
 void GstReceiverWorker::onDecoderNameChanged(const QString& name)
 {
     _updateStatus(&Status::decoderName, name);
+}
+
+void GstReceiverWorker::onDecoderFault(VideoStreamFailure::Cause cause)
+{
+    // The decoders tried after one that stalled, or for a stream that has none, may fail in ways that tell less.
+    if ((cause == VideoStreamFailure::Cause::DecodeFailed) && _status.failure.decoding()) {
+        return;
+    }
+    _updateStatus(&Status::failure, {.cause = cause});
 }
 
 void GstReceiverWorker::onDecoderFailed(const QString& cause)
@@ -357,7 +410,7 @@ void GstReceiverWorker::onDecoderFailed(const QString& cause)
     const QString message =
         QCoreApplication::translate("GstVideoReceiver", "Unable to decode the video: %1").arg(cause);
     qCWarning(GstVideoReceiverLog) << "Video stream without a picture:" << message << _redactedUri();
-    emit errorOccurred(message);
+    emit errorOccurred(message, _status.failure);
 }
 
 void GstReceiverWorker::onRecordingFileOpened(const QString& file)

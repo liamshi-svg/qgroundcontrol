@@ -222,3 +222,11 @@ void VideoReceiver::setStats(const VideoStreamStats& stats)
         emit statsChanged(_stats);
     }
 }
+
+void VideoReceiver::setFailure(const VideoStreamFailure& failure)
+{
+    if (failure != _failure) {
+        _failure = failure;
+        emit failureChanged(_failure);
+    }
+}

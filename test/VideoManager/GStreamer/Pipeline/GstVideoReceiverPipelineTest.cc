@@ -607,6 +607,8 @@ void GstVideoReceiverPipelineTest::_testFailingHardwareDecoderGivesWayToTheNext(
     QCOMPARE(stream.receiver->decoderName(), QStringLiteral("avdec_h264"));
     QCOMPARE(stream.receiver->state(), State::Streaming);
     QVERIFY(stream.errorSpy.isEmpty());
+    using Cause = VideoStreamFailure::Cause;
+    QCOMPARE(stream.failureCauses().last(2), QList<Cause>({Cause::DecodeFailed, Cause::None}));
 }
 
 void GstVideoReceiverPipelineTest::_testSilentHardwareDecoderGivesWayAfterOneStall()
@@ -635,6 +637,9 @@ void GstVideoReceiverPipelineTest::_testSilentHardwareDecoderGivesWayAfterOneSta
     QVERIFY_TRUE_WAIT(stream.receiver->stats().decoder == QLatin1String("avdec_h264"), TestTimeout::mediumMs());
     QCOMPARE(stream.receiver->stats().decoderRestarts, qint64(1));
     QVERIFY(stream.errorSpy.isEmpty());
+    // Told at the first stall, not once every decoder was tried, and settled by the picture.
+    using Cause = VideoStreamFailure::Cause;
+    QCOMPARE(stream.failureCauses().last(2), QList<Cause>({Cause::DecoderStalled, Cause::None}));
 }
 
 void GstVideoReceiverPipelineTest::_testFailedDecoderLeavesAutoplugOnlyForAnother_data()
@@ -867,6 +872,7 @@ void GstVideoReceiverPipelineTest::_testDecoderInsertionFailureKeepsStream()
     verifyExpectedLogMessage();
     QVERIFY(stream.waitForState(State::Streaming));
     QVERIFY(!stream.receiver->decoding());
+    QCOMPARE(stream.receiver->failure().cause, VideoStreamFailure::Cause::DecodeFailed);
 
     // The decoder is tried again, and gets in once nothing is in its way.
     if (sinkTaken) {
@@ -881,6 +887,7 @@ void GstVideoReceiverPipelineTest::_testDecoderInsertionFailureKeepsStream()
     QVERIFY_TRUE_WAIT(stream.receiver->decoding(), TestTimeout::longMs());
     QCOMPARE(stream.receiver->state(), State::Streaming);
     QCOMPARE(stream.errorSpy.count(), 1);
+    QCOMPARE(stream.receiver->failure().cause, VideoStreamFailure::Cause::None);
 }
 
 void GstVideoReceiverPipelineTest::_testScreenshotSavesDisplayedFrame()
@@ -973,6 +980,7 @@ void GstVideoReceiverPipelineTest::_testMissingDecoderIsNamed()
     verifyExpectedLogMessage();
     const QString message = stream.errorSpy.constFirst().constFirst().toString();
     QVERIFY2(message.contains(QLatin1String("H.265")), qPrintable(message));
+    QCOMPARE(stream.reportedFailure(0).cause, VideoStreamFailure::Cause::NoDecoder);
     // The picture is gone, not the stream, which a recording still gets.
     QVERIFY(!stream.decodingSpy.isEmpty());
     QCOMPARE(stream.decodingSpy.constFirst().constFirst().toBool(), false);
@@ -982,6 +990,32 @@ void GstVideoReceiverPipelineTest::_testMissingDecoderIsNamed()
     QVERIFY(stream.display());
     QVERIFY2(stream.stateSpy.isEmpty(), "A stream that only couldn't be decoded was set up anew");
     QCOMPARE(stream.errorSpy.count(), 1);
+    QCOMPARE(stream.receiver->failure().cause, VideoStreamFailure::Cause::None);
+}
+
+void GstVideoReceiverPipelineTest::_testStreamNoDecoderTakesTellsSo()
+{
+    const GstTest::DecoderRankSnapshot decoderRanks;
+    const QHash<QByteArray, guint> decoders = GstTest::videoDecoderRanks();
+    for (auto decoder = decoders.cbegin(); decoder != decoders.cend(); ++decoder) {
+        const GStreamer::GstFeaturePtr feature =
+            GStreamer::adoptFeature(gst_registry_lookup_feature(gst_registry_get(), decoder.key().constData()));
+        QVERIFY(feature);
+        gst_plugin_feature_set_rank(feature.get(), GST_RANK_NONE);
+    }
+
+    expectLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg,
+                     QRegularExpression(QStringLiteral("^Video stream without a picture:.*No decoder for H\\.264")));
+    Receiver stream;
+    stream.window.show();
+    stream.receiver->setVideoOutput(stream.output);
+    QVERIFY(stream.startStreaming());
+    QVERIFY_SIGNAL_COUNT_WAIT(stream.errorSpy, 1, TestTimeout::mediumMs());
+    verifyExpectedLogMessage();
+    QCOMPARE(stream.reportedFailure(0).cause, VideoStreamFailure::Cause::NoDecoder);
+    // The data that arrives doesn't settle it.
+    QCOMPARE(stream.receiver->state(), State::Streaming);
+    QCOMPARE(stream.receiver->failure().cause, VideoStreamFailure::Cause::NoDecoder);
 }
 
 void GstVideoReceiverPipelineTest::_testSilentFlowErrorStaysInItsBranch_data()

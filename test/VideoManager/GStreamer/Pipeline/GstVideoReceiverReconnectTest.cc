@@ -6,6 +6,7 @@
 #include <QtCore/QRegularExpression>
 #include <QtCore/QScopeGuard>
 #include <QtNetwork/QHostAddress>
+#include <QtNetwork/QTcpServer>
 #include <QtNetwork/QUdpSocket>
 
 namespace {
@@ -19,6 +20,7 @@ using GstReceiverTest::loopbackUri;
 using GstReceiverTest::Receiver;
 using GstReceiverTest::State;
 using GstReceiverTest::udpListenUri;
+using Cause = VideoStreamFailure::Cause;
 
 // How often the receiver checks its worker while a test holds the worker: a stuck one is reported at the seventh
 // check, the sixth in a row at which it has run no task. The two windows are counted in checks, so they follow it.
@@ -30,6 +32,9 @@ constexpr int kRepeatedReportWindowMs = static_cast<int>(7 * kHeldWorkerHeartbea
 // Ends between the third check, the second at which a held worker has run no task since the one before, and the
 // fourth.
 constexpr int kBusyWorkerWindowMs = static_cast<int>(7 * kHeldWorkerHeartbeat.count() / 2);
+// Two of the worker's looks at a session that gets no data.
+constexpr int kSilentSessionWindowMs =
+    static_cast<int>(2 * GstReceiverTimings{}.watchdogInterval.count() + GstReceiverTest::kSignalLatencySlackMs);
 
 }  // namespace
 
@@ -45,10 +50,15 @@ void GstVideoReceiverReconnectTest::_testPermanentFailureStops()
     verifyExpectedLogMessage();
     verifyExpectedLogMessage();
     QCOMPARE(stream.receiver->state(), State::Stopped);
+    // Kept once the stream has given up: it is why.
+    QCOMPARE(stream.receiver->failure().cause, Cause::ConnectFailed);
+    QCOMPARE(stream.reportedFailure(0), stream.receiver->failure());
 
     // Recording needs a stream that runs.
     stream.receiver->startRecording(QStringLiteral("unused.mp4"), FileFormat::Mp4);
     QVERIFY_SIGNAL_COUNT_WAIT(stream.errorSpy, 2, TestTimeout::mediumMs());
+    // Of the recording, not of the stream.
+    QCOMPARE(stream.reportedFailure(1).cause, Cause::None);
     QVERIFY(stream.recordingSpy.isEmpty());
 
     // Not even an attempt to reconnect, though autoReconnect is on.
@@ -75,6 +85,7 @@ void GstVideoReceiverReconnectTest::_testReconnectBacksOffAfterFailedStart()
     QVERIFY(stream.waitForState(State::Reconnecting));
     verifyExpectedLogMessage();
     verifyExpectedLogMessage();
+    QCOMPARE(stream.receiver->failure().cause, Cause::PortUnavailable);
 
     portBlocker.close();
     QVERIFY(stream.waitForState(State::Connecting));
@@ -82,6 +93,8 @@ void GstVideoReceiverReconnectTest::_testReconnectBacksOffAfterFailedStart()
     // Qt's precise timers are multimedia timers on Windows, which run up to 1.5% ahead of this clock.
     const qint64 earliestRetry = kFirstReconnectDelayMs * 95 / 100;
     QVERIFY2(retry >= earliestRetry, qPrintable(QStringLiteral("retried after %1 ms").arg(retry)));
+    // It listens now: what is missing is the data.
+    QVERIFY(stream.waitForFailure(Cause::NoData));
     QVERIFY(stream.errorSpy.isEmpty());
 }
 
@@ -142,6 +155,8 @@ void GstVideoReceiverReconnectTest::_testRtspUnauthorizedStops()
     QVERIFY2(stream.errorSpy.constFirst().constFirst().toString().contains(QLatin1String("user name or password")),
              qPrintable(stream.errorSpy.constFirst().constFirst().toString()));
     QVERIFY(stream.waitForState(State::Stopped));
+    QCOMPARE(stream.receiver->failure().cause, Cause::Unauthorized);
+    QCOMPARE(stream.reportedFailure(0), stream.receiver->failure());
 
     // Not asked again, though autoReconnect is on: a camera may lock an account out over repeated wrong passwords.
     stream.stateSpy.clear();
@@ -171,6 +186,8 @@ void GstVideoReceiverReconnectTest::_testRtspWithoutVideoStreamReconnects()
     stream.receiver->setActive(true);
     QVERIFY_TRUE_WAIT(server.connections() >= 2, TestTimeout::mediumMs());
     QVERIFY(stream.errorSpy.isEmpty());
+    // Not a decoder that is missing either.
+    QCOMPARE(stream.receiver->failure().cause, Cause::ConnectFailed);
 }
 
 void GstVideoReceiverReconnectTest::_testFailureMessageNamesCause_data()
@@ -178,11 +195,14 @@ void GstVideoReceiverReconnectTest::_testFailureMessageNamesCause_data()
     QTest::addColumn<bool>("rtsp");
     QTest::addColumn<QString>("debug");
     QTest::addColumn<QString>("cause");
+    QTest::addColumn<VideoStreamFailure>("failure");
 
     // The element's error text alone is "Could not get/set settings from/on resource." and "Not found".
-    QTest::newRow("udp port in use") << false << QStringLiteral("bind failed") << QStringLiteral("bind failed");
+    QTest::newRow("udp port in use") << false << QStringLiteral("bind failed") << QStringLiteral("bind failed")
+                                     << VideoStreamFailure{.cause = Cause::PortUnavailable};
     QTest::newRow("rtsp path not found") << true << QStringLiteral("Not Found \\(404\\)")
-                                         << QStringLiteral("RTSP 404 Not Found");
+                                         << QStringLiteral("RTSP 404 Not Found")
+                                         << VideoStreamFailure{.cause = Cause::NotFound, .rtspStatus = 404};
 }
 
 void GstVideoReceiverReconnectTest::_testFailureMessageNamesCause()
@@ -190,6 +210,7 @@ void GstVideoReceiverReconnectTest::_testFailureMessageNamesCause()
     QFETCH(bool, rtsp);
     QFETCH(QString, debug);
     QFETCH(QString, cause);
+    QFETCH(VideoStreamFailure, failure);
 
     if (rtsp) {
         GSTTEST_SKIP_UNLESS_FACTORIES("rtspsrc");
@@ -212,6 +233,123 @@ void GstVideoReceiverReconnectTest::_testFailureMessageNamesCause()
     verifyExpectedLogMessage();
     const QString message = stream.errorSpy.constFirst().constFirst().toString();
     QVERIFY2(message.contains(cause), qPrintable(message));
+    QCOMPARE(stream.reportedFailure(0), failure);
+    QCOMPARE(stream.receiver->failure(), failure);
+}
+
+void GstVideoReceiverReconnectTest::_testUnreachableServerIsTold_data()
+{
+    QTest::addColumn<QString>("scheme");
+    QTest::addColumn<QString>("factory");
+
+    QTest::newRow("rtsp") << QStringLiteral("rtsp") << QStringLiteral("rtspsrc");
+    QTest::newRow("mpeg-ts over tcp") << QStringLiteral("tcp") << QStringLiteral("tcpclientsrc");
+}
+
+void GstVideoReceiverReconnectTest::_testUnreachableServerIsTold()
+{
+    QFETCH(QString, scheme);
+    QFETCH(QString, factory);
+
+    const QByteArray factoryName = factory.toLatin1();
+    GSTTEST_SKIP_UNLESS_FACTORIES(factoryName.constData());
+    // A port nobody listens on: one that was free a moment ago.
+    QTcpServer server;
+    QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+    const quint16 port = server.serverPort();
+    server.close();
+
+    ignoreLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg,
+                     QRegularExpression(QStringLiteral("^GStreamer error from |^Failed to start")));
+    Receiver stream(QStringLiteral("%1://127.0.0.1:%2/test").arg(scheme).arg(port), /*autoReconnect=*/true);
+    stream.receiver->setActive(true);
+    QVERIFY(stream.waitForState(State::Reconnecting));
+    // Told by the time the state is, though nothing is reported of a stream that reconnects.
+    QCOMPARE(stream.receiver->failure(), VideoStreamFailure{.cause = Cause::HostUnreachable});
+    QVERIFY(stream.errorSpy.isEmpty());
+
+    // The next attempt keeps it: that one gets no further.
+    stream.failureSpy.clear();
+    QVERIFY_NO_SIGNAL_WAIT(stream.failureSpy, kNoReconnectWindowMs);
+    QCOMPARE(stream.receiver->failure().cause, Cause::HostUnreachable);
+}
+
+void GstVideoReceiverReconnectTest::_testSilentServerIsTold()
+{
+    GSTTEST_SKIP_UNLESS_FACTORIES("tcpclientsrc", "tsdemux");
+    QTcpServer server;
+    QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+
+    Receiver stream(loopbackUri(QLatin1StringView("tcp"), server.serverPort()), /*autoReconnect=*/true,
+                    kShortWatchdogTimeout);
+    stream.receiver->setActive(true);
+    QVERIFY(stream.waitForState(State::Reconnecting));
+    QCOMPARE(stream.receiver->failure().cause, Cause::NoData);
+}
+
+void GstVideoReceiverReconnectTest::_testListeningTellsSilenceFromUnrecognizedPackets()
+{
+    // The camera sends H.265, where the URI says H.264.
+    Receiver stream(udpListenUri(), /*autoReconnect=*/true, kShortWatchdogTimeout,
+                    QString::fromLatin1(GstTest::kH265Stream));
+    ignoreLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg, QRegularExpression(QStringLiteral(".*")));
+    stream.receiver->setActive(true);
+    QVERIFY(stream.waitForFailure(Cause::NoData));
+    QCOMPARE(stream.receiver->state(), State::Connecting);
+
+    QVERIFY2(stream.sender.start(stream.udpPort()), qPrintable(stream.sender.error()));
+    QVERIFY(stream.waitForFailure(Cause::UnrecognizedData));
+    QVERIFY(stream.framesSent(2 * GstReceiverTest::kFrameRate));
+    QCOMPARE(stream.receiver->failure().cause, Cause::UnrecognizedData);
+    QCOMPARE(stream.receiver->state(), State::Connecting);
+
+    stream.sender.stop();
+    QVERIFY(stream.waitForFailure(Cause::NoData));
+
+    // Stopping the stream leaves nothing to tell.
+    stream.receiver->setActive(false);
+    QVERIFY(stream.waitForFailure(Cause::None));
+    QVERIFY(stream.errorSpy.isEmpty());
+}
+
+void GstVideoReceiverReconnectTest::_testStoppedDataIsToldUntilItReturns()
+{
+    Receiver stream(udpListenUri(), /*autoReconnect=*/true, kShortWatchdogTimeout);
+    QVERIFY(stream.startStreaming());
+    QCOMPARE(stream.receiver->failure().cause, Cause::None);
+
+    stream.sender.stop();
+    QVERIFY(stream.waitForFailure(Cause::DataStopped));
+    // The next session listens, and hears nothing either: the same interruption, for as long as it lasts.
+    stream.failureSpy.clear();
+    QVERIFY(stream.waitForState(State::Connecting));
+    QVERIFY_NO_SIGNAL_WAIT(stream.failureSpy, kSilentSessionWindowMs);
+    QCOMPARE(stream.receiver->failure().cause, Cause::DataStopped);
+
+    // Data settles it without a picture, as when the stream isn't on display.
+    QVERIFY(stream.resumeSending());
+    QCOMPARE(stream.receiver->failure().cause, Cause::None);
+    QVERIFY(!stream.receiver->decoding());
+
+    // Started anew, the stream had no data yet.
+    stream.sender.stop();
+    QVERIFY(stream.waitForFailure(Cause::DataStopped));
+    stream.receiver->restart();
+    QVERIFY(stream.waitForFailure(Cause::NoData));
+    QVERIFY(stream.errorSpy.isEmpty());
+}
+
+void GstVideoReceiverReconnectTest::_testEndedStreamIsTold()
+{
+    Receiver stream(udpListenUri(), /*autoReconnect=*/true);
+    QVERIFY(stream.startStreaming());
+    QVERIFY(runOnPipeline(stream.receiver.get(), [](GstElement* pipeline) {
+        const GStreamer::GstElementPtr source = GstTest::findByFactory(pipeline, "udpsrc");
+        (void) gst_element_send_event(source.get(), gst_event_new_eos());
+    }));
+    QVERIFY(stream.waitForState(State::Reconnecting));
+    QCOMPARE(stream.receiver->failure().cause, Cause::StreamEnded);
+    QVERIFY(stream.errorSpy.isEmpty());
 }
 
 void GstVideoReceiverReconnectTest::_testStuckWorkerIsReported()

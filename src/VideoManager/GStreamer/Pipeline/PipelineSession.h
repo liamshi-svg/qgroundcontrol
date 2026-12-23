@@ -12,6 +12,7 @@
 #include "GstScoped.h"
 #include "PipelineStatsProbe.h"
 #include "RecordingBranch.h"
+#include "VideoStreamFailure.h"
 #include "VideoStreamStatsMeter.h"
 
 class PipelineDotDumper;
@@ -56,6 +57,7 @@ public:
         QString reason;          ///< For the log.
         QString message;         ///< For the user.
         bool permanent = false;  ///< Retrying can't help: unsupported URI, missing plugin, refused credentials.
+        VideoStreamFailure cause{};
     };
 
     /// Called on the worker. Only onSessionFailed(), which comes from the event loop, may end the session; the others
@@ -85,9 +87,12 @@ public:
     void setVideoSink(const GstQgc::SinkBin* sink);
     void setRecording(const std::optional<RecordingBranch::Request>& request);
     /// DecodingBranch::restartDecoder().
-    void restartDecoder(const char* reason, const QString& cause);
+    void restartDecoder(const char* reason, VideoStreamFailure::Cause fault, const QString& cause);
 
     bool displaying() const;
+    /// The RTP packets that arrived since the session started, whether or not they hold video; 0 for a source that
+    /// isn't RTP over UDP, whose packets nothing counts.
+    quint64 rtpPacketsReceived() const;
     GstQgc::PathStats sinkPathStats() const;
 
     /// Measures the stream for VideoStreamStats: its cumulative counters into @p counters, for VideoStreamStatsMeter,
@@ -113,7 +118,10 @@ private:
     GstBusSyncReply _onBusSync(GstMessage* message);
     void _handleMessage(GstMessage* message);
     void _onBusError(GstMessage* message);
-    QString _takeStartError();
+    /// The failure of a pipeline that didn't start, from the error its state change posted.
+    Failure _takeStartFailure();
+    /// What @p error, posted by the source or what follows it ahead of the branches, tells of the stream.
+    VideoStreamFailure _causeOf(GstMessage* message, const GError* error) const;
     /// Keeps what a missing-plugin message names, for the MISSING_PLUGIN error its branch posts next.
     void _noteMissingPlugin(GstMessage* message);
 

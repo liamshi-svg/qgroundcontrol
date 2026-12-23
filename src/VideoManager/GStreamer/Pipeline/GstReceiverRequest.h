@@ -7,6 +7,7 @@
 #include <QtCore/QString>
 
 #include "VideoReceiver.h"
+#include "VideoStreamFailure.h"
 #include "VideoStreamStats.h"
 
 namespace GstQgc {
@@ -44,6 +45,7 @@ struct GstReceiverStatus
     bool recording = false;
     /// About once a second while streaming, and invalid once the session stops.
     VideoStreamStats stats;
+    VideoStreamFailure failure;
 };
 
 Q_DECLARE_METATYPE(GstReceiverStatus)

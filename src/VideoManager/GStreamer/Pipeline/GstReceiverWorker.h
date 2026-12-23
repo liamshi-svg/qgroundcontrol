@@ -13,6 +13,7 @@
 #include "StreamSupervisor.h"
 #include "StreamWatchdog.h"
 #include "VideoReceiver.h"
+#include "VideoStreamFailure.h"
 #include "VideoStreamStats.h"
 #include "VideoStreamStatsSampler.h"
 
@@ -47,7 +48,8 @@ signals:
     void statusChanged(const GstReceiverStatus& status);
     void recordingStarted(const QString& file);
     void recordingFinished(const QString& file, const QString& error);
-    void errorOccurred(const QString& message);
+    /// VideoReceiver::errorOccurred().
+    void errorOccurred(const QString& message, const VideoStreamFailure& failure = {});
     /// The graphics device the stream's pipeline was given is gone: the receiver restarts the stream with a new
     /// video sink, which lets go of what they hold of it.
     void graphicsDeviceLost();
@@ -70,6 +72,13 @@ private:
         }
     }
 
+    /// The stream starts anew, or stops: it has failed at nothing yet.
+    void _forgetFailures();
+    /// Before the first data of a session whose source listens on a UDP port, which the watchdog lets wait for good:
+    /// tells whether nothing arrives, or packets that yield no video.
+    void _checkListening();
+    /// Why a session gets no data: DataStopped once the stream had some, else NoData.
+    VideoStreamFailure::Cause _silenceCause() const;
     void _reconcile();
     /// Stops the stream and connects again now.
     void _restartStream();
@@ -90,6 +99,7 @@ private:
     void onSessionGraphicsDeviceLost() override;
     void onDecodingChanged(bool decoding) override;
     void onDecoderNameChanged(const QString& name) override;
+    void onDecoderFault(VideoStreamFailure::Cause cause) override;
     void onDecoderFailed(const QString& cause) override;
     void onRecordingFileOpened(const QString& file) override;
     void onRecordingFileClosed(const QString& file, const QString& error) override;
@@ -113,6 +123,10 @@ private:
     /// errorOccurred() told that the stream can't be decoded: not told again by the sessions that follow, until one
     /// is decoded or the stream is started anew.
     bool _decoderFailureReported = false;
+    /// A session of the stream had data since the stream was started anew.
+    bool _hadData = false;
+    /// PipelineSession::rtpPacketsReceived() at the last _checkListening().
+    quint64 _rtpPacketsAtCheck = 0;
     int _statsTicks = 0;
     VideoStreamStatsSampler _statsSampler;
 };

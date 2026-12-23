@@ -35,6 +35,7 @@ private slots:
     void _testAdvertisedRotationTurnsVideo();
     void _testCameraTransformTurnsItsPicture();
     void _testSourceErrorsReachUser();
+    void _testStreamTellsReceiversFailure();
     void _testReceiverSetWhileOldOneGoes();
     void _testReconnectingFollowsLostStream();
     void _testLinkRegainedReconnectsStreams();

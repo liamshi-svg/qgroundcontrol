@@ -38,6 +38,7 @@ private slots:
     void _testDeactivateReleasesDisplayedFrame();
     void _testResolutionChangeUpdatesVideoSize();
     void _testMissingDecoderIsNamed();
+    void _testStreamNoDecoderTakesTellsSo();
     void _testSilentFlowErrorStaysInItsBranch_data();
     void _testSilentFlowErrorStaysInItsBranch();
 };

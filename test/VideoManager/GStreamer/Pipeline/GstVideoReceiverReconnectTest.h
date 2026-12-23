@@ -16,6 +16,12 @@ private slots:
     void _testRtspWithoutVideoStreamReconnects();
     void _testFailureMessageNamesCause_data();
     void _testFailureMessageNamesCause();
+    void _testUnreachableServerIsTold_data();
+    void _testUnreachableServerIsTold();
+    void _testSilentServerIsTold();
+    void _testListeningTellsSilenceFromUnrecognizedPackets();
+    void _testStoppedDataIsToldUntilItReturns();
+    void _testEndedStreamIsTold();
     void _testStuckWorkerIsReported();
     void _testStuckWorkerKeepsMovingPicture();
     void _testBusyWorkerIsNotReported();

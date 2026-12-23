@@ -1087,6 +1087,41 @@ void VideoManagerTest::_testSourceErrorsReachUser()
     }
 }
 
+void VideoManagerTest::_testStreamTellsReceiversFailure()
+{
+    using Failure = VideoStreamFailure;
+    VideoStreamController* const stream = _videoManager->primaryStream();
+    QSignalSpy failureSpy(stream, &VideoStreamController::failureChanged);
+    QSignalSpy errorSpy(stream, &VideoStreamController::errorOccurred);
+    QCOMPARE(stream->failure().cause, Failure::Cause::None);
+
+    const Failure notFound{.cause = Failure::Cause::NotFound, .rtspStatus = 404};
+    _primary->setFailure(notFound);
+    _primary->setFailure(notFound);
+    QCOMPARE(failureSpy.count(), 1);
+    QCOMPARE(failureSpy.constFirst().constFirst().value<Failure>(), notFound);
+    QCOMPARE(stream->failure(), notFound);
+
+    // An error tells whether it is about the stream or about something else, as a recording.
+    const QRegularExpression message(QStringLiteral("(stream|recording) failed"));
+    ignoreLogMessage("Video.VideoManager", QtWarningMsg, message);
+    expectAppMessage(message);
+    expectAppMessage(message);
+    emit _primary->errorOccurred(QStringLiteral("stream failed"), notFound);
+    emit _primary->errorOccurred(QStringLiteral("recording failed"));
+    verifyExpectedLogMessage();
+    verifyExpectedLogMessage();
+    QCOMPARE(errorSpy.count(), 2);
+    QCOMPARE(errorSpy.at(0).at(1).value<Failure>(), notFound);
+    QCOMPARE(errorSpy.at(1).at(1).value<Failure>(), Failure{});
+
+    // It goes with the receiver that told it.
+    _primary = new FakeVideoReceiver;
+    stream->setReceiver(_primary);
+    QCOMPARE(failureSpy.count(), 2);
+    QCOMPARE(stream->failure(), Failure{});
+}
+
 void VideoManagerTest::_testReceiverSetWhileOldOneGoes()
 {
     VideoStreamController* const stream = _videoManager->primaryStream();

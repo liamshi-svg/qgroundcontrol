@@ -5,14 +5,17 @@
 #include <utility>
 
 #include <QtCore/QDeadlineTimer>
+#include <QtCore/QUrl>
 
 #include "GStreamerHelpers.h"
+#include "GstRtpPacketProbe.h"
 #include "GstSourceFactory.h"
 #include "GstVideoReceiver.h"
 #include "HwBuffers/HwBuffers.h"
 #include "PipelineDotDumper.h"
 #include "StreamWatchdog.h"
 #include "VideoStreamStats.h"
+#include "VideoStreamUri.h"
 #include "gstqgc/GstQgcSinkStats.h"
 
 namespace {
@@ -22,6 +25,7 @@ constexpr quint64 kSourceFlowLogIntervalFrames = 300;
 // Retransmission needs playout latency left over after the source factory's 25 ms rtx-delay; with less, recovered
 // packets arrive too late and only add load.
 constexpr int kMinRetransmissionLatencyMs = 40;
+constexpr guint kRtspNotFound = 404;
 
 void logBusWarning(GstMessage* message)
 {
@@ -76,6 +80,13 @@ bool isUnauthorizedError(const GError* error)
     return g_error_matches(error, GST_RESOURCE_ERROR, GST_RESOURCE_ERROR_NOT_AUTHORIZED);
 }
 
+/// The source got no connection to its server, as rtspsrc and tcpclientsrc report it.
+bool isConnectionError(const GError* error)
+{
+    return g_error_matches(error, GST_RESOURCE_ERROR, GST_RESOURCE_ERROR_OPEN_READ) ||
+           g_error_matches(error, GST_RESOURCE_ERROR, GST_RESOURCE_ERROR_OPEN_READ_WRITE);
+}
+
 /// Errors that a reconnect can't fix.
 bool isPermanentError(GstMessage* message, const GError* error)
 {
@@ -96,16 +107,27 @@ QString debugCause(const gchar* debug)
     return separator ? QString::fromUtf8(separator + 2).simplified() : QString();
 }
 
-/// The status of the response an rtspsrc error is about, which its details carry: "RTSP 404 Not Found". Empty for
-/// other errors.
-QString rtspStatus(GstMessage* message)
+/// The status code of the response an rtspsrc error is about, which its details carry; 0 for other errors.
+guint rtspStatusCode(GstMessage* message)
 {
     const GstStructure* details = nullptr;
     gst_message_parse_error_details(message, &details);
     guint code = 0;
-    if (!details || !gst_structure_get_uint(details, "rtsp-status-code", &code)) {
+    if (details) {
+        (void) gst_structure_get_uint(details, "rtsp-status-code", &code);
+    }
+    return code;
+}
+
+/// rtspStatusCode() with the server's reason phrase: "RTSP 404 Not Found". Empty for other errors.
+QString rtspStatus(GstMessage* message)
+{
+    const guint code = rtspStatusCode(message);
+    if (code == 0) {
         return {};
     }
+    const GstStructure* details = nullptr;
+    gst_message_parse_error_details(message, &details);
     const gchar* const reason = gst_structure_get_string(details, "rtsp-status-reason");
     return QStringLiteral("RTSP %1 %2").arg(QString::number(code), QString::fromUtf8(reason ? reason : "")).trimmed();
 }
@@ -181,7 +203,8 @@ std::optional<PipelineSession::Failure> PipelineSession::start()
     if (!teeSink) {
         return Failure{.reason = QStringLiteral("tee creation failed"),
                        .message = tr("Unable to create the video pipeline."),
-                       .permanent = true};
+                       .permanent = true,
+                       .cause = {.cause = VideoStreamFailure::Cause::ConnectFailed}};
     }
     // The probe feeds the watchdog.
     (void) _teeFrameProbe.add(teeSink.get(), GST_PAD_PROBE_TYPE_BUFFER, _teeProbe, this);
@@ -201,7 +224,8 @@ std::optional<PipelineSession::Failure> PipelineSession::start()
     if (!_decoding->build() || !_recording->build()) {
         return Failure{.reason = QStringLiteral("branch creation failed"),
                        .message = tr("Unable to create the video pipeline."),
-                       .permanent = true};
+                       .permanent = true,
+                       .cause = {.cause = VideoStreamFailure::Cause::ConnectFailed}};
     }
     _displayValve = _decoding->valve();
     _recordingValve = _recording->valve();
@@ -220,7 +244,8 @@ std::optional<PipelineSession::Failure> PipelineSession::start()
         return Failure{.reason = QStringLiteral("no source for the URI"),
                        .message = tr("The video stream %1 is not supported, or a GStreamer plugin it needs is missing.")
                                       .arg(_settings.redactedUri),
-                       .permanent = true};
+                       .permanent = true,
+                       .cause = {.cause = VideoStreamFailure::Cause::ConnectFailed}};
     }
 
     if (const GStreamer::GstPadPtr srcPad = GStreamer::firstSrcPad(_source)) {
@@ -231,11 +256,9 @@ std::optional<PipelineSession::Failure> PipelineSession::start()
 
     _dotDumper.dump(_pipeline.get(), "pipeline-initial");
     if (gst_element_set_state(_pipeline.get(), GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
-        const QString error = _takeStartError();
+        const Failure failure = _takeStartFailure();
         qCWarning(GstVideoReceiverLog) << "Failed to start" << _settings.redactedUri;
-        return Failure{.reason = QStringLiteral("start failure"),
-                       .message = tr("Unable to start the video stream: %1").arg(error),
-                       .permanent = false};
+        return failure;
     }
 
     _dotDumper.dump(_pipeline.get(), "pipeline-started");
@@ -257,11 +280,17 @@ void PipelineSession::setRecording(const std::optional<RecordingBranch::Request>
     }
 }
 
-void PipelineSession::restartDecoder(const char* reason, const QString& cause)
+void PipelineSession::restartDecoder(const char* reason, VideoStreamFailure::Cause fault, const QString& cause)
 {
     if (_decoding && !_tearingDown()) {
-        _decoding->restartDecoder(reason, cause);
+        _decoding->restartDecoder(reason, fault, cause);
     }
+}
+
+quint64 PipelineSession::rtpPacketsReceived() const
+{
+    const std::optional<GStreamer::RtpPacketCounts> counts = GStreamer::rtpPacketCounts(_source);
+    return counts ? counts->packetsReceived : 0;
 }
 
 bool PipelineSession::displaying() const
@@ -450,7 +479,7 @@ void PipelineSession::_onBusError(GstMessage* message)
         if (isPermanentError(message, error.get())) {
             _decoding->failDecoder(description);
         } else {
-            _decoding->restartDecoder("decoder error", description);
+            _decoding->restartDecoder("decoder error", VideoStreamFailure::Cause::DecodeFailed, description);
         }
         return;
     }
@@ -464,22 +493,57 @@ void PipelineSession::_onBusError(GstMessage* message)
             : tr("Video stream error: %1").arg(description);
     _fail({.reason = QStringLiteral("pipeline error"),
            .message = userMessage,
-           .permanent = isPermanentError(message, error.get())});
+           .permanent = isPermanentError(message, error.get()),
+           .cause = _causeOf(message, error.get())});
 }
 
-QString PipelineSession::_takeStartError()
+VideoStreamFailure PipelineSession::_causeOf(GstMessage* message, const GError* error) const
 {
+    using Cause = VideoStreamFailure::Cause;
+
+    const guint status = rtspStatusCode(message);
+    Cause cause = Cause::ConnectFailed;
+    if (isUnauthorizedError(error)) {
+        cause = Cause::Unauthorized;
+    } else if (_streaming) {
+        cause = Cause::DataStopped;
+    } else if (status == kRtspNotFound) {
+        cause = Cause::NotFound;
+    } else if ((status == 0) && isConnectionError(error)) {
+        cause = Cause::HostUnreachable;
+    }
+    return {.cause = cause, .rtspStatus = static_cast<int>(status)};
+}
+
+PipelineSession::Failure PipelineSession::_takeStartFailure()
+{
+    Failure failure{.reason = QStringLiteral("start failure"),
+                    .message = tr("Unable to start the video stream: %1"),
+                    .permanent = false,
+                    .cause = {.cause = VideoStreamFailure::Cause::ConnectFailed}};
+    // A source that listens connects to nothing: what fails to start is its socket.
+    const std::optional<VideoStreamUri::Transport> transport = VideoStreamUri::transportFor(QUrl(_settings.uri));
+    const bool listens = transport && VideoStreamUri::listens(*transport);
+    if (listens) {
+        failure.cause.cause = VideoStreamFailure::Cause::PortUnavailable;
+    }
+
     // The state change posted why it failed; nothing else in the queue matters for a pipeline that never ran: pop()
     // discards what was queued before the error, and shutdown() flushes the rest.
     const GStreamer::GstMessagePtr message = _bus.pop(GST_MESSAGE_ERROR);
     if (!message) {
-        return tr("unknown error");
+        failure.message = failure.message.arg(tr("unknown error"));
+        return failure;
     }
     const auto [error, debug] = GStreamer::parseMessageError(message.get());
     const QString text = QString::fromUtf8(error ? error->message : "(no message)");
     qCWarning(GstVideoReceiverLog) << "GStreamer error from" << messageSourcePath(message.get()) << ":" << text
                                    << "debug:" << (debug ? debug.get() : "(none)");
-    return describeError(message.get(), text, debug.get());
+    failure.message = failure.message.arg(describeError(message.get(), text, debug.get()));
+    if (!listens) {
+        failure.cause = _causeOf(message.get(), error.get());
+    }
+    return failure;
 }
 
 void PipelineSession::_noteMissingPlugin(GstMessage* message)
@@ -579,7 +643,9 @@ GstPadProbeReturn PipelineSession::_sourceEosProbe(GstPad* /*pad*/, GstPadProbeI
         self->_post([self]() {
             self->_fail({.reason = QStringLiteral("end of stream"),
                          .message = tr("The video stream ended."),
-                         .permanent = false});
+                         .permanent = false,
+                         .cause = {.cause = self->_streaming ? VideoStreamFailure::Cause::StreamEnded
+                                                             : VideoStreamFailure::Cause::ConnectFailed}});
         });
     }
     return GST_PAD_PROBE_OK;
