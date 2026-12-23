@@ -37,6 +37,7 @@ private slots:
     void _testSourceErrorsReachUser();
     void _testStreamTellsReceiversFailure();
     void _testAlertTellsWhyPrimaryStreamFails();
+    void _testAlertFollowsStreamFromTile();
     void _testAlertTextFollowsCode();
     void _testReceiverSetWhileOldOneGoes();
     void _testReconnectingFollowsLostStream();

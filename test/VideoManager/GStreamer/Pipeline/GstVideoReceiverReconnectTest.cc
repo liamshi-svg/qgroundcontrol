@@ -10,7 +10,9 @@
 #include <QtNetwork/QTcpServer>
 #include <QtNetwork/QUdpSocket>
 
+#include "AlertEventLog.h"
 #include "MonotonicClock.h"
+#include "VideoAlertJudge.h"
 
 namespace {
 
@@ -99,6 +101,67 @@ void GstVideoReceiverReconnectTest::_testReconnectBacksOffAfterFailedStart()
     // It listens now: what is missing is the data.
     QVERIFY(stream.waitForFailure(Cause::NoData));
     QVERIFY(stream.errorSpy.isEmpty());
+}
+
+void GstVideoReceiverReconnectTest::_testTakenPortIsAnAlertOnceGivenUp_data()
+{
+    QTest::addColumn<bool>("autoReconnect");
+
+    QTest::newRow("auto-reconnect") << true;
+    QTest::newRow("no auto-reconnect") << false;
+}
+
+void GstVideoReceiverReconnectTest::_testTakenPortIsAnAlertOnceGivenUp()
+{
+    QFETCH(bool, autoReconnect);
+
+    QUdpSocket portBlocker;
+    QVERIFY(portBlocker.bind(QHostAddress::LocalHost, 0, QAbstractSocket::DontShareAddress));
+    ignoreLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg,
+                     QRegularExpression(QStringLiteral("^GStreamer error from |^Failed to start|^Video stream stopped:")));
+    Receiver stream(loopbackUri(QLatin1StringView("udp265"), portBlocker.localPort()), autoReconnect);
+    VideoReceiver* const receiver = stream.receiver.get();
+
+    // Judged at each change, as VideoStreamAlerts does: the first try fails before the state ever changes.
+    AlertEventLog log;
+    VideoAlertJudge judge(log, QStringLiteral("primary"));
+    const auto update = [receiver, &judge] {
+        VideoAlertJudge::Observation observation{.source = receiver->config().uri, .wanted = true, .displayed = true};
+        if (receiver->tellsCurrentStream()) {
+            observation.state = receiver->state();
+            observation.gaveUp = receiver->gaveUp();
+            observation.failure = receiver->failure();
+        }
+        judge.update(observation);
+    };
+    (void) connect(receiver, &VideoReceiver::failureChanged, receiver, update);
+    (void) connect(receiver, &VideoReceiver::stateChanged, receiver, update);
+    (void) connect(receiver, &VideoReceiver::gaveUpChanged, receiver, update);
+
+    receiver->setActive(true);
+    QVERIFY(!receiver->tellsCurrentStream());
+    QVERIFY(stream.waitForFailure(Cause::PortUnavailable));
+    QVERIFY(receiver->tellsCurrentStream());
+    if (autoReconnect) {
+        QVERIFY(stream.waitForState(State::Reconnecting));
+        QVERIFY(!receiver->gaveUp());
+        QVERIFY(!judge.alert());
+    } else {
+        QVERIFY_TRUE_WAIT(receiver->gaveUp(), TestTimeout::mediumMs());
+        QVERIFY(judge.alert());
+        QCOMPARE(judge.alert()->code, QStringLiteral("VID-114"));
+    }
+
+    // Another address: what is told until the worker takes it up is about the taken port.
+    VideoReceiver::Config config = receiver->config();
+    config.uri = udpListenUri();
+    receiver->setConfig(config);
+    QVERIFY(!receiver->tellsCurrentStream());
+    QVERIFY(stream.waitForState(State::Connecting));
+    QVERIFY(receiver->tellsCurrentStream());
+    QVERIFY(!receiver->gaveUp());
+    QVERIFY(receiver->failure().cause != Cause::PortUnavailable);
+    QVERIFY(!judge.alert());
 }
 
 void GstVideoReceiverReconnectTest::_testUnresponsiveRtspServer_data()

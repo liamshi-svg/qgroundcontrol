@@ -167,6 +167,7 @@ void VideoStreamController::setReceiver(VideoReceiver* receiver)
             emit decodingChanged();
         });
         (void) connect(_receiver, &VideoReceiver::stateChanged, this, &VideoStreamController::_onReceiverStateChanged);
+        (void) connect(_receiver, &VideoReceiver::gaveUpChanged, this, &VideoStreamController::receiverStateChanged);
         (void) connect(_receiver, &VideoReceiver::recordingChanged, this, [this](bool recording) {
             if (!recording) {
                 _recordingRequested = false;

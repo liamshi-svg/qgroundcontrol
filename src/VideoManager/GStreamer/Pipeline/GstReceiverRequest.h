@@ -34,6 +34,8 @@ struct GstReceiverRequest
     quint64 restarts = 0;
     /// Counts reconnectNow() calls: a new count cuts a reconnect's backoff short.
     quint64 reconnects = 0;
+    /// VideoReceiver::streamSerial(), which comes back in the status.
+    quint64 stream = 0;
     std::optional<GstRecordingRequest> recording;
 };
 
@@ -49,6 +51,10 @@ struct GstReceiverStatus
     VideoStreamFailure failure;
     /// As often as stats, and with the first frame.
     VideoStreamArrival arrival;
+    /// The supervisor halted the stream: State::Stopped alone may also be a stream yet to start.
+    bool gaveUp = false;
+    /// GstReceiverRequest::stream of the stream this is about.
+    quint64 stream = 0;
 };
 
 Q_DECLARE_METATYPE(GstReceiverStatus)

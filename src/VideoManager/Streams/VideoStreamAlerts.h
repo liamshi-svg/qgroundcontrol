@@ -36,16 +36,8 @@ public:
     static QString textFor(const AlertEvent& alert);
 
 private:
-    /// @p failureIsNew: the receiver has just told it, so it isn't about what was played before.
-    void _update(bool failureIsNew);
-
     AlertEventLog _log;
     VideoAlertJudge _judge;
     QPointer<VideoStreamController> _stream;
     QTimer _timer;
-    /// What the stream was playing at the last update; empty while it wasn't to play.
-    QString _source;
-    /// The receiver still tells what became of what it played before: it learns of the change on its own thread.
-    bool _failureIsOld = false;
-    bool _pictureIsOld = false;
 };

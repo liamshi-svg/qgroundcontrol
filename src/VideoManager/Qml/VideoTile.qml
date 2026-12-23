@@ -54,10 +54,14 @@ Rectangle {
 
     // Frozen video must not pass for live.
     VideoStatusLabel {
+        id:                 lostLabel
         anchors.centerIn:   parent
         maximumWidth:       root.width - (2 * root._margin)
-        text:               root.source.alertText || qsTr("VIDEO LOST - RECONNECTING")
+        text:               qsTr("VIDEO LOST - RECONNECTING")
+                            + (root.source.alertText ? "\n" + root.source.alertText : "")
         visible:            root._streamLost
+
+        Component.onCompleted: root.videoManager.registerAlertLabel(lostLabel)
     }
 
     Rectangle {

@@ -81,6 +81,8 @@ void GstReceiverWorker::apply(const Request& request)
             _stopRecording();
         }
     }
+    // For whatever was asked for that took no new start.
+    _updateStatus(&Status::stream, _requested.stream);
 }
 
 void GstReceiverWorker::_onActiveChanged()
@@ -89,6 +91,7 @@ void GstReceiverWorker::_onActiveChanged()
     _forgetFailures();
     if (_requested.active) {
         _dotDumper.setReceiverName(_requested.name);
+        _updateStatus(&Status::stream, _requested.stream);
     } else {
         _endRecording();
     }
@@ -112,6 +115,7 @@ void GstReceiverWorker::_onConfigChanged(const VideoReceiver::Config& previous)
             _onHalted(_supervisor->lastFailure());
             break;
         case StreamSupervisor::AutoReconnectChange::Resumable:
+            _updateStatus(&Status::gaveUp, false);
             _reconcile();
             break;
         case StreamSupervisor::AutoReconnectChange::None:
@@ -175,6 +179,8 @@ void GstReceiverWorker::_restartStream()
     _supervisor->startOver();
     _forgetFailures();
     _stopSession();
+    // Once nothing the former stream did is told any more, and before the new one can fail
+    _updateStatus(&Status::stream, _requested.stream);
     _reconcile();
 }
 
@@ -182,6 +188,7 @@ void GstReceiverWorker::_forgetFailures()
 {
     _decoderFailureReported = false;
     _hadData = false;
+    _updateStatus(&Status::gaveUp, false);
     _updateStatus(&Status::failure, VideoStreamFailure{});
 }
 
@@ -252,6 +259,7 @@ void GstReceiverWorker::_onHalted(const QString& message)
 {
     qCWarning(GstVideoReceiverLog) << "Video stream stopped:" << message;
     _endRecording();
+    _updateStatus(&Status::gaveUp, true);
     emit errorOccurred(message, _status.failure);
 }
 

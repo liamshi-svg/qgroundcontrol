@@ -173,11 +173,15 @@ Item {
 
             // Frozen video must not pass for live.
             VideoStatusLabel {
+                id:                 lostLabel
                 anchors.centerIn:   parent
                 useSmallFont:       root.useSmallFont
                 maximumWidth:       root.width
-                text:               root._mainSource.alertText || qsTr("VIDEO LOST - RECONNECTING")
+                text:               qsTr("VIDEO LOST - RECONNECTING")
+                                    + (root._mainSource.alertText ? "\n" + root._mainSource.alertText : "")
                 visible:            root._streamLost
+
+                Component.onCompleted: root.videoManager.registerAlertLabel(lostLabel)
             }
 
             ThermalVideoOverlay {

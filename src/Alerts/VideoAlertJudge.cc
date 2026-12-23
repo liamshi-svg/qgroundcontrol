@@ -210,11 +210,10 @@ void VideoAlertJudge::_follow(const Observation& observation, Cause cause, const
 
 void VideoAlertJudge::_raiseWhenDue(const Observation& observation, Cause cause, const Moment& now)
 {
-    const bool halted = observation.state == VideoReceiver::State::Stopped;
     const qint64 lastedMs = now.monoMs - _condition->began.monoMs;
     // Shown again, the decoder gets its time before what it did earlier counts
     const std::chrono::milliseconds delay = _staleFailure ? DECODE_DELAY : videoAlertDelay(observation.failure, cause);
-    if (!_condition->raised && !halted && (lastedMs < delay.count())) {
+    if (!_condition->raised && !observation.gaveUp &&(lastedMs < delay.count())) {
         return;
     }
     _condition->raised = true;

@@ -10,6 +10,8 @@
 #include <QtCore/QScopedValueRollback>
 #include <QtCore/QUrl>
 #include <QtGui/QGuiApplication>
+#include <QtQuick/QQuickItem>
+#include <QtQuick/QQuickWindow>
 
 #include "AppMessages.h"
 #include "AppSettings.h"
@@ -149,11 +151,70 @@ void VideoManager::_connectSource(VideoStreamController* source)
     (void) connect(source, &VideoStreamController::errorOccurred, this,
                    [this, source](const QString& message, const VideoStreamFailure& failure) {
                        qCWarning(VideoManagerLog) << source->name() << message;
-                       // The primary stream's alert tells of it in the video view.
-                       if ((source != _primaryStream) || (failure.cause == VideoStreamFailure::Cause::None)) {
+                       if ((source == _primaryStream) && (failure.cause != VideoStreamFailure::Cause::None)) {
+                           _untoldStreamError = message;
+                           _scheduleStreamErrorCheck();
+                       } else {
                            QGC::showAppMessage(message);
                        }
                    });
+    (void) connect(source, &VideoStreamController::alertTextChanged, this, &VideoManager::_scheduleStreamErrorCheck);
+    (void) connect(source, &VideoStreamController::failureChanged, this, &VideoManager::_scheduleStreamErrorCheck);
+}
+
+void VideoManager::registerAlertLabel(QQuickItem* label)
+{
+    (void) _alertLabels.removeIf([](const QPointer<QObject>& former) { return former.isNull(); });
+    _alertLabels.append(label);
+}
+
+bool VideoManager::_alertIsShown() const
+{
+    const QString alertText = _primaryStream->alertText();
+    return !alertText.isEmpty() &&
+           std::any_of(_alertLabels.cbegin(), _alertLabels.cend(), [&alertText](const QPointer<QObject>& object) {
+               const auto* const label = qobject_cast<const QQuickItem*>(object.data());
+               return label && label->isVisible() && label->window() &&
+                      (label->window()->visibility() != QWindow::Minimized) &&
+                      label->property("text").toString().contains(alertText);
+           });
+}
+
+void VideoManager::_scheduleStreamErrorCheck()
+{
+    if (!_untoldStreamError.isEmpty()) {
+        // Queued: the views take up a new alert once its signal reaches them.
+        (void) QMetaObject::invokeMethod(this, &VideoManager::_checkStreamError, Qt::QueuedConnection);
+    }
+}
+
+void VideoManager::_checkStreamError()
+{
+    if (_untoldStreamError.isEmpty()) {
+        return;
+    }
+    if (!_primaryStream->alertText().isEmpty()) {
+        if (_alertIsShown()) {
+            _untoldStreamError.clear();
+        } else {
+            _tellStreamError();
+        }
+    } else if (_primaryStream->failure().cause == VideoStreamFailure::Cause::None) {
+        // Over before it became an alert. The video is on again, was stopped or is another one, except when the
+        // failure went with the view that was to tell of it.
+        if (_primaryStream->wantsStream() && !_primaryStream->videoOutput()) {
+            _tellStreamError();
+        } else {
+            _untoldStreamError.clear();
+        }
+    }
+}
+
+void VideoManager::_tellStreamError()
+{
+    if (!_untoldStreamError.isEmpty()) {
+        QGC::showAppMessage(std::exchange(_untoldStreamError, QString()));
+    }
 }
 
 void VideoManager::_updateSourceSummary()
@@ -780,6 +841,8 @@ void VideoManager::_setAdvertisedStreams(const AdvertisedStream& current, QGCVid
         // The stream to display plays in a tile: its source becomes the primary stream as it is, and the former
         // primary stream, which plays on, gets a tile if its stream is still one to show.
         VideoStreamController* const former = _primaryStream;
+        // No alert is to follow for a stream in a tile.
+        _tellStreamError();
         _tileStreams.replace(_tileStreams.indexOf(playing), former);
         _primaryStream = playing;
         playing->setTile(former->tile());

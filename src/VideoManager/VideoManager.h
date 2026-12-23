@@ -5,6 +5,7 @@
 
 #include <QtCore/QList>
 #include <QtCore/QObject>
+#include <QtCore/QPointer>
 #include <QtCore/QString>
 #include <QtQml/QQmlListProperty>
 #include <QtQmlIntegration/QtQmlIntegration>
@@ -13,6 +14,7 @@
 
 class QGCNetworkAvailabilityMonitor;
 class QGCVideoStreamInfo;
+class QQuickItem;
 class QQuickWindow;
 class UVCCameraController;
 class VideoBackendInit;
@@ -129,6 +131,9 @@ public:
     /// the main picture from the stream, which takes its tile, until a stream is selected again or another camera is
     /// chosen for the tile: VideoSettings::uvcTileCameraAsMainPicture stores it.
     Q_INVOKABLE void selectSource(VideoStreamController* source);
+    /// @p label, which has a "text", shows a stream's alert in a video view. While no such label shows the primary
+    /// stream's alert, as with the view closed or collapsed, the user is told of an error of the stream in a message.
+    Q_INVOKABLE void registerAlertLabel(QQuickItem* label);
 
     void init(QQuickWindow* mainWindow);
     /// Starts the video backend's asynchronous global init. GUI thread only, like everything else here.
@@ -243,6 +248,14 @@ private:
     /// started again since.
     bool _disabledWhileDisarmed() const;
     void _connectSource(VideoStreamController* source);
+    /// A label in view shows the primary stream's alert.
+    bool _alertIsShown() const;
+    /// Has _checkStreamError() look at the primary stream's error on the next event loop pass, if one is untold.
+    void _scheduleStreamErrorCheck();
+    /// Leaves the error to the alert that shows it, or tells it when none does. Until the stream has an alert, or no
+    /// failure any more, it waits.
+    void _checkStreamError();
+    void _tellStreamError();
     /// In the background (hidden or suspended) no stream is displayed, so none is decoded for display.
     void _onApplicationStateChanged(Qt::ApplicationState state);
     /// Recomputes what the sources amount to together: tileCount, measuredSource and degraded.
@@ -271,6 +284,10 @@ private:
     VideoTelemetryOverlay* const _telemetryOverlay;
     /// Watches the primary stream.
     VideoStreamAlerts* const _streamAlerts;
+    /// registerAlertLabel()'s.
+    QList<QPointer<QObject>> _alertLabels;
+    /// What the primary stream's receiver reported as an error that neither an alert nor a message has told yet.
+    QString _untoldStreamError;
     std::function<VideoReceiver*(QObject* parent)> _receiverFactory;
     /// Whether a local camera of that description is attached.
     std::function<bool(const QString& camera)> _cameraAttached;

@@ -152,9 +152,15 @@ void VideoAlertJudgeTest::_testWatchdogHasWaitedAlready()
 
 void VideoAlertJudgeTest::_testHaltedStreamAlertsAtOnce()
 {
+    // The first try failed before the state changed, and another one follows
     JudgeBench bench;
-    bench.fail(JudgeCause::HostUnreachable, JudgeStreamState::Stopped);
-    QCOMPARE(bench.code(), QStringLiteral("VID-111"));
+    bench.fail(JudgeCause::PortUnavailable, JudgeStreamState::Stopped);
+    bench.run(9000);
+    QVERIFY(!bench.judge.alert());
+
+    bench.stream.gaveUp = true;
+    bench.judge.update(bench.stream);
+    QCOMPARE(bench.code(), QStringLiteral("VID-114"));
 }
 
 void VideoAlertJudgeTest::_testQuickReturnIsNoAlert()

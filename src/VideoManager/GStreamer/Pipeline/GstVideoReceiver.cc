@@ -168,6 +168,7 @@ void GstVideoReceiver::_postRequest()
     _request.active = active();
     _request.name = name();
     _request.config = config();
+    _request.stream = streamSerial();
     // A decoder plugged before the device Qt renders with is known would keep a device of its own.
     _request.videoSink = (videoSink() && HwBuffers::graphicsDeviceSettled()) ? _displaySink : nullptr;
     _postToWorker([request = _request](GstReceiverWorker& worker) { worker.apply(request); });
@@ -243,6 +244,7 @@ void GstVideoReceiver::_onWorkerStatus(const GstReceiverStatus& status)
 
 void GstVideoReceiver::_applyStatus(const GstReceiverStatus& status)
 {
+    setToldStreamSerial(status.stream);
     // First, so that whoever follows the state or decoding() finds the reason for the change.
     setFailure(status.failure);
     setArrival(status.arrival);
@@ -252,6 +254,7 @@ void GstVideoReceiver::_applyStatus(const GstReceiverStatus& status)
     if (wasDecoding && !status.decoding && _sinkController) {
         _sinkController->releaseFrame();
     }
+    setGaveUp(status.gaveUp);
     _decoderName = status.decoderName;
     setRecording(status.recording);
     setStats(status.stats);

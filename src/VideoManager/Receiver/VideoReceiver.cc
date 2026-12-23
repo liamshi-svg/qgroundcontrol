@@ -65,6 +65,9 @@ void VideoReceiver::setConfig(const Config& config)
     if (config == _config) {
         return;
     }
+    if (_active && !config.sameStreamAs(_config)) {
+        ++_streamSerial;
+    }
     _config = config;
     onConfigChanged();
 }
@@ -75,12 +78,14 @@ void VideoReceiver::setActive(bool active)
         return;
     }
     _active = active;
+    ++_streamSerial;
     onActiveChanged();
 }
 
 void VideoReceiver::restart()
 {
     if (_active) {
+        ++_streamSerial;
         onRestartRequested();
     }
 }
@@ -220,6 +225,14 @@ void VideoReceiver::setStats(const VideoStreamStats& stats)
     if (stats != _stats) {
         _stats = stats;
         emit statsChanged(_stats);
+    }
+}
+
+void VideoReceiver::setGaveUp(bool gaveUp)
+{
+    if (gaveUp != _gaveUp) {
+        _gaveUp = gaveUp;
+        emit gaveUpChanged(_gaveUp);
     }
 }
 

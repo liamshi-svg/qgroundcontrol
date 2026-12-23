@@ -1,7 +1,6 @@
 #include "VideoStreamAlerts.h"
 
 #include <chrono>
-#include <utility>
 
 #include <QtCore/QUrl>
 
@@ -39,28 +38,18 @@ void VideoStreamAlerts::follow(VideoStreamController* stream)
         _stream->setAlertText(QString());
     }
     _stream = stream;
-    _source.clear();
     if (!_stream) {
         _timer.stop();
         return;
     }
-    (void) connect(_stream, &VideoStreamController::failureChanged, this, [this] { _update(true); });
+    (void) connect(_stream, &VideoStreamController::failureChanged, this, &VideoStreamAlerts::update);
     (void) connect(_stream, &VideoStreamController::decodingChanged, this, &VideoStreamAlerts::update);
     (void) connect(_stream, &VideoStreamController::receiverStateChanged, this, &VideoStreamAlerts::update);
     _timer.start();
     update();
-    // It has been playing what it plays, as a stream that comes from a tile: what it tells is about that.
-    _failureIsOld = false;
-    _pictureIsOld = false;
-    update();
 }
 
 void VideoStreamAlerts::update()
-{
-    _update(false);
-}
-
-void VideoStreamAlerts::_update(bool failureIsNew)
 {
     if (!_stream) {
         return;
@@ -74,24 +63,15 @@ void VideoStreamAlerts::_update(bool failureIsNew)
         const QString uri = receiver->config().uri;
         observation.source = _stream->name() + QLatin1Char('\n') + uri;
         observation.displayed = receiver->videoOutput() != nullptr;
-        observation.decoding = receiver->decoding();
-        observation.arrival = receiver->arrival();
-        observation.state = receiver->state();
-        observation.failure = receiver->failure();
         observation.transport = VideoStreamUri::transportFor(QUrl(uri));
-    }
-
-    if (std::exchange(_source, observation.source) != observation.source) {
-        _failureIsOld = true;
-        _pictureIsOld = true;
-    }
-    _failureIsOld = _failureIsOld && !failureIsNew && (observation.failure.cause != VideoStreamFailure::Cause::None);
-    _pictureIsOld = _pictureIsOld && observation.decoding;
-    if (_failureIsOld) {
-        observation.failure = {};
-    }
-    if (_pictureIsOld) {
-        observation.decoding = false;
+        // Until then nothing is known of the stream: what the receiver tells is about the one before.
+        if (receiver->tellsCurrentStream()) {
+            observation.decoding = receiver->decoding();
+            observation.arrival = receiver->arrival();
+            observation.state = receiver->state();
+            observation.gaveUp = receiver->gaveUp();
+            observation.failure = receiver->failure();
+        }
     }
 
     _judge.update(observation);

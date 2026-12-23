@@ -25,7 +25,7 @@ public:
         /// Tells one stream from the next. Never written to an event.
         QString source;
         /// Video is meant to play: a stream is set, and the user or a setting didn't stop it. Also true for a stream
-        /// that gave up, which its state alone doesn't tell from a stopped one.
+        /// that gave up.
         bool wanted = false;
         /// The picture is on display. While it isn't, nothing is decoded, and that is no fault.
         bool displayed = false;
@@ -33,6 +33,9 @@ public:
         /// An alert is over only once this tells that frames keep coming: pictures while displayed, else data.
         VideoStreamArrival arrival{};
         VideoReceiver::State state = VideoReceiver::State::Stopped;
+        /// The stream failed and isn't tried again, so there is nothing to wait for. Its state doesn't tell: it is
+        /// Stopped too when the first try fails and another follows.
+        bool gaveUp = false;
         VideoStreamFailure failure{};
         std::optional<VideoStreamUri::Transport> transport{};
     };

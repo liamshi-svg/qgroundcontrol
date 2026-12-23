@@ -227,7 +227,7 @@ signals:
     void forcedAspectRatioChanged();
     void statsChanged();
     void failureChanged(const VideoStreamFailure& failure);
-    /// VideoReceiver::stateChanged().
+    /// VideoReceiver::stateChanged() or VideoReceiver::gaveUpChanged().
     void receiverStateChanged();
     void alertTextChanged();
     void streamInfoChanged();
