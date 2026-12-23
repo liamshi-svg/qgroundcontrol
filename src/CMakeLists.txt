@@ -39,6 +39,7 @@ endif()
 
 # Core subsystems
 add_subdirectory(ADSB)
+add_subdirectory(Alerts)
 add_subdirectory(AnalyzeView)
 add_subdirectory(API)
 add_subdirectory(AutoPilotPlugins)
