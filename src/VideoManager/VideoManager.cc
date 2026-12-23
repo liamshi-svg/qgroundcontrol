@@ -26,6 +26,7 @@
 #include "VideoReceiver.h"
 #include "VideoRecordingService.h"
 #include "VideoSettings.h"
+#include "VideoStreamAlerts.h"
 #include "VideoStreamController.h"
 #include "VideoStreamResolver.h"
 #include "VideoStreamUri.h"
@@ -65,6 +66,7 @@ VideoManager::VideoManager(QObject* parent)
     , _measuredSource(_primaryStream)
     , _recordingService(new VideoRecordingService(_sources, this))
     , _telemetryOverlay(new VideoTelemetryOverlay(_videoSettings->showTelemetryOverlay(), this))
+    , _streamAlerts(new VideoStreamAlerts(this))
     , _receiverFactory([](QObject* owner) { return QGCCorePlugin::instance()->createVideoReceiver(owner); })
     , _cameraAttached(&UVCDevices::deviceExists)
     , _vehicleStreams(new VehicleVideoStreams(this))
@@ -103,6 +105,7 @@ VideoManager::VideoManager(QObject* parent)
 
     _connectSettings();
     _updateState();
+    _streamAlerts->follow(_primaryStream);
 }
 
 VideoManager::~VideoManager()
@@ -143,10 +146,14 @@ void VideoManager::_connectSource(VideoStreamController* source)
                                &VideoStreamController::streamInfoChanged, &VideoStreamController::tileChanged}) {
         (void) connect(source, changed, this, &VideoManager::_updateSourceSummary);
     }
-    (void) connect(source, &VideoStreamController::errorOccurred, this, [source](const QString& message) {
-        qCWarning(VideoManagerLog) << source->name() << message;
-        QGC::showAppMessage(message);
-    });
+    (void) connect(source, &VideoStreamController::errorOccurred, this,
+                   [this, source](const QString& message, const VideoStreamFailure& failure) {
+                       qCWarning(VideoManagerLog) << source->name() << message;
+                       // The primary stream's alert tells of it in the video view.
+                       if ((source != _primaryStream) || (failure.cause == VideoStreamFailure::Cause::None)) {
+                           QGC::showAppMessage(message);
+                       }
+                   });
 }
 
 void VideoManager::_updateSourceSummary()
@@ -382,6 +389,7 @@ void VideoManager::cleanup()
     // Latched first: the waits below run the event loop, and what it delivers (the backend's init finishing, a setting
     // or a camera changing) must not bring back what this takes down.
     _cleanedUp = true;
+    _streamAlerts->finish();
     // Receivers must die here, not in ~VideoManager: that runs inside ~QCoreApplication, where queued events are no
     // longer delivered, so a receiver's worker thread never gets its quit task and the destructor waits forever. The
     // camera stops here too: Qt Multimedia's backend goes away with the application, before ~VideoManager.
@@ -602,6 +610,7 @@ void VideoManager::_updateStateNow()
     for (VideoStreamController* source : std::as_const(_sources)) {
         source->setEnabled(streamWanted && !_videoStopped && ((source != _thermalStream) || !cameraOnMain));
     }
+    _streamAlerts->update();
     // Once the sources are enabled or not, which tells whether the one that plays a thermal stream wants it.
     _nameExtraStreams();
     // After the extra streams: they leave the display first.
@@ -776,6 +785,7 @@ void VideoManager::_setAdvertisedStreams(const AdvertisedStream& current, QGCVid
         playing->setTile(former->tile());
         former->setRole(VideoStreamController::Role::Tile);
         playing->setRole(VideoStreamController::Role::Primary);
+        _streamAlerts->follow(playing);
         emit primaryStreamChanged();
         if (!isUvc()) {
             emit mainSourceChanged();

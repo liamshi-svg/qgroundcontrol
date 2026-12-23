@@ -806,6 +806,37 @@ void VideoQmlTest::_testTelemetryOverlayFollowsTelemetry()
     QVERIFY(!overlay->isVisible());
 }
 
+void VideoQmlTest::_testVideoViewTellsAlertWithoutPicture()
+{
+    InlineQmlEngine engine;
+    const std::unique_ptr<QQuickItem> view = engine.create<QQuickItem>(
+        kVideoViewQml, {{QStringLiteral("videoManager"), QVariant::fromValue(_videoManager.get())}});
+    QVERIFY2(view, qPrintable(engine.error()));
+    // Items outside a scene are never visible.
+    QQuickWindow window;
+    view->setParentItem(window.contentItem());
+    QVERIFY(showsText(view.get(), QStringLiteral("WAITING FOR VIDEO")));
+
+    _primary->setFailure({.cause = VideoStreamFailure::Cause::Unauthorized, .rtspStatus = 401});
+    const QString alertText = _videoManager->primaryStream()->alertText();
+    QVERIFY(!alertText.isEmpty());
+    QVERIFY(showsText(view.get(), alertText));
+    QVERIFY(!showsText(view.get(), QStringLiteral("WAITING FOR VIDEO")));
+
+    // A picture hides it at once, though the alert lasts until the picture has proved to stay.
+    _primary->setFailure({});
+    _primary->setState(VideoReceiver::State::Streaming);
+    _primary->setDecoding(true);
+    QCOMPARE(_videoManager->primaryStream()->alertText(), alertText);
+    QVERIFY(!showsText(view.get(), alertText));
+
+    // Over the last frame of a lost stream it takes the place of the notice.
+    _primary->setDecoding(false);
+    QVERIFY(_videoManager->primaryStream()->reconnecting());
+    QVERIFY(showsText(view.get(), alertText));
+    QVERIFY(!showsText(view.get(), QStringLiteral("VIDEO LOST - RECONNECTING")));
+}
+
 void VideoQmlTest::_testCameraPinchZoomSteps()
 {
     InlineQmlEngine engine;

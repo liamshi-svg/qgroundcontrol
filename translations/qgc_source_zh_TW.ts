@@ -28621,6 +28621,44 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
 </context>
 <context>
+    <name>VideoStreamAlerts</name>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="117"/>
+        <source>This device can&apos;t start receiving UDP video. Another program may be using the port.</source>
+        <translation>本機無法啟用 UDP 影像接收，可能是埠被其他程式占用。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="121"/>
+        <source>No video received, or the video format setting doesn&apos;t match.</source>
+        <translation>沒有收到影像，或影像格式設定不符。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="124"/>
+        <source>A signal is received, but no video is recognized in it. Check the video format setting.</source>
+        <translation>有收到訊號，但無法辨識影像。請檢查影像格式設定。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="127"/>
+        <source>Can&apos;t connect to the camera. Check the video link and the video address.</source>
+        <translation>連不上攝影機。請檢查圖傳與影像網址。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="130"/>
+        <source>No video received. Check that the camera is sending video.</source>
+        <translation>沒有收到影像。請檢查攝影機是否在送影像。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="133"/>
+        <source>A video signal is received, but no picture can be shown.</source>
+        <translation>有收到影像訊號，但無法顯示畫面。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="135"/>
+        <source>Unknown problem (code %1)</source>
+        <translation>未知問題（代碼 %1）</translation>
+    </message>
+</context>
+<context>
     <name>VideoStreamFormat</name>
     <message>
         <location filename="../src/VideoManager/Qml/VideoStreamFormat.js" line="6"/>

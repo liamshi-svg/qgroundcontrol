@@ -44,6 +44,8 @@ public:
         RecordingEncoding encoding;
     };
 
+    bool tellsFailure() const override { return true; }
+
     int configChanges = 0;
     int activeChanges = 0;
     int restarts = 0;

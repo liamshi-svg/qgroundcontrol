@@ -19,6 +19,7 @@
 #include "VideoDecoderOptions.h"
 #include "VideoManager.h"
 #include "VideoSettings.h"
+#include "VideoStreamAlerts.h"
 #include "VideoStreamController.h"
 #include "VideoTestHelpers.h"
 
@@ -1102,14 +1103,12 @@ void VideoManagerTest::_testStreamTellsReceiversFailure()
     QCOMPARE(failureSpy.constFirst().constFirst().value<Failure>(), notFound);
     QCOMPARE(stream->failure(), notFound);
 
-    // An error tells whether it is about the stream or about something else, as a recording.
-    const QRegularExpression message(QStringLiteral("(stream|recording) failed"));
-    ignoreLogMessage("Video.VideoManager", QtWarningMsg, message);
-    expectAppMessage(message);
-    expectAppMessage(message);
+    // An error tells whether it is about the stream or about something else, as a recording. The primary stream's alert
+    // takes the place of a message about the stream.
+    ignoreLogMessage("Video.VideoManager", QtWarningMsg, QRegularExpression(QStringLiteral("(stream|recording) failed")));
+    expectAppMessage(QRegularExpression(QStringLiteral("recording failed")));
     emit _primary->errorOccurred(QStringLiteral("stream failed"), notFound);
     emit _primary->errorOccurred(QStringLiteral("recording failed"));
-    verifyExpectedLogMessage();
     verifyExpectedLogMessage();
     QCOMPARE(errorSpy.count(), 2);
     QCOMPARE(errorSpy.at(0).at(1).value<Failure>(), notFound);
@@ -1120,6 +1119,72 @@ void VideoManagerTest::_testStreamTellsReceiversFailure()
     stream->setReceiver(_primary);
     QCOMPARE(failureSpy.count(), 2);
     QCOMPARE(stream->failure(), Failure{});
+}
+
+void VideoManagerTest::_testAlertTellsWhyPrimaryStreamFails()
+{
+    using Failure = VideoStreamFailure;
+    using State = VideoReceiver::State;
+    const Failure unauthorized{.cause = Failure::Cause::Unauthorized, .rtspStatus = 401};
+    VideoStreamController* const stream = _videoManager->primaryStream();
+    VideoStreamAlerts* const alerts = _videoManager->_streamAlerts;
+    const auto lastEvent = [alerts] { return alerts->log().events().constLast(); };
+    QVERIFY(stream->alertText().isEmpty());
+
+    _primary->setState(State::Connecting);
+    _primary->setFailure(unauthorized);
+    QVERIFY(stream->alertText().contains(QLatin1String("connect to the camera")));
+    QCOMPARE(lastEvent().code, QStringLiteral("VID-112"));
+
+    // Video the user stopped is no fault, and what the receiver told before is not about the video started again.
+    _videoManager->stopVideo();
+    QVERIFY(stream->alertText().isEmpty());
+    QCOMPARE(lastEvent().endReason, std::optional(AlertEvent::EndReason::Excluded));
+    _videoManager->startVideo();
+    alerts->update();
+    QVERIFY(stream->alertText().isEmpty());
+    _primary->setFailure({});
+    _primary->setFailure(unauthorized);
+    QVERIFY(!stream->alertText().isEmpty());
+
+    // Nor is it about another address.
+    _facts->set(_videoSettings->udpUrl(), QStringLiteral("0.0.0.0:5702"));
+    _settle();
+    alerts->update();
+    QVERIFY(stream->alertText().isEmpty());
+    QCOMPARE(lastEvent().endReason, std::optional(AlertEvent::EndReason::Excluded));
+
+    // A stream that gave up is told of at once.
+    _primary->setFailure({});
+    _primary->setFailure({.cause = Failure::Cause::NoData});
+    QVERIFY(stream->alertText().isEmpty());
+    _primary->setState(State::Stopped);
+    QVERIFY(stream->alertText().contains(QLatin1String("No video received")));
+
+    // Only the primary stream has alerts.
+    _thermal->setFailure(unauthorized);
+    QVERIFY(_videoManager->thermalStream()->alertText().isEmpty());
+
+    _videoManager->cleanup();
+    QVERIFY(stream->alertText().isEmpty());
+    QCOMPARE(lastEvent().endReason, std::optional(AlertEvent::EndReason::AppClosed));
+}
+
+void VideoManagerTest::_testAlertTextFollowsCode()
+{
+    const auto text = [](const char* code, const char* transport = "rtsp") {
+        AlertEvent alert;
+        alert.code = QString::fromLatin1(code);
+        alert.ctx.insert(QStringLiteral("transport"), QString::fromLatin1(transport));
+        return VideoStreamAlerts::textFor(alert);
+    };
+    QCOMPARE(text("VID-111"), text("VID-110"));
+    QVERIFY(text("VID-114") != text("VID-110"));
+    QCOMPARE(text("VID-122"), text("VID-120"));
+    QVERIFY(text("VID-121", "mpegts_udp") != text("VID-121"));
+    QCOMPARE(text("VID-132"), text("VID-130"));
+    QVERIFY(text("VID-133") != text("VID-130"));
+    QVERIFY(text("VID-199").contains(QLatin1String("VID-199")));
 }
 
 void VideoManagerTest::_testReceiverSetWhileOldOneGoes()

@@ -53,6 +53,8 @@ public:
     /// Finalizes a recording and stops the pipeline, waiting at most a few seconds for the worker.
     ~GstVideoReceiver() override;
 
+    bool tellsFailure() const override { return true; }
+
     /// Factory name of the decoder decodebin3 plugged last; empty while the stream has no decoder: before it streams,
     /// without a video output, and while a decoder is being replaced. For tests.
     QString decoderName() const { return _decoderName; }

@@ -148,12 +148,16 @@ public:
     /// What keeps the stream from showing now, also while it reconnects on its own and once it has given up. It is the
     /// condition as it is, however short: how long it has to last to be worth telling is the caller's to say. Cleared
     /// when a picture is decoded, when data arrives again after a failure to get any, and when the stream is stopped or
-    /// started anew; a failure to decode also when the video output is set or removed. Only the GStreamer receiver
-    /// tells it.
+    /// started anew; a failure to decode also when the video output is set or removed. Only a receiver that
+    /// tellsFailure() tells it.
     VideoStreamFailure failure() const { return _failure; }
 
-    /// The latest frames, as of the first one and then about once a second. It has no signal. Only the GStreamer
-    /// receiver tells it.
+    /// Whether failure() and arrival() are told: by the GStreamer receiver. Without them nothing follows from a stream
+    /// that shows no picture.
+    virtual bool tellsFailure() const { return false; }
+
+    /// The latest frames, as of the first one and then about once a second. It has no signal. Only a receiver
+    /// that tellsFailure() tells it.
     VideoStreamArrival arrival() const { return _arrival; }
 
     /// Stores @p config. While active, a change to anything but autoReconnect restarts the stream; an empty URI stops

@@ -19,6 +19,7 @@ class VideoBackendInit;
 class VideoReceiver;
 class VideoRecordingService;
 class VideoSettings;
+class VideoStreamAlerts;
 class VideoStreamController;
 class VideoTelemetryOverlay;
 
@@ -268,6 +269,8 @@ private:
     VideoStreamController* _measuredSource;
     VideoRecordingService* const _recordingService;
     VideoTelemetryOverlay* const _telemetryOverlay;
+    /// Watches the primary stream.
+    VideoStreamAlerts* const _streamAlerts;
     std::function<VideoReceiver*(QObject* parent)> _receiverFactory;
     /// Whether a local camera of that description is attached.
     std::function<bool(const QString& camera)> _cameraAttached;

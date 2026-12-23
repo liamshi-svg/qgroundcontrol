@@ -59,6 +59,8 @@ class VideoStreamController : public QObject
     Q_PROPERTY(QGCVideoStreamInfo* streamInfo READ streamInfo NOTIFY streamInfoChanged FINAL)
     Q_PROPERTY(QString uri READ uri NOTIFY uriChanged FINAL)
     Q_PROPERTY(QString transport READ transport NOTIFY uriChanged FINAL)
+    /// Why the stream shows no picture, once that has lasted long enough to tell the user; empty otherwise.
+    Q_PROPERTY(QString alertText READ alertText NOTIFY alertTextChanged FINAL)
     Q_MOC_INCLUDE("QGCVideoStreamInfo.h")
 
     friend class VideoManagerTest;
@@ -205,6 +207,11 @@ public:
     /// for the local camera.
     QString transport() const;
 
+    QString alertText() const { return _alertText; }
+
+    /// VideoStreamAlerts, which judges the stream, gives it.
+    void setAlertText(const QString& alertText);
+
 signals:
     void roleChanged();
     void tileChanged();
@@ -220,6 +227,9 @@ signals:
     void forcedAspectRatioChanged();
     void statsChanged();
     void failureChanged(const VideoStreamFailure& failure);
+    /// VideoReceiver::stateChanged().
+    void receiverStateChanged();
+    void alertTextChanged();
     void streamInfoChanged();
     void uriChanged();
     /// The thermal stream came into use, or has been out of use for kIdleGrace.
@@ -252,6 +262,7 @@ private:
     Role _role;
     QString _name;
     QString _displayName;
+    QString _alertText;
     bool _tile = false;
     VideoSettings* const _videoSettings;
     VideoReceiver* _receiver = nullptr;

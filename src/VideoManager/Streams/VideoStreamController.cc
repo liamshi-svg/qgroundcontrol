@@ -98,6 +98,14 @@ void VideoStreamController::setDisplayName(const QString& displayName)
     }
 }
 
+void VideoStreamController::setAlertText(const QString& alertText)
+{
+    if (alertText != _alertText) {
+        _alertText = alertText;
+        emit alertTextChanged();
+    }
+}
+
 QString VideoStreamController::taggedFile(const QString& file) const
 {
     if (_role != Role::Thermal) {
@@ -390,6 +398,7 @@ void VideoStreamController::_onReceiverStateChanged(VideoReceiver::State state)
         _decoded = false;
     }
     _updateReconnecting();
+    emit receiverStateChanged();
 }
 
 void VideoStreamController::_forgetDecoded()

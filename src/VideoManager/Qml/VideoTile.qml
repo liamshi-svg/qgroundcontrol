@@ -34,6 +34,7 @@ Rectangle {
         anchors.fill:       parent
         anchors.margins:    root.border.width
         videoManager:       root.videoManager
+        stream:             root.source
         visible:            !root._hasPicture
     }
 
@@ -55,7 +56,7 @@ Rectangle {
     VideoStatusLabel {
         anchors.centerIn:   parent
         maximumWidth:       root.width - (2 * root._margin)
-        text:               qsTr("VIDEO LOST - RECONNECTING")
+        text:               root.source.alertText || qsTr("VIDEO LOST - RECONNECTING")
         visible:            root._streamLost
     }
 

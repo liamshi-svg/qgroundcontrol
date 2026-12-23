@@ -129,6 +129,7 @@ Item {
             anchors.fill:   parent
             useSmallFont:   root.useSmallFont
             videoManager:   root.videoManager
+            stream:         root._mainSource
             visible:        !root._hasPicture
         }
 
@@ -174,7 +175,8 @@ Item {
             VideoStatusLabel {
                 anchors.centerIn:   parent
                 useSmallFont:       root.useSmallFont
-                text:               qsTr("VIDEO LOST - RECONNECTING")
+                maximumWidth:       root.width
+                text:               root._mainSource.alertText || qsTr("VIDEO LOST - RECONNECTING")
                 visible:            root._streamLost
             }
 
