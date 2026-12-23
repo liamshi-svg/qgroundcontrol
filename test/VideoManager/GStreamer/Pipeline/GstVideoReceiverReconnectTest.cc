@@ -1,6 +1,7 @@
 #include "GstVideoReceiverReconnectTest.h"
 
 #include <array>
+#include <utility>
 
 #include <QtCore/QElapsedTimer>
 #include <QtCore/QRegularExpression>
@@ -361,7 +362,95 @@ void GstVideoReceiverReconnectTest::_testEndedStreamIsTold()
     }));
     QVERIFY(stream.waitForState(State::Reconnecting));
     QCOMPARE(stream.receiver->failure().cause, Cause::StreamEnded);
+
+    // The next session, which hears nothing, doesn't take it for data that stopped.
+    stream.failureSpy.clear();
+    QVERIFY(stream.waitForState(State::Connecting));
+    QVERIFY_NO_SIGNAL_WAIT(stream.failureSpy, kSilentSessionWindowMs);
+    QCOMPARE(stream.receiver->failure().cause, Cause::StreamEnded);
+
+    // The sender starts over, and its data settles it.
+    stream.sender.stop();
+    QVERIFY(stream.resumeSending());
+    QCOMPARE(stream.failureCauses(), QList<Cause>({Cause::None}));
     QVERIFY(stream.errorSpy.isEmpty());
+}
+
+void GstVideoReceiverReconnectTest::_testFailureIsToldAheadOfItsEffects_data()
+{
+    QTest::addColumn<bool>("sourceError");
+    QTest::addColumn<bool>("autoReconnect");
+
+    QTest::newRow("silence, reconnecting") << false << true;
+    QTest::newRow("silence, giving up") << false << false;
+    QTest::newRow("source error, reconnecting") << true << true;
+    QTest::newRow("source error, giving up") << true << false;
+}
+
+void GstVideoReceiverReconnectTest::_testFailureIsToldAheadOfItsEffects()
+{
+    QFETCH(bool, sourceError);
+    QFETCH(bool, autoReconnect);
+
+    ignoreLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg,
+                     QRegularExpression(QStringLiteral("^GStreamer error from |^Video stream stopped:")));
+    Receiver stream(udpListenUri(), autoReconnect, kShortWatchdogTimeout);
+    QVERIFY(stream.startStreaming());
+    QVERIFY(stream.display());
+
+    // What a follower of either signal reads as it is told.
+    QList<Cause> atDecodingEnd;
+    QList<std::pair<State, Cause>> atState;
+    const VideoReceiver* const receiver = stream.receiver.get();
+    (void) connect(receiver, &VideoReceiver::decodingChanged, this, [&atDecodingEnd, receiver](bool decoding) {
+        if (!decoding) {
+            atDecodingEnd.append(receiver->failure().cause);
+        }
+    });
+    (void) connect(receiver, &VideoReceiver::stateChanged, this, [&atState, receiver](State state) {
+        atState.append({state, receiver->failure().cause});
+    });
+    const auto disconnectFollowers = qScopeGuard([this, receiver] { (void) receiver->disconnect(this); });
+
+    if (sourceError) {
+        QVERIFY(stream.postError("udpsrc", GST_RESOURCE_ERROR, GST_RESOURCE_ERROR_READ, "injected source failure"));
+    } else {
+        stream.sender.stop();
+    }
+    const State failed = autoReconnect ? State::Reconnecting : State::Stopped;
+    QVERIFY_TRUE_WAIT(!atState.isEmpty() && !atDecodingEnd.isEmpty(), TestTimeout::mediumMs());
+    QCOMPARE(atDecodingEnd, QList<Cause>({Cause::DataStopped}));
+    QCOMPARE(atState.constFirst(), std::pair(failed, Cause::DataStopped));
+
+    // Started anew, also once it has given up, the stream has failed at nothing by the time it connects.
+    atState.clear();
+    stream.receiver->restart();
+    QVERIFY_TRUE_WAIT(!atState.isEmpty() && (atState.constLast().first == State::Connecting), TestTimeout::mediumMs());
+    QCOMPARE(atState.constLast().second, Cause::None);
+
+    // Stopped, it is told as stopped with nothing left of a failure.
+    atState.clear();
+    stream.receiver->setActive(false);
+    QVERIFY_TRUE_WAIT(!atState.isEmpty() && (atState.constLast().first == State::Stopped), TestTimeout::mediumMs());
+    QCOMPARE(atState.constLast().second, Cause::None);
+}
+
+void GstVideoReceiverReconnectTest::_testStoppingAStreamThatGaveUpClearsItsFailure()
+{
+    Receiver stream(udpListenUri(), /*autoReconnect=*/false, kShortWatchdogTimeout);
+    ignoreLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg,
+                     QRegularExpression(QStringLiteral("^Video stream stopped:")));
+    QVERIFY(stream.startStreaming());
+    stream.sender.stop();
+    QVERIFY_SIGNAL_COUNT_WAIT(stream.errorSpy, 1, TestTimeout::mediumMs());
+    QCOMPARE(stream.receiver->state(), State::Stopped);
+    QCOMPARE(stream.receiver->failure().cause, Cause::DataStopped);
+
+    // Stopped already: no state is told ahead of the failure that goes.
+    stream.stateSpy.clear();
+    stream.receiver->setActive(false);
+    QVERIFY(stream.waitForFailure(Cause::None));
+    QVERIFY(stream.stateSpy.isEmpty());
 }
 
 void GstVideoReceiverReconnectTest::_testStuckWorkerIsReported()

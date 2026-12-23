@@ -23,6 +23,9 @@ private slots:
     void _testListeningTellsSilenceFromUnrecognizedPackets();
     void _testStoppedDataIsToldUntilItReturns();
     void _testEndedStreamIsTold();
+    void _testFailureIsToldAheadOfItsEffects_data();
+    void _testFailureIsToldAheadOfItsEffects();
+    void _testStoppingAStreamThatGaveUpClearsItsFailure();
     void _testStuckWorkerIsReported();
     void _testStuckWorkerKeepsMovingPicture();
     void _testBusyWorkerIsNotReported();
