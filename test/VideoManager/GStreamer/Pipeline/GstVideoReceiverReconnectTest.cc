@@ -237,6 +237,18 @@ void GstVideoReceiverReconnectTest::_testFailureMessageNamesCause()
     QCOMPARE(stream.receiver->failure(), failure);
 }
 
+void GstVideoReceiverReconnectTest::_testListenerFailsForMoreThanItsPort()
+{
+    // A name that never resolves (RFC 6761): udpsrc fails to start without getting to its port, and posts no error.
+    expectLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg,
+                     QRegularExpression(QStringLiteral("^Failed to start")));
+    Receiver stream(QStringLiteral("udp://camera.invalid:5600"), /*autoReconnect=*/true);
+    stream.receiver->setActive(true);
+    QVERIFY(stream.waitForState(State::Reconnecting));
+    verifyExpectedLogMessage();
+    QCOMPARE(stream.receiver->failure(), VideoStreamFailure{.cause = Cause::ConnectFailed});
+}
+
 void GstVideoReceiverReconnectTest::_testUnreachableServerIsTold_data()
 {
     QTest::addColumn<QString>("scheme");

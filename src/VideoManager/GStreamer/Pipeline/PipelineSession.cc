@@ -87,6 +87,15 @@ bool isConnectionError(const GError* error)
            g_error_matches(error, GST_RESOURCE_ERROR, GST_RESOURCE_ERROR_OPEN_READ_WRITE);
 }
 
+/// udpsrc got no socket on its port, as when another program has the port.
+bool isPortError(GstMessage* message, const GError* error)
+{
+    return (g_strcmp0(GStreamer::factoryNameOf(GST_MESSAGE_SRC(message)), "udpsrc") == 0) &&
+           (g_error_matches(error, GST_RESOURCE_ERROR, GST_RESOURCE_ERROR_SETTINGS) ||
+            g_error_matches(error, GST_RESOURCE_ERROR, GST_RESOURCE_ERROR_OPEN_READ) ||
+            g_error_matches(error, GST_RESOURCE_ERROR, GST_RESOURCE_ERROR_BUSY));
+}
+
 /// Errors that a reconnect can't fix.
 bool isPermanentError(GstMessage* message, const GError* error)
 {
@@ -506,6 +515,7 @@ VideoStreamFailure PipelineSession::_causeOf(GstMessage* message, const GError* 
     if (isUnauthorizedError(error)) {
         cause = Cause::Unauthorized;
     } else if (_streaming) {
+        // Whatever the error is, the stream was cut off. Why it can't be reached again is told by the next session.
         cause = Cause::DataStopped;
     } else if (status == kRtspNotFound) {
         cause = Cause::NotFound;
@@ -521,12 +531,6 @@ PipelineSession::Failure PipelineSession::_takeStartFailure()
                     .message = tr("Unable to start the video stream: %1"),
                     .permanent = false,
                     .cause = {.cause = VideoStreamFailure::Cause::ConnectFailed}};
-    // A source that listens connects to nothing: what fails to start is its socket.
-    const std::optional<VideoStreamUri::Transport> transport = VideoStreamUri::transportFor(QUrl(_settings.uri));
-    const bool listens = transport && VideoStreamUri::listens(*transport);
-    if (listens) {
-        failure.cause.cause = VideoStreamFailure::Cause::PortUnavailable;
-    }
 
     // The state change posted why it failed; nothing else in the queue matters for a pipeline that never ran: pop()
     // discards what was queued before the error, and shutdown() flushes the rest.
@@ -540,8 +544,12 @@ PipelineSession::Failure PipelineSession::_takeStartFailure()
     qCWarning(GstVideoReceiverLog) << "GStreamer error from" << messageSourcePath(message.get()) << ":" << text
                                    << "debug:" << (debug ? debug.get() : "(none)");
     failure.message = failure.message.arg(describeError(message.get(), text, debug.get()));
-    if (!listens) {
+    // A source that listens connects to no server, which _causeOf() would tell of.
+    const std::optional<VideoStreamUri::Transport> transport = VideoStreamUri::transportFor(QUrl(_settings.uri));
+    if (!transport || !VideoStreamUri::listens(*transport)) {
         failure.cause = _causeOf(message.get(), error.get());
+    } else if (isPortError(message.get(), error.get())) {
+        failure.cause.cause = VideoStreamFailure::Cause::PortUnavailable;
     }
     return failure;
 }
