@@ -16871,6 +16871,12 @@
 
 
 
+    <message><extracomment>.QGC.MetaData.Facts[followVehicleIn3D].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>In 3D, keep the vehicle in the middle of the map and turn the map with its nose.</source><translation>在 3D 模式讓載具保持在地圖中央，地圖隨機頭轉動，機頭一直朝上。</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[followVehicleIn3D].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Follow Vehicle In 3D</source><translation>3D 地圖跟隨載具</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[followVehicleIn3D].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>3d,follow,center map,nose</source><translation>3d,follow,center map,nose,跟隨,地圖置中,機頭</translation></message>
+
     <message><extracomment>.QGC.MetaData.Facts[obstacleDangerDistance].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Obstacles closer than this are shown in red</source><translation>比這個距離近的障礙物以紅色顯示</translation></message>
 
     <message><extracomment>.QGC.MetaData.Facts[obstacleDangerDistance].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Red below</source><translation>紅色：近於</translation></message>

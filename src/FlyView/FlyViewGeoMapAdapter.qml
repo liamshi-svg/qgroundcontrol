@@ -81,6 +81,7 @@ Item {
 
     onPipModeChanged: {
         if (pipMode) {
+            geoMapControl.followSuspended = false
             _flushCameraViewSave()
         }
     }
@@ -120,7 +121,9 @@ Item {
         followViewportRect: root.viewportRect
         followOccluders: root.occluders
 
-        sharedHeading: !root.pipMode
+        followVehicleIn3D: root._flyViewSettings.followVehicleIn3D.rawValue
+        // The heading of the followed vehicle is no view the user chose for the other maps
+        sharedHeading: !root.pipMode && !canFollowVehicle
         // The PiP window is too small for free camera panning to be useful
         keepVehicleCentered: root.pipMode || root._flyViewSettings.keepMapCenteredOnVehicle.rawValue
 

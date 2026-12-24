@@ -25,6 +25,9 @@
                     "setting": "flyViewSettings.keepMapCenteredOnVehicle"
                 },
                 {
+                    "setting": "flyViewSettings.followVehicleIn3D"
+                },
+                {
                     "setting": "flyViewSettings.showLogReplayStatusBar"
                 },
                 {

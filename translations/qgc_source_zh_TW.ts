@@ -9481,6 +9481,10 @@ VTOL</translation>
 <context>
     <name>GeoMapControls</name>
     <message>
+        <source>Back to vehicle</source>
+        <translation>回到飛機</translation>
+    </message>
+    <message>
         <location filename="../src/GeoMap/GeoMapControls.qml" line="36"/>
         <source>3D</source>
         <translation>3D</translation>

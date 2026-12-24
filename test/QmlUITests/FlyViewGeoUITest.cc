@@ -1399,6 +1399,79 @@ void FlyViewGeoUITest::_testMissionLoiterCircleIsNotEditable()
         });
 }
 
+// In 3D the vehicle stays in the middle with its nose up. A drag leaves it until the button is clicked, zooming
+// doesn't.
+void FlyViewGeoUITest::_testFollowsVehicleIn3D()
+{
+    const auto viewGuard = startWithMapInFullView();
+    runWithMockLink([] { return MockLink::startPX4MockLink(); },
+                    [this](QPointer<MockLink>, Vehicle* vehicle) {
+                        QQuickItem* const viewport =
+                            findVisibleItem(_rootItem, QStringLiteral("geoMapViewport"), kItemAppearTimeoutMs);
+                        QVERIFY2(viewport, "GeoMap 3D viewport not visible");
+                        QQuickItem* const map = viewport->parentItem();
+                        auto* const cam = map->findChild<GeoMapCamera*>(QStringLiteral("geoMapCamera"));
+                        QVERIFY2(cam, "GeoMapCamera not found");
+                        QQuickItem* const label = findItem(_rootItem, QStringLiteral("geoMapVehicleLabel"));
+                        QVERIFY2(label, "Vehicle marker not found");
+                        const QQuickItem* const marker = label->parentItem();
+                        const QPointF middle(viewport->width() / 2, viewport->height() / 2);
+
+                        const auto isCentered = [marker, viewport, middle] {
+                            const QPointF shown = marker->mapToItem(viewport, marker->boundingRect().center());
+                            return (shown - middle).manhattanLength() < 5.0;
+                        };
+                        // The view turns smoothly and so lags a little behind a turning vehicle
+                        const auto isNoseUp = [cam, vehicle] {
+                            const double offset = cam->heading() + vehicle->heading()->rawValue().toDouble();
+                            return qAbs(std::remainder(offset, 360.0)) < 8.0;
+                        };
+                        QTRY_VERIFY_WITH_TIMEOUT(vehicle->coordinate().isValid(), TestTimeout::mediumMs());
+
+                        constexpr double kUserHeading = 120.0;
+                        cam->setHeading(kUserHeading);
+                        QVERIFY(!map->property("followingVehicle").toBool());
+                        cam->setMode(GeoMapCamera::Mode::Mode3D);
+                        QTRY_COMPARE_WITH_TIMEOUT(cam->tilt(), GeoMapCamera::kDefault3DTilt, kSettleTimeoutMs);
+                        QTRY_VERIFY_WITH_TIMEOUT(isNoseUp() && isCentered(), kSettleTimeoutMs);
+
+                        const double distance = cam->distance();
+                        const QString buttonName = QStringLiteral("geoMapFollowVehicleButton");
+                        const QPointF wheelPos = viewport->mapToScene(QPointF(middle.x() + 60, middle.y() + 60));
+                        QTest::wheelEvent(_window, wheelPos, QPoint(0, 120));
+                        QTRY_VERIFY_WITH_TIMEOUT(cam->distance() < distance, kSettleTimeoutMs);
+                        QTRY_VERIFY_WITH_TIMEOUT(isCentered(), kSettleTimeoutMs);
+                        QVERIFY(!findVisibleItem(_rootItem, buttonName, 0));
+
+                        const QPoint from = viewport->mapToScene(middle + QPointF(60, 60)).toPoint();
+                        QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, from);
+                        for (int i = 1; i <= 10; i++) {
+                            QTest::mouseMove(_window, from + QPoint(8 * i, 6 * i));
+                        }
+                        QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, from + QPoint(80, 60));
+                        QQuickItem* const button = findVisibleItem(_rootItem, buttonName, kItemAppearTimeoutMs);
+                        QVERIFY2(button, "No button to go back to the vehicle");
+                        const QGeoCoordinate lookedAt = cam->center();
+                        QVERIFY(!isCentered());
+
+                        // The turning vehicle doesn't pull the map back
+                        const double lookedAlong = cam->heading();
+                        QSignalSpy headingSpy(vehicle->heading(), &Fact::rawValueChanged);
+                        QVERIFY_SIGNAL_WAIT(headingSpy, TestTimeout::mediumMs());
+                        QCOMPARE(cam->center(), lookedAt);
+                        QCOMPARE(cam->heading(), lookedAlong);
+
+                        QVERIFY(_clickItemAt(button, 0.5, 0.5, buttonName));
+                        QTRY_VERIFY_WITH_TIMEOUT(isNoseUp() && isCentered(), kSettleTimeoutMs);
+                        QVERIFY(!findVisibleItem(_rootItem, buttonName, 0));
+
+                        // The other maps keep the heading the user chose
+                        QCOMPARE(QGroundControlQmlGlobal::flightMapHeading(), kUserHeading);
+                        cam->setMode(GeoMapCamera::Mode::Mode2D);
+                        QTRY_COMPARE_WITH_TIMEOUT(cam->heading(), kUserHeading, kSettleTimeoutMs);
+                    });
+}
+
 // The vehicle marker draws an arrow at each gimbal's azimuth, turned with the map, while the setting is on
 void FlyViewGeoUITest::_testVehicleMarkerGimbalAzimuth()
 {

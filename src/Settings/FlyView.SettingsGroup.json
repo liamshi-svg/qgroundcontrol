@@ -80,6 +80,14 @@
             "keywords": "center map"
         },
         {
+            "name": "followVehicleIn3D",
+            "shortDesc": "In 3D, keep the vehicle in the middle of the map and turn the map with its nose.",
+            "type": "bool",
+            "default": true,
+            "label": "Follow Vehicle In 3D",
+            "keywords": "3d,follow,center map,nose"
+        },
+        {
             "name": "showSimpleCameraControl",
             "shortDesc": "Display simple camera trigger controls using MAVLink DIGICAM_CONTROL commands.",
             "type": "bool",
