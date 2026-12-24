@@ -213,7 +213,7 @@ void VideoAlertJudge::_raiseWhenDue(const Observation& observation, Cause cause,
     const qint64 lastedMs = now.monoMs - _condition->began.monoMs;
     // Shown again, the decoder gets its time before what it did earlier counts
     const std::chrono::milliseconds delay = _staleFailure ? DECODE_DELAY : videoAlertDelay(observation.failure, cause);
-    if (!_condition->raised && !observation.gaveUp &&(lastedMs < delay.count())) {
+    if (!_condition->raised && !observation.gaveUp && (lastedMs < delay.count())) {
         return;
     }
     _condition->raised = true;
@@ -292,9 +292,8 @@ void VideoAlertJudge::_remember(const Moment& now)
 VideoAlertJudge::Moment VideoAlertJudge::_momentAt(qint64 monoMs) const
 {
     Moment moment{.monoMs = monoMs, .utc = {}};
-    const auto later =
-        std::upper_bound(_history.cbegin(), _history.cend(), monoMs,
-                         [](qint64 time, const Moment& remembered) { return time < remembered.monoMs; });
+    const auto later = std::upper_bound(_history.cbegin(), _history.cend(), monoMs,
+                                        [](qint64 time, const Moment& remembered) { return time < remembered.monoMs; });
     if (later == _history.cbegin()) {
         return moment;
     }

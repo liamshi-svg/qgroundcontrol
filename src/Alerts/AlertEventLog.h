@@ -54,6 +54,7 @@ public:
     [[nodiscard]] static QDateTime buildDate();
 
     [[nodiscard]] Moment now() const;
+
     /// A time of the monotonic clock, as Moment::monoMs counts it
     [[nodiscard]] qint64 sinceStart(qint64 monotonicMs) const { return monotonicMs - _baseMs; }
 

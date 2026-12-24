@@ -24,6 +24,7 @@ private slots:
     void _testSilentServerIsTold();
     void _testListeningTellsSilenceFromUnrecognizedPackets();
     void _testStoppedDataIsToldUntilItReturns();
+    void _testStoppedInputIsAnAlertUntilItReturns();
     void _testEndedStreamIsTold();
     void _testFailureIsToldAheadOfItsEffects_data();
     void _testFailureIsToldAheadOfItsEffects();

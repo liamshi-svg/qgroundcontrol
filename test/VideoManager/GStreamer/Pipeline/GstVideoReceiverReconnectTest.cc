@@ -1,11 +1,13 @@
 #include "GstVideoReceiverReconnectTest.h"
 
 #include <array>
+#include <optional>
 #include <utility>
 
 #include <QtCore/QElapsedTimer>
 #include <QtCore/QRegularExpression>
 #include <QtCore/QScopeGuard>
+#include <QtCore/QTimer>
 #include <QtNetwork/QHostAddress>
 #include <QtNetwork/QTcpServer>
 #include <QtNetwork/QUdpSocket>
@@ -40,6 +42,47 @@ constexpr int kBusyWorkerWindowMs = static_cast<int>(7 * kHeldWorkerHeartbeat.co
 // Two of the worker's looks at a session that gets no data.
 constexpr int kSilentSessionWindowMs =
     static_cast<int>(2 * GstReceiverTimings{}.watchdogInterval.count() + GstReceiverTest::kSignalLatencySlackMs);
+
+/// Judges a receiver's stream at each change and every second, as VideoStreamAlerts does.
+class JudgedReceiver
+{
+public:
+    explicit JudgedReceiver(VideoReceiver* receiver)
+        : _receiver(receiver)
+        , _judge(_log, QStringLiteral("primary"))
+    {
+        const auto update = [this] { _update(); };
+        (void) QObject::connect(receiver, &VideoReceiver::failureChanged, &_timer, update);
+        (void) QObject::connect(receiver, &VideoReceiver::decodingChanged, &_timer, update);
+        (void) QObject::connect(receiver, &VideoReceiver::stateChanged, &_timer, update);
+        (void) QObject::connect(receiver, &VideoReceiver::gaveUpChanged, &_timer, update);
+        (void) QObject::connect(&_timer, &QTimer::timeout, &_timer, update);
+        _timer.start(std::chrono::seconds(1));
+    }
+
+    const AlertEvent* alert() const { return _judge.alert(); }
+
+    const AlertEventLog& log() const { return _log; }
+
+private:
+    void _update()
+    {
+        VideoAlertJudge::Observation observation{.source = _receiver->config().uri, .wanted = true, .displayed = true};
+        if (_receiver->tellsCurrentStream()) {
+            observation.decoding = _receiver->decoding();
+            observation.arrival = _receiver->arrival();
+            observation.state = _receiver->state();
+            observation.gaveUp = _receiver->gaveUp();
+            observation.failure = _receiver->failure();
+        }
+        _judge.update(observation);
+    }
+
+    VideoReceiver* const _receiver;
+    AlertEventLog _log;
+    VideoAlertJudge _judge;
+    QTimer _timer;
+};
 
 }  // namespace
 
@@ -117,26 +160,14 @@ void GstVideoReceiverReconnectTest::_testTakenPortIsAnAlertOnceGivenUp()
 
     QUdpSocket portBlocker;
     QVERIFY(portBlocker.bind(QHostAddress::LocalHost, 0, QAbstractSocket::DontShareAddress));
-    ignoreLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg,
-                     QRegularExpression(QStringLiteral("^GStreamer error from |^Failed to start|^Video stream stopped:")));
+    ignoreLogMessage(
+        "Video.GStreamer.GstVideoReceiver", QtWarningMsg,
+        QRegularExpression(QStringLiteral("^GStreamer error from |^Failed to start|^Video stream stopped:")));
     Receiver stream(loopbackUri(QLatin1StringView("udp265"), portBlocker.localPort()), autoReconnect);
     VideoReceiver* const receiver = stream.receiver.get();
 
-    // Judged at each change, as VideoStreamAlerts does: the first try fails before the state ever changes.
-    AlertEventLog log;
-    VideoAlertJudge judge(log, QStringLiteral("primary"));
-    const auto update = [receiver, &judge] {
-        VideoAlertJudge::Observation observation{.source = receiver->config().uri, .wanted = true, .displayed = true};
-        if (receiver->tellsCurrentStream()) {
-            observation.state = receiver->state();
-            observation.gaveUp = receiver->gaveUp();
-            observation.failure = receiver->failure();
-        }
-        judge.update(observation);
-    };
-    (void) connect(receiver, &VideoReceiver::failureChanged, receiver, update);
-    (void) connect(receiver, &VideoReceiver::stateChanged, receiver, update);
-    (void) connect(receiver, &VideoReceiver::gaveUpChanged, receiver, update);
+    // The first try fails before the state ever changes.
+    const JudgedReceiver judge(receiver);
 
     receiver->setActive(true);
     QVERIFY(!receiver->tellsCurrentStream());
@@ -420,6 +451,32 @@ void GstVideoReceiverReconnectTest::_testStoppedDataIsToldUntilItReturns()
     QVERIFY(stream.errorSpy.isEmpty());
 }
 
+void GstVideoReceiverReconnectTest::_testStoppedInputIsAnAlertUntilItReturns()
+{
+    // With the app's timeout for UDP, which is the wait for the alert as well: the watchdog tells once it is over.
+    Receiver stream(udpListenUri(), /*autoReconnect=*/true,
+                    std::chrono::duration_cast<std::chrono::seconds>(VideoAlertJudge::INTERRUPTION_DELAY));
+    const JudgedReceiver judge(stream.receiver.get());
+    QVERIFY(stream.startStreaming());
+    QVERIFY(stream.display());
+    QVERIFY(!judge.alert());
+
+    stream.sender.stop();
+    QVERIFY_TRUE_WAIT(judge.alert(), TestTimeout::mediumMs());
+    QCOMPARE(judge.alert()->code, QStringLiteral("VID-122"));
+    QCOMPARE(judge.alert()->ctx.value(QLatin1StringView("had_picture")).toBool(), true);
+    QVERIFY((judge.log().now().monoMs - judge.alert()->startMonoMs) >= VideoAlertJudge::INTERRUPTION_DELAY.count());
+
+    // It outlasts the first pictures, and ends once they have kept coming.
+    QVERIFY(stream.resumeSending());
+    QVERIFY_TRUE_WAIT(stream.receiver->decoding(), TestTimeout::mediumMs());
+    QVERIFY(judge.alert());
+    QVERIFY_TRUE_WAIT(!judge.alert(), TestTimeout::mediumMs());
+    // One event for all of it, of no other kind.
+    QCOMPARE(judge.log().events().count(), 1);
+    QCOMPARE(judge.log().events().constFirst().endReason, std::optional(AlertEvent::EndReason::Recovered));
+}
+
 void GstVideoReceiverReconnectTest::_testEndedStreamIsTold()
 {
     Receiver stream(udpListenUri(), /*autoReconnect=*/true);
@@ -475,9 +532,8 @@ void GstVideoReceiverReconnectTest::_testFailureIsToldAheadOfItsEffects()
             atDecodingEnd.append(receiver->failure().cause);
         }
     });
-    (void) connect(receiver, &VideoReceiver::stateChanged, this, [&atState, receiver](State state) {
-        atState.append({state, receiver->failure().cause});
-    });
+    (void) connect(receiver, &VideoReceiver::stateChanged, this,
+                   [&atState, receiver](State state) { atState.append({state, receiver->failure().cause}); });
     const auto disconnectFollowers = qScopeGuard([this, receiver] { (void) receiver->disconnect(this); });
 
     if (sourceError) {

@@ -133,9 +133,7 @@ StreamWatchdog::Result StreamWatchdog::check(qint64 nowMs, bool displaying)
         if (sinkSilentMs > sinkTimeoutMs) {
             const std::optional<VideoFrameRun> pictures = _pictures.run();
             const qint64 dueMs = (_picturesDueMs > 0) ? _picturesDueMs : lastSinkFrameMs;
-            return {.stall = Stall::Decoder,
-                    .silentMs = sinkSilentMs,
-                    .sinceMs = pictures ? pictures->lastMs : dueMs};
+            return {.stall = Stall::Decoder, .silentMs = sinkSilentMs, .sinceMs = pictures ? pictures->lastMs : dueMs};
         }
     }
 
