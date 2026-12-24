@@ -8,7 +8,7 @@ inputs:
     description: Path to the APK to install
     required: true
   package:
-    description: Android package id to launch (e.g. org.mavlink.qgroundcontrol)
+    description: Android package id to launch (e.g. org.ttgroundcontrol)
     required: true
   android-platform:
     description: Android API level (from build-config)

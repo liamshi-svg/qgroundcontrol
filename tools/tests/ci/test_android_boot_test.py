@@ -355,7 +355,7 @@ def test_failure_annotation_quotes_the_boot_test_report(
     ):
         exit_code = mod.main(["--apk", "qgc.apk", "--log-output", str(tmp_path / "boot.log")])
     assert exit_code == 1
-    grant.assert_called_once_with("org.mavlink.qgroundcontrol")
+    grant.assert_called_once_with("org.ttgroundcontrol")
     assert run_attempt.call_count == 2
     out = capsys.readouterr().out
     assert (
@@ -519,9 +519,7 @@ class TestMainWatchesTheExit:
         logcat = "\n".join([_COMPLETED, _DIED])
         exit_code, _ = self._main(tmp_path, ([], logcat))
         assert exit_code == 0
-        assert "Emulator boot test passed for org.mavlink.qgroundcontrol" in (
-            capsys.readouterr().out
-        )
+        assert "Emulator boot test passed for org.ttgroundcontrol" in (capsys.readouterr().out)
         assert (tmp_path / "boot.log").read_text() == logcat
 
 

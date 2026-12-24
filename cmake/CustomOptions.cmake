@@ -210,8 +210,9 @@ set(QGC_QT_ANDROID_MIN_SDK_VERSION
     "${QGC_CONFIG_ANDROID_MIN_SDK}"
     CACHE STRING "Android minimum SDK version"
 )
+# Android tells apps apart by this name alone: with QGroundControl's, only one of the two could be installed.
 set(QGC_ANDROID_PACKAGE_NAME
-    "${QGC_PACKAGE_NAME}"
+    "org.ttgroundcontrol"
     CACHE STRING "Android package identifier"
 )
 set(QGC_ANDROID_PACKAGE_SOURCE_DIR
