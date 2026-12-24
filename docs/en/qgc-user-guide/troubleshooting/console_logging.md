@@ -160,7 +160,7 @@ adb shell setprop log.tag.QGCSerial '""'
 The C++ layer logs to the categories `Android.AndroidSerial`, `Android.AndroidSerialPort`, and `Android.AndroidSerialPortInfo`. Warnings always appear; debug output must be enabled, like any other logging category (see the [start of this page](#console-logging)). A debug build can also enable it for one run: launch the app with the [`--logging` option](#logging-from-the-command-line), which on Android is passed as an intent extra. A release build, which the published daily and stable builds are, ignores that extra:
 
 ```sh
-adb shell am start -n org.mavlink.qgroundcontrol/.QGCActivity -e applicationArguments '"--logging:Android.AndroidSerial,Android.AndroidSerialPort"'
+adb shell am start -n org.ttgroundcontrol/org.mavlink.qgroundcontrol.QGCActivity -e applicationArguments '"--logging:Android.AndroidSerial,Android.AndroidSerialPort"'
 ```
 
 The lines appear in the Android system log under the app's own tag, which is `QGroundControl_Daily` for a daily build (`adb logcat -s QGroundControl_Daily`). They end with the category and function:

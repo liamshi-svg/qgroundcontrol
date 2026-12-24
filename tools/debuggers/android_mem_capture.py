@@ -28,7 +28,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-DEFAULT_PACKAGE = "org.mavlink.qgroundcontrol"
+DEFAULT_PACKAGE = "org.ttgroundcontrol"
 
 CSV_FIELDS = [
     "time_s",

@@ -335,7 +335,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--apk", required=True, type=Path, help="Path to APK file")
     parser.add_argument(
         "--package",
-        default="org.mavlink.qgroundcontrol",
+        default="org.ttgroundcontrol",
         help="Android package name",
     )
     parser.add_argument("--timeout", type=int, default=120, help="Timeout in seconds")
