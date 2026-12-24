@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 
 #include <QtCore/QList>
 #include <QtCore/QObject>
@@ -11,6 +12,7 @@
 #include <QtQmlIntegration/QtQmlIntegration>
 
 #include "VehicleVideoStreams.h"
+#include "VideoStreamFailure.h"
 
 class QGCNetworkAvailabilityMonitor;
 class QGCVideoStreamInfo;
@@ -256,6 +258,7 @@ private:
     /// failure any more, it waits.
     void _checkStreamError();
     void _tellStreamError();
+    bool _hasCurrentStreamError() const;
     /// In the background (hidden or suspended) no stream is displayed, so none is decoded for display.
     void _onApplicationStateChanged(Qt::ApplicationState state);
     /// Recomputes what the sources amount to together: tileCount, measuredSource and degraded.
@@ -286,8 +289,16 @@ private:
     VideoStreamAlerts* const _streamAlerts;
     /// registerAlertLabel()'s.
     QList<QPointer<QObject>> _alertLabels;
-    /// What the primary stream's receiver reported as an error that neither an alert nor a message has told yet.
-    QString _untoldStreamError;
+
+    struct StreamError
+    {
+        QPointer<VideoReceiver> receiver;
+        quint64 streamSerial = 0;
+        VideoStreamFailure::Cause cause = VideoStreamFailure::Cause::None;
+        QString message;
+    };
+
+    std::optional<StreamError> _untoldStreamError;
     std::function<VideoReceiver*(QObject* parent)> _receiverFactory;
     /// Whether a local camera of that description is attached.
     std::function<bool(const QString& camera)> _cameraAttached;

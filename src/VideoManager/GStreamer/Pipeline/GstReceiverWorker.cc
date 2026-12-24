@@ -260,7 +260,7 @@ void GstReceiverWorker::_onHalted(const QString& message)
     qCWarning(GstVideoReceiverLog) << "Video stream stopped:" << message;
     _endRecording();
     _updateStatus(&Status::gaveUp, true);
-    emit errorOccurred(message, _status.failure);
+    emit errorOccurred(message, _status.failure, _status.stream);
 }
 
 void GstReceiverWorker::_endRecording()
@@ -436,7 +436,7 @@ void GstReceiverWorker::onDecoderFailed(const QString& cause)
     const QString message =
         QCoreApplication::translate("GstVideoReceiver", "Unable to decode the video: %1").arg(cause);
     qCWarning(GstVideoReceiverLog) << "Video stream without a picture:" << message << _redactedUri();
-    emit errorOccurred(message, _status.failure);
+    emit errorOccurred(message, _status.failure, _status.stream);
 }
 
 void GstReceiverWorker::onRecordingFileOpened(const QString& file)

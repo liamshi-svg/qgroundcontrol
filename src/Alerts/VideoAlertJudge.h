@@ -56,6 +56,9 @@ public:
     /// The alert to show, or null. Valid until the next change to the log.
     [[nodiscard]] const AlertEvent* alert() const;
 
+    /// Whether the open alert describes this failure, including a more specific diagnosis of a generic failure.
+    [[nodiscard]] bool covers(VideoStreamFailure::Cause cause) const;
+
 private:
     using Cause = VideoStreamFailure::Cause;
     using Moment = AlertEventLog::Moment;

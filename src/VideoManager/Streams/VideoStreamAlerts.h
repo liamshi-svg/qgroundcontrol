@@ -8,6 +8,7 @@
 #include "AlertEventLog.h"
 #include "VideoAlertJudge.h"
 
+class VideoReceiver;
 class VideoStreamController;
 
 /// Watches the primary stream for a VideoAlertJudge, and gives the stream the text of its alert
@@ -32,6 +33,8 @@ public:
 
     const AlertEventLog& log() const { return _log; }
 
+    bool covers(VideoStreamFailure::Cause cause) const { return _judge.covers(cause); }
+
     /// What the user is told of @p alert. A code without a text of its own is told as such.
     static QString textFor(const AlertEvent& alert);
 
@@ -39,5 +42,7 @@ private:
     AlertEventLog _log;
     VideoAlertJudge _judge;
     QPointer<VideoStreamController> _stream;
+    QPointer<const VideoReceiver> _receiver;
+    quint64 _streamSerial = 0;
     QTimer _timer;
 };

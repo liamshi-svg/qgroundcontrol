@@ -9,6 +9,8 @@ class GstVideoReceiverReconnectTest : public GstVideoReceiverTestBase
 
 private slots:
     void _testPermanentFailureStops();
+    void _testLateStreamError_data();
+    void _testLateStreamError();
     void _testReconnectBacksOffAfterFailedStart();
     void _testTakenPortIsAnAlertOnceGivenUp_data();
     void _testTakenPortIsAnAlertOnceGivenUp();

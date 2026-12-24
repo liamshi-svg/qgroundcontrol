@@ -848,10 +848,12 @@ void VideoQmlTest::_testMessageTellsStreamErrorNoViewShows()
     const std::unique_ptr<QQuickItem> view = engine.create<QQuickItem>(
         kVideoViewQml, {{QStringLiteral("videoManager"), QVariant::fromValue(_videoManager.get())}});
     QVERIFY2(view, qPrintable(engine.error()));
-    // Items outside a scene are never visible.
     QQuickWindow window;
+    window.resize(640, 360);
     view->setParentItem(window.contentItem());
+    window.show();
     _settle();
+    QVERIFY(window.isVisible());
     VideoStreamController* const stream = _videoManager->primaryStream();
     const auto fail = [this](const VideoStreamFailure& failure) {
         _primary->setFailure(failure);
@@ -867,7 +869,7 @@ void VideoQmlTest::_testMessageTellsStreamErrorNoViewShows()
     // The view tells it: no message, which the test would fail for.
     fail(unauthorized);
     QVERIFY(showsText(view.get(), stream->alertText()));
-    QVERIFY(_videoManager->_untoldStreamError.isEmpty());
+    QVERIFY(!_videoManager->_untoldStreamError);
 
     // Out of sight, as behind the Plan view or collapsed, it doesn't: one message. Back in sight it tells it still.
     startOver();
@@ -880,14 +882,35 @@ void VideoQmlTest::_testMessageTellsStreamErrorNoViewShows()
     QVERIFY(!stream->alertText().isEmpty());
     QVERIFY(showsText(view.get(), stream->alertText()));
 
+    // The label still belongs to the view when the entire window is hidden.
+    startOver();
+    window.hide();
+    QVERIFY(!window.isVisible());
+    expectAppMessage(message);
+    fail(unauthorized);
+    verifyExpectedLogMessage();
+
+    // A pending error of an earlier attempt can't become a message for the restarted stream.
+    startOver();
+    fail(undecodable);
+    QVERIFY(_videoManager->_untoldStreamError);
+    _primary->restart();
+    _primary->setFailure(unauthorized);
+    _settle();
+    QVERIFY(!stream->alertText().isEmpty());
+    QVERIFY(!_videoManager->_untoldStreamError);
+
+    window.show();
+    _settle();
+
     // An error ahead of its alert waits for it. There is nothing left to tell once the video is back.
     startOver();
     fail(undecodable);
     QVERIFY(stream->alertText().isEmpty());
-    QVERIFY(!_videoManager->_untoldStreamError.isEmpty());
+    QVERIFY(_videoManager->_untoldStreamError);
     _primary->setFailure({});
     _settle();
-    QVERIFY(_videoManager->_untoldStreamError.isEmpty());
+    QVERIFY(!_videoManager->_untoldStreamError);
 
     // When it is the view that goes, there is no alert to come.
     fail(undecodable);

@@ -163,6 +163,9 @@ public:
     /// setActive(), restart() or setConfig() that starts it anew.
     bool tellsCurrentStream() const { return _toldStreamSerial == _streamSerial; }
 
+    /// Counts the times the stream was started anew or stopped.
+    quint64 streamSerial() const { return _streamSerial; }
+
     /// The latest frames, as of the first one and then about once a second. It has no signal. Only a receiver
     /// that tellsFailure() tells it.
     VideoStreamArrival arrival() const { return _arrival; }
@@ -262,10 +265,7 @@ protected:
 
     void setArrival(const VideoStreamArrival& arrival) { _arrival = arrival; }
 
-    /// Counts the times the stream was started anew or stopped. A receiver that tellsFailure() hands it back through
-    /// setToldStreamSerial(), ahead of the first thing it tells about that stream.
-    quint64 streamSerial() const { return _streamSerial; }
-
+    /// A receiver that tellsFailure() hands the serial back ahead of the first thing it tells about that stream.
     void setToldStreamSerial(quint64 serial) { _toldStreamSerial = serial; }
 
 private:

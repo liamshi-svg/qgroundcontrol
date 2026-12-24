@@ -107,6 +107,14 @@ const AlertEvent* VideoAlertJudge::alert() const
     return _log.openEvent(_streamKey(), VIDEO_ALERT_CATEGORY);
 }
 
+bool VideoAlertJudge::covers(VideoStreamFailure::Cause cause) const
+{
+    const AlertEvent* const shown = alert();
+    const QString code = videoAlertCode(cause);
+    return shown &&
+           ((shown->code == code) || (code.endsWith(QLatin1Char('0')) && isSameVideoAlertCause(shown->code, code)));
+}
+
 void VideoAlertJudge::update(const Observation& observation)
 {
     const Moment now = _log.now();

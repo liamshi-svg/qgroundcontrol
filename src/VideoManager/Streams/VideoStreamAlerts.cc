@@ -59,6 +59,12 @@ void VideoStreamAlerts::update()
     VideoAlertJudge::Observation observation;
     observation.wanted = receiver && receiver->tellsFailure() && _stream->wantsStream();
     if (observation.wanted) {
+        if ((_receiver.data() != receiver) || (_streamSerial != receiver->streamSerial())) {
+            // A restart of the same URI must drop the previous attempt's pending or visible alert too.
+            _judge.update({});
+            _receiver = receiver;
+            _streamSerial = receiver->streamSerial();
+        }
         // The receiver's own URI: the settings may be ahead of it.
         const QString uri = receiver->config().uri;
         observation.source = _stream->name() + QLatin1Char('\n') + uri;

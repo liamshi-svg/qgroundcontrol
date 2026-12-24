@@ -151,8 +151,13 @@ void VideoManager::_connectSource(VideoStreamController* source)
     (void) connect(source, &VideoStreamController::errorOccurred, this,
                    [this, source](const QString& message, const VideoStreamFailure& failure) {
                        qCWarning(VideoManagerLog) << source->name() << message;
-                       if ((source == _primaryStream) && (failure.cause != VideoStreamFailure::Cause::None)) {
-                           _untoldStreamError = message;
+                       VideoReceiver* const receiver = source->receiver();
+                       if ((source == _primaryStream) && receiver &&
+                           (failure.cause != VideoStreamFailure::Cause::None)) {
+                           _untoldStreamError = StreamError{.receiver = receiver,
+                                                            .streamSerial = receiver->streamSerial(),
+                                                            .cause = failure.cause,
+                                                            .message = message};
                            _scheduleStreamErrorCheck();
                        } else {
                            QGC::showAppMessage(message);
@@ -174,15 +179,16 @@ bool VideoManager::_alertIsShown() const
     return !alertText.isEmpty() &&
            std::any_of(_alertLabels.cbegin(), _alertLabels.cend(), [&alertText](const QPointer<QObject>& object) {
                const auto* const label = qobject_cast<const QQuickItem*>(object.data());
-               return label && label->isVisible() && label->window() &&
-                      (label->window()->visibility() != QWindow::Minimized) &&
+               const QQuickWindow* const window = label ? label->window() : nullptr;
+               return label && label->isVisible() && window && window->isVisible() &&
+                      (window->visibility() != QWindow::Minimized) &&
                       label->property("text").toString().contains(alertText);
            });
 }
 
 void VideoManager::_scheduleStreamErrorCheck()
 {
-    if (!_untoldStreamError.isEmpty()) {
+    if (_untoldStreamError) {
         // Queued: the views take up a new alert once its signal reaches them.
         (void) QMetaObject::invokeMethod(this, &VideoManager::_checkStreamError, Qt::QueuedConnection);
     }
@@ -190,12 +196,13 @@ void VideoManager::_scheduleStreamErrorCheck()
 
 void VideoManager::_checkStreamError()
 {
-    if (_untoldStreamError.isEmpty()) {
+    if (!_hasCurrentStreamError()) {
+        _untoldStreamError.reset();
         return;
     }
     if (!_primaryStream->alertText().isEmpty()) {
-        if (_alertIsShown()) {
-            _untoldStreamError.clear();
+        if (_streamAlerts->covers(_untoldStreamError->cause) && _alertIsShown()) {
+            _untoldStreamError.reset();
         } else {
             _tellStreamError();
         }
@@ -205,16 +212,25 @@ void VideoManager::_checkStreamError()
         if (_primaryStream->wantsStream() && !_primaryStream->videoOutput()) {
             _tellStreamError();
         } else {
-            _untoldStreamError.clear();
+            _untoldStreamError.reset();
         }
     }
 }
 
 void VideoManager::_tellStreamError()
 {
-    if (!_untoldStreamError.isEmpty()) {
-        QGC::showAppMessage(std::exchange(_untoldStreamError, QString()));
+    if (_hasCurrentStreamError()) {
+        QGC::showAppMessage(std::exchange(_untoldStreamError, std::nullopt)->message);
+    } else {
+        _untoldStreamError.reset();
     }
+}
+
+bool VideoManager::_hasCurrentStreamError() const
+{
+    const VideoReceiver* const receiver = _primaryStream->receiver();
+    return receiver && _untoldStreamError && (_untoldStreamError->receiver.data() == receiver) &&
+           (_untoldStreamError->streamSerial == receiver->streamSerial());
 }
 
 void VideoManager::_updateSourceSummary()

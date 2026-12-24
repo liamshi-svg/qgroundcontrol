@@ -4,7 +4,9 @@
 #include <optional>
 #include <utility>
 
+#include <QtCore/QCoreApplication>
 #include <QtCore/QElapsedTimer>
+#include <QtCore/QEvent>
 #include <QtCore/QRegularExpression>
 #include <QtCore/QScopeGuard>
 #include <QtCore/QTimer>
@@ -112,6 +114,40 @@ void GstVideoReceiverReconnectTest::_testPermanentFailureStops()
     // Not even an attempt to reconnect, though autoReconnect is on.
     QVERIFY_NO_SIGNAL_WAIT(stream.stateSpy, kNoReconnectWindowMs);
     QCOMPARE(stream.errorSpy.count(), 2);
+}
+
+void GstVideoReceiverReconnectTest::_testLateStreamError_data()
+{
+    QTest::addColumn<bool>("restart");
+
+    QTest::newRow("new address") << false;
+    QTest::newRow("same address restarted") << true;
+}
+
+void GstVideoReceiverReconnectTest::_testLateStreamError()
+{
+    QFETCH(bool, restart);
+
+    Receiver stream(QStringLiteral("ftp://127.0.0.1:5600/video"), /*autoReconnect=*/false);
+    ignoreLogMessage("Video.GStreamer.GstSourceFactory", QtWarningMsg,
+                     QRegularExpression(QStringLiteral("^Unsupported URI scheme")));
+    ignoreLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg,
+                     QRegularExpression(QStringLiteral("^Video stream stopped:")));
+    stream.receiver->setActive(true);
+    // The worker has sent its failure, but this thread has not delivered any of its queued reports.
+    QVERIFY(runOnPipeline(stream.receiver.get(), [](GstElement*) {}));
+    if (restart) {
+        stream.receiver->restart();
+    } else {
+        VideoReceiver::Config config = stream.receiver->config();
+        config.uri = udpListenUri();
+        stream.receiver->setConfig(config);
+    }
+    QVERIFY(runOnPipeline(stream.receiver.get(), [](GstElement*) {}));
+    QCoreApplication::sendPostedEvents(stream.receiver.get(), QEvent::MetaCall);
+    QVERIFY(stream.receiver->tellsCurrentStream());
+    QCOMPARE(stream.receiver->state(), restart ? State::Stopped : State::Connecting);
+    QCOMPARE(stream.errorSpy.count(), restart ? 1 : 0);
 }
 
 void GstVideoReceiverReconnectTest::_testReconnectBacksOffAfterFailedStart()
