@@ -7,7 +7,8 @@ import QGroundControl.Controls
 Item {
     id:         _root
     width:      _pipSize
-    height:     _pipSize * (9/16)
+    // The shape of the full view, so an item shows the same part in both
+    height:     _pipSize * parent.height / Math.max(1, parent.width)
     visible:    item2 && item2.pipState !== item2.pipState.window && show
 
     property var    item1:                  null    // Required

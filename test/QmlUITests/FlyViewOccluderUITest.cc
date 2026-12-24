@@ -198,6 +198,8 @@ void FlyViewOccluderUITest::_testCollapsedPipOccludesRestoreButtonOnly()
     const QPointer<QQuickItem> pipView =
         findVisibleItem(_rootItem, QStringLiteral("flyViewPipView"), kItemAppearTimeoutMs);
     QVERIFY2(pipView, "PiP view not visible");
+    const QQuickItem* const fullView = pipView->parentItem();
+    QCOMPARE_LT(qAbs((pipView->width() * fullView->height()) - (pipView->height() * fullView->width())), 1.0);
     QQuickItem* const widgetLayer = findVisibleItem(_rootItem, QStringLiteral("flyViewWidgetLayer"));
     QVERIFY2(widgetLayer, "Fly View widget layer not visible");
     QObject* const occluders = widgetLayer->property("occluders").value<QObject*>();
