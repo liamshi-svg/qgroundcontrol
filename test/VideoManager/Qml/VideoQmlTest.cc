@@ -912,6 +912,21 @@ void VideoQmlTest::_testMessageTellsStreamErrorNoViewShows()
     _settle();
     QVERIFY(!_videoManager->_untoldStreamError);
 
+    // Suspension detaches the receiver even though the view stays registered for when the app comes back.
+    fail(undecodable);
+    QVERIFY(_videoManager->_untoldStreamError);
+    expectAppMessage(message);
+    _videoManager->_onApplicationStateChanged(Qt::ApplicationSuspended);
+    QVERIFY(stream->videoOutput());
+    QVERIFY(!_primary->videoOutput());
+    _primary->setFailure({});
+    _settle();
+    verifyExpectedLogMessage();
+
+    _videoManager->_onApplicationStateChanged(Qt::ApplicationActive);
+    QCOMPARE(_primary->videoOutput(), stream->videoOutput());
+    _settle();
+
     // When it is the view that goes, there is no alert to come.
     fail(undecodable);
     expectAppMessage(message);

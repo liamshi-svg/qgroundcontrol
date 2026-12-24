@@ -132,6 +132,9 @@ void VideoManager::_onApplicationStateChanged(Qt::ApplicationState state)
     for (VideoStreamController* source : std::as_const(_sources)) {
         source->setDisplaySuspended(suspended);
     }
+    if (suspended) {
+        _checkStreamError();
+    }
 }
 
 void VideoManager::_connectSource(VideoStreamController* source)
@@ -176,7 +179,7 @@ void VideoManager::registerAlertLabel(QQuickItem* label)
 bool VideoManager::_alertIsShown() const
 {
     const QString alertText = _primaryStream->alertText();
-    return !alertText.isEmpty() &&
+    return !_displaySuspended && !alertText.isEmpty() &&
            std::any_of(_alertLabels.cbegin(), _alertLabels.cend(), [&alertText](const QPointer<QObject>& object) {
                const auto* const label = qobject_cast<const QQuickItem*>(object.data());
                const QQuickWindow* const window = label ? label->window() : nullptr;
@@ -200,7 +203,10 @@ void VideoManager::_checkStreamError()
         _untoldStreamError.reset();
         return;
     }
-    if (!_primaryStream->alertText().isEmpty()) {
+    if (_displaySuspended && VideoStreamFailure{.cause = _untoldStreamError->cause}.decoding()) {
+        // Detaching the display ends decoder alerts even though the view is still registered.
+        _tellStreamError();
+    } else if (!_primaryStream->alertText().isEmpty()) {
         if (_streamAlerts->covers(_untoldStreamError->cause) && _alertIsShown()) {
             _untoldStreamError.reset();
         } else {
