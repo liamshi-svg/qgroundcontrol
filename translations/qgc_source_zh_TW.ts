@@ -22418,6 +22418,14 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
         <translation>避障感測器恢復</translation>
     </message>
     <message>
+        <source>Obstacle avoidance failed, stopped</source>
+        <translation>避障程式故障，已停住</translation>
+    </message>
+    <message>
+        <source>Route planner off, the autopilot&apos;s own avoidance is used</source>
+        <translation>路徑規劃已停用，改用飛控內建避障</translation>
+    </message>
+    <message>
         <source>Nose not turned, going on</source>
         <translation>機頭未轉正，繼續飛行</translation>
     </message>

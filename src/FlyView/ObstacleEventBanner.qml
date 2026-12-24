@@ -46,6 +46,10 @@ Rectangle {
         } else if (text.startsWith("OBSTACLE SENSOR OK")) {
             _sensorLost = false
             _show(qsTr("Obstacle sensor works again"), false)
+        } else if (text.startsWith("AVOIDANCE FAULT, STOPPED")) {
+            _show(qsTr("Obstacle avoidance failed, stopped"), true)
+        } else if (text.startsWith("ROUTE PLANNER OFF")) {
+            _show(qsTr("Route planner off, the autopilot's own avoidance is used"), false)
         } else if (text.startsWith("NOSE NOT TURNED, GOING ON")) {
             _show(qsTr("Nose not turned, going on"), false)
         }

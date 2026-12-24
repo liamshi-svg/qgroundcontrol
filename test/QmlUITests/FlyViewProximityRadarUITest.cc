@@ -56,5 +56,18 @@ void FlyViewProximityRadarUITest::_testTellsAvoidanceEvents()
                         QTRY_VERIFY_WITH_TIMEOUT(tells(QStringLiteral("lost")), TestTimeout::mediumMs());
                         mockLink->sendStatusTextMessage(MAV_SEVERITY_INFO, QStringLiteral("OBSTACLE SENSOR OK"));
                         QTRY_VERIFY_WITH_TIMEOUT(tells(QStringLiteral("again")), TestTimeout::mediumMs());
+
+                        const QList<std::pair<QString, QString>> others{
+                            {QStringLiteral("OBSTACLE TOO CLOSE, STOPPED"), QStringLiteral("too close")},
+                            {QStringLiteral("NO WAY TO WAYPOINT, STOPPED"), QStringLiteral("to the waypoint")},
+                            {QStringLiteral("NO WAY HOME, TAKE OVER"), QStringLiteral("take over")},
+                            {QStringLiteral("NOSE NOT TURNED, GOING ON"), QStringLiteral("Nose")},
+                            {QStringLiteral("AVOIDANCE FAULT, STOPPED"), QStringLiteral("failed")},
+                            {QStringLiteral("ROUTE PLANNER OFF"), QStringLiteral("planner off")},
+                        };
+                        for (const auto& [text, part] : others) {
+                            mockLink->sendStatusTextMessage(MAV_SEVERITY_INFO, text);
+                            QTRY_VERIFY_WITH_TIMEOUT(tells(part), TestTimeout::mediumMs());
+                        }
                     });
 }
