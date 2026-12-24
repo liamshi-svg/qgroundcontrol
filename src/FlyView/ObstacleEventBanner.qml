@@ -32,8 +32,13 @@ Rectangle {
 
     function handleText(text) {
         const passed = text.match(/^WAYPOINT (\d+) PASSED CLOSE TO OBSTACLE/)
+        const passedAbove = text.match(/^WAYPOINT (\d+) PASSED ABOVE/)
         if (passed) {
             _show(qsTr("Obstacle at waypoint %1, taken as passed").arg(passed[1]), false)
+        } else if (passedAbove) {
+            _show(qsTr("Passed above waypoint %1").arg(passedAbove[1]), false)
+        } else if (text.startsWith("CLIMBING OVER OBSTACLE")) {
+            _show(qsTr("Climbing over the obstacle"), false)
         } else if (text.startsWith("OBSTACLE TOO CLOSE, STOPPED")) {
             _show(qsTr("Obstacle too close, stopped"), true)
         } else if (text.startsWith("NO WAY TO WAYPOINT, STOPPED")) {
@@ -48,6 +53,10 @@ Rectangle {
             _show(qsTr("Obstacle sensor works again"), false)
         } else if (text.startsWith("AVOIDANCE FAULT, STOPPED")) {
             _show(qsTr("Obstacle avoidance failed, stopped"), true)
+        } else if (text.startsWith("AVOIDANCE BLOCKED, STOPPED")) {
+            _show(qsTr("Avoidance command can't be carried out, stopped"), true)
+        } else if (text.startsWith("NO PLACE TO LAND, STOPPED")) {
+            _show(qsTr("No place to land, stopped"), true)
         } else if (text.startsWith("ROUTE PLANNER OFF")) {
             _show(qsTr("Route planner off, the autopilot's own avoidance is used"), false)
         } else if (text.startsWith("NOSE NOT TURNED, GOING ON")) {

@@ -64,6 +64,10 @@ void FlyViewProximityRadarUITest::_testTellsAvoidanceEvents()
                             {QStringLiteral("NOSE NOT TURNED, GOING ON"), QStringLiteral("Nose")},
                             {QStringLiteral("AVOIDANCE FAULT, STOPPED"), QStringLiteral("failed")},
                             {QStringLiteral("ROUTE PLANNER OFF"), QStringLiteral("planner off")},
+                            {QStringLiteral("CLIMBING OVER OBSTACLE"), QStringLiteral("Climbing")},
+                            {QStringLiteral("WAYPOINT 7 PASSED ABOVE"), QStringLiteral("above waypoint 7")},
+                            {QStringLiteral("NO PLACE TO LAND, STOPPED"), QStringLiteral("to land")},
+                            {QStringLiteral("AVOIDANCE BLOCKED, STOPPED"), QStringLiteral("carried out")},
                         };
                         for (const auto& [text, part] : others) {
                             mockLink->sendStatusTextMessage(MAV_SEVERITY_INFO, text);

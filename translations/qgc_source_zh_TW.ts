@@ -22410,6 +22410,22 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
         <source>Nose not turned, going on</source>
         <translation>機頭未轉正，繼續飛行</translation>
     </message>
+    <message>
+        <source>Passed above waypoint %1</source>
+        <translation>航點 %1 從上方通過</translation>
+    </message>
+    <message>
+        <source>Climbing over the obstacle</source>
+        <translation>正在從上方越過障礙物</translation>
+    </message>
+    <message>
+        <source>Avoidance command can&apos;t be carried out, stopped</source>
+        <translation>避障指令無法執行，已停住</translation>
+    </message>
+    <message>
+        <source>No place to land, stopped</source>
+        <translation>沒有地方降落，已停住</translation>
+    </message>
 </context>
 <context>
     <name>ObstacleRadar</name>
