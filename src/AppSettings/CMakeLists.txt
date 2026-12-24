@@ -74,7 +74,6 @@ qt_add_qml_module(
         BluetoothSettings.qml
         CivilAirspaceSettings.qml
         DebugWindow.qml
-        HelpSettings.qml
         LinkConfigurationManager.qml
         LogReplaySettings.qml
         MapProviderSettings.qml

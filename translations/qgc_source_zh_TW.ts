@@ -10598,29 +10598,6 @@ VTOL</translation>
     </message>
 </context>
 <context>
-    <name>HelpSettings</name>
-    <message>
-        <location filename="../src/AppSettings/HelpSettings.qml" line="27"/>
-        <source>QGroundControl User Guide</source>
-        <translation>QGroundControl使用者指南</translation>
-    </message>
-    <message>
-        <location filename="../src/AppSettings/HelpSettings.qml" line="34"/>
-        <source>PX4 Users Discussion Forum</source>
-        <translation>PX4使用者論壇</translation>
-    </message>
-    <message>
-        <location filename="../src/AppSettings/HelpSettings.qml" line="41"/>
-        <source>ArduPilot Users Discussion Forum</source>
-        <translation>ArduPilot使用者論壇</translation>
-    </message>
-    <message>
-        <location filename="../src/AppSettings/HelpSettings.qml" line="48"/>
-        <source>QGroundControl Discord Channel</source>
-        <translation>QGroundControl Discord 頻道</translation>
-    </message>
-</context>
-<context>
     <name>HorizontalFactValueGrid</name>
     <message>
         <location filename="../src/QmlControls/HorizontalFactValueGrid.qml" line="111"/>

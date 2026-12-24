@@ -209,7 +209,7 @@ void TopLevelViewsTest::_testNavigateViews()
             QStringLiteral("General"),        QStringLiteral("Fly View"),   QStringLiteral("Plan View"),
             QStringLiteral("ADSB Server"),    QStringLiteral("Comm Links"), QStringLiteral("App Logging"),
             QStringLiteral("App Log Viewer"), QStringLiteral("Maps"),       QStringLiteral("Remote ID"),
-            QStringLiteral("Telemetry"),      QStringLiteral("Video"),      QStringLiteral("Help"),
+            QStringLiteral("Telemetry"),      QStringLiteral("Video"),
         };
 
         for (const QString& page : settingsPages) {

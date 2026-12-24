@@ -51,6 +51,3 @@ Use the **search bar** at the top of the settings sidebar to find any setting by
 
 **[Video](video.md)**
 <br>Configure video source, stream URL, recording options, and decoder settings.
-
-**[Help](help.md)**
-<br>Links to QGroundControl user guide, forums, and support resources.

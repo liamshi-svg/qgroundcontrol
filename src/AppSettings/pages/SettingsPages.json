@@ -112,11 +112,6 @@
             "icon": "qrc:/res/GeoFence.svg"
         },
         {
-            "name": "Help",
-            "qml": "HelpSettings.qml",
-            "icon": "qrc:/InstrumentValueIcons/question.svg"
-        },
-        {
             "divider": true
         },
         {

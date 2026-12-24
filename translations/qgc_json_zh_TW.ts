@@ -21798,18 +21798,6 @@
 
     <message>
 
-      <extracomment>.pages[Help].name</extracomment>
-
-      <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/AppSettings/pages/SettingsPages.json"/>
-
-      <source>Help</source>
-
-      <translation>說明</translation>
-
-    </message>
-
-    <message>
-
       <extracomment>.pages[Mock Link].name</extracomment>
 
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/AppSettings/pages/SettingsPages.json"/>
