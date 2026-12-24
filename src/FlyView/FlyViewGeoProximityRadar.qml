@@ -214,7 +214,7 @@ GeoMapItem {
                 text: visible ? proximityValues.distanceText(index) : ""
                 color: root._sectorColor(index)
                 style: Text.Outline
-                styleColor: "black"
+                styleColor: qgcPal.mapWidgetBorderDark
                 font.bold: true
                 // Zoomed out the numbers would lie on top of each other
                 visible: root._sectorLevel(index) >= ProximityRadarValues.Caution && root._sectorRadius(index) > height * 2.5

@@ -18,7 +18,16 @@ QtObject {
     readonly property bool  stale:          _distanceSensors ? _distanceSensors.proximityStale : false
 
     /// Metres, clockwise from the nose every 45 degrees. Unlike the values below these are not held back for display.
-    readonly property var   distances:      _distanceSensors ? [ _distanceSensors.rotationNone.rawValue, _distanceSensors.rotationYaw45.rawValue, _distanceSensors.rotationYaw90.rawValue, _distanceSensors.rotationYaw135.rawValue, _distanceSensors.rotationYaw180.rawValue, _distanceSensors.rotationYaw225.rawValue, _distanceSensors.rotationYaw270.rawValue, _distanceSensors.rotationYaw315.rawValue ] : []
+    readonly property var   distances:      _distanceSensors ? [
+        _distanceSensors.rotationNone.rawValue,
+        _distanceSensors.rotationYaw45.rawValue,
+        _distanceSensors.rotationYaw90.rawValue,
+        _distanceSensors.rotationYaw135.rawValue,
+        _distanceSensors.rotationYaw180.rawValue,
+        _distanceSensors.rotationYaw225.rawValue,
+        _distanceSensors.rotationYaw270.rawValue,
+        _distanceSensors.rotationYaw315.rawValue
+    ] : []
     readonly property var   levels:         distances.map((distance, sector) => _level(distance, sector))
     readonly property int   nearestSector:  nearestOf([ 0, 1, 2, 3, 4, 5, 6, 7 ])
     readonly property int   nearestLevel:   nearestSector < 0 ? ProximityRadarValues.Unknown : levels[nearestSector]
@@ -29,9 +38,6 @@ QtObject {
     readonly property real  _caution:       Math.max(_danger, _settings.obstacleCautionDistance.rawValue)
     readonly property real  _halfFov:       _settings.obstacleSensorFov.rawValue / 2
     readonly property real  _range:         _distanceSensors ? _distanceSensors.maxDistance.rawValue : NaN
-
-    onLevelsChanged: changed()
-    onStaleChanged: changed()
 
     function _level(distance, sector) {
         if (isNaN(distance)) {
@@ -71,7 +77,8 @@ QtObject {
     function nearestOf(sectors) {
         let nearest = -1
         for (const sector of sectors) {
-            if (sector < levels.length && levels[sector] !== ProximityRadarValues.Unknown && (nearest < 0 || distances[sector] < distances[nearest])) {
+            if (sector < levels.length && levels[sector] !== ProximityRadarValues.Unknown &&
+                    (nearest < 0 || distances[sector] < distances[nearest])) {
                 nearest = sector
             }
         }
@@ -84,6 +91,9 @@ QtObject {
         const units = conversion.appSettingsHorizontalDistanceUnitsString
         return _beyondRange(distances[sector]) ? "> " + distance.toFixed(0) + " " + units : distance.toFixed(1) + " " + units
     }
+
+    onLevelsChanged: changed()
+    onStaleChanged: changed()
 
     property real   rotationNoneValue:      _distanceSensors ? _distanceSensors.rotationNone.value : NaN
     property real   rotationYaw45Value:     _distanceSensors ? _distanceSensors.rotationYaw45.value : NaN

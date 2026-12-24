@@ -14,17 +14,6 @@ Rectangle {
     property bool _sensorLost: false
     property bool _warning: false
 
-    width: label.width + ScreenTools.defaultFontPixelWidth * 4
-    height: label.height + ScreenTools.defaultFontPixelHeight * 0.5
-    radius: ScreenTools.defaultFontPixelHeight * 0.25
-    color: _warning ? qgcPal.colorRed : qgcPal.window
-    visible: label.text !== ""
-
-    onVehicleChanged: {
-        _sensorLost = false
-        _clear()
-    }
-
     function _clear() {
         hideTimer.stop()
         if (_sensorLost) {
@@ -62,6 +51,17 @@ Rectangle {
         }
     }
 
+    width: label.width + ScreenTools.defaultFontPixelWidth * 4
+    height: label.height + ScreenTools.defaultFontPixelHeight * 0.5
+    radius: ScreenTools.defaultFontPixelHeight * 0.25
+    color: _warning ? qgcPal.colorRed : qgcPal.window
+    visible: label.text !== ""
+
+    onVehicleChanged: {
+        _sensorLost = false
+        _clear()
+    }
+
     QGCPalette {
         id: qgcPal
         colorGroupEnabled: true
@@ -81,7 +81,7 @@ Rectangle {
     QGCLabel {
         id: label
         anchors.centerIn: parent
-        color: root._warning ? "white" : qgcPal.textPrimary
+        color: root._warning ? qgcPal.indicatorText : qgcPal.textPrimary
         font.pointSize: ScreenTools.mediumFontPointSize
         font.bold: root._warning
     }

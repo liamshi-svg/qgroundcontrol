@@ -67,7 +67,8 @@ Item {
             width: distance.width + ScreenTools.defaultFontPixelWidth * 2
             height: distance.height
             radius: height * 0.25
-            color: Qt.rgba(0, 0, 0, 0.6)
+            color: qgcPal.mapWidgetBorderDark
+            opacity: 0.8
             visible: root.fullSize
 
             QGCLabel {

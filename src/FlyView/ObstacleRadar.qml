@@ -15,15 +15,6 @@ Rectangle {
     readonly property real _margin: ScreenTools.defaultFontPixelHeight * 0.25
     readonly property bool _danger: values.nearestLevel === ProximityRadarValues.Danger
 
-    width: content.width + (_margin * 4)
-    height: content.height + (_margin * 2)
-    radius: ScreenTools.defaultFontPixelHeight * 0.5
-    color: Qt.rgba(qgcPal.window.r, qgcPal.window.g, qgcPal.window.b, 0.8)
-    border.color: qgcPal.colorRed
-    border.width: _danger ? ScreenTools.defaultFontPixelHeight * 0.2 : 0
-    visible: values.available
-    opacity: values.stale || values.nearestLevel >= ProximityRadarValues.Caution ? 1 : 0.6
-
     function levelColor(level) {
         switch (level) {
         case ProximityRadarValues.Danger:
@@ -34,6 +25,15 @@ Rectangle {
             return qgcPal.colorGrey
         }
     }
+
+    width: content.width + (_margin * 4)
+    height: content.height + (_margin * 2)
+    radius: ScreenTools.defaultFontPixelHeight * 0.5
+    color: qgcPal.windowTransparent
+    border.color: qgcPal.colorRed
+    border.width: _danger ? ScreenTools.defaultFontPixelHeight * 0.2 : 0
+    visible: values.available
+    opacity: values.stale || values.nearestLevel >= ProximityRadarValues.Caution ? 1 : 0.6
 
     QGCPalette {
         id: qgcPal
@@ -53,9 +53,6 @@ Rectangle {
 
         Canvas {
             id: sectors
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: root._diameter
-            height: root._diameter
 
             readonly property real _rim: (width / 2) - 1
             readonly property real _hub: width * 0.17
@@ -84,6 +81,10 @@ Rectangle {
                 ctx.stroke()
                 ctx.restore()
             }
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: root._diameter
+            height: root._diameter
 
             onPaint: {
                 const ctx = getContext("2d")
