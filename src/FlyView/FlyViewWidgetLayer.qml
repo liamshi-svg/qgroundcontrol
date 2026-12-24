@@ -207,6 +207,13 @@ Item {
         restoreMode:    Binding.RestoreNone
     }
 
+    ObstacleEventBanner {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height * 0.15
+        z: QGroundControl.zOrderTopMost
+        vehicle: _activeVehicle
+    }
+
     VehicleWarnings {
         anchors.centerIn:   parent
         z:                  QGroundControl.zOrderTopMost

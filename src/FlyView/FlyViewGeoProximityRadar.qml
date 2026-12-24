@@ -26,12 +26,15 @@ GeoMapItem {
     property double heading: vehicle ? vehicle.heading.value : Number.NaN
 
     coordinate: vehicle ? vehicle.coordinate : QtPositioning.coordinate()
-    visible: proximityValues.telemetryAvailable && coordinate.isValid
+    visible: proximityValues.available && coordinate.isValid
     width: detectionLimitCircle.width
     height: detectionLimitCircle.height
     anchorPoint: Qt.point(width / 2, height / 2)
 
     property real _ratio: 1
+    readonly property real _maxDistance: vehicle ? vehicle.distanceSensors.maxDistance.rawValue : Number.NaN
+    // Camera heading rotates map north on screen; the sectors follow
+    readonly property real _noseAngle: (isNaN(heading) ? 0 : heading) + (_camera ? _camera.heading : 0)
 
     // Density-independent stroke width for the sensor arcs and limit circle
     readonly property real _strokeWidth: ScreenTools.defaultFontPixelHeight / 4
@@ -80,17 +83,33 @@ GeoMapItem {
     }
 
     function _sectorRadius(sectorIndex) {
-        const sectorDistance = proximityValues.rgRotationValues[sectorIndex]
+        const sectorDistance = _sectorLevel(sectorIndex) === ProximityRadarValues.Unknown ? _maxDistance : proximityValues.distances[sectorIndex]
         // Clamp for the same reason as _clampedDiameter: keep geometry coordinates sane at deep zoom
         return isNaN(sectorDistance) ? 0 : _clampedDiameter(sectorDistance * _ratio * 2) / 2
     }
 
     function _sectorColor(sectorIndex) {
-        return isNaN(proximityValues.rgRotationValues[sectorIndex]) ? Qt.rgba(0, 0, 0, 0) : Qt.rgba(1, 0, 0, 1)
+        switch (_sectorLevel(sectorIndex)) {
+        case ProximityRadarValues.Danger:
+            return qgcPal.colorRed
+        case ProximityRadarValues.Caution:
+            return qgcPal.colorYellow
+        default:
+            return qgcPal.colorGrey
+        }
+    }
+
+    function _sectorLevel(sectorIndex) {
+        return sectorIndex < proximityValues.levels.length ? proximityValues.levels[sectorIndex] : ProximityRadarValues.Unknown
     }
 
     function _sectorStartAngle(sectorIndex) {
         return _firstSectorStartAngle + (sectorIndex * _sectorSweepAngle)
+    }
+
+    QGCPalette {
+        id: qgcPal
+        colorGroupEnabled: true
     }
 
     ProximityRadarValues {
@@ -126,7 +145,7 @@ GeoMapItem {
         id: vehicleItem
         width: detectionLimitCircle.width
         height: detectionLimitCircle.height
-        opacity: 0.5 * root.contentOpacity2D
+        opacity: 0.8 * root.contentOpacity2D
 
         Component.onCompleted: root.calcSize()
 
@@ -140,8 +159,7 @@ GeoMapItem {
             transform: Rotation {
                 origin.x: detectionLimitCircle.width / 2
                 origin.y: detectionLimitCircle.height / 2
-                // Camera heading rotates map north on screen; the sectors follow
-                angle: (isNaN(root.heading) ? 0 : root.heading) + (root._camera ? root._camera.heading : 0)
+                angle: root._noseAngle
             }
 
             // ShapePath is not an Item so a Repeater can't be used; an Instantiator which appends
@@ -153,7 +171,10 @@ GeoMapItem {
                     required property int index
 
                     strokeColor: root._sectorColor(index)
-                    strokeWidth: root._strokeWidth
+                    strokeWidth: root._strokeWidth * (root._sectorLevel(index) === ProximityRadarValues.Danger ? 2 : 1)
+                    // Broken lines: no sensor looks there, or it doesn't report
+                    strokeStyle: root._sectorLevel(index) === ProximityRadarValues.Unknown ? ShapePath.DashLine : ShapePath.SolidLine
+                    dashPattern: [1, 2]
                     fillColor: "transparent"
 
                     PathAngleArc {
@@ -172,12 +193,32 @@ GeoMapItem {
 
         Rectangle {
             id: detectionLimitCircle
-            width: root._clampedDiameter(proximityValues.maxDistance * 2 * root._ratio)
+            width: root._clampedDiameter(root._maxDistance * 2 * root._ratio)
             height: width
             color: Qt.rgba(1, 1, 1, 0)
             border.color: Qt.rgba(1, 1, 1, 1)
             border.width: root._strokeWidth
             radius: width * 0.5
+        }
+
+        Repeater {
+            model: 8
+
+            QGCLabel {
+                required property int index
+                readonly property real _angle: (root._noseAngle + (index * 45) - 90) * Math.PI / 180
+                readonly property real _reach: root._sectorRadius(index) + height
+
+                x: (detectionLimitCircle.width - width) / 2 + (Math.cos(_angle) * _reach)
+                y: (detectionLimitCircle.height - height) / 2 + (Math.sin(_angle) * _reach)
+                text: visible ? proximityValues.distanceText(index) : ""
+                color: root._sectorColor(index)
+                style: Text.Outline
+                styleColor: "black"
+                font.bold: true
+                // Zoomed out the numbers would lie on top of each other
+                visible: root._sectorLevel(index) >= ProximityRadarValues.Caution && root._sectorRadius(index) > height * 2.5
+            }
         }
     }
 }

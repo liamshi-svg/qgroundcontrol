@@ -52,6 +52,9 @@ qt_add_qml_module(
         ObstacleDistanceOverlay.qml
         ObstacleDistanceOverlayMap.qml
         ObstacleDistanceOverlayVideo.qml
+        ObstacleEventBanner.qml
+        ObstacleRadar.qml
+        ObstacleVideoHints.qml
         OnScreenGimbalController.qml
         PreFlightBatteryCheck.qml
         PreFlightCheckList.qml
@@ -62,7 +65,6 @@ qt_add_qml_module(
         PreVehicleCheckList.qml
         PreVehicleChecks.qml
         ProximityRadarValues.qml
-        ProximityRadarVideoView.qml
         RoverChecklist.qml
         SubChecklist.qml
         TelemetryValuesBar.qml

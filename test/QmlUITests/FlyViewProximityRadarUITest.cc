@@ -17,6 +17,8 @@ void FlyViewProximityRadarUITest::_testRadarVisibleWithProximity()
             // and the vehicle has a valid coordinate.
             QQuickItem* const radar = findVisibleItem(_rootItem, QStringLiteral("flyViewGeoProximityRadar"), 15000);
             QVERIFY2(radar, "Proximity radar map item never became visible");
+            QVERIFY2(findVisibleItem(_rootItem, QStringLiteral("obstacleRadar"), TestTimeout::mediumMs()),
+                     "Obstacle radar never became visible");
         });
 }
 
@@ -32,5 +34,27 @@ void FlyViewProximityRadarUITest::_testRadarHiddenWithoutProximity()
                                                  TestTimeout::mediumMs());
                         QVERIFY2(!findVisibleItem(_rootItem, QStringLiteral("flyViewGeoProximityRadar"), 0),
                                  "Proximity radar map item visible without proximity telemetry");
+                        QVERIFY(!findVisibleItem(_rootItem, QStringLiteral("obstacleRadar"), 0));
+                    });
+}
+
+void FlyViewProximityRadarUITest::_testTellsAvoidanceEvents()
+{
+    runWithMockLink([] { return MockLink::startPX4MockLink(); },
+                    [this](QPointer<MockLink> mockLink, Vehicle* vehicle) {
+                        QVERIFY(vehicle);
+                        QQuickItem* const banner = findItem(_rootItem, QStringLiteral("obstacleEventBanner"));
+                        QVERIFY(banner);
+                        QVERIFY(!banner->isVisible());
+                        const auto tells = [banner](const QString& part) {
+                            return banner->isVisible() && banner->property("text").toString().contains(part);
+                        };
+                        mockLink->sendStatusTextMessage(MAV_SEVERITY_INFO,
+                                                        QStringLiteral("WAYPOINT 12 PASSED CLOSE TO OBSTACLE"));
+                        QTRY_VERIFY_WITH_TIMEOUT(tells(QStringLiteral("12")), TestTimeout::mediumMs());
+                        mockLink->sendStatusTextMessage(MAV_SEVERITY_INFO, QStringLiteral("OBSTACLE SENSOR LOST"));
+                        QTRY_VERIFY_WITH_TIMEOUT(tells(QStringLiteral("lost")), TestTimeout::mediumMs());
+                        mockLink->sendStatusTextMessage(MAV_SEVERITY_INFO, QStringLiteral("OBSTACLE SENSOR OK"));
+                        QTRY_VERIFY_WITH_TIMEOUT(tells(QStringLiteral("again")), TestTimeout::mediumMs());
                     });
 }

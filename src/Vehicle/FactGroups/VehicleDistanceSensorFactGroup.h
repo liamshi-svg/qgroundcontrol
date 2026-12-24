@@ -1,5 +1,11 @@
 #pragma once
 
+#include <array>
+#include <chrono>
+
+#include <QtCore/QElapsedTimer>
+#include <QtCore/QTimer>
+
 #include "FactGroup.h"
 
 class VehicleDistanceSensorFactGroup : public FactGroup
@@ -17,6 +23,8 @@ class VehicleDistanceSensorFactGroup : public FactGroup
     Q_PROPERTY(Fact *rotationPitch270   READ rotationPitch270   CONSTANT)
     Q_PROPERTY(Fact *minDistance        READ minDistance        CONSTANT)
     Q_PROPERTY(Fact *maxDistance        READ maxDistance        CONSTANT)
+    Q_PROPERTY(bool proximityAvailable READ proximityAvailable NOTIFY proximityAvailableChanged)
+    Q_PROPERTY(bool proximityStale READ proximityStale NOTIFY proximityStaleChanged)
 
 public:
     explicit VehicleDistanceSensorFactGroup(QObject *parent = nullptr);
@@ -34,10 +42,28 @@ public:
     Fact *minDistance() { return &_minDistanceFact; }
     Fact *maxDistance() { return &_maxDistanceFact; }
 
+    /// A sensor which looks around the vehicle, not only up or down, has reported
+    bool proximityAvailable() const { return _proximityAvailable; }
+
+    /// Such sensors have reported, but none does any more
+    bool proximityStale() const { return _proximityStale; }
+
+    /// A direction not reported for this long has no value any more
+    static constexpr std::chrono::milliseconds PROXIMITY_TIMEOUT{1500};
+
     // Overrides from FactGroup
     void handleMessage(Vehicle *vehicle, const mavlink_message_t &message) final;
 
+signals:
+    void proximityAvailableChanged(bool proximityAvailable);
+    void proximityStaleChanged(bool proximityStale);
+
+private slots:
+    void _clearOutdated();
+
 private:
+    void _setProximityStale(bool stale);
+
     Fact _rotationNoneFact = Fact(0, QStringLiteral("rotationNone"), FactMetaData::valueTypeDouble);
     Fact _rotationYaw45Fact = Fact(0, QStringLiteral("rotationYaw45"), FactMetaData::valueTypeDouble);
     Fact _rotationYaw90Fact = Fact(0, QStringLiteral("rotationYaw90"), FactMetaData::valueTypeDouble);
@@ -50,4 +76,13 @@ private:
     Fact _rotationPitch270Fact = Fact(0, QStringLiteral("rotationPitch270"), FactMetaData::valueTypeDouble);
     Fact _minDistanceFact = Fact(0, QStringLiteral("minDistance"), FactMetaData::valueTypeDouble);
     Fact _maxDistanceFact = Fact(0, QStringLiteral("maxDistance"), FactMetaData::valueTypeDouble);
+
+    /// Clockwise from the nose, every 45 degrees
+    const std::array<Fact*, 8> _sectorFacts{&_rotationNoneFact,   &_rotationYaw45Fact,  &_rotationYaw90Fact,
+                                            &_rotationYaw135Fact, &_rotationYaw180Fact, &_rotationYaw225Fact,
+                                            &_rotationYaw270Fact, &_rotationYaw315Fact};
+    std::array<QElapsedTimer, 8> _sectorAges;
+    QTimer _outdatedTimer;
+    bool _proximityAvailable = false;
+    bool _proximityStale = false;
 };

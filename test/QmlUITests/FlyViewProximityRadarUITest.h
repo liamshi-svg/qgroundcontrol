@@ -12,4 +12,5 @@ class FlyViewProximityRadarUITest : public QmlUITestBase
 private slots:
     void _testRadarVisibleWithProximity();
     void _testRadarHiddenWithoutProximity();
+    void _testTellsAvoidanceEvents();
 };

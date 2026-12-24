@@ -22392,6 +22392,44 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     </message>
 </context>
 <context>
+    <name>ObstacleEventBanner</name>
+    <message>
+        <source>Obstacle sensor lost. A return goes on without it, watch out</source>
+        <translation>避障感測器中斷，返航中會繼續飛，請注意</translation>
+    </message>
+    <message>
+        <source>Obstacle at waypoint %1, taken as passed</source>
+        <translation>航點 %1 旁有障礙物，視為已通過</translation>
+    </message>
+    <message>
+        <source>Obstacle too close, stopped</source>
+        <translation>障礙物太近，已停住</translation>
+    </message>
+    <message>
+        <source>No way to the waypoint, stopped</source>
+        <translation>找不到路到航點，已停住</translation>
+    </message>
+    <message>
+        <source>No way home found, take over</source>
+        <translation>找不到返航路線，請接手</translation>
+    </message>
+    <message>
+        <source>Obstacle sensor works again</source>
+        <translation>避障感測器恢復</translation>
+    </message>
+    <message>
+        <source>Nose not turned, going on</source>
+        <translation>機頭未轉正，繼續飛行</translation>
+    </message>
+</context>
+<context>
+    <name>ObstacleRadar</name>
+    <message>
+        <source>No obstacle data</source>
+        <translation>避障資料中斷</translation>
+    </message>
+</context>
+<context>
     <name>ProximityRadarValues</name>
     <message>
         <location filename="../src/FlyView/ProximityRadarValues.qml" line="34"/>

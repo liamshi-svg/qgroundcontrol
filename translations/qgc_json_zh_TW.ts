@@ -16871,6 +16871,28 @@
 
 
 
+    <message><extracomment>.QGC.MetaData.Facts[obstacleDangerDistance].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Obstacles closer than this are shown in red</source><translation>比這個距離近的障礙物以紅色顯示</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[obstacleDangerDistance].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Red below</source><translation>紅色：近於</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[obstacleCautionDistance].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Obstacles closer than this are shown in yellow</source><translation>比這個距離近的障礙物以黃色顯示</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[obstacleCautionDistance].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Yellow below</source><translation>黃色：近於</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[obstacleSensorFov].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Horizontal angle the obstacle sensors cover, centered on the nose. Directions outside of it are shown as unknown instead of free.</source><translation>避障感測器能看到的水平角度，以機頭為中心。範圍外的方向顯示為「看不到」，不當成沒有障礙物。</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[obstacleSensorFov].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Obstacle sensor field of view</source><translation>避障感測器水平視角</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[showObstacleVideoHints].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Light up the edge of the video on the side of a close obstacle. Only for a camera that looks ahead.</source><translation>障礙物接近時，影像對應方向的邊緣會亮起。只適用於朝前的鏡頭。</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[showObstacleVideoHints].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show obstacles at the edges of the video</source><translation>在影像邊緣提示障礙物</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[obstacleDangerDistance].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance</source><translation>obstacle,proximity,radar,avoidance,障礙物,避障,雷達</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[obstacleSensorFov].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance,fov</source><translation>obstacle,proximity,radar,avoidance,fov,障礙物,避障,雷達,視角</translation></message>
+
+    <message><extracomment>.QGC.MetaData.Facts[showObstacleVideoHints].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance,video</source><translation>obstacle,proximity,radar,avoidance,video,障礙物,避障,雷達,影像</translation></message>
+
     <message><extracomment>.QGC.MetaData.Facts[showGripperButton].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show the gripper button in the Fly View when the vehicle has a gripper</source><translation>載具配備夾爪時，在飛行畫面顯示夾爪按鈕</translation></message>
 
     <message><extracomment>.QGC.MetaData.Facts[showGripperButton].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show gripper button</source><translation>顯示夾爪按鈕</translation></message>
@@ -20056,6 +20078,11 @@
   <context>
 
     <name>FlyView.SettingsUI.json</name>
+    <message><extracomment>.groups[Obstacle Display].heading</extracomment><location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/><source>Obstacle Display</source><translation>障礙物顯示</translation></message>
+    <message><extracomment>.groups[Obstacle Display].keywords[0]</extracomment><location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/><source>obstacle</source><translation>障礙物</translation></message>
+    <message><extracomment>.groups[Obstacle Display].keywords[1]</extracomment><location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/><source>proximity</source><translation>接近</translation></message>
+    <message><extracomment>.groups[Obstacle Display].keywords[2]</extracomment><location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/><source>radar</source><translation>雷達</translation></message>
+    <message><extracomment>.groups[Obstacle Display].keywords[3]</extracomment><location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/><source>avoidance</source><translation>避障</translation></message>
 
     <message>
 

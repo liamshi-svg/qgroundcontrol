@@ -179,6 +179,49 @@
             "default": true,
             "label": "Show gripper button",
             "keywords": "gripper,payload"
+        },
+        {
+            "name": "obstacleDangerDistance",
+            "shortDesc": "Obstacles closer than this are shown in red",
+            "type": "double",
+            "min": 0.5,
+            "max": 100,
+            "default": 3,
+            "decimalPlaces": 1,
+            "units": "m",
+            "label": "Red below",
+            "keywords": "obstacle,proximity,radar,avoidance"
+        },
+        {
+            "name": "obstacleCautionDistance",
+            "shortDesc": "Obstacles closer than this are shown in yellow",
+            "type": "double",
+            "min": 0.5,
+            "max": 200,
+            "default": 6,
+            "decimalPlaces": 1,
+            "units": "m",
+            "label": "Yellow below",
+            "keywords": "obstacle,proximity,radar,avoidance"
+        },
+        {
+            "name": "obstacleSensorFov",
+            "shortDesc": "Horizontal angle the obstacle sensors cover, centered on the nose. Directions outside of it are shown as unknown instead of free.",
+            "type": "uint32",
+            "min": 1,
+            "max": 360,
+            "default": 360,
+            "units": "deg",
+            "label": "Obstacle sensor field of view",
+            "keywords": "obstacle,proximity,radar,avoidance,fov"
+        },
+        {
+            "name": "showObstacleVideoHints",
+            "shortDesc": "Light up the edge of the video on the side of a close obstacle. Only for a camera that looks ahead.",
+            "type": "bool",
+            "default": true,
+            "label": "Show obstacles at the edges of the video",
+            "keywords": "obstacle,proximity,radar,avoidance,video"
         }
     ]
 }

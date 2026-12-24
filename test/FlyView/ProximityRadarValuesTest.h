@@ -10,4 +10,5 @@ class ProximityRadarValuesTest : public VehicleTestManualConnect
 
 private slots:
     void _testRadarValues();
+    void _testLevels();
 };

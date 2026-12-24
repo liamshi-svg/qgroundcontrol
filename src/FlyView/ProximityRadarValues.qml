@@ -1,5 +1,7 @@
 import QtQuick
 
+import QGroundControl
+
 /// Object which exposes vehicle distanceSensors FactGroup information for use in UI
 QtObject {
     property var    vehicle
@@ -7,6 +9,81 @@ QtObject {
     property bool   telemetryAvailable: vehicle ? vehicle.distanceSensors.telemetryAvailable : false
 
     signal rotationValueChanged ///< Signalled when any available rotation value changes
+    signal changed              ///< Signalled when anything the levels are made from changes
+
+    /// What is known of a sector. Unknown is no sensor or no data, which doesn't mean that nothing is there.
+    enum Level { Unknown, Free, Caution, Danger }
+
+    readonly property bool  available:      _distanceSensors ? _distanceSensors.proximityAvailable : false
+    readonly property bool  stale:          _distanceSensors ? _distanceSensors.proximityStale : false
+
+    /// Metres, clockwise from the nose every 45 degrees. Unlike the values below these are not held back for display.
+    readonly property var   distances:      _distanceSensors ? [ _distanceSensors.rotationNone.rawValue, _distanceSensors.rotationYaw45.rawValue, _distanceSensors.rotationYaw90.rawValue, _distanceSensors.rotationYaw135.rawValue, _distanceSensors.rotationYaw180.rawValue, _distanceSensors.rotationYaw225.rawValue, _distanceSensors.rotationYaw270.rawValue, _distanceSensors.rotationYaw315.rawValue ] : []
+    readonly property var   levels:         distances.map((distance, sector) => _level(distance, sector))
+    readonly property int   nearestSector:  nearestOf([ 0, 1, 2, 3, 4, 5, 6, 7 ])
+    readonly property int   nearestLevel:   nearestSector < 0 ? ProximityRadarValues.Unknown : levels[nearestSector]
+    readonly property string nearestText:   nearestSector < 0 ? "–" : distanceText(nearestSector)
+
+    readonly property var   _settings:      QGroundControl.settingsManager.flyViewSettings
+    readonly property real  _danger:        _settings.obstacleDangerDistance.rawValue
+    readonly property real  _caution:       Math.max(_danger, _settings.obstacleCautionDistance.rawValue)
+    readonly property real  _halfFov:       _settings.obstacleSensorFov.rawValue / 2
+    readonly property real  _range:         _distanceSensors ? _distanceSensors.maxDistance.rawValue : NaN
+
+    onLevelsChanged: changed()
+    onStaleChanged: changed()
+
+    function _level(distance, sector) {
+        if (isNaN(distance)) {
+            return ProximityRadarValues.Unknown
+        }
+        if (distance < _danger) {
+            return ProximityRadarValues.Danger
+        }
+        if (distance < _caution) {
+            return ProximityRadarValues.Caution
+        }
+        // Autopilots report the full range for directions no sensor looks at
+        const seen = seenPart(sector)
+        return seen.to <= seen.from && _beyondRange(distance) ? ProximityRadarValues.Unknown : ProximityRadarValues.Free
+    }
+
+    function _beyondRange(distance) {
+        return !(distance < _range * 0.99)
+    }
+
+    /// The part of a sector the sensors cover, in degrees clockwise from the nose. Empty if to is not above from.
+    function seenPart(sector) {
+        const center = sector * 45
+        const turn = sector > 4 ? 360 : 0
+        if (_halfFov >= 180) {
+            return { from: center - 22.5, to: center + 22.5 }
+        }
+        return { from: Math.max(center - 22.5, turn - _halfFov), to: Math.min(center + 22.5, turn + _halfFov) }
+    }
+
+    /// Where the filling of a sector begins between the vehicle (0) and the rim (1)
+    function fillStart(sector) {
+        return Math.min(0.85, Math.max(0, distances[sector] / (_caution * 1.5)))
+    }
+
+    /// The one with the nearest obstacle, -1 if nothing is known of any
+    function nearestOf(sectors) {
+        let nearest = -1
+        for (const sector of sectors) {
+            if (sector < levels.length && levels[sector] !== ProximityRadarValues.Unknown && (nearest < 0 || distances[sector] < distances[nearest])) {
+                nearest = sector
+            }
+        }
+        return nearest
+    }
+
+    function distanceText(sector) {
+        const conversion = QGroundControl.unitsConversion
+        const distance = conversion.metersToAppSettingsHorizontalDistanceUnits(distances[sector])
+        const units = conversion.appSettingsHorizontalDistanceUnitsString
+        return _beyondRange(distances[sector]) ? "> " + distance.toFixed(0) + " " + units : distance.toFixed(1) + " " + units
+    }
 
     property real   rotationNoneValue:      _distanceSensors ? _distanceSensors.rotationNone.value : NaN
     property real   rotationYaw45Value:     _distanceSensors ? _distanceSensors.rotationYaw45.value : NaN

@@ -12,6 +12,8 @@ private slots:
     void _testProximityTelemetry();
     void _testProximityValuesUpdate();
     void _testNoProximityWithoutOption();
+    void _testDownwardSensorStaysOut();
+    void _testOutdatedValuesAreCleared();
 
 private:
     void _startVehicle(MockConfiguration::Options options);

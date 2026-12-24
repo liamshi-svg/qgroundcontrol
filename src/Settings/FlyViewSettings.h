@@ -35,4 +35,8 @@ public:
     DEFINE_SETTINGFACT(enableAutomaticMissionPopups)
     DEFINE_SETTINGFACT(allowForceArm)
     DEFINE_SETTINGFACT(showGripperButton)
+    DEFINE_SETTINGFACT(obstacleDangerDistance)
+    DEFINE_SETTINGFACT(obstacleCautionDistance)
+    DEFINE_SETTINGFACT(obstacleSensorFov)
+    DEFINE_SETTINGFACT(showObstacleVideoHints)
 };
