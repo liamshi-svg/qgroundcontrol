@@ -1465,10 +1465,39 @@ void FlyViewGeoUITest::_testFollowsVehicleIn3D()
                         QTRY_VERIFY_WITH_TIMEOUT(isNoseUp() && isCentered(), kSettleTimeoutMs);
                         QVERIFY(!findVisibleItem(_rootItem, buttonName, 0));
 
+                        // Taking off creates QGCPressure, which warns on hosts without a pressure backend
+                        ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                                         QRegularExpression(QStringLiteral("Failed to connect to pressure backend")));
+                        ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                                         QRegularExpression(QStringLiteral("Error Initializing Pressure Sensor")));
+
+                        // Higher than the camera was above the ground
+                        constexpr double kHeight = 5000.0;
+                        QCOMPARE_LT(cam->distance(), kHeight);
+                        const double followDistance = map->property("followDistance").toDouble();
+                        const double lowAltitude = vehicle->coordinate().altitude();
+                        vehicle->sendMavCommand(vehicle->defaultComponentId(), MAV_CMD_NAV_TAKEOFF, false, 0, 0, 0, 0,
+                                                0, 0, static_cast<float>(kHeight));
+                        QTRY_VERIFY_WITH_TIMEOUT(vehicle->coordinate().altitude() > lowAltitude + (kHeight / 2),
+                                                 TestTimeout::mediumMs());
+                        QTRY_VERIFY_WITH_TIMEOUT(isNoseUp() && isCentered(), kSettleTimeoutMs);
+                        QVERIFY(marker->isVisible());
+                        QCOMPARE(map->property("followDistance").toDouble(), followDistance);
+                        QCOMPARE_GT(cam->distance() * std::cos(qDegreesToRadians(cam->tilt())), kHeight / 2);
+
+                        // A zoom set from elsewhere stays
+                        constexpr double kSetDistance = 700.0;
+                        cam->setDistance(kSetDistance);
+                        QCOMPARE(map->property("followDistance").toDouble(), kSetDistance);
+                        QTRY_COMPARE_GT_WITH_TIMEOUT(cam->distance(), kHeight / 2, kSettleTimeoutMs);
+                        QCOMPARE(map->property("followDistance").toDouble(), kSetDistance);
+                        QCOMPARE(QGroundControlQmlGlobal::flightMapZoom(), cam->zoomLevelForDistance(kSetDistance));
+
                         // The other maps keep the heading the user chose
                         QCOMPARE(QGroundControlQmlGlobal::flightMapHeading(), kUserHeading);
                         cam->setMode(GeoMapCamera::Mode::Mode2D);
                         QTRY_COMPARE_WITH_TIMEOUT(cam->heading(), kUserHeading, kSettleTimeoutMs);
+                        QCOMPARE(cam->distance(), kSetDistance);
                     });
 }
 

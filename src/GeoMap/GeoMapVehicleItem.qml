@@ -65,10 +65,22 @@ GeoMapItem {
     onVehicleChanged: _updateHomeTerrainBias()
     onSurfaceModelChanged: _updateHomeTerrainBias()
 
-    // Constant apparent size: scene units per screen pixel at the camera's
-    // look-at distance. Built-in QtQuick3D meshes are 100 units across.
-    readonly property real _modelScale: _camera
-        ? root.size * _camera.distance * _camera.unitsPerPixelAtUnitDistance / 100
+    // How far in front of the camera the vehicle is. High above the ground that is much nearer than what the
+    // camera looks at
+    readonly property real _cameraDepth: {
+        if (!_camera) {
+            return 0
+        }
+        const heading = _camera.heading * Math.PI / 180
+        const tilt = _camera.tilt * Math.PI / 180
+        const forward = Qt.vector3d(-Math.sin(tilt) * Math.sin(heading), Math.sin(tilt) * Math.cos(heading),
+                                    -Math.cos(tilt))
+        return root.scenePosition.minus(_camera.scenePosition).dotProduct(forward)
+    }
+    // Constant apparent size: scene units per screen pixel at the vehicle.
+    // Built-in QtQuick3D meshes are 100 units across.
+    readonly property real _modelScale: _cameraDepth > 0
+        ? root.size * _cameraDepth * _camera.unitsPerPixelAtUnitDistance / 100
         : 1
 
     QGCPalette { id: qgcPal }

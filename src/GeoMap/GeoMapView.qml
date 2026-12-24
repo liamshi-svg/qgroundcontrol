@@ -88,8 +88,16 @@ GeoMap {
             return
         }
         _echoingCamera = true
-        zoomLevel = root.camera.zoomLevelForDistance(root.camera.distance)
+        // Following in 3D the camera distance also contains the height of the vehicle
+        zoomLevel = root.camera.zoomLevelForDistance(root.followingVehicle ? root.followDistance : root.camera.distance)
         _echoingCamera = false
+    }
+
+    function _shareCameraZoom() {
+        _echoCameraZoom()
+        if (visible && sharedZoom && _viewportValid()) {
+            QGroundControl.flightMapZoom = zoomLevel
+        }
     }
 
     function _restoreSharedView() {
@@ -108,6 +116,8 @@ GeoMap {
         }
         root.camera.center = center
     }
+
+    onFollowDistanceChanged: _shareCameraZoom()
 
     onZoomLevelChanged: {
         if (!_echoingCamera) {
@@ -142,15 +152,14 @@ GeoMap {
             root._echoCameraCenter()
             // Hidden: don't overwrite the position another view is sharing
             if (root.visible) {
-                QGroundControl.flightMapPosition = root.camera.center
+                // Following in 3D the camera looks at the ground behind the vehicle
+                QGroundControl.flightMapPosition = root.followingVehicle ? root._activeVehicleCoordinate
+                                                                         : root.camera.center
             }
         }
 
         function onDistanceChanged() {
-            root._echoCameraZoom()
-            if (root.visible && root.sharedZoom && root._viewportValid()) {
-                QGroundControl.flightMapZoom = root.zoomLevel
-            }
+            root._shareCameraZoom()
         }
 
         function onHeadingChanged() {

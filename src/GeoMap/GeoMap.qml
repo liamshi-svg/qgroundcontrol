@@ -65,6 +65,7 @@ Item {
                                              && _activeVehicleCoordinate.isValid
     property bool followSuspended: false                            ///< The user looks around the map, until followVehicle is called
     readonly property bool followingVehicle: canFollowVehicle && !followSuspended
+    property real followDistance: 0                                 ///< From the camera to the followed vehicle
     property rect followViewportRect: Qt.rect(0, 0, width, height)   ///< Map area the followed vehicle is kept within
     property var followOccluders: []                                ///< Rects within the viewport covered by host UI
     property bool followOffscreenVehicle: true                      ///< false: the map is not recentered when the vehicle leaves the viewport
@@ -87,6 +88,9 @@ Item {
     }
 
     readonly property int cameraAnimationMs: 500
+
+    readonly property real _minFollowDistance: 10
+    property bool _placingCamera: false     // The camera distance changes for the following, not as a new zoom
 
     readonly property var _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
     readonly property var _activeVehicleCoordinate: _activeVehicle ? _activeVehicle.coordinate : QtPositioning.coordinate()
@@ -134,20 +138,67 @@ Item {
         followSuspended = canFollowVehicle
     }
 
+    // The camera turns about a point of the ground. That point goes behind the vehicle as seen from the camera, so
+    // the camera stays followDistance away from the vehicle however high it flies
     function _centerFollowedVehicle() {
-        if (!followingVehicle) {
+        if (!canFollowVehicle || followSuspended) {
             return
         }
         // Not the bindings: they may not have caught up with the change that led here
         const position = _activeVehicle.coordinate
-        geoCamera.center = _centerForVehicleAt(QtPositioning.coordinate(position.latitude, position.longitude,
-                                                                        position.altitude + _homeTerrainBias),
+        const altitude = isNaN(position.altitude) ? 0 : position.altitude + _homeTerrainBias
+        const tilt = geoCamera.tilt * Math.PI / 180
+        let ground = patchModel.terrainDataHeightAt(position)
+        for (let i = 0; i < 2; i++) {
+            const behind = (altitude - ground) * geoScene.terrainScale * Math.tan(tilt)
+            ground = patchModel.terrainDataHeightAt(position.atDistanceAndAzimuth(behind, -geoCamera.heading))
+        }
+        _placingCamera = true
+        geoCamera.distance = followDistance + ((altitude - ground) * geoScene.verticalScale * geoScene.terrainScale
+                                               / Math.cos(tilt))
+        _placingCamera = false
+        geoCamera.center = _centerForVehicleAt(QtPositioning.coordinate(position.latitude, position.longitude, altitude),
                                                Qt.point(width / 2, height / 2))
     }
 
-    onCanFollowVehicleChanged: followSuspended = false
-    onFollowingVehicleChanged: _centerFollowedVehicle()
+    // Runs a zoom of the camera about a screen point. Following goes on, nearer to or farther from the vehicle
+    function _zoomAt(screenPoint, zoom) {
+        if (!followingVehicle) {
+            zoom(screenPoint)
+            return
+        }
+        const before = geoCamera.distance
+        _placingCamera = true
+        zoom(Qt.point(width / 2, height / 2))
+        _placingCamera = false
+        followDistance = Math.max(_minFollowDistance, followDistance * geoCamera.distance / before)
+        _centerFollowedVehicle()
+    }
+
+    onCanFollowVehicleChanged: {
+        if (canFollowVehicle) {
+            followDistance = geoCamera.distance
+            _centerFollowedVehicle()
+        } else {
+            if (!followSuspended && _activeVehicleCoordinate.isValid) {
+                geoCamera.distance = followDistance
+                geoCamera.center = _activeVehicleCoordinate
+            }
+            followSuspended = false
+        }
+    }
     on_ActiveVehicleChanged: _updateHomeTerrainBias()
+
+    // A zoom set from elsewhere is how far from the vehicle to be
+    Connections {
+        target: geoCamera
+
+        function onDistanceChanged() {
+            if (root.followingVehicle && !root._placingCamera) {
+                root.followDistance = geoCamera.distance
+            }
+        }
+    }
 
     // Render-statistics overlay (FPS, frame timing, draw calls, texture/mesh
     // memory) for perf work; owned here because it needs the internal View3D
@@ -184,11 +235,6 @@ Item {
     function _lodColor(centerX, centerY, span, zoomLevel) {
         const parity = (Math.round(centerX / span) + Math.round(centerY / span)) & 1
         return Qt.hsla((zoomLevel * 0.13) % 1.0, 0.5, parity ? 0.45 : 0.6, 1.0)
-    }
-
-    // Zooming doesn't end the following, so it goes toward the vehicle then
-    function _zoomPoint(gesturePoint) {
-        return followingVehicle ? Qt.point(width / 2, height / 2) : gesturePoint
     }
 
     // Gestures jump a running mode transition to its end state rather
@@ -299,6 +345,7 @@ Item {
             geoCamera.center = coordinate
             if (firstPosition) {
                 geoCamera.distance = geoCamera.distanceForZoomLevel(QGroundControl.flightMapInitialZoom)
+                root.followDistance = geoCamera.distance
             }
             root._centerFollowedVehicle()
         }
@@ -521,8 +568,7 @@ Item {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: (event) => {
                 root.completeCameraAnimations()
-                geoCamera.zoom(event.angleDelta.y, root._zoomPoint(point.position))
-                root._centerFollowedVehicle()
+                root._zoomAt(point.position, (screenPoint) => geoCamera.zoom(event.angleDelta.y, screenPoint))
             }
         }
 
@@ -622,8 +668,7 @@ Item {
                 }
             }
             onScaleChanged: (delta) => {
-                geoCamera.zoomBy(1 / delta, root._zoomPoint(centroid.position))
-                root._centerFollowedVehicle()
+                root._zoomAt(centroid.position, (screenPoint) => geoCamera.zoomBy(1 / delta, screenPoint))
             }
             onRotationChanged: (delta) => {
                 // The nose gives the direction while following
