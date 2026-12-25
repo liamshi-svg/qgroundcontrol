@@ -29609,7 +29609,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
     <message>
         <source>Airspace: disconnected</source>
-        <translation>空域：尚未連線</translation>
+        <translation>空域：等待飛機連線</translation>
     </message>
     <message>
         <source>Waiting for position</source>
