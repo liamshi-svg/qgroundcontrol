@@ -457,6 +457,35 @@ void GstVideoReceiverReconnectTest::_testListeningTellsSilenceFromUnrecognizedPa
     QVERIFY(stream.errorSpy.isEmpty());
 }
 
+void GstVideoReceiverReconnectTest::_testUnrecognizedPacketsAfterVideoAreTold()
+{
+    // The camera is set to H.265 while its H.264 plays.
+    Receiver stream(GstReceiverTimings{.unrecognizedDataDelay = std::chrono::seconds(2)}, udpListenUri(),
+                    /*autoReconnect=*/true, kShortWatchdogTimeout);
+    ignoreLogMessage("Video.GStreamer.GstVideoReceiver", QtWarningMsg, QRegularExpression(QStringLiteral(".*")));
+    QVERIFY(stream.startStreaming());
+    stream.sender.stop();
+    QVERIFY(stream.waitForFailure(Cause::DataStopped));
+    QVERIFY(stream.waitForState(State::Connecting));
+
+    GstTest::FixtureRtpSender h265(QString::fromLatin1(GstTest::kH265Stream));
+    stream.failureSpy.clear();
+    QVERIFY2(h265.start(stream.udpPort()), qPrintable(h265.error()));
+    QVERIFY(stream.waitForFailure(Cause::UnrecognizedData));
+    // Not before they have kept coming, and with no other cause in between.
+    QCOMPARE(stream.failureCauses(), QList<Cause>({Cause::UnrecognizedData}));
+    const qint64 sinceMs = stream.receiver->failure().silentSinceMs;
+    QVERIFY(sinceMs > 0);
+    QVERIFY((MonotonicClock::nowMs() - sinceMs) >= 2000);
+
+    // Once they end, it is a stream that was cut off again, and its own video settles it.
+    h265.stop();
+    QVERIFY(stream.waitForFailure(Cause::DataStopped));
+    QVERIFY(stream.resumeSending());
+    QCOMPARE(stream.receiver->failure().cause, Cause::None);
+    QVERIFY(stream.errorSpy.isEmpty());
+}
+
 void GstVideoReceiverReconnectTest::_testStoppedDataIsToldUntilItReturns()
 {
     Receiver stream(udpListenUri(), /*autoReconnect=*/true, kShortWatchdogTimeout);

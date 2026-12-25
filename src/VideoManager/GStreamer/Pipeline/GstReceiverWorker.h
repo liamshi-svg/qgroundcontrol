@@ -13,6 +13,7 @@
 #include "StreamSupervisor.h"
 #include "StreamWatchdog.h"
 #include "VideoReceiver.h"
+#include "VideoStreamArrival.h"
 #include "VideoStreamFailure.h"
 #include "VideoStreamStats.h"
 #include "VideoStreamStatsSampler.h"
@@ -128,6 +129,8 @@ private:
     bool _hadData = false;
     /// PipelineSession::rtpPacketsReceived() at the last _checkListening().
     quint64 _rtpPacketsAtCheck = 0;
+    /// The session's packets before its first data, on MonotonicClock: since when they keep arriving, and the last.
+    std::optional<VideoFrameRun> _packetsWithoutData;
     int _statsTicks = 0;
     VideoStreamStatsSampler _statsSampler;
 };

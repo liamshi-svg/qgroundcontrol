@@ -45,7 +45,7 @@ struct VideoStreamFailure
     int rtspStatus = 0;
     /// NoData, DataStopped, DecoderStalled, when the watchdog told: since when no data, or no picture, has come, on
     /// MonotonicClock. A time rather than a duration, which would be off by as long as the report takes to arrive. 0
-    /// when something else told.
+    /// when something else told. UnrecognizedData after a stream had data: since when packets have kept coming.
     qint64 silentSinceMs = 0;
 };
 

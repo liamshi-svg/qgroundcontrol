@@ -66,7 +66,7 @@ std::chrono::milliseconds videoAlertDelay(const VideoStreamFailure& failure, Vid
         case VideoAlertCause::NoData:
             return (failure.silentSinceMs > 0) ? std::chrono::milliseconds{0} : VideoAlertJudge::LISTEN_DELAY;
         case VideoAlertCause::UnrecognizedData:
-            return VideoAlertJudge::LISTEN_DELAY;
+            return (failure.silentSinceMs > 0) ? std::chrono::milliseconds{0} : VideoAlertJudge::LISTEN_DELAY;
         case VideoAlertCause::DataStopped:
             return (failure.silentSinceMs > 0) ? std::chrono::milliseconds{0} : VideoAlertJudge::INTERRUPTION_DELAY;
         case VideoAlertCause::StreamEnded:

@@ -22,4 +22,7 @@ struct GstReceiverTimings
     /// How long a file records before its muxer's estimate of the header space it has left counts: until the muxer's
     /// second header update the estimate comes from the file's first frame alone.
     std::chrono::milliseconds recordingHeaderEstimateDelay = std::chrono::seconds{10};
+    /// How long packets keep arriving that yield no video, after a stream had some, before the stream counts as
+    /// unrecognized rather than cut off: as long as one that returns may wait for its first keyframe.
+    std::chrono::milliseconds unrecognizedDataDelay = std::chrono::seconds{10};
 };

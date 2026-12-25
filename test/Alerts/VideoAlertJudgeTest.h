@@ -25,6 +25,7 @@ private slots:
     void _testCauseChange();
     void _testUnrecognizedPacketsWithGaps();
     void _testUnrecognizedPacketsThatEnd();
+    void _testUnrecognizedPacketsAfterVideo();
     void _testExclusions_data();
     void _testExclusions();
     void _testBackgroundDropsDecoderAlertsOnly();

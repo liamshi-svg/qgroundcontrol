@@ -464,6 +464,21 @@ void VideoAlertJudgeTest::_testUnrecognizedPacketsThatEnd()
     QCOMPARE(bench.code(), QStringLiteral("VID-121"));
 }
 
+void VideoAlertJudgeTest::_testUnrecognizedPacketsAfterVideo()
+{
+    JudgeBench bench;
+    bench.play();
+    bench.run(5000);
+    bench.fail(JudgeCause::DataStopped, JudgeStreamState::Reconnecting, 3000);
+    QCOMPARE(bench.code(), QStringLiteral("VID-122"));
+    bench.run(10000);
+    // The receiver has waited already: one alert follows the other, with no time without any
+    bench.fail(JudgeCause::UnrecognizedData, JudgeStreamState::Connecting, 10000);
+    QCOMPARE(bench.code(), QStringLiteral("VID-133"));
+    QCOMPARE(bench.log.events().size(), 2);
+    QCOMPARE(bench.log.events().constFirst().endReason.value(), JudgeEndReason::Superseded);
+}
+
 void VideoAlertJudgeTest::_testExclusions_data()
 {
     QTest::addColumn<bool>("raised");

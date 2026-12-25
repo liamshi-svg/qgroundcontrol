@@ -25,6 +25,7 @@ private slots:
     void _testUnreachableServerIsTold();
     void _testSilentServerIsTold();
     void _testListeningTellsSilenceFromUnrecognizedPackets();
+    void _testUnrecognizedPacketsAfterVideoAreTold();
     void _testStoppedDataIsToldUntilItReturns();
     void _testStoppedInputIsAnAlertUntilItReturns();
     void _testEndedStreamIsTold();

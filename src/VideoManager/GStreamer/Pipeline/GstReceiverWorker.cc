@@ -18,6 +18,8 @@ namespace {
 
 // The live GPU path counters are logged every this many watchdog ticks.
 constexpr int kHwStatsLogIntervalTicks = 10;
+// Packets that yield no video may come with gaps, as over a lossy link. Longer ones are silence.
+constexpr qint64 kMaxPacketGapMs = 3000;
 
 }  // namespace
 
@@ -215,6 +217,7 @@ void GstReceiverWorker::_startSession()
     _session->setRecording(_recordingRequest());
     _statsTicks = 0;
     _rtpPacketsAtCheck = 0;
+    _packetsWithoutData.reset();
     _watchdogTimer->start();
 }
 
@@ -339,11 +342,6 @@ void GstReceiverWorker::_checkListening()
     if (_supervisor->phase() != StreamSupervisor::Phase::Connecting) {
         return;
     }
-    // Silence is what a stream that ended or was cut off leaves behind: it tells nothing new.
-    if ((_status.failure.cause == VideoStreamFailure::Cause::StreamEnded) ||
-        (_status.failure.cause == VideoStreamFailure::Cause::DataStopped)) {
-        return;
-    }
     const std::optional<VideoStreamUri::Transport> transport =
         VideoStreamUri::transportFor(QUrl(_requested.config.uri));
     if (!transport || !VideoStreamUri::listens(*transport)) {
@@ -352,10 +350,30 @@ void GstReceiverWorker::_checkListening()
 
     const quint64 packets = _session->rtpPacketsReceived();
     const bool arriving = packets > std::exchange(_rtpPacketsAtCheck, packets);
-    // A stream that had data and gets none since is one that was cut off, whatever its next session sees.
-    const bool unrecognized = arriving && !_hadData;
-    _updateStatus(&Status::failure,
-                  {.cause = unrecognized ? VideoStreamFailure::Cause::UnrecognizedData : _silenceCause()});
+    const qint64 nowMs = StreamWatchdog::now();
+    if (_packetsWithoutData && ((nowMs - _packetsWithoutData->lastMs) > kMaxPacketGapMs)) {
+        _packetsWithoutData.reset();
+    }
+    if (arriving) {
+        const qint64 beganMs = _packetsWithoutData ? _packetsWithoutData->beganMs : nowMs;
+        _packetsWithoutData = VideoFrameRun{.beganMs = beganMs, .lastMs = nowMs};
+    }
+
+    using Cause = VideoStreamFailure::Cause;
+    const Cause told = _status.failure.cause;
+    const bool cutOff = (told == Cause::StreamEnded) || (told == Cause::DataStopped);
+    if (_hadData || cutOff) {
+        // Silence is what a stream that ended or was cut off leaves behind: it tells nothing new. Packets do once
+        // they keep coming, as from a camera that was set to another codec.
+        if (_packetsWithoutData && ((nowMs - _packetsWithoutData->beganMs) >= _timings.unrecognizedDataDelay.count())) {
+            _updateStatus(&Status::failure,
+                          {.cause = Cause::UnrecognizedData, .silentSinceMs = _packetsWithoutData->beganMs});
+        } else if (!cutOff && !((told == Cause::UnrecognizedData) && _packetsWithoutData)) {
+            _updateStatus(&Status::failure, {.cause = _silenceCause()});
+        }
+        return;
+    }
+    _updateStatus(&Status::failure, {.cause = arriving ? Cause::UnrecognizedData : _silenceCause()});
 }
 
 void GstReceiverWorker::_sampleStats()
