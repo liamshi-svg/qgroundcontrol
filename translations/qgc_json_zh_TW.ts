@@ -16889,6 +16889,10 @@
 
     <message><extracomment>.QGC.MetaData.Facts[obstacleSensorFov].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Obstacle sensor field of view</source><translation>避障感測器水平視角</translation></message>
 
+    <message><extracomment>.QGC.MetaData.Facts[obstacleRadarSize].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Size of the obstacle radar at the bottom.</source><translation>畫面下方避障雷達的大小。</translation></message>
+    <message><extracomment>.QGC.MetaData.Facts[obstacleRadarSize].enumStrings</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Small,Medium,Large</source><translation>小,中,大</translation></message>
+    <message><extracomment>.QGC.MetaData.Facts[obstacleRadarSize].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Obstacle radar size</source><translation>避障雷達大小</translation></message>
+    <message><extracomment>.QGC.MetaData.Facts[obstacleRadarSize].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance</source><translation>obstacle,proximity,radar,avoidance,障礙物,避障,雷達</translation></message>
     <message><extracomment>.QGC.MetaData.Facts[showObstacleRadar].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show the distances to obstacles around the vehicle in the radar at the bottom.</source><translation>顯示載具四周障礙物的距離，使用畫面下方的避障雷達。</translation></message>
     <message><extracomment>.QGC.MetaData.Facts[showObstacleRadar].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show obstacle radar</source><translation>顯示避障雷達</translation></message>
     <message><extracomment>.QGC.MetaData.Facts[showObstacleRadar].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance</source><translation>obstacle,proximity,radar,avoidance,障礙物,避障,雷達</translation></message>

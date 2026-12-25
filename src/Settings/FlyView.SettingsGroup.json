@@ -197,6 +197,16 @@
             "keywords": "obstacle,proximity,radar,avoidance"
         },
         {
+            "name": "obstacleRadarSize",
+            "shortDesc": "Size of the obstacle radar at the bottom.",
+            "type": "uint32",
+            "enumStrings": "Small,Medium,Large",
+            "enumValues": "0,1,2",
+            "default": 1,
+            "label": "Obstacle radar size",
+            "keywords": "obstacle,proximity,radar,avoidance"
+        },
+        {
             "name": "obstacleDangerDistance",
             "shortDesc": "Obstacles closer than this are shown in red",
             "type": "double",

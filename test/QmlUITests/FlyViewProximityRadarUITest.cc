@@ -33,6 +33,17 @@ void FlyViewProximityRadarUITest::_testRadarVisibleWithProximity()
                         };
                         QTRY_COMPARE_LT_WITH_TIMEOUT(offCenter(), 2.0, TestTimeout::mediumMs());
 
+                        Fact* const size = SettingsManager::instance()->flyViewSettings()->obstacleRadarSize();
+                        const auto restoreSize =
+                            qScopeGuard([size, saved = size->rawValue()] { size->setRawValue(saved); });
+                        size->setRawValue(size->rawDefaultValue());
+                        QTRY_COMPARE_GT_WITH_TIMEOUT(radar->width(), 0.0, TestTimeout::mediumMs());
+                        const qreal usual = radar->width();
+                        size->setRawValue(0);
+                        QTRY_COMPARE_LT_WITH_TIMEOUT(radar->width(), usual * 0.9, TestTimeout::mediumMs());
+                        size->setRawValue(2);
+                        QTRY_COMPARE_GT_WITH_TIMEOUT(radar->width(), usual * 1.2, TestTimeout::mediumMs());
+
                         Fact* const showRadar = SettingsManager::instance()->flyViewSettings()->showObstacleRadar();
                         const auto restoreSetting =
                             qScopeGuard([showRadar, saved = showRadar->rawValue()] { showRadar->setRawValue(saved); });
