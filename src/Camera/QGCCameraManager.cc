@@ -856,7 +856,7 @@ void QGCCameraManager::_handleCameraFovStatus(const mavlink_message_t& message)
 
     double aspect = aspectForComp(message.compid);
     if (!std::isfinite(aspect) || aspect <= 0.0) {
-        aspect = 16.0 / 9.0;
+        aspect = 9.0 / 16.0;
     }
 
     const double hfovRad = fov.hfov * kPi / 180.0;
