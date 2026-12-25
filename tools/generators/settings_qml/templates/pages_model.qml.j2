@@ -26,6 +26,9 @@ ListModel {
 {% if entry.divider %}
     ListElement {
         name: "Divider"
+{% if entry.heading %}
+        heading: qsTranslate("SettingsPages.json", {{ entry.heading|qml_string }})
+{% endif %}
     }
 {% else %}
     ListElement {

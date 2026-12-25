@@ -281,6 +281,7 @@ _ALLOWED_PAGE_ENTRY_KEYS = frozenset(
     {
         "comment",
         "divider",
+        "heading",
         "name",
         "url",
         "qml",
@@ -299,6 +300,11 @@ def _load_pages_file(pages_json_path: Path, allowed_entry_keys: frozenset[str]) 
     entries = require_list(data.get("pages", []), "'pages'", pages_json_path)
     for entry in entries:
         reject_unknown_keys(entry, allowed_entry_keys, "page entry", pages_json_path)
+        if "heading" in entry and not entry.get("divider"):
+            raise ValueError(
+                f"{pages_json_path}: 'heading' is only for divider entries "
+                f"(entry: {clamped_repr(entry)})"
+            )
         for key in ("pageDefinition", "qml"):
             if key not in entry:
                 continue

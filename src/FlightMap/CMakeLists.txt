@@ -30,11 +30,13 @@ qt_add_qml_module(
         Widgets/IntegratedAttitudeIndicator.qml
         Widgets/IntegratedCompassAttitude.qml
         Widgets/MapFitFunctions.qml
+        Widgets/NoInstrumentPanel.qml
         Widgets/PhotoVideoControl.qml
         Widgets/QGCArtificialHorizon.qml
         Widgets/QGCAttitudeWidget.qml
         Widgets/QGCCompassWidget.qml
         Widgets/QGCPitchIndicator.qml
+        Widgets/SmallCompassAttitude.qml
         Widgets/VerticalCompassAttitude.qml
         FlightMap.qml
         MapScale.qml

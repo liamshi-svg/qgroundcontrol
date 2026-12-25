@@ -1149,6 +1149,21 @@ class TestGeneratePagesModelQml:
     def test_divider_entry(self, pages_setup: Path):
         qml = generate_pages_model_qml(pages_setup)
         assert '"Divider"' in qml
+        assert "heading:" not in qml
+
+    def test_divider_heading(self, pages_setup: Path):
+        pages = json.loads(pages_setup.read_text(encoding="utf-8"))
+        pages["pages"].insert(0, {"divider": True, "heading": "Test Group"})
+        pages_setup.write_text(json.dumps(pages), encoding="utf-8")
+        qml = generate_pages_model_qml(pages_setup)
+        assert 'heading: qsTranslate("SettingsPages.json", "Test Group")' in qml
+
+    def test_heading_on_page_rejected(self, pages_setup: Path):
+        pages = json.loads(pages_setup.read_text(encoding="utf-8"))
+        pages["pages"][0]["heading"] = "Test Group"
+        pages_setup.write_text(json.dumps(pages), encoding="utf-8")
+        with pytest.raises(ValueError, match="'heading' is only for divider entries"):
+            generate_pages_model_qml(pages_setup)
 
     def test_sections_extracted(self, pages_setup: Path):
         qml = generate_pages_model_qml(pages_setup)

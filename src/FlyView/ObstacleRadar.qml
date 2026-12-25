@@ -29,11 +29,10 @@ Rectangle {
     width: content.width + (_margin * 4)
     height: content.height + (_margin * 2)
     radius: ScreenTools.defaultFontPixelHeight * 0.5
-    color: qgcPal.windowTransparent
+    color: qgcPal.window
     border.color: qgcPal.colorRed
     border.width: _danger ? ScreenTools.defaultFontPixelHeight * 0.2 : 0
-    visible: values.available
-    opacity: values.stale || values.nearestLevel >= ProximityRadarValues.Caution ? 1 : 0.6
+    visible: values.available && QGroundControl.settingsManager.flyViewSettings.showObstacleRadar.rawValue
 
     QGCPalette {
         id: qgcPal

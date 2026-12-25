@@ -11,6 +11,7 @@ Item {
     required property var guidedValueSlider
 
     id:     control
+    objectName: "flyViewToolBar"
     width:  parent.width
     height: ScreenTools.toolbarHeight
 

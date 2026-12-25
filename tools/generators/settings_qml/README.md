@@ -59,6 +59,7 @@ Defines the ordered list of pages in the Settings sidebar.
 | `url` | string | `qrc:` URL of a hand-written QML page (bypasses generation) |
 | `visible` | string | QML expression; entry hidden when falsy |
 | `divider` | bool | Insert a visual divider instead of a page entry |
+| `heading` | string | Title of the group of pages below a divider (divider entries only) |
 
 A page entry must have exactly one of `pageDefinition` (generated) or `url` (hand-written).
 

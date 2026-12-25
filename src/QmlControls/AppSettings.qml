@@ -67,10 +67,24 @@ Rectangle {
         return false
     }
 
-    // A divider shows only between two available pages. When consecutive dividers have no
-    // available page between them, only the first one shows.
+    // A heading shows when its own group, up to the next divider, has an available page. A plain divider
+    // shows only between two available pages. When consecutive dividers have no available page between
+    // them, only the first one shows.
     function _dividerVisible(pageIndex) {
         if (_searchQuery.trim() !== "") {
+            return false
+        }
+
+        if (settingsPagesModel.get(pageIndex).heading) {
+            for (let k = pageIndex + 1; k < settingsPagesModel.count; k++) {
+                const groupEntry = settingsPagesModel.get(k)
+                if (groupEntry.name === "Divider") {
+                    return false
+                }
+                if (_pageAvailable(groupEntry)) {
+                    return true
+                }
+            }
             return false
         }
 
@@ -257,6 +271,7 @@ Rectangle {
                     property string pageName:    model.name ?? ""
                     property string pageUrl:     model.url ?? ""
                     property string pageIconUrl: model.iconUrl ?? ""
+                    property string groupHeading: model.heading ?? ""
                     property var    pageVisible: model.pageVisible ?? function() { return true }
                     property var    pageSections: pageVisible() ? settingsView._pageSections(model) : []
                     property var    visiblePageSections: pageSections.filter(function(section) {
@@ -295,7 +310,20 @@ Rectangle {
 
                     SidebarDivider {
                         objectName: pageName === "Divider" ? "settingsDivider_" + index : ""
-                        visible:    pageName === "Divider"
+                        // The first group needs no line above it
+                        visible:    pageName === "Divider" && index > 0
+                    }
+
+                    QGCLabel {
+                        objectName:             groupHeading !== "" ? "settingsHeading_" + index : ""
+                        Layout.fillWidth:       true
+                        Layout.leftMargin:      ScreenTools.defaultFontPixelWidth
+                        Layout.bottomMargin:    ScreenTools.defaultFontPixelHeight * 0.25
+                        visible:                groupHeading !== ""
+                        text:                   groupHeading
+                        color:                  qgcPal.textSecondary
+                        font.pointSize:         ScreenTools.smallFontPointSize
+                        font.bold:              true
                     }
 
                     // Page button

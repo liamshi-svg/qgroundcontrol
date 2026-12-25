@@ -1,0 +1,27 @@
+{
+    "version": 1,
+    "fileType": "SettingsUI",
+    "groups": [
+        {
+            "heading": "Obstacle Display",
+            "keywords": ["obstacle", "proximity", "radar", "avoidance"],
+            "controls": [
+                {
+                    "setting": "flyViewSettings.showObstacleRadar"
+                },
+                {
+                    "setting": "flyViewSettings.obstacleDangerDistance"
+                },
+                {
+                    "setting": "flyViewSettings.obstacleCautionDistance"
+                },
+                {
+                    "setting": "flyViewSettings.obstacleSensorFov"
+                },
+                {
+                    "setting": "flyViewSettings.showObstacleVideoHints"
+                }
+            ]
+        }
+    ]
+}

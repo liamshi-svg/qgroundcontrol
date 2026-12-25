@@ -142,8 +142,8 @@
             "name": "instrumentQmlFile2",
             "shortDesc": "Select the instrument panel display style for the Fly view.",
             "type": "string",
-            "enumStrings": "Integrated Compass & Attitude,Horizontal Compass & Attitude,Large Vertical",
-            "enumValues": "qrc:/qml/QGroundControl/FlightMap/Widgets/IntegratedCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/HorizontalCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/VerticalCompassAttitude.qml",
+            "enumStrings": "Integrated Compass & Attitude,Horizontal Compass & Attitude,Large Vertical,Small Compass & Attitude,Off",
+            "enumValues": "qrc:/qml/QGroundControl/FlightMap/Widgets/IntegratedCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/HorizontalCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/VerticalCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/SmallCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/NoInstrumentPanel.qml",
             "default": "qrc:/qml/QGroundControl/FlightMap/Widgets/IntegratedCompassAttitude.qml",
             "label": "Qml file for instrument panel",
             "keywords": "instrument,hud"
@@ -187,6 +187,14 @@
             "default": true,
             "label": "Show gripper button",
             "keywords": "gripper,payload"
+        },
+        {
+            "name": "showObstacleRadar",
+            "shortDesc": "Show the distances to obstacles around the vehicle in the radar at the bottom.",
+            "type": "bool",
+            "default": true,
+            "label": "Show obstacle radar",
+            "keywords": "obstacle,proximity,radar,avoidance"
         },
         {
             "name": "obstacleDangerDistance",

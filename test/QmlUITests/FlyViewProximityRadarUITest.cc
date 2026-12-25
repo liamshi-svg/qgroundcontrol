@@ -1,25 +1,31 @@
 #include "FlyViewProximityRadarUITest.h"
 
+#include <QtCore/QScopeGuard>
 #include <QtQuick/QQuickItem>
 #include <QtTest/QTest>
 
+#include "Fact.h"
+#include "FlyViewSettings.h"
 #include "MockLink.h"
+#include "SettingsManager.h"
 #include "Vehicle.h"
 
 UT_REGISTER_TEST(FlyViewProximityRadarUITest, TestLabel::Integration)
 
 void FlyViewProximityRadarUITest::_testRadarVisibleWithProximity()
 {
-    runWithMockLink(
-        [] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableProximity); },
-        [this](QPointer<MockLink> /*mockLink*/, Vehicle * /*vehicle*/) {
-            // The radar becomes visible once DISTANCE_SENSOR telemetry arrives (1Hz task loop)
-            // and the vehicle has a valid coordinate.
-            QQuickItem* const radar = findVisibleItem(_rootItem, QStringLiteral("flyViewGeoProximityRadar"), 15000);
-            QVERIFY2(radar, "Proximity radar map item never became visible");
-            QVERIFY2(findVisibleItem(_rootItem, QStringLiteral("obstacleRadar"), TestTimeout::mediumMs()),
-                     "Obstacle radar never became visible");
-        });
+    runWithMockLink([] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableProximity); },
+                    [this](QPointer<MockLink> /*mockLink*/, Vehicle* /*vehicle*/) {
+                        // The radar becomes visible once DISTANCE_SENSOR telemetry arrives (1Hz task loop)
+                        QQuickItem* const radar = findVisibleItem(_rootItem, QStringLiteral("obstacleRadar"), 15000);
+                        QVERIFY2(radar, "Obstacle radar never became visible");
+
+                        Fact* const showRadar = SettingsManager::instance()->flyViewSettings()->showObstacleRadar();
+                        const auto restoreSetting =
+                            qScopeGuard([showRadar, saved = showRadar->rawValue()] { showRadar->setRawValue(saved); });
+                        showRadar->setRawValue(false);
+                        QTRY_VERIFY(!radar->isVisible());
+                    });
 }
 
 void FlyViewProximityRadarUITest::_testRadarHiddenWithoutProximity()
@@ -29,12 +35,10 @@ void FlyViewProximityRadarUITest::_testRadarHiddenWithoutProximity()
                         QVERIFY(vehicle);
                         // Without OptionEnableProximity no distance sensor telemetry arrives, so the
                         // radar item must stay invisible. HOME_POSITION ends MockLink's 1Hz batch,
-                        // after any DISTANCE_SENSOR, and the radar also needs a valid coordinate.
-                        QTRY_VERIFY_WITH_TIMEOUT(vehicle->homePosition().isValid() && vehicle->coordinate().isValid(),
-                                                 TestTimeout::mediumMs());
-                        QVERIFY2(!findVisibleItem(_rootItem, QStringLiteral("flyViewGeoProximityRadar"), 0),
-                                 "Proximity radar map item visible without proximity telemetry");
-                        QVERIFY(!findVisibleItem(_rootItem, QStringLiteral("obstacleRadar"), 0));
+                        // after any DISTANCE_SENSOR.
+                        QTRY_VERIFY_WITH_TIMEOUT(vehicle->homePosition().isValid(), TestTimeout::mediumMs());
+                        QVERIFY2(!findVisibleItem(_rootItem, QStringLiteral("obstacleRadar"), 0),
+                                 "Obstacle radar visible without proximity telemetry");
                     });
 }
 

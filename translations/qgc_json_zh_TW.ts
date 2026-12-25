@@ -16775,9 +16775,9 @@
 
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/FlyView.SettingsGroup.json"/>
 
-      <source>Integrated Compass &amp; Attitude,Horizontal Compass &amp; Attitude,Large Vertical</source>
+      <source>Integrated Compass &amp; Attitude,Horizontal Compass &amp; Attitude,Large Vertical,Small Compass &amp; Attitude,Off</source>
 
-      <translation>羅盤與姿態,水平羅盤與姿態,大型垂直面板</translation>
+      <translation>羅盤與姿態,水平羅盤與姿態,大型垂直面板,小型羅盤與姿態,關閉</translation>
 
     </message>
 
@@ -16889,6 +16889,9 @@
 
     <message><extracomment>.QGC.MetaData.Facts[obstacleSensorFov].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Obstacle sensor field of view</source><translation>避障感測器水平視角</translation></message>
 
+    <message><extracomment>.QGC.MetaData.Facts[showObstacleRadar].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show the distances to obstacles around the vehicle in the radar at the bottom.</source><translation>顯示載具四周障礙物的距離，使用畫面下方的避障雷達。</translation></message>
+    <message><extracomment>.QGC.MetaData.Facts[showObstacleRadar].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show obstacle radar</source><translation>顯示避障雷達</translation></message>
+    <message><extracomment>.QGC.MetaData.Facts[showObstacleRadar].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance</source><translation>obstacle,proximity,radar,avoidance,障礙物,避障,雷達</translation></message>
     <message><extracomment>.QGC.MetaData.Facts[showObstacleVideoHints].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Light up the edge of the video on the side of a close obstacle. Only for a camera that looks ahead.</source><translation>障礙物接近時，影像對應方向的邊緣會亮起。只適用於朝前的鏡頭。</translation></message>
 
     <message><extracomment>.QGC.MetaData.Facts[showObstacleVideoHints].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show obstacles at the edges of the video</source><translation>在影像邊緣提示障礙物</translation></message>
@@ -20082,13 +20085,16 @@
   </context>
 
   <context>
+    <name>ObstacleDisplay.SettingsUI.json</name>
+    <message><extracomment>.groups[Obstacle Display].heading</extracomment><location filename="../src/AppSettings/pages/ObstacleDisplay.SettingsUI.json"/><source>Obstacle Display</source><translation>避障顯示</translation></message>
+    <message><extracomment>.groups[Obstacle Display].keywords[0]</extracomment><location filename="../src/AppSettings/pages/ObstacleDisplay.SettingsUI.json"/><source>obstacle</source><translation>障礙物</translation></message>
+    <message><extracomment>.groups[Obstacle Display].keywords[1]</extracomment><location filename="../src/AppSettings/pages/ObstacleDisplay.SettingsUI.json"/><source>proximity</source><translation>接近</translation></message>
+    <message><extracomment>.groups[Obstacle Display].keywords[2]</extracomment><location filename="../src/AppSettings/pages/ObstacleDisplay.SettingsUI.json"/><source>radar</source><translation>雷達</translation></message>
+    <message><extracomment>.groups[Obstacle Display].keywords[3]</extracomment><location filename="../src/AppSettings/pages/ObstacleDisplay.SettingsUI.json"/><source>avoidance</source><translation>避障</translation></message>
+  </context>
+  <context>
 
     <name>FlyView.SettingsUI.json</name>
-    <message><extracomment>.groups[Obstacle Display].heading</extracomment><location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/><source>Obstacle Display</source><translation>障礙物顯示</translation></message>
-    <message><extracomment>.groups[Obstacle Display].keywords[0]</extracomment><location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/><source>obstacle</source><translation>障礙物</translation></message>
-    <message><extracomment>.groups[Obstacle Display].keywords[1]</extracomment><location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/><source>proximity</source><translation>接近</translation></message>
-    <message><extracomment>.groups[Obstacle Display].keywords[2]</extracomment><location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/><source>radar</source><translation>雷達</translation></message>
-    <message><extracomment>.groups[Obstacle Display].keywords[3]</extracomment><location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/><source>avoidance</source><translation>避障</translation></message>
 
     <message>
 
@@ -21616,6 +21622,12 @@
 
     <name>SettingsPages.json</name>
 
+    <message><extracomment>.pages[Obstacle Display].name</extracomment><location filename="../src/AppSettings/pages/SettingsPages.json"/><source>Obstacle Display</source><translation>避障顯示</translation></message>
+    <message><extracomment>.pages[Flight Operations].heading</extracomment><location filename="../src/AppSettings/pages/SettingsPages.json"/><source>Flight Operations</source><translation>飛行操作</translation></message>
+    <message><extracomment>.pages[Video and Obstacles].heading</extracomment><location filename="../src/AppSettings/pages/SettingsPages.json"/><source>Video and Obstacles</source><translation>影像與避障</translation></message>
+    <message><extracomment>.pages[Connections].heading</extracomment><location filename="../src/AppSettings/pages/SettingsPages.json"/><source>Connections</source><translation>連線</translation></message>
+    <message><extracomment>.pages[Position and Airspace].heading</extracomment><location filename="../src/AppSettings/pages/SettingsPages.json"/><source>Position and Airspace</source><translation>定位與空域</translation></message>
+    <message><extracomment>.pages[System].heading</extracomment><location filename="../src/AppSettings/pages/SettingsPages.json"/><source>System</source><translation>系統</translation></message>
     <message>
       <extracomment>.pages[Civil Airspace].name</extracomment>
       <location filename="../src/AppSettings/pages/SettingsPages.json"/>

@@ -4,6 +4,7 @@ import QGroundControl
 import QGroundControl.Controls
 
 SelectableControl {
+    objectName:             "flyViewInstrumentPanel"
     z:                      QGroundControl.zOrderWidgets
     selectionUIRightAnchor: true
     selectedControl:        QGroundControl.settingsManager.flyViewSettings.instrumentQmlFile2

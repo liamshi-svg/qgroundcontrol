@@ -76,24 +76,6 @@
             ]
         },
         {
-            "heading": "Obstacle Display",
-            "keywords": ["obstacle", "proximity", "radar", "avoidance"],
-            "controls": [
-                {
-                    "setting": "flyViewSettings.obstacleDangerDistance"
-                },
-                {
-                    "setting": "flyViewSettings.obstacleCautionDistance"
-                },
-                {
-                    "setting": "flyViewSettings.obstacleSensorFov"
-                },
-                {
-                    "setting": "flyViewSettings.showObstacleVideoHints"
-                }
-            ]
-        },
-        {
             "component": "MavlinkActionSettings",
             "sectionName": "MAVLink Actions",
             "keywords": [
