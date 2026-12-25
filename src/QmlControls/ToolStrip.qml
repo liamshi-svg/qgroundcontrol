@@ -12,6 +12,7 @@ Rectangle {
     radius:     ScreenTools.defaultFontPixelWidth / 2
 
     property alias  model:              repeater.model
+    readonly property bool dropPanelVisible: dropPanel.visible
     property real   maxHeight           ///< Maximum height for control, determines whether text is hidden to make control shorter
     property var    fontSize:           ScreenTools.smallFontPointSize
 

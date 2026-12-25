@@ -177,7 +177,8 @@ Item {
         id:     gimbalPitchButtons
         x:      toolStrip.visible ? toolStrip.x + toolStrip.width + _toolsMargin : _toolsMargin
         z:      QGroundControl.zOrderWidgets
-        placed: !!mapControl && mapControl.pipState.state !== mapControl.pipState.fullState
+        // The drop panel of the tool strip opens at the same place, and a click beside it only closes it
+        placed: !!mapControl && mapControl.pipState.state !== mapControl.pipState.fullState && !toolStrip.dropPanelVisible
 
         function _topOfOccluder(rect) {
             return rect.width > 0 && rect.x < x + width && rect.x + rect.width > x ? rect.y : _root.height

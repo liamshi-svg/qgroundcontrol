@@ -8,7 +8,7 @@ import QGroundControl.Controls
 ColumnLayout {
     id: root
 
-    /// The owner clears this while the video is not the main view
+    /// The owner clears this while the video is not the main view or something else needs the place
     property bool placed: true
     /// Only the step buttons, when there is no room for the full set
     property bool compact: false
