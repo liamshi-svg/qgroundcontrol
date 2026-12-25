@@ -79,6 +79,12 @@ public:
     Q_INVOKABLE static QVariantList circleCoordinates(const QGeoCoordinate& center, double radiusMeters,
                                                       int segments = 32);
 
+    /// The level ground a camera without roll sees from height meters above it, as a closed ring. Cut short of the
+    /// horizon, at ten times the height and at most 500 m. Empty while none of it is in view, or so close to the
+    /// ground that there is nothing to tell apart.
+    Q_INVOKABLE static QVariantList footprintCoordinates(const QGeoCoordinate& position, double azimuth, double pitch,
+                                                         double height, double horizontalFov, double verticalFov);
+
 signals:
     void coordinatesChanged();
     void sceneChanged();

@@ -130,6 +130,16 @@ GeoMapView {
         }
     }
 
+    // Under everything else that is drawn
+    GeoMapCameraFootprint {
+        id: cameraFootprint
+        scene: root.scene
+        surfaceModel: root.surfaceModel
+        vehicle: root._activeVehicle
+        position: root.drawnVehicleCoordinate
+        homeTerrainBias: root._activeVehicleHomeTerrainBias
+    }
+
     // Vehicle home (launch) location
     GeoMapPin {
         scene: root.scene
@@ -148,6 +158,7 @@ GeoMapView {
             surfaceModel: root.surfaceModel
             vehicle: object
             position: object === root._activeVehicle ? root.drawnVehicleCoordinate : object.coordinate
+            showsViewDirection: object !== root._activeVehicle || !cameraFootprint.available
 
             Binding {
                 target: root

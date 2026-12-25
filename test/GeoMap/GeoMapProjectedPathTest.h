@@ -16,4 +16,7 @@ private slots:
     void _cameraReplacement();
     void _sceneAndModelDestruction();
     void _circleCoordinates();
+    void _footprintCoordinates_data();
+    void _footprintCoordinates();
+    void _noFootprint();
 };

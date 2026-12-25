@@ -1603,7 +1603,7 @@ void FlyViewGeoUITest::_testGimbalButtonsMakeWayForActions()
                     });
 }
 
-// The vehicle marker draws an arrow at each gimbal's azimuth, turned with the map, while the setting is on
+// The vehicle marker draws a fan at each gimbal's azimuth, turned with the map, while the setting is on
 void FlyViewGeoUITest::_testVehicleMarkerGimbalAzimuth()
 {
     Fact* const showAzimuth = SettingsManager::instance()->gimbalControllerSettings()->showAzimuthIndicatorOnMap();
@@ -1615,9 +1615,10 @@ void FlyViewGeoUITest::_testVehicleMarkerGimbalAzimuth()
     runWithMockLink(
         [] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableGimbal); },
         [this, showAzimuth](QPointer<MockLink>, Vehicle* vehicle) {
-            const QString arrowName = QStringLiteral("geoMapVehicleGimbalAzimuth");
-            QQuickItem* const arrow = findVisibleItem(_rootItem, arrowName, kItemAppearTimeoutMs);
-            QVERIFY2(arrow, "Gimbal azimuth arrow not visible");
+            const QString fanName = QStringLiteral("geoMapVehicleGimbalAzimuth");
+            // On the ground there is no footprint to show in the fan's place
+            QQuickItem* const fan = findVisibleItem(_rootItem, fanName, kItemAppearTimeoutMs);
+            QVERIFY2(fan, "Gimbal azimuth fan not visible");
 
             QQuickItem* const viewport = findVisibleItem(_rootItem, QStringLiteral("geoMapViewport"));
             QVERIFY2(viewport, "GeoMap 3D viewport not visible");
@@ -1628,12 +1629,23 @@ void FlyViewGeoUITest::_testVehicleMarkerGimbalAzimuth()
 
             constexpr double kCameraHeading = 90.0;
             cam->setHeading(kCameraHeading);
-            QTRY_COMPARE_WITH_TIMEOUT(arrow->rotation(),
-                                      gimbal->absoluteYaw()->rawValue().toDouble() + kCameraHeading + 180.0,
+            QTRY_COMPARE_WITH_TIMEOUT(fan->rotation(), gimbal->absoluteYaw()->rawValue().toDouble() + kCameraHeading,
                                       kSettleTimeoutMs);
 
+            // In the air the ground the camera sees is drawn instead
+            ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                             QRegularExpression(QStringLiteral("Failed to connect to pressure backend")));
+            ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                             QRegularExpression(QStringLiteral("Error Initializing Pressure Sensor")));
+            vehicle->sendMavCommand(vehicle->defaultComponentId(), MAV_CMD_NAV_TAKEOFF, false /* showError */, 0.0f,
+                                    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 10.0f /* altitude */);
+            const QString footprintName = QStringLiteral("geoMapCameraFootprint");
+            QVERIFY2(findVisibleItem(_rootItem, footprintName, kItemAppearTimeoutMs), "Camera footprint not visible");
+            QTRY_VERIFY_WITH_TIMEOUT(!fan->isVisible(), kSettleTimeoutMs);
+
             showAzimuth->setRawValue(false);
-            QVERIFY2(!findVisibleItem(_rootItem, arrowName, 0), "Gimbal azimuth arrow visible with the setting off");
+            QVERIFY2(!findVisibleItem(_rootItem, fanName, 0), "Gimbal azimuth fan visible with the setting off");
+            QVERIFY2(!findVisibleItem(_rootItem, footprintName, 0), "Camera footprint visible with the setting off");
         });
 }
 
