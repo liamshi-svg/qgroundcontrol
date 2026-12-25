@@ -14,19 +14,23 @@ import QGroundControl
 import QGroundControl.Controls
 import QGroundControl.GeoMap
 
-/// Draped ground shadow under a floating marker's drop line: GeoMapCircle
-/// clamps each rim point to the terrain mesh, so the shadow follows slopes
-/// instead of half-burying like a flat disc. Instantiate as a direct child
+/// Ground shadow under a floating marker's drop line: a spot of the marker's
+/// size, foreshortened as level ground is. Drawn on the screen about a single
+/// projected point: projecting a rim onto the terrain for every marker takes
+/// most of the time of each move of the camera. Instantiate as a direct child
 /// of the marker's GeoMapItem — the item repositions itself in viewport
 /// coordinates and this undoes that offset (screen-space geometry).
 /// Also owns the marker-to-ground drop computation (dropLength /
 /// dropLineScale) shared with the delegate3D's GeoMapDropLine, since the
 /// shadow already samples the terrain under the marker.
-GeoMapCircle {
+Item {
     id: root
 
     property var geoItem            ///< Owning GeoMapItem (the marker)
     property real indicatorSize: 0  ///< Marker diameter in pixels; sets the shadow radius
+
+    readonly property var scene: geoItem ? geoItem.scene : null
+    readonly property var surfaceModel: geoItem ? geoItem.surfaceModel : null
 
     /// Scene-space length of the drop line from marker to the rendered
     /// terrain (tracks terrainScale, so it flattens in lockstep with the
@@ -45,8 +49,8 @@ GeoMapCircle {
         ? (ScreenTools.defaultFontPixelHeight / 8) * _camera.distance * _camera.unitsPerPixelAtUnitDistance / 100
         : 0
 
-    /// false: neither marker nor shadow are within the viewport. The shadow is projected anew for each move of the
-    /// camera, too much work for the ones nobody sees
+    /// false: neither marker nor shadow are within the viewport. The shadow is not projected for the ones nobody
+    /// sees
     readonly property bool onScreen: {
         if (!_camera || !geoItem || geoItem.cameraDepth <= 0) {
             return false
@@ -58,14 +62,6 @@ GeoMapCircle {
     }
 
     readonly property var _camera: scene ? scene.camera : null
-
-    // Ground meters for the marker's radius at the shadow's own camera distance, dropLength below the marker; the scene
-    // is in mercator units, which are 1/cos(latitude) ground meters
-    readonly property real _exactRadiusMeters: (_camera && geoItem && geoItem.coordinate.isValid)
-        ? (indicatorSize / 2)
-          * _camera.scenePosition.minus(geoItem.scenePosition.minus(Qt.vector3d(0, 0, dropLength))).length()
-          * _camera.unitsPerPixelAtUnitDistance * Math.cos(geoItem.coordinate.latitude * Math.PI / 180)
-        : 0
 
     // Rendered-terrain height (true meters) under the marker; terrainHeightAt
     // is not a binding dependency, so re-sampled explicitly as terrain tiles
@@ -84,21 +80,36 @@ GeoMapCircle {
     y: geoItem ? -geoItem.y : 0
     visible: dropLength > 0 && onScreen
     opacity: scene ? scene.terrainScale : 0
-    scene: geoItem ? geoItem.scene : null
-    surfaceModel: geoItem ? geoItem.surfaceModel : null
-    center: geoItem ? geoItem.coordinate : QtPositioning.coordinate()
-    // In steps of a tenth: the circle is made anew for every other radius, too much work for each move of the camera
-    radiusMeters: _exactRadiusMeters > 0 ? Math.exp(Math.round(Math.log(_exactRadiusMeters) * 10) / 10) : 1
-    segments: 24
-    strokeColor: "transparent"
-    strokeWidth: 0
-    // Translucent black (ADS-B shadow convention) so the colored drop line
-    // stays visible where it meets the shadow
-    fillColor: Qt.alpha("black", 0.35)
 
     onSurfaceModelChanged: _updateGroundHeight()
     on_LatitudeChanged: _updateGroundHeight()
     on_LongitudeChanged: _updateGroundHeight()
+
+    GeoMapItem {
+        objectName: "geoMapDropShadowSpot"
+        width: root.indicatorSize
+        height: width
+        anchorPoint: Qt.point(width / 2, height / 2)
+        scene: root.scene
+        altitudeMode: GeoMapItem.Absolute
+        // No coordinate to project while hidden
+        coordinate: root.visible && root.geoItem
+            ? QtPositioning.coordinate(root._latitude, root._longitude, root._groundHeight)
+            : QtPositioning.coordinate()
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            // Translucent black (ADS-B shadow convention) so the colored drop line
+            // stays visible where it meets the shadow
+            color: Qt.alpha("black", 0.35)
+
+            transform: Scale {
+                origin.y: root.indicatorSize / 2
+                yScale: root._camera ? Math.cos(root._camera.tilt * Math.PI / 180) : 1
+            }
+        }
+    }
 
     Connections {
         target: root.surfaceModel

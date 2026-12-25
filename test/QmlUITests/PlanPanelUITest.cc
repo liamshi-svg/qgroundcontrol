@@ -3200,10 +3200,14 @@ void PlanPanelUITest::_testGeoMapRallyGroundMarkingMatchesMarkerSize()
     const QList<QQuickItem*> markings = findGeoMapItems(marker, markingName);
     QVERIFY2(!markings.isEmpty(), qPrintable(QStringLiteral("No %1 under the rally marker").arg(markingName)));
     auto* const path = markings.first()->findChild<GeoMapProjectedPath*>();
-    QVERIFY(path);
+    auto* const spot = markings.first()->findChild<GeoMapItem*>(QStringLiteral("geoMapDropShadowSpot"));
+    QVERIFY(path || spot);
 
     // Its across-the-view width is not foreshortened by the tilt, so it matches the marker diameter
     const auto markingWidth = [&]() {
+        if (spot) {
+            return (spot->isVisible() && spot->projected()) ? spot->width() : 0.0;
+        }
         const QVariantList points = path->screenPoints();
         if (points.isEmpty()) {
             return 0.0;
@@ -3223,6 +3227,23 @@ void PlanPanelUITest::_testGeoMapRallyGroundMarkingMatchesMarkerSize()
                          QStringLiteral("marking size")),
         qPrintable(
             QStringLiteral("%1 is %2 px wide, the marker %3 px").arg(markingName).arg(markingWidth()).arg(markerSize)));
+
+    if (spot) {
+        // It lies on the ground below the point, and not below the marker on the screen
+        const auto* const surfaceModel = marker->property("surfaceModel").value<SurfacePatchModel*>();
+        QVERIFY(surfaceModel);
+        const auto offGround = [&]() {
+            const QPointF world = TileMath::geoToWorld(point->coordinate());
+            const double height = surfaceModel->terrainHeightAt(point->coordinate()) * spot->scene()->verticalScale() *
+                                  spot->scene()->terrainScale();
+            const auto ground = camera->worldToScreen(world, height);
+            return ground ? (spot->mapToItem(marker->parentItem(), spot->boundingRect().center()) -
+                             marker->parentItem()->mapFromItem(map, *ground))
+                                .manhattanLength()
+                          : qInf();
+        };
+        QTRY_COMPARE_LT_WITH_TIMEOUT(offGround(), 1.0, TestTimeout::mediumMs());
+    }
 }
 
 void PlanPanelUITest::_testGeoMapTerrainRelativeDragKeepsTheMarkerUnderTheCursor_data()
