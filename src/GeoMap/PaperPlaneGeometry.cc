@@ -41,10 +41,10 @@ QVector4D linearColor(float r, float g, float b)
 
 PaperPlaneGeometry::PaperPlaneGeometry(QQuick3DObject* parent) : QQuick3DGeometry(parent)
 {
-    // Wing reds from vehicleArrowOpaque.svg; paper-white keel fin as the
+    // Wing blues from vehicleArrowOpaque.svg; paper-white keel fin as the
     // fuselage, visible in tilted 3D views
-    const QVector4D leftWingColor = linearColor(0xc7 / 255.0f, 0x2b / 255.0f, 0x27 / 255.0f);
-    const QVector4D rightWingColor = linearColor(0xee / 255.0f, 0x34 / 255.0f, 0x24 / 255.0f);
+    const QVector4D leftWingColor = linearColor(0x00 / 255.0f, 0x62 / 255.0f, 0xa8 / 255.0f);
+    const QVector4D rightWingColor = linearColor(0x00 / 255.0f, 0x8f / 255.0f, 0xe0 / 255.0f);
     const QVector4D fuselageColor = linearColor(0xf5 / 255.0f, 0xf5 / 255.0f, 0xf5 / 255.0f);
 
     struct Triangle
