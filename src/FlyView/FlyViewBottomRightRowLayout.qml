@@ -6,11 +6,6 @@ import QGroundControl.Controls
 import QGroundControl.FlyView
 
 RowLayout {
-    ObstacleRadar {
-        Layout.alignment: Qt.AlignBottom
-        vehicle: QGroundControl.multiVehicleManager.activeVehicle
-    }
-
     TelemetryValuesBar {
         Layout.alignment:       Qt.AlignBottom
         extraWidth:             instrumentPanel.extraValuesWidth

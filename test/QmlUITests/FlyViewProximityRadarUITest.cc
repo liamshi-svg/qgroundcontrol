@@ -2,6 +2,7 @@
 
 #include <QtCore/QScopeGuard>
 #include <QtQuick/QQuickItem>
+#include <QtQuick/QQuickWindow>
 #include <QtTest/QTest>
 
 #include "Fact.h"
@@ -19,6 +20,18 @@ void FlyViewProximityRadarUITest::_testRadarVisibleWithProximity()
                         // The radar becomes visible once DISTANCE_SENSOR telemetry arrives (1Hz task loop)
                         QQuickItem* const radar = findVisibleItem(_rootItem, QStringLiteral("obstacleRadar"), 15000);
                         QVERIFY2(radar, "Obstacle radar never became visible");
+
+                        // In the middle of the screen, however little room the instruments beside it take
+                        Fact* const instruments = SettingsManager::instance()->flyViewSettings()->instrumentQmlFile2();
+                        const auto restoreInstruments = qScopeGuard(
+                            [instruments, saved = instruments->rawValue()] { instruments->setRawValue(saved); });
+                        instruments->setRawValue(
+                            QStringLiteral("qrc:/qml/QGroundControl/FlightMap/Widgets/NoInstrumentPanel.qml"));
+                        const auto offCenter = [this, radar] {
+                            return qAbs(radar->mapToScene(QPointF(radar->width() / 2, 0)).x() -
+                                        (_window->width() / 2.0));
+                        };
+                        QTRY_COMPARE_LT_WITH_TIMEOUT(offCenter(), 2.0, TestTimeout::mediumMs());
 
                         Fact* const showRadar = SettingsManager::instance()->flyViewSettings()->showObstacleRadar();
                         const auto restoreSetting =
