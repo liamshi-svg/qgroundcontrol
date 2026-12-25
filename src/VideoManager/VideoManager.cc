@@ -10,6 +10,8 @@
 #include <QtCore/QScopedValueRollback>
 #include <QtCore/QUrl>
 #include <QtGui/QGuiApplication>
+#include <QtQuick/QQuickItem>
+#include <QtQuick/QQuickWindow>
 
 #include "AppMessages.h"
 #include "AppSettings.h"
@@ -26,6 +28,7 @@
 #include "VideoReceiver.h"
 #include "VideoRecordingService.h"
 #include "VideoSettings.h"
+#include "VideoStreamAlerts.h"
 #include "VideoStreamController.h"
 #include "VideoStreamResolver.h"
 #include "VideoStreamUri.h"
@@ -65,6 +68,7 @@ VideoManager::VideoManager(QObject* parent)
     , _measuredSource(_primaryStream)
     , _recordingService(new VideoRecordingService(_sources, this))
     , _telemetryOverlay(new VideoTelemetryOverlay(_videoSettings->showTelemetryOverlay(), this))
+    , _streamAlerts(new VideoStreamAlerts(this))
     , _receiverFactory([](QObject* owner) { return QGCCorePlugin::instance()->createVideoReceiver(owner); })
     , _cameraAttached(&UVCDevices::deviceExists)
     , _vehicleStreams(new VehicleVideoStreams(this))
@@ -103,6 +107,7 @@ VideoManager::VideoManager(QObject* parent)
 
     _connectSettings();
     _updateState();
+    _streamAlerts->follow(_primaryStream);
 }
 
 VideoManager::~VideoManager()
@@ -127,6 +132,9 @@ void VideoManager::_onApplicationStateChanged(Qt::ApplicationState state)
     for (VideoStreamController* source : std::as_const(_sources)) {
         source->setDisplaySuspended(suspended);
     }
+    if (suspended) {
+        _checkStreamError();
+    }
 }
 
 void VideoManager::_connectSource(VideoStreamController* source)
@@ -143,10 +151,92 @@ void VideoManager::_connectSource(VideoStreamController* source)
                                &VideoStreamController::streamInfoChanged, &VideoStreamController::tileChanged}) {
         (void) connect(source, changed, this, &VideoManager::_updateSourceSummary);
     }
-    (void) connect(source, &VideoStreamController::errorOccurred, this, [source](const QString& message) {
-        qCWarning(VideoManagerLog) << source->name() << message;
-        QGC::showAppMessage(message);
-    });
+    (void) connect(source, &VideoStreamController::errorOccurred, this,
+                   [this, source](const QString& message, const VideoStreamFailure& failure) {
+                       qCWarning(VideoManagerLog) << source->name() << message;
+                       VideoReceiver* const receiver = source->receiver();
+                       if ((source == _primaryStream) && receiver &&
+                           (failure.cause != VideoStreamFailure::Cause::None)) {
+                           _untoldStreamError = StreamError{.receiver = receiver,
+                                                            .streamSerial = receiver->streamSerial(),
+                                                            .cause = failure.cause,
+                                                            .message = message};
+                           _scheduleStreamErrorCheck();
+                       } else {
+                           QGC::showAppMessage(message);
+                       }
+                   });
+    (void) connect(source, &VideoStreamController::alertTextChanged, this, &VideoManager::_scheduleStreamErrorCheck);
+    (void) connect(source, &VideoStreamController::failureChanged, this, &VideoManager::_scheduleStreamErrorCheck);
+}
+
+void VideoManager::registerAlertLabel(QQuickItem* label)
+{
+    (void) _alertLabels.removeIf([](const QPointer<QObject>& former) { return former.isNull(); });
+    _alertLabels.append(label);
+}
+
+bool VideoManager::_alertIsShown() const
+{
+    const QString alertText = _primaryStream->alertText();
+    return !_displaySuspended && !alertText.isEmpty() &&
+           std::any_of(_alertLabels.cbegin(), _alertLabels.cend(), [&alertText](const QPointer<QObject>& object) {
+               const auto* const label = qobject_cast<const QQuickItem*>(object.data());
+               const QQuickWindow* const window = label ? label->window() : nullptr;
+               return label && label->isVisible() && window && window->isVisible() &&
+                      (window->visibility() != QWindow::Minimized) &&
+                      label->property("text").toString().contains(alertText);
+           });
+}
+
+void VideoManager::_scheduleStreamErrorCheck()
+{
+    if (_untoldStreamError) {
+        // Queued: the views take up a new alert once its signal reaches them.
+        (void) QMetaObject::invokeMethod(this, &VideoManager::_checkStreamError, Qt::QueuedConnection);
+    }
+}
+
+void VideoManager::_checkStreamError()
+{
+    if (!_hasCurrentStreamError()) {
+        _untoldStreamError.reset();
+        return;
+    }
+    if (_displaySuspended && VideoStreamFailure{.cause = _untoldStreamError->cause}.decoding()) {
+        // Detaching the display ends decoder alerts even though the view is still registered.
+        _tellStreamError();
+    } else if (!_primaryStream->alertText().isEmpty()) {
+        if (_streamAlerts->covers(_untoldStreamError->cause) && _alertIsShown()) {
+            _untoldStreamError.reset();
+        } else {
+            _tellStreamError();
+        }
+    } else if (_primaryStream->failure().cause == VideoStreamFailure::Cause::None) {
+        // Over before it became an alert. The video is on again, was stopped or is another one, except when the
+        // failure went with the view that was to tell of it.
+        if (_primaryStream->wantsStream() && !_primaryStream->videoOutput()) {
+            _tellStreamError();
+        } else {
+            _untoldStreamError.reset();
+        }
+    }
+}
+
+void VideoManager::_tellStreamError()
+{
+    if (_hasCurrentStreamError()) {
+        QGC::showAppMessage(std::exchange(_untoldStreamError, std::nullopt)->message);
+    } else {
+        _untoldStreamError.reset();
+    }
+}
+
+bool VideoManager::_hasCurrentStreamError() const
+{
+    const VideoReceiver* const receiver = _primaryStream->receiver();
+    return receiver && _untoldStreamError && (_untoldStreamError->receiver.data() == receiver) &&
+           (_untoldStreamError->streamSerial == receiver->streamSerial());
 }
 
 void VideoManager::_updateSourceSummary()
@@ -382,6 +472,7 @@ void VideoManager::cleanup()
     // Latched first: the waits below run the event loop, and what it delivers (the backend's init finishing, a setting
     // or a camera changing) must not bring back what this takes down.
     _cleanedUp = true;
+    _streamAlerts->finish();
     // Receivers must die here, not in ~VideoManager: that runs inside ~QCoreApplication, where queued events are no
     // longer delivered, so a receiver's worker thread never gets its quit task and the destructor waits forever. The
     // camera stops here too: Qt Multimedia's backend goes away with the application, before ~VideoManager.
@@ -602,6 +693,7 @@ void VideoManager::_updateStateNow()
     for (VideoStreamController* source : std::as_const(_sources)) {
         source->setEnabled(streamWanted && !_videoStopped && ((source != _thermalStream) || !cameraOnMain));
     }
+    _streamAlerts->update();
     // Once the sources are enabled or not, which tells whether the one that plays a thermal stream wants it.
     _nameExtraStreams();
     // After the extra streams: they leave the display first.
@@ -771,11 +863,14 @@ void VideoManager::_setAdvertisedStreams(const AdvertisedStream& current, QGCVid
         // The stream to display plays in a tile: its source becomes the primary stream as it is, and the former
         // primary stream, which plays on, gets a tile if its stream is still one to show.
         VideoStreamController* const former = _primaryStream;
+        // No alert is to follow for a stream in a tile.
+        _tellStreamError();
         _tileStreams.replace(_tileStreams.indexOf(playing), former);
         _primaryStream = playing;
         playing->setTile(former->tile());
         former->setRole(VideoStreamController::Role::Tile);
         playing->setRole(VideoStreamController::Role::Primary);
+        _streamAlerts->follow(playing);
         emit primaryStreamChanged();
         if (!isUvc()) {
             emit mainSourceChanged();

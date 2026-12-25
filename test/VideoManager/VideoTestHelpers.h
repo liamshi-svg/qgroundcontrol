@@ -31,6 +31,8 @@ public:
     using VideoReceiver::VideoReceiver;
 
     using VideoReceiver::setDecoding;
+    using VideoReceiver::setFailure;
+    using VideoReceiver::setGaveUp;
     using VideoReceiver::setRecording;
     using VideoReceiver::setState;
     using VideoReceiver::setStats;
@@ -43,6 +45,21 @@ public:
         RecordingEncoding encoding;
     };
 
+    bool tellsFailure() const override { return true; }
+
+    /// Takes up what was asked of it, as a receiver's worker does: a stream started anew has failed at nothing yet.
+    void takeUpRequests()
+    {
+        if (!tellsCurrentStream()) {
+            setGaveUp(false);
+            setFailure({});
+            setToldStreamSerial(streamSerial());
+        }
+    }
+
+    /// Requests wait for takeUpRequests(), as for a busy worker.
+    bool busy = false;
+
     int configChanges = 0;
     int activeChanges = 0;
     int restarts = 0;
@@ -53,11 +70,23 @@ public:
     int screenshots = 0;
 
 protected:
-    void onConfigChanged() override { ++configChanges; }
+    void onConfigChanged() override
+    {
+        ++configChanges;
+        _onRequest();
+    }
 
-    void onActiveChanged() override { ++activeChanges; }
+    void onActiveChanged() override
+    {
+        ++activeChanges;
+        _onRequest();
+    }
 
-    void onRestartRequested() override { ++restarts; }
+    void onRestartRequested() override
+    {
+        ++restarts;
+        _onRequest();
+    }
 
     void onReconnectRequested() override { ++reconnects; }
 
@@ -74,6 +103,14 @@ protected:
     {
         ++screenshots;
         return VideoReceiver::onTakeScreenshot(file, exif);
+    }
+
+private:
+    void _onRequest()
+    {
+        if (!busy) {
+            takeUpRequests();
+        }
     }
 };
 

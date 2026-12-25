@@ -179,6 +179,7 @@ void DecodingBranch::setVideoSink(const GstQgc::SinkBin* sink)
     _retryBackoff.reset();
     _removeDecoder();
     _sinkFrameProbe.remove();
+    _context.watchdog->forgetPictures();
     _retireSinkCounts();
     _sink.reset();
     _qvideosink.reset();
@@ -215,7 +216,7 @@ void DecodingBranch::onSourceStreaming()
     }
 }
 
-void DecodingBranch::restartDecoder(const char* reason, const QString& cause)
+void DecodingBranch::restartDecoder(const char* reason, const VideoStreamFailure& fault, const QString& cause)
 {
     if (!_decoder) {
         return;
@@ -229,6 +230,7 @@ void DecodingBranch::restartDecoder(const char* reason, const QString& cause)
         _demoteFailedDecoder();
     }
     _removeDecoder();
+    _listener.onDecoderFault(fault);
     _setDecoding(false);
     if (givenUp) {
         qCDebug(GstVideoReceiverLog) << "Decoder failing, last:" << reason << _context.redactedUri;
@@ -247,6 +249,7 @@ void DecodingBranch::failDecoder(const QString& cause)
         return;
     }
     _removeDecoder();
+    _listener.onDecoderFault({.cause = VideoStreamFailure::Cause::NoDecoder});
     _setDecoding(false);
     _giveUp(cause);
 }
@@ -310,6 +313,7 @@ void DecodingBranch::_insertDecoder()
     const GStreamer::GstCapsPtr caps =
         GStreamer::adoptCaps(teeSink ? gst_pad_get_current_caps(teeSink.get()) : nullptr);
     if (lacksDecoder(caps.get())) {
+        _listener.onDecoderFault({.cause = VideoStreamFailure::Cause::NoDecoder});
         _giveUp(QCoreApplication::translate("DecodingBranch", "No decoder for %1 video is available.")
                     .arg(PipelineStatsProbe::codecName(caps.get())));
         return;
@@ -318,6 +322,7 @@ void DecodingBranch::_insertDecoder()
         return;
     }
     // Without a decoder no frame is due at the sink, so neither the watchdog nor a bus error would ever report this.
+    _listener.onDecoderFault({.cause = VideoStreamFailure::Cause::DecodeFailed});
     _giveUp(QCoreApplication::translate("DecodingBranch", "The video decoder could not be set up."));
 }
 
@@ -405,8 +410,9 @@ void DecodingBranch::_linkDecoderPad(GstPad* pad)
     if (linkResult != GST_PAD_LINK_OK) {
         qCWarning(GstVideoReceiverLog) << "Unable to link the decoder to the video sink:"
                                        << gst_pad_link_get_name(linkResult);
-        restartDecoder("link failure", QCoreApplication::translate(
-                                           "DecodingBranch", "The video decoder could not be linked to the display."));
+        restartDecoder(
+            "link failure", {.cause = VideoStreamFailure::Cause::DecodeFailed},
+            QCoreApplication::translate("DecodingBranch", "The video decoder could not be linked to the display."));
         return;
     }
     (void) gst_element_sync_state_with_parent(_sink.get());

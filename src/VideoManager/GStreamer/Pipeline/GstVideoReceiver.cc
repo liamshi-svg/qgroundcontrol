@@ -57,7 +57,12 @@ GstVideoReceiver::GstVideoReceiver(QObject* parent, const GstReceiverTimings& ti
     (void) connect(_worker, &GstReceiverWorker::taskDone, this, &GstVideoReceiver::_onWorkerTaskDone);
     (void) connect(_worker, &GstReceiverWorker::recordingStarted, this, &GstVideoReceiver::recordingStarted);
     (void) connect(_worker, &GstReceiverWorker::recordingFinished, this, &GstVideoReceiver::recordingFinished);
-    (void) connect(_worker, &GstReceiverWorker::errorOccurred, this, &GstVideoReceiver::errorOccurred);
+    (void) connect(_worker, &GstReceiverWorker::errorOccurred, this,
+                   [this](const QString& message, const VideoStreamFailure& failure, quint64 stream) {
+                       if ((failure.cause == VideoStreamFailure::Cause::None) || (stream == streamSerial())) {
+                           emit errorOccurred(message, failure);
+                       }
+                   });
     // The video sink goes with the pipeline: it too holds the device.
     (void) connect(_worker, &GstReceiverWorker::graphicsDeviceLost, this, &GstVideoReceiver::restart);
 
@@ -168,6 +173,7 @@ void GstVideoReceiver::_postRequest()
     _request.active = active();
     _request.name = name();
     _request.config = config();
+    _request.stream = streamSerial();
     // A decoder plugged before the device Qt renders with is known would keep a device of its own.
     _request.videoSink = (videoSink() && HwBuffers::graphicsDeviceSettled()) ? _displaySink : nullptr;
     _postToWorker([request = _request](GstReceiverWorker& worker) { worker.apply(request); });
@@ -226,6 +232,9 @@ void GstVideoReceiver::_applyStuckStatus(bool frameShown)
         status.state = State::Stopped;
         status.decoding = false;
         status.decoderName.clear();
+        // Not what stopped it: errorOccurred() told that.
+        status.failure = {};
+        status.arrival = {};
     }
     _applyStatus(status);
 }
@@ -240,12 +249,17 @@ void GstVideoReceiver::_onWorkerStatus(const GstReceiverStatus& status)
 
 void GstVideoReceiver::_applyStatus(const GstReceiverStatus& status)
 {
+    setToldStreamSerial(status.stream);
+    // First, so that whoever follows the state or decoding() finds the reason for the change.
+    setFailure(status.failure);
+    setArrival(status.arrival);
     setState(status.state);
     const bool wasDecoding = decoding();
     setDecoding(status.decoding);
     if (wasDecoding && !status.decoding && _sinkController) {
         _sinkController->releaseFrame();
     }
+    setGaveUp(status.gaveUp);
     _decoderName = status.decoderName;
     setRecording(status.recording);
     setStats(status.stats);

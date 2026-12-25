@@ -26,6 +26,8 @@ target_sources(
         VideoDecoderOptions.h
         VideoScreenshot.cc
         VideoScreenshot.h
+        VideoStreamArrival.h
+        VideoStreamFailure.h
         VideoStreamStats.h
         VideoStreamStatsMeter.cc
         VideoStreamStatsMeter.h

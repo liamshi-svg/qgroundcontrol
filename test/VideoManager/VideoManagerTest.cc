@@ -19,6 +19,7 @@
 #include "VideoDecoderOptions.h"
 #include "VideoManager.h"
 #include "VideoSettings.h"
+#include "VideoStreamAlerts.h"
 #include "VideoStreamController.h"
 #include "VideoTestHelpers.h"
 
@@ -1085,6 +1086,154 @@ void VideoManagerTest::_testSourceErrorsReachUser()
         verifyExpectedLogMessage();
         verifyExpectedLogMessage();
     }
+}
+
+void VideoManagerTest::_testStreamTellsReceiversFailure()
+{
+    using Failure = VideoStreamFailure;
+    VideoStreamController* const stream = _videoManager->primaryStream();
+    QSignalSpy failureSpy(stream, &VideoStreamController::failureChanged);
+    QSignalSpy errorSpy(stream, &VideoStreamController::errorOccurred);
+    QCOMPARE(stream->failure().cause, Failure::Cause::None);
+
+    const Failure notFound{.cause = Failure::Cause::NotFound, .rtspStatus = 404};
+    _primary->setFailure(notFound);
+    _primary->setFailure(notFound);
+    QCOMPARE(failureSpy.count(), 1);
+    QCOMPARE(failureSpy.constFirst().constFirst().value<Failure>(), notFound);
+    QCOMPARE(stream->failure(), notFound);
+
+    // An error tells whether it is about the stream or about something else, as a recording. The user is told of both:
+    // no view shows the stream's alert.
+    const QRegularExpression message(QStringLiteral("(stream|recording) failed"));
+    ignoreLogMessage("Video.VideoManager", QtWarningMsg, message);
+    expectAppMessage(message);
+    expectAppMessage(message);
+    _primary->setGaveUp(true);
+    emit _primary->errorOccurred(QStringLiteral("stream failed"), notFound);
+    emit _primary->errorOccurred(QStringLiteral("recording failed"));
+    _settle();
+    verifyExpectedLogMessage();
+    verifyExpectedLogMessage();
+    QCOMPARE(errorSpy.count(), 2);
+    QCOMPARE(errorSpy.at(0).at(1).value<Failure>(), notFound);
+    QCOMPARE(errorSpy.at(1).at(1).value<Failure>(), Failure{});
+
+    // It goes with the receiver that told it.
+    _primary = new FakeVideoReceiver;
+    stream->setReceiver(_primary);
+    QCOMPARE(failureSpy.count(), 2);
+    QCOMPARE(stream->failure(), Failure{});
+}
+
+void VideoManagerTest::_testAlertTellsWhyPrimaryStreamFails()
+{
+    using Failure = VideoStreamFailure;
+    using State = VideoReceiver::State;
+    const Failure unauthorized{.cause = Failure::Cause::Unauthorized, .rtspStatus = 401};
+    VideoStreamController* const stream = _videoManager->primaryStream();
+    VideoStreamAlerts* const alerts = _videoManager->_streamAlerts;
+    const auto lastEvent = [alerts] { return alerts->log().events().constLast(); };
+    QVERIFY(stream->alertText().isEmpty());
+
+    _primary->setState(State::Connecting);
+    _primary->setFailure(unauthorized);
+    QVERIFY(stream->alertText().contains(QLatin1String("connect to the camera")));
+    QCOMPARE(lastEvent().code, QStringLiteral("VID-112"));
+
+    // Video the user stopped is no fault. What a busy receiver tells late is not about the video started again, nor
+    // about another address.
+    const auto tellsNothingLate = [&] {
+        _settle();
+        alerts->update();
+        const bool quietBefore = !_primary->tellsCurrentStream() && stream->alertText().isEmpty();
+        _primary->setFailure({.cause = Failure::Cause::Unauthorized, .rtspStatus = 403});
+        _primary->setDecoding(true);
+        _primary->setDecoding(false);
+        const bool quiet = quietBefore && stream->alertText().isEmpty();
+        _primary->takeUpRequests();
+        return quiet && stream->alertText().isEmpty();
+    };
+    _primary->busy = true;
+    _videoManager->stopVideo();
+    QVERIFY(stream->alertText().isEmpty());
+    QCOMPARE(lastEvent().endReason, std::optional(AlertEvent::EndReason::Excluded));
+    _videoManager->startVideo();
+    QVERIFY(tellsNothingLate());
+    _primary->setFailure(unauthorized);
+    QVERIFY(!stream->alertText().isEmpty());
+
+    _facts->set(_videoSettings->udpUrl(), QStringLiteral("0.0.0.0:5702"));
+    QVERIFY(tellsNothingLate());
+    QCOMPARE(lastEvent().endReason, std::optional(AlertEvent::EndReason::Excluded));
+
+    // A stream that gave up is told of at once; one that is merely stopped may be tried again.
+    _primary->setFailure({.cause = Failure::Cause::NoData});
+    _primary->setState(State::Stopped);
+    QVERIFY(stream->alertText().isEmpty());
+    _primary->setGaveUp(true);
+    QVERIFY(stream->alertText().contains(QLatin1String("No video received")));
+    QCOMPARE(lastEvent().ctx.value(QLatin1String("had_picture")).toBool(true), false);
+
+    // Only the primary stream has alerts.
+    _thermal->setFailure(unauthorized);
+    QVERIFY(_videoManager->thermalStream()->alertText().isEmpty());
+
+    _videoManager->cleanup();
+    QVERIFY(stream->alertText().isEmpty());
+    QCOMPARE(lastEvent().endReason, std::optional(AlertEvent::EndReason::AppClosed));
+}
+
+void VideoManagerTest::_testAlertFollowsStreamFromTile()
+{
+    const auto first = makeStreamInfo(VIDEO_STREAM_TYPE_RTPUDP, "5601");
+    const auto second = makeStreamInfo(VIDEO_STREAM_TYPE_RTPUDP, "5602");
+    const VideoManager::AdvertisedStream firstStream{first.get(), nullptr, QStringLiteral("First")};
+    const VideoManager::AdvertisedStream secondStream{second.get(), nullptr, QStringLiteral("Second")};
+    _videoManager->_setAdvertisedStreams(firstStream, nullptr, {secondStream});
+    _settle();
+    VideoStreamController* const firstSource = _videoManager->primaryStream();
+    VideoStreamController* const secondSource = _videoManager->_sources.at(3);
+    FakeVideoReceiver* const secondReceiver = _receiverOf(secondSource);
+    const VideoStreamFailure unauthorized{.cause = VideoStreamFailure::Cause::Unauthorized, .rtspStatus = 401};
+
+    // In its tile it has no alert. Started anew there, it becomes the primary stream before its receiver took that up.
+    secondReceiver->setFailure(unauthorized);
+    QVERIFY(secondSource->alertText().isEmpty());
+    secondReceiver->busy = true;
+    secondReceiver->restart();
+    _videoManager->_setAdvertisedStreams(secondStream, nullptr, {firstStream});
+    _settle();
+    QCOMPARE(_videoManager->primaryStream(), secondSource);
+    QVERIFY(secondSource->alertText().isEmpty());
+    secondReceiver->takeUpRequests();
+    QVERIFY(secondSource->alertText().isEmpty());
+    secondReceiver->setFailure(unauthorized);
+    QVERIFY(!secondSource->alertText().isEmpty());
+
+    // What a receiver tells of the stream it plays goes with it to the main picture.
+    _receiverOf(firstSource)->setFailure(unauthorized);
+    QVERIFY(firstSource->alertText().isEmpty());
+    _videoManager->_setAdvertisedStreams(firstStream, nullptr, {secondStream});
+    QVERIFY(!firstSource->alertText().isEmpty());
+    QVERIFY(secondSource->alertText().isEmpty());
+}
+
+void VideoManagerTest::_testAlertTextFollowsCode()
+{
+    const auto text = [](const char* code, const char* transport = "rtsp") {
+        AlertEvent alert;
+        alert.code = QString::fromLatin1(code);
+        alert.ctx.insert(QStringLiteral("transport"), QString::fromLatin1(transport));
+        return VideoStreamAlerts::textFor(alert);
+    };
+    QCOMPARE(text("VID-111"), text("VID-110"));
+    QVERIFY(text("VID-114") != text("VID-110"));
+    QCOMPARE(text("VID-122"), text("VID-120"));
+    QVERIFY(text("VID-121", "mpegts_udp") != text("VID-121"));
+    QCOMPARE(text("VID-132"), text("VID-130"));
+    QVERIFY(text("VID-133") != text("VID-130"));
+    QVERIFY(text("VID-199").contains(QLatin1String("VID-199")));
 }
 
 void VideoManagerTest::_testReceiverSetWhileOldOneGoes()

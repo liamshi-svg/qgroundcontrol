@@ -98,6 +98,14 @@ void VideoStreamController::setDisplayName(const QString& displayName)
     }
 }
 
+void VideoStreamController::setAlertText(const QString& alertText)
+{
+    if (alertText != _alertText) {
+        _alertText = alertText;
+        emit alertTextChanged();
+    }
+}
+
 QString VideoStreamController::taggedFile(const QString& file) const
 {
     if (_role != Role::Thermal) {
@@ -128,6 +136,7 @@ void VideoStreamController::setReceiver(VideoReceiver* receiver)
     const bool wasEncoding = encodesRecordings();
     const QSize oldVideoSize = videoSize();
     const VideoStreamStats oldStats = stats();
+    const VideoStreamFailure oldFailure = failure();
 
     // Detach the old receiver first: what it emits while being destroyed must not reach a half-destroyed object.
     // No receiver is set while it goes: one that finishes a recording runs the event loop in its destructor, from
@@ -158,6 +167,7 @@ void VideoStreamController::setReceiver(VideoReceiver* receiver)
             emit decodingChanged();
         });
         (void) connect(_receiver, &VideoReceiver::stateChanged, this, &VideoStreamController::_onReceiverStateChanged);
+        (void) connect(_receiver, &VideoReceiver::gaveUpChanged, this, &VideoStreamController::receiverStateChanged);
         (void) connect(_receiver, &VideoReceiver::recordingChanged, this, [this](bool recording) {
             if (!recording) {
                 _recordingRequested = false;
@@ -171,6 +181,7 @@ void VideoStreamController::setReceiver(VideoReceiver* receiver)
             emit aspectRatioChanged();
         });
         (void) connect(_receiver, &VideoReceiver::statsChanged, this, &VideoStreamController::statsChanged);
+        (void) connect(_receiver, &VideoReceiver::failureChanged, this, &VideoStreamController::failureChanged);
         (void) connect(_receiver, &VideoReceiver::recordingStarted, this, &VideoStreamController::recordingStarted);
         (void) connect(_receiver, &VideoReceiver::recordingFinished, this,
                        [this](const QString& file, const QString& error) {
@@ -202,6 +213,9 @@ void VideoStreamController::setReceiver(VideoReceiver* receiver)
     }
     if (stats() != oldStats) {
         emit statsChanged();
+    }
+    if (failure() != oldFailure) {
+        emit failureChanged(failure());
     }
     _updateReconnecting();
     _updateInUse();
@@ -385,6 +399,7 @@ void VideoStreamController::_onReceiverStateChanged(VideoReceiver::State state)
         _decoded = false;
     }
     _updateReconnecting();
+    emit receiverStateChanged();
 }
 
 void VideoStreamController::_forgetDecoded()
@@ -581,6 +596,11 @@ double VideoStreamController::aspectRatio() const
 VideoStreamStats VideoStreamController::stats() const
 {
     return _receiver ? _receiver->stats() : VideoStreamStats{};
+}
+
+VideoStreamFailure VideoStreamController::failure() const
+{
+    return _receiver ? _receiver->failure() : VideoStreamFailure{};
 }
 
 QString VideoStreamController::uri() const

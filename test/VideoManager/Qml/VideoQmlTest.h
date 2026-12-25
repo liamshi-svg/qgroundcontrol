@@ -22,6 +22,8 @@ private slots:
     void _testVideoViewFitsVideo_data();
     void _testVideoViewFitsVideo();
     void _testTelemetryOverlayFollowsTelemetry();
+    void _testVideoViewTellsAlertWithoutPicture();
+    void _testMessageTellsStreamErrorNoViewShows();
     void _testCameraPinchZoomSteps();
     void _testVideoViewPlacesThermalPip();
     void _testVideoViewShowsOtherSourcesInTiles();
