@@ -44,6 +44,25 @@ void FlyViewProximityRadarUITest::_testRadarVisibleWithProximity()
                         size->setRawValue(2);
                         QTRY_COMPARE_GT_WITH_TIMEOUT(radar->width(), usual * 1.2, TestTimeout::mediumMs());
 
+                        // The distance is only told of something close, inside the disc
+                        FlyViewSettings* const settings = SettingsManager::instance()->flyViewSettings();
+                        Fact* const danger = settings->obstacleDangerDistance();
+                        Fact* const caution = settings->obstacleCautionDistance();
+                        const auto restoreDistances = qScopeGuard(
+                            [danger, caution, savedDanger = danger->rawValue(), savedCaution = caution->rawValue()] {
+                                danger->setRawValue(savedDanger);
+                                caution->setRawValue(savedCaution);
+                            });
+                        QQuickItem* const distance = findItem(_rootItem, QStringLiteral("obstacleRadarDistance"));
+                        QVERIFY(distance);
+                        danger->setRawValue(0.5);
+                        caution->setRawValue(0.5);
+                        QTRY_VERIFY(!distance->isVisible());
+                        caution->setRawValue(200.0);
+                        QTRY_VERIFY(distance->isVisible());
+                        const QRectF disc(0.0, 0.0, radar->width(), radar->height());
+                        QTRY_VERIFY(disc.contains(radar->mapRectFromItem(distance, distance->boundingRect())));
+
                         Fact* const showRadar = SettingsManager::instance()->flyViewSettings()->showObstacleRadar();
                         const auto restoreSetting =
                             qScopeGuard([showRadar, saved = showRadar->rawValue()] { showRadar->setRawValue(saved); });
