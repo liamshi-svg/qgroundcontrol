@@ -589,11 +589,11 @@ void VideoQmlTest::_testIndicatorReportsMeasuredSource()
     VideoStreamStats thermalStats;
     thermalStats.valid = true;
     thermalStats.fps = 9.0;
-    thermalStats.bitrateKbps = 850.0;
+    thermalStats.bitrateKbps = 870.0;
     _thermal->setStats(thermalStats);
     QVERIFY(indicator->property("showIndicator").toBool());
     QVERIFY(showsText(indicator, QStringLiteral("9 fps")));
-    QVERIFY(showsText(indicator, QStringLiteral("850 kbit/s")));
+    QVERIFY(showsText(indicator, QStringLiteral("0.9 M")));
 
     // The primary stream's come before them.
     VideoStreamStats primaryStats;
@@ -602,7 +602,7 @@ void VideoQmlTest::_testIndicatorReportsMeasuredSource()
     primaryStats.bitrateKbps = 8000.0;
     _primary->setStats(primaryStats);
     QVERIFY(showsText(indicator, QStringLiteral("30 fps")));
-    QVERIFY(showsText(indicator, QStringLiteral("8.0 Mbit/s")));
+    QVERIFY(showsText(indicator, QStringLiteral("8.0 M")));
 
     // The USB camera, which runs in the primary stream's place, has no bitrate to show: its resolution instead.
     _primary->setStats({});

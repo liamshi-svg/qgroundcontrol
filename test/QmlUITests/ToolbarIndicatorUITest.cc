@@ -14,6 +14,9 @@
 
 #include "AppSettings.h"
 #include "Fact.h"
+#include "Gimbal.h"
+#include "GimbalController.h"
+#include "GimbalControllerSettings.h"
 #include "HealthAndArmingCheckReport.h"
 #include "MavlinkSettings.h"
 #include "MockConfiguration.h"
@@ -283,6 +286,33 @@ void ToolbarIndicatorUITest::_testAPMCopterIndicators()
     _runIndicatorTest(
         [] { return MockLink::startAPMArduCopterMockLink(MockConfiguration::OptionEnableGimbal); },
         QStringLiteral("APMCopter"));
+}
+
+void ToolbarIndicatorUITest::_testGimbalIndicatorAngles()
+{
+    Fact* const showAzimuth = SettingsManager::instance()->gimbalControllerSettings()->toolbarIndicatorShowAzimuth();
+    const auto restoreSetting =
+        qScopeGuard([showAzimuth, saved = showAzimuth->rawValue()] { showAzimuth->setRawValue(saved); });
+    runWithMockLink([] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableGimbal); },
+                    [this, showAzimuth](QPointer<MockLink>, Vehicle* vehicle) {
+                        QQuickItem* const pitch =
+                            findVisibleItem(_rootItem, QStringLiteral("toolbar_gimbalPitch"), TestTimeout::longMs());
+                        QVERIFY(pitch);
+                        QQuickItem* const yaw = findVisibleItem(_rootItem, QStringLiteral("toolbar_gimbalYaw"));
+                        QVERIFY(yaw);
+                        Gimbal* const gimbal = vehicle->gimbalController()->activeGimbal();
+                        QVERIFY(gimbal);
+
+                        // No events are processed in between, so the simulated gimbal doesn't change them
+                        showAzimuth->setRawValue(true);
+                        gimbal->setAbsolutePitch(-44.7F);
+                        gimbal->setAbsoluteYaw(-17.F);
+                        gimbal->setBodyYaw(-17.F);
+                        QCOMPARE(pitch->property("text").toString(), QStringLiteral("-45°"));
+                        QCOMPARE(yaw->property("text").toString(), QStringLiteral("343°"));
+                        showAzimuth->setRawValue(false);
+                        QCOMPARE(yaw->property("text").toString(), QStringLiteral("-17°"));
+                    });
 }
 
 void ToolbarIndicatorUITest::_testEmergencyStopReplacesDisarmInFlight_data()

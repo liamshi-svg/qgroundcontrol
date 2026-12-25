@@ -70,6 +70,7 @@ qt_add_resources(
     FILES
         "${CMAKE_SOURCE_DIR}/src/Toolbar/Images/Analyze.svg"
         "${CMAKE_SOURCE_DIR}/src/Toolbar/Images/Armed.svg"
+        "${CMAKE_SOURCE_DIR}/src/Toolbar/Images/AxisArrows.svg"
         "${CMAKE_SOURCE_DIR}/src/Toolbar/Images/Battery.svg"
         "${CMAKE_SOURCE_DIR}/src/Toolbar/Images/BatteryGreen.svg"
         "${CMAKE_SOURCE_DIR}/src/Toolbar/Images/BatteryYellowGreen.svg"

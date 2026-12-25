@@ -10116,31 +10116,6 @@ VTOL</translation>
         <translation>已收起</translation>
     </message>
     <message>
-        <location filename="../src/Toolbar/GimbalIndicator.qml" line="89"/>
-        <source>Yaw locked</source>
-        <translation>偏航已鎖定</translation>
-    </message>
-    <message>
-        <location filename="../src/Toolbar/GimbalIndicator.qml" line="89"/>
-        <source>Yaw follow</source>
-        <translation>偏航跟隨</translation>
-    </message>
-    <message>
-        <location filename="../src/Toolbar/GimbalIndicator.qml" line="97"/>
-        <source>P: </source>
-        <translation>P：</translation>
-    </message>
-    <message>
-        <location filename="../src/Toolbar/GimbalIndicator.qml" line="105"/>
-        <source>Az: </source>
-        <translation>方位：</translation>
-    </message>
-    <message>
-        <location filename="../src/Toolbar/GimbalIndicator.qml" line="106"/>
-        <source>Y: </source>
-        <translation>Y：</translation>
-    </message>
-    <message>
         <location filename="../src/Toolbar/GimbalIndicator.qml" line="136"/>
         <source>Active Gimbal</source>
         <translation>作用中的雲台</translation>
@@ -22428,13 +22403,6 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     </message>
 </context>
 <context>
-    <name>ObstacleRadar</name>
-    <message>
-        <source>No obstacle data</source>
-        <translation>避障資料中斷</translation>
-    </message>
-</context>
-<context>
     <name>ProximityRadarValues</name>
     <message>
         <location filename="../src/FlyView/ProximityRadarValues.qml" line="34"/>
@@ -28739,17 +28707,17 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="38"/>
         <source>Reconnecting</source>
-        <translation>重新連線中</translation>
+        <translation>重連中</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="38"/>
         <source>Waiting</source>
-        <translation>等待影像</translation>
+        <translation>等待中</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="71"/>
         <source>%1 fps</source>
-        <translation>%1 FPS</translation>
+        <translation>%1 fps</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="77"/>
@@ -28765,6 +28733,10 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="130"/>
         <source>All Video Settings</source>
         <translation>所有影像設定</translation>
+    </message>
+    <message>
+        <source>%1 M</source>
+        <translation>%1 M</translation>
     </message>
 </context>
 <context>
@@ -29649,7 +29621,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
     <message>
         <source>No loaded zone matched</source>
-        <translation>未命中已載入區域</translation>
+        <translation>範圍外</translation>
     </message>
     <message>
         <source>Airspace: yellow zone</source>

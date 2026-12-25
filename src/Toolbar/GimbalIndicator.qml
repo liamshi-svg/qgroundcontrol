@@ -31,11 +31,22 @@ Item {
     property var    settingsPanelVisible:       false
 
     property var _gimbalControllerSettings: QGroundControl.settingsManager.gimbalControllerSettings
+    property bool _retracted:       activeGimbal ? activeGimbal.retracted : false
+    property real _anglePointSize:  _retracted ? ScreenTools.smallFontPointSize : ScreenTools.defaultFontPointSize
 
     /// Names a gimbal as "<manager compid>-<device id>", e.g. "154-1", so that gimbals
     /// belonging to different managers can be told apart.
     function gimbalName(gimbal) {
         return gimbal ? (gimbal.managerCompid.valueString + "-" + gimbal.deviceId.valueString) : ""
+    }
+
+    /// Whole degrees, a bearing as the compass gives it
+    function angleText(degrees, bearing) {
+        if (isNaN(degrees)) {
+            return "–"
+        }
+        const whole = Math.round(degrees)
+        return (bearing ? ((whole % 360) + 360) % 360 : whole) + "°"
     }
 
     QGCPalette { id: qgcPal }
@@ -74,40 +85,84 @@ Item {
         }
 
         // Telemetry and status indicator
-        GridLayout {
-            anchors.verticalCenter:  parent.verticalCenter
-            columns:        2
-            rows:           2
-            rowSpacing:     0
-            columnSpacing:  margins / 2
+        ColumnLayout {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing:                0
 
             QGCLabel {
-                id:                     statusLabel
-                font.pointSize:         ScreenTools.smallFontPointSize
-                text:                   activeGimbal && activeGimbal.retracted ?
-                                            qsTr("Retracted") :
-                                            (activeGimbal && activeGimbal.yawLock ? qsTr("Yaw locked") : qsTr("Yaw follow"))
-                color:                  qgcPal.textPrimary
-                Layout.columnSpan:      2
-                Layout.alignment:       Qt.AlignHCenter
-            }
-            QGCLabel {
-                id:             pitchLabel
                 font.pointSize: ScreenTools.smallFontPointSize
-                text:           activeGimbal ? qsTr("P: ") + activeGimbal.absolutePitch.valueString : ""
+                text:           qsTr("Retracted")
                 color:          qgcPal.textPrimary
+                visible:        _retracted
             }
-            QGCLabel {
-                id:             panLabel
-                font.pointSize: ScreenTools.smallFontPointSize
-                text:           activeGimbal ?
-                                    (showAzimuth ?
-                                        (qsTr("Az: ") + activeGimbal.absoluteYaw.valueString) :
-                                        (qsTr("Y: ") + activeGimbal.bodyYaw.valueString)) :
-                                    ""
-                color:          qgcPal.textPrimary
+
+            RowLayout {
+                spacing: margins / 2
+
+                QGCColoredImage {
+                    Layout.preferredWidth:  pitchLabel.font.pixelSize
+                    Layout.preferredHeight: pitchLabel.font.pixelSize
+                    sourceSize.height:      pitchLabel.font.pixelSize
+                    source:                 "/qmlimages/AxisArrows.svg"
+                    fillMode:               Image.PreserveAspectFit
+                    color:                  qgcPal.textPrimary
+                }
+
+                QGCLabel {
+                    id:                     pitchLabel
+                    objectName:             "toolbar_gimbalPitch"
+                    Layout.preferredWidth:  widestAngle.advanceWidth
+                    horizontalAlignment:    Text.AlignRight
+                    font.pointSize:         _anglePointSize
+                    text:                   activeGimbal ? control.angleText(activeGimbal.absolutePitch.rawValue, false) : ""
+                    color:                  qgcPal.textPrimary
+                }
+            }
+
+            RowLayout {
+                spacing: margins / 2
+
+                QGCColoredImage {
+                    Layout.preferredWidth:  panLabel.font.pixelSize
+                    Layout.preferredHeight: panLabel.font.pixelSize
+                    sourceSize.height:      panLabel.font.pixelSize
+                    source:                 "/qmlimages/AxisArrows.svg"
+                    fillMode:               Image.PreserveAspectFit
+                    rotation:               90
+                    color:                  qgcPal.textPrimary
+                }
+
+                QGCLabel {
+                    id:                     panLabel
+                    objectName:             "toolbar_gimbalYaw"
+                    Layout.preferredWidth:  widestAngle.advanceWidth
+                    horizontalAlignment:    Text.AlignRight
+                    font.pointSize:         _anglePointSize
+                    text:                   activeGimbal ?
+                                                control.angleText((showAzimuth ? activeGimbal.absoluteYaw : activeGimbal.bodyYaw).rawValue, showAzimuth) :
+                                                ""
+                    color:                  qgcPal.textPrimary
+                }
+
+                QGCColoredImage {
+                    objectName:             "toolbar_gimbalYawLock"
+                    Layout.preferredWidth:  panLabel.font.pixelSize
+                    Layout.preferredHeight: panLabel.font.pixelSize
+                    sourceSize.height:      panLabel.font.pixelSize
+                    source:                 "qrc:/InstrumentValueIcons/lock-closed.svg"
+                    fillMode:               Image.PreserveAspectFit
+                    color:                  qgcPal.textPrimary
+                    visible:                activeGimbal ? activeGimbal.yawLock : false
+                }
             }
         }
+    }
+
+    // Keeps the toolbar from shifting with the angles
+    TextMetrics {
+        id:     widestAngle
+        font:   pitchLabel.font
+        text:   "-180°"
     }
 
     MouseArea {

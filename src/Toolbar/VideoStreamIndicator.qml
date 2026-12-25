@@ -46,6 +46,13 @@ Item {
 
     QGCPalette { id: qgcPal }
 
+    // Keeps the toolbar from shifting with the figures
+    TextMetrics {
+        id:     widestFigure
+        font:   bitrateLabel.font
+        text:   qsTr("%1 M").arg("00.0")
+    }
+
     Row {
         id:             indicatorRow
         anchors.top:    parent.top
@@ -53,9 +60,9 @@ Item {
         spacing:        ScreenTools.defaultFontPixelWidth / 2
 
         QGCColoredImage {
+            anchors.verticalCenter: parent.verticalCenter
             width:              height
-            anchors.top:        parent.top
-            anchors.bottom:     parent.bottom
+            height:             parent.height * 0.65
             objectName:         "videoStreamIcon"
             source:             "/InstrumentValueIcons/video-camera.svg"
             fillMode:           Image.PreserveAspectFit
@@ -68,12 +75,16 @@ Item {
             spacing:                0
 
             QGCLabel {
+                width:      Math.max(implicitWidth, widestFigure.advanceWidth)
                 text:       qsTr("%1 fps").arg(root._stats.fps.toFixed(0))
                 visible:    root._stats.valid
             }
 
             QGCLabel {
-                text:       root._stats.bitrateKbps >= 0 ? VideoStreamFormat.bitrateText(root._stats.bitrateKbps)
+                id:         bitrateLabel
+                width:      Math.max(implicitWidth, widestFigure.advanceWidth)
+                // Mbit/s
+                text:       root._stats.bitrateKbps >= 0 ? qsTr("%1 M").arg((root._stats.bitrateKbps / 1000).toFixed(1))
                                                          : qsTr("%1p").arg(root._measuredSource.videoSize.height)
                 visible:    root._stats.valid
             }
