@@ -16,6 +16,7 @@ Item {
     property var    _scaleLengthsMeters:    [5, 10, 25, 50, 100, 150, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000]
     property var    _scaleLengthsFeet:      [10, 25, 50, 100, 250, 500, 1000, 2000, 3000, 4000, 5280, 5280*2, 5280*5, 5280*10, 5280*25, 5280*50, 5280*100, 5280*250, 5280*500, 5280*1000]
     property var    _color:                 mapControl && mapControl.isSatelliteMap ? "white" : "black"
+    property bool   _scaleKnown:            false   // The map can't tell distances before it is laid out
 
     function formatDistanceMeters(meters) {
         var dist = Math.round(meters)
@@ -104,6 +105,10 @@ Item {
             var leftCoord  = mapControl.toCoordinate(Qt.point(0, control.y), false /* clipToViewPort */)
             var rightCoord = mapControl.toCoordinate(Qt.point(scaleLinePixelLength, control.y), false /* clipToViewPort */)
             var scaleLineMeters = Math.round(leftCoord.distanceTo(rightCoord))
+            _scaleKnown = scaleLineMeters > 0
+            if (!_scaleKnown) {
+                return
+            }
             if (QGroundControl.settingsManager.unitsSettings.horizontalDistanceUnits.value === UnitsSettings.HorizontalDistanceUnitsFeet) {
                 calculateFeetRatio(scaleLineMeters, scaleLinePixelLength)
             } else {
@@ -121,6 +126,8 @@ Item {
         }
     }
 
+    onMapControlChanged: triggerRecalc()
+
     Component.onCompleted: calculateScale()
 
     Connections {
@@ -128,6 +135,12 @@ Item {
         function onWidthChanged() { triggerRecalc() }
         function onHeightChanged() { triggerRecalc() }
         function onZoomLevelChanged() { triggerRecalc() }
+    }
+
+    Connections {
+        target: mapControl && mapControl.geoMap ? mapControl.geoMap.camera : null
+        function onViewportSizeChanged() { triggerRecalc() }
+        function onDistanceChanged() { triggerRecalc() }
     }
 
     Connections {
@@ -153,6 +166,7 @@ Item {
     QGCMapLabel {
         id:                 scaleText
         objectName:         "scaleText"
+        visible:            _scaleKnown
         map:                mapControl
         font.bold:          true
         anchors.left:       parent.left
@@ -163,6 +177,7 @@ Item {
 
     Rectangle {
         id:                 leftEnd
+        visible:            _scaleKnown
         anchors.top:        scaleText.bottom
         anchors.left:       parent.left
         width:              2
@@ -172,6 +187,7 @@ Item {
 
     Rectangle {
         id:                 centerLine
+        visible:            _scaleKnown
         anchors.bottomMargin:   2
         anchors.bottom:     leftEnd.bottom
         anchors.left:       leftEnd.right
@@ -181,6 +197,7 @@ Item {
 
     Rectangle {
         id:                 rightEnd
+        visible:            _scaleKnown
         anchors.top:        leftEnd.top
         anchors.left:       centerLine.right
         width:              2

@@ -194,6 +194,14 @@ void FlyViewGeoUITest::_testEngineEnabledAtStartup()
     const qreal savedZoomDistance = cam->distanceForZoomLevel(kSavedZoom);
     QCOMPARE_LT(qAbs(cam->distance() - savedZoomDistance), savedZoomDistance * 1e-6);
 
+    // The map scale fits the startup view without waiting for the first zoom
+    QQuickItem* const scaleText = findItem(_rootItem, QStringLiteral("scaleText"));
+    QVERIFY2(scaleText, "Map scale not found");
+    QTRY_VERIFY_WITH_TIMEOUT(scaleText->property("visible").toBool(), kSettleTimeoutMs);
+    const QString startupScale = scaleText->property("text").toString();
+    QVERIFY(QMetaObject::invokeMethod(scaleText->parentItem(), "calculateScale"));
+    QCOMPARE(startupScale, scaleText->property("text").toString());
+
     // Scene camera node tracks the GeoMapCamera startup pose (overhead at the
     // saved map zoom distance, identity rotation, origin anchored at the camera center)
     QObject* const sceneCamera = viewport->findChild<QObject*>(QStringLiteral("geoMapSceneCamera"));
