@@ -123,7 +123,8 @@ Rectangle {
 
     QGCLabel {
         anchors.horizontalCenter:   parent.horizontalCenter
-        y:                          size * 0.74
+        // On a small dial, clear of the letters on its rim
+        y:                          Math.min(size * 0.74, size - (height * 1.9))
         text:                       vehicle && !usedByMultipleVehicleList ? _heading.toFixed(0) + "°" : ""
         horizontalAlignment:        Text.AlignHCenter
     }
