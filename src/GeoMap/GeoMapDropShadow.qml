@@ -45,7 +45,27 @@ GeoMapCircle {
         ? (ScreenTools.defaultFontPixelHeight / 8) * _camera.distance * _camera.unitsPerPixelAtUnitDistance / 100
         : 0
 
+    /// false: neither marker nor shadow are within the viewport. The shadow is projected anew for each move of the
+    /// camera, too much work for the ones nobody sees
+    readonly property bool onScreen: {
+        if (!_camera || !geoItem || geoItem.cameraDepth <= 0) {
+            return false
+        }
+        // The shadow is no farther from the marker than the drop line is long, the perspective aside
+        const reach = indicatorSize + (2 * dropLength / (geoItem.cameraDepth * _camera.unitsPerPixelAtUnitDistance))
+        return geoItem.x > -reach && geoItem.x < _camera.viewportSize.width + reach
+               && geoItem.y > -reach && geoItem.y < _camera.viewportSize.height + reach
+    }
+
     readonly property var _camera: scene ? scene.camera : null
+
+    // Ground meters for the marker's radius at the shadow's own camera distance, dropLength below the marker; the scene
+    // is in mercator units, which are 1/cos(latitude) ground meters
+    readonly property real _exactRadiusMeters: (_camera && geoItem && geoItem.coordinate.isValid)
+        ? (indicatorSize / 2)
+          * _camera.scenePosition.minus(geoItem.scenePosition.minus(Qt.vector3d(0, 0, dropLength))).length()
+          * _camera.unitsPerPixelAtUnitDistance * Math.cos(geoItem.coordinate.latitude * Math.PI / 180)
+        : 0
 
     // Rendered-terrain height (true meters) under the marker; terrainHeightAt
     // is not a binding dependency, so re-sampled explicitly as terrain tiles
@@ -62,18 +82,14 @@ GeoMapCircle {
 
     x: geoItem ? -geoItem.x : 0
     y: geoItem ? -geoItem.y : 0
-    visible: dropLength > 0
+    visible: dropLength > 0 && onScreen
     opacity: scene ? scene.terrainScale : 0
     scene: geoItem ? geoItem.scene : null
     surfaceModel: geoItem ? geoItem.surfaceModel : null
     center: geoItem ? geoItem.coordinate : QtPositioning.coordinate()
-    // Ground meters for the marker's radius at the shadow's own camera distance, dropLength below the marker; the scene
-    // is in mercator units, which are 1/cos(latitude) ground meters
-    radiusMeters: (_camera && geoItem && geoItem.coordinate.isValid)
-        ? (indicatorSize / 2)
-          * _camera.scenePosition.minus(geoItem.scenePosition.minus(Qt.vector3d(0, 0, dropLength))).length()
-          * _camera.unitsPerPixelAtUnitDistance * Math.cos(geoItem.coordinate.latitude * Math.PI / 180)
-        : 1
+    // In steps of a tenth: the circle is made anew for every other radius, too much work for each move of the camera
+    radiusMeters: _exactRadiusMeters > 0 ? Math.exp(Math.round(Math.log(_exactRadiusMeters) * 10) / 10) : 1
+    segments: 24
     strokeColor: "transparent"
     strokeWidth: 0
     // Translucent black (ADS-B shadow convention) so the colored drop line

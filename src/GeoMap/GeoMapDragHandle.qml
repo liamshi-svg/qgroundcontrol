@@ -55,7 +55,7 @@ GeoMapItem {
         objectName: "geoMapDragHandleDropShadow"
         geoItem: handle
         indicatorSize: handle.width
-        visible: handle.showGroundDrop && dropLength > 0
+        visible: handle.showGroundDrop && dropLength > 0 && onScreen
     }
 
     Rectangle {

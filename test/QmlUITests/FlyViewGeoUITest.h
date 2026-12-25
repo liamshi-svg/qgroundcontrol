@@ -39,6 +39,8 @@ private slots:
     void _testOverlappingMarkersPicker();
     void _testMissionLoiterCircleIsNotEditable();
     void _testFollowsVehicleIn3D();
+    void _testPositionGlide();
     void _testVehicleMarkerGimbalAzimuth();
+    void _testGimbalButtonsMakeWayForActions();
     void _testVehicleMarkerLabelsWithSeveralVehicles();
 };

@@ -145,6 +145,12 @@ public:
     /// Set the full pose in one call. tilt/distance are clamped.
     Q_INVOKABLE void lookAt(const QGeoCoordinate& center, qreal heading, qreal tilt, qreal distance);
 
+    /// Show the point of a coordinate at height worldZ (scene units) in the middle of the view, seen from distance with
+    /// the current tilt. The center goes to where the line of sight reaches centerElevation behind the point. Announces
+    /// one new pose, so it is made for moving the view in every frame.
+    Q_INVOKABLE void lookAtPoint(const QGeoCoordinate& coordinate, double worldZ, qreal heading, qreal distance,
+                                 qreal centerElevation);
+
     /// Instant 2D<->3D switch: sets the mode and snaps tilt (the animated
     /// transition is driven QML-side via mode + tilt/terrain animations)
     Q_INVOKABLE void goTo2D()
@@ -287,6 +293,10 @@ public:
     /// horizontal direction. Used for visible-region estimation. Returns std::nullopt
     /// only when the viewport is not set.
     std::optional<QPointF> groundPointCapped(const QPointF& screenPos, double maxRange) const;
+
+    /// Distance (scene units) of a world-space point in front of the camera, along the view direction: what scales the
+    /// size it is drawn at. Not positive behind the camera.
+    double depthOf(const QPointF& worldGround, double worldZ = 0.0) const;
 
     /// Projects a world-space point (mercator meters, z in scene units) to screen
     /// pixels. Double precision throughout. Returns std::nullopt when the point is

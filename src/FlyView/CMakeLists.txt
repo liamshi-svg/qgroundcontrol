@@ -24,7 +24,6 @@ qt_add_qml_module(
         FlyViewGeoMap.qml
         FlyViewGeoMapAdapter.qml
         FlyViewGeoMapChrome.qml
-        FlyViewGeoProximityRadar.qml
         FlyViewInstrumentPanel.qml
         FlyViewGripperButton.qml
         FlyViewGripperDropPanel.qml

@@ -90,10 +90,13 @@ Item {
     readonly property int cameraAnimationMs: 500
 
     readonly property real _minFollowDistance: 10
-    property bool _placingCamera: false     // The camera distance changes for the following, not as a new zoom
+    property bool _placingCamera: false     // The camera moves for the following, not to a new view
 
     readonly property var _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
     readonly property var _activeVehicleCoordinate: _activeVehicle ? _activeVehicle.coordinate : QtPositioning.coordinate()
+    /// Where the active vehicle is drawn: while following, on its way from one reported position to the next
+    readonly property var drawnVehicleCoordinate: positionGlide.coordinate
+
     // Vehicle items render at coordinate.altitude + home terrain bias (see
     // GeoMapVehicleItem): occluder-follow must track that same rendered point or
     // the recenter target is vertically off by the bias under a tilted camera
@@ -118,6 +121,17 @@ Item {
     readonly property real _noseUpHeading: _activeVehicle && !isNaN(_activeVehicle.heading.rawValue)
                                            ? -_activeVehicle.heading.rawValue : geoCamera.heading
     readonly property real _noseUpTurn: ((_noseUpHeading - geoCamera.heading + 900) % 360) - 180
+    // Turning redraws the whole map, so the nose has to leave the middle by more than the wind moves it
+    readonly property real _minTurn: 3
+    property bool _turning: false
+
+    on_NoseUpTurnChanged: {
+        if (Math.abs(_noseUpTurn) > _minTurn) {
+            _turning = true
+        } else if (Math.abs(_noseUpTurn) < 0.2) {
+            _turning = false
+        }
+    }
 
     // Center for which the vehicle, at its height, is drawn at the screen point. The solve assumes the camera
     // pivot elevation stays put, but the pivot rides the terrain (_updateCenterElevation): re-solve at the
@@ -140,25 +154,22 @@ Item {
 
     // The camera turns about a point of the ground. That point goes behind the vehicle as seen from the camera, so
     // the camera stays followDistance away from the vehicle however high it flies
-    function _centerFollowedVehicle() {
-        if (!canFollowVehicle || followSuspended) {
+    function _centerFollowedVehicle(heading = geoCamera.heading) {
+        const position = positionGlide.coordinate
+        if (!canFollowVehicle || followSuspended || !position.isValid) {
             return
         }
-        // Not the bindings: they may not have caught up with the change that led here
-        const position = _activeVehicle.coordinate
         const altitude = isNaN(position.altitude) ? 0 : position.altitude + _homeTerrainBias
         const tilt = geoCamera.tilt * Math.PI / 180
+        const zScale = geoScene.verticalScale * geoScene.terrainScale
         let ground = patchModel.terrainDataHeightAt(position)
         for (let i = 0; i < 2; i++) {
             const behind = (altitude - ground) * geoScene.terrainScale * Math.tan(tilt)
-            ground = patchModel.terrainDataHeightAt(position.atDistanceAndAzimuth(behind, -geoCamera.heading))
+            ground = patchModel.terrainDataHeightAt(position.atDistanceAndAzimuth(behind, -heading))
         }
         _placingCamera = true
-        geoCamera.distance = followDistance + ((altitude - ground) * geoScene.verticalScale * geoScene.terrainScale
-                                               / Math.cos(tilt))
+        geoCamera.lookAtPoint(position, altitude * zScale, heading, followDistance, ground * zScale)
         _placingCamera = false
-        geoCamera.center = _centerForVehicleAt(QtPositioning.coordinate(position.latitude, position.longitude, altitude),
-                                               Qt.point(width / 2, height / 2))
     }
 
     // Runs a zoom of the camera about a screen point. Following goes on, nearer to or farther from the vehicle
@@ -189,12 +200,12 @@ Item {
     }
     on_ActiveVehicleChanged: _updateHomeTerrainBias()
 
-    // A zoom set from elsewhere is how far from the vehicle to be
+    // A zoom set from elsewhere, or while looking around, is how far from the vehicle to be
     Connections {
         target: geoCamera
 
         function onDistanceChanged() {
-            if (root.followingVehicle && !root._placingCamera) {
+            if (root.canFollowVehicle && !root._placingCamera) {
                 root.followDistance = geoCamera.distance
             }
         }
@@ -358,16 +369,34 @@ Item {
         }
     }
 
-    // Turns the followed view smoothly although the heading arrives in steps. Stands still in between, as a
-    // running frame animation redraws the whole map
+    GeoMapPositionGlide {
+        id: positionGlide
+
+        target: root._activeVehicleCoordinate
+        enabled: root.followingVehicle
+        onCoordinateChanged: {
+            if (!followAnimation.advancing) {
+                root._centerFollowedVehicle()
+            }
+        }
+    }
+
+    // Moves and turns the followed view smoothly although position and heading arrive in steps. Stands still in
+    // between, as a running frame animation redraws the whole map
     FrameAnimation {
+        id: followAnimation
+
         readonly property real turnSeconds: 0.3
+        property bool advancing: false
 
         running: root.followingVehicle
-                 && (tiltAnimation.running || terrainAnimation.running || Math.abs(root._noseUpTurn) > 0.2)
+                 && (tiltAnimation.running || terrainAnimation.running || root._turning || positionGlide.gliding)
         onTriggered: {
-            geoCamera.heading += root._noseUpTurn * (1 - Math.exp(-frameTime / turnSeconds))
-            root._centerFollowedVehicle()
+            advancing = true
+            positionGlide.advance(frameTime)
+            advancing = false
+            const turn = root._turning ? root._noseUpTurn * (1 - Math.exp(-frameTime / turnSeconds)) : 0
+            root._centerFollowedVehicle(geoCamera.heading + turn)
         }
     }
 
@@ -804,7 +833,9 @@ Item {
             terrainAnimation.start()
         }
         function onCenterChanged() {
-            root._updateCenterElevation()
+            if (!root._placingCamera) {
+                root._updateCenterElevation()
+            }
         }
     }
 
@@ -831,9 +862,6 @@ Item {
         target: root._activeVehicle
         function onHomePositionChanged() {
             root._updateHomeTerrainBias()
-        }
-        function onCoordinateChanged() {
-            root._centerFollowedVehicle()
         }
     }
 }

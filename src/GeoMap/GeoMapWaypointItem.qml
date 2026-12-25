@@ -40,6 +40,7 @@ GeoMapItem {
     property bool collapsed: false  ///< Drawn by another marker of its overlap group (see GeoMapMissionItems)
     property bool grouped: false    ///< Stands for an overlap group: shows a "…" badge
     property bool draggable: false  ///< Dragging the marker or its loiter radius edits the item, not the map view
+    property Item vehicleItem: null ///< GeoMapVehicleItem whose 3D model hides the number of a marker under it
     property bool pickable: true    ///< The marker takes clicks and drags; false lets them through to the map
 
     readonly property bool atLaunchPosition: item ? item.isTakeoffItem && !item.specifiesCoordinate : false
@@ -91,6 +92,15 @@ GeoMapItem {
     readonly property real _modelScale: _camera
         ? root._indicatorSize * _camera.distance * _camera.unitsPerPixelAtUnitDistance / 100
         : 1
+
+    readonly property bool _underVehicle: {
+        if (!vehicleItem || !vehicleItem.projected || contentOpacity2D > 0) {
+            return false
+        }
+        const reach = vehicleItem.width * vehicleItem.closeUp / 2
+        return Math.abs((x + (width / 2)) - (vehicleItem.x + (vehicleItem.width / 2))) < reach
+               && Math.abs((y + (height / 2)) - (vehicleItem.y + (vehicleItem.height / 2))) < reach
+    }
 
     signal clicked()
     signal dragged(var coordinate)  ///< Horizontal position the marker was dragged to
@@ -197,6 +207,7 @@ GeoMapItem {
         }
         color: "white"
         font.bold: true
+        visible: !root._underVehicle
     }
 
     QGCLabel {
@@ -230,6 +241,7 @@ GeoMapItem {
         id: dropShadow
         geoItem: root
         indicatorSize: root._indicatorSize
+        visible: dropLength > 0 && onScreen && !root._underVehicle
     }
 
     Connections {

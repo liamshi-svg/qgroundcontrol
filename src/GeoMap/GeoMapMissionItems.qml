@@ -31,6 +31,7 @@ Item {
     property real homeTerrainBias: 0   ///< See GeoMapWaypointItem.homeTerrainBias
     property bool interactive: false   ///< The current item can be edited by dragging its markers
     property bool pickable: true       ///< The markers take clicks; false lets them through to the map
+    property Item vehicleItem: null    ///< See GeoMapWaypointItem.vehicleItem
     property var mapView               ///< GeoMapView for the polygon tools of the items edited by an area
 
     /// Screen distance within which waypoint markers are grouped: a small marker's radius, as
@@ -226,6 +227,7 @@ Item {
                 }
                 if (visual.hasOwnProperty("collapsed")) {
                     root._trackMarkerSize()
+                    visual.vehicleItem = Qt.binding(() => root.vehicleItem)
                     visual.clicked.connect(() => root._markerClicked(visual))
                     visual.dragged.connect((coordinate) => {
                         if (visual.atLaunchPosition) {

@@ -872,4 +872,30 @@ void GeoMapCameraTest::_scenePose()
     QCOMPARE(poseSpy.count(), 4);
 }
 
+void GeoMapCameraTest::_lookAtPoint()
+{
+    constexpr QSizeF kViewport(800, 600);
+    constexpr double kHeight = 3000.0;
+    constexpr double kDistance = 200.0;
+    const QGeoCoordinate coordinate(47.0, 8.0);
+    GeoMapCamera camera;
+    camera.setViewportSize(kViewport);
+    camera.setTilt(55);
+    QSignalSpy poseSpy(&camera, &GeoMapCamera::scenePoseChanged);
+
+    camera.lookAtPoint(coordinate, kHeight, 30, kDistance, 400);
+    QCOMPARE(poseSpy.count(), 1);
+    QCOMPARE(camera.heading(), 30.0);
+    QCOMPARE(camera.centerElevation(), 400.0);
+    const QPointF world = TileMath::geoToWorld(coordinate);
+    const auto screen = camera.worldToScreen(world, kHeight);
+    QVERIFY(screen);
+    QCOMPARE_LT(qAbs(screen->x() - (kViewport.width() / 2)), 0.01);
+    QCOMPARE_LT(qAbs(screen->y() - (kViewport.height() / 2)), 0.01);
+    QCOMPARE_LT(qAbs(camera.depthOf(world, kHeight) - kDistance), 0.01);
+
+    camera.lookAtPoint(coordinate, kHeight, 30, kDistance, 400);
+    QCOMPARE(poseSpy.count(), 1);
+}
+
 UT_REGISTER_TEST_LIGHTWEIGHT(GeoMapCameraTest, TestLabel::Unit)

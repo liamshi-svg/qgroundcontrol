@@ -46,6 +46,7 @@ class GeoMapItem : public QQuickItem
     Q_PROPERTY(AltitudeMode altitudeMode READ altitudeMode WRITE setAltitudeMode NOTIFY altitudeModeChanged)
     Q_PROPERTY(bool projected READ projected NOTIFY projectedChanged)
     Q_PROPERTY(QVector3D scenePosition READ scenePosition NOTIFY scenePositionChanged)
+    Q_PROPERTY(qreal cameraDepth READ cameraDepth NOTIFY cameraDepthChanged)
     Q_PROPERTY(QQmlComponent* delegate3D READ delegate3D WRITE setDelegate3D NOTIFY delegate3DChanged)
     Q_PROPERTY(QObject* node3D READ node3D NOTIFY node3DChanged)
     Q_PROPERTY(bool crossfade3D READ crossfade3D WRITE setCrossfade3D NOTIFY crossfade3DChanged)
@@ -95,6 +96,10 @@ public:
     /// even while not projected, so 3D content can bind to it directly.
     QVector3D scenePosition() const { return _scenePosition; }
 
+    /// Distance (scene units) of the coordinate in front of the camera, 0 without a projection. Times
+    /// GeoMapCamera::unitsPerPixelAtUnitDistance it is the scene units per pixel at the item.
+    qreal cameraDepth() const { return _cameraDepth; }
+
     /// Optional 3D counterpart of this item's 2D visuals: a QQuick3DNode
     /// component instantiated into the scene's content3D container. The item
     /// keeps the node's position on scenePosition, crossfades node opacity
@@ -134,6 +139,7 @@ signals:
     void altitudeModeChanged();
     void projectedChanged();
     void scenePositionChanged();
+    void cameraDepthChanged();
     void delegate3DChanged();
     void node3DChanged();
     void crossfade3DChanged();
@@ -148,6 +154,7 @@ private:
     void _connectCamera();
     void _setProjected(bool projected);
     void _setScenePosition(const QVector3D& scenePosition);
+    void _setCameraDepth(qreal cameraDepth);
     void _rebuildNode3D();
     void _updateCrossfade();
     void _updateNode3DVisibility();
@@ -160,6 +167,7 @@ private:
     AltitudeMode _altitudeMode = AltitudeMode::ClampToGround;
     bool _projected = false;
     QVector3D _scenePosition;
+    qreal _cameraDepth = 0.0;
     QQmlComponent* _delegate3D = nullptr;
     QObject* _node3D = nullptr;
     bool _crossfade3D = true;

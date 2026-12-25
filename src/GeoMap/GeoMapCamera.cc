@@ -260,6 +260,49 @@ void GeoMapCamera::lookAt(const QGeoCoordinate& center, qreal heading, qreal til
     setDistance(distance);
 }
 
+void GeoMapCamera::lookAtPoint(const QGeoCoordinate& coordinate, double worldZ, qreal heading, qreal distance,
+                               qreal centerElevation)
+{
+    const QPointF point = TileMath::geoToWorld(coordinate);
+    const double behind = (worldZ - centerElevation) / std::cos(qDegreesToRadians(_tilt));
+    const Vec3 offset = cameraOffset(heading, _tilt, behind);
+    const QPointF center(point.x() - offset.x, point.y() - offset.y);
+    if (!std::isfinite(center.x()) || !std::isfinite(center.y())) {
+        qCWarning(GeoMapCameraLog) << "ignoring non-finite point";
+        return;
+    }
+
+    const double half = TileMath::worldSize() / 2.0;
+    const QPointF newCenter(std::clamp(center.x(), -half, half), std::clamp(center.y(), -half, half));
+    const qreal newHeading = _normalizedHeading(heading);
+    const qreal newDistance = std::clamp<qreal>(distance + behind, kMinDistance, kMaxDistance);
+    const bool centerMoved = !_positioned || (newCenter != _centerWorld);
+    const bool turned = !qFuzzyCompare(newHeading, _heading);
+    const bool distanceMoved = !qFuzzyCompare(newDistance, _distance);
+    const bool elevationMoved = centerElevation != _centerElevation;
+    _positioned = true;
+    _centerWorld = newCenter;
+    _heading = newHeading;
+    _distance = newDistance;
+    _centerElevation = centerElevation;
+
+    if (centerMoved) {
+        emit centerChanged();
+    }
+    if (turned) {
+        emit headingChanged();
+    }
+    if (distanceMoved) {
+        emit distanceChanged();
+    }
+    if (elevationMoved) {
+        emit centerElevationChanged();
+    }
+    if (centerMoved || turned || distanceMoved || elevationMoved) {
+        emit scenePoseChanged();
+    }
+}
+
 QVector3D GeoMapCamera::cameraPosition() const
 {
     const Vec3 offset = cameraOffset(_heading, _tilt, _distance);
@@ -375,6 +418,11 @@ std::optional<QPointF> GeoMapCamera::worldToScreen(const QPointF& worldGround, d
 
     return projectToScreen(_centerWorld, _heading, _tilt, _distance, _centerElevation, _viewportSize,
                            verticalFieldOfView(), worldGround, worldZ);
+}
+
+double GeoMapCamera::depthOf(const QPointF& worldGround, double worldZ) const
+{
+    return -worldToCameraSpace(_centerWorld, _heading, _tilt, _distance, _centerElevation, worldGround, worldZ).z;
 }
 
 qreal GeoMapCamera::clipNear() const

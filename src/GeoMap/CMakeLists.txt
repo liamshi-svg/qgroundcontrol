@@ -109,6 +109,7 @@ qt_add_qml_module(
         GeoMapPolygonVisuals.qml
         GeoMapPolyline.qml
         GeoMapPolylineVisuals.qml
+        GeoMapPositionGlide.qml
         GeoMapRallyPoint.qml
         GeoMapSegmentArrow.qml
         GeoMapSegmentLengthLabel.qml
