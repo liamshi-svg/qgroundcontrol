@@ -151,10 +151,10 @@ public:
     /// Allows custom builds to load custom items from the plan file after the document is parsed.
     virtual void postLoadFromJson(PlanMasterController *pController, QJsonObject &json) { Q_UNUSED(pController); Q_UNUSED(json); }
 
-    /// Returns the url to download the stable version check file. Return QString() to indicate no version check should be performed.
-    /// Off by default: the releases of QGroundControl have version numbers of their own, which say nothing about this app.
-    /// Custom builds can override to turn on and provide their own location.
-    /// The contents of this file should be a single line in the form:
+    /// Returns the url to download the stable version check file. Return QString() to indicate no version check should
+    /// be performed. Off by default: the releases of QGroundControl have version numbers of their own, which say
+    /// nothing about this app. Custom builds can override to turn on and provide their own location. The contents of
+    /// this file should be a single line in the form:
     ///     v3.4.4
     /// This indicates the latest stable version number.
     virtual QString stableVersionCheckFileUrl() const { return QString(); }

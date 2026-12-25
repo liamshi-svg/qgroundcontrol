@@ -15,60 +15,58 @@ UT_REGISTER_TEST(FlyViewProximityRadarUITest, TestLabel::Integration)
 
 void FlyViewProximityRadarUITest::_testRadarVisibleWithProximity()
 {
-    runWithMockLink([] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableProximity); },
-                    [this](QPointer<MockLink> /*mockLink*/, Vehicle* /*vehicle*/) {
-                        // The radar becomes visible once DISTANCE_SENSOR telemetry arrives (1Hz task loop)
-                        QQuickItem* const radar = findVisibleItem(_rootItem, QStringLiteral("obstacleRadar"), 15000);
-                        QVERIFY2(radar, "Obstacle radar never became visible");
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableProximity); },
+        [this](QPointer<MockLink> /*mockLink*/, Vehicle* /*vehicle*/) {
+            // The radar becomes visible once DISTANCE_SENSOR telemetry arrives (1Hz task loop)
+            QQuickItem* const radar = findVisibleItem(_rootItem, QStringLiteral("obstacleRadar"), 15000);
+            QVERIFY2(radar, "Obstacle radar never became visible");
 
-                        // In the middle of the screen, however little room the instruments beside it take
-                        Fact* const instruments = SettingsManager::instance()->flyViewSettings()->instrumentQmlFile2();
-                        const auto restoreInstruments = qScopeGuard(
-                            [instruments, saved = instruments->rawValue()] { instruments->setRawValue(saved); });
-                        instruments->setRawValue(
-                            QStringLiteral("qrc:/qml/QGroundControl/FlightMap/Widgets/NoInstrumentPanel.qml"));
-                        const auto offCenter = [this, radar] {
-                            return qAbs(radar->mapToScene(QPointF(radar->width() / 2, 0)).x() -
-                                        (_window->width() / 2.0));
-                        };
-                        QTRY_COMPARE_LT_WITH_TIMEOUT(offCenter(), 2.0, TestTimeout::mediumMs());
+            // In the middle of the screen, however little room the instruments beside it take
+            Fact* const instruments = SettingsManager::instance()->flyViewSettings()->instrumentQmlFile2();
+            const auto restoreInstruments =
+                qScopeGuard([instruments, saved = instruments->rawValue()] { instruments->setRawValue(saved); });
+            instruments->setRawValue(QStringLiteral("qrc:/qml/QGroundControl/FlightMap/Widgets/NoInstrumentPanel.qml"));
+            const auto offCenter = [this, radar] {
+                return qAbs(radar->mapToScene(QPointF(radar->width() / 2, 0)).x() - (_window->width() / 2.0));
+            };
+            QTRY_COMPARE_LT_WITH_TIMEOUT(offCenter(), 2.0, TestTimeout::mediumMs());
 
-                        Fact* const size = SettingsManager::instance()->flyViewSettings()->obstacleRadarSize();
-                        const auto restoreSize =
-                            qScopeGuard([size, saved = size->rawValue()] { size->setRawValue(saved); });
-                        size->setRawValue(size->rawDefaultValue());
-                        QTRY_COMPARE_GT_WITH_TIMEOUT(radar->width(), 0.0, TestTimeout::mediumMs());
-                        const qreal usual = radar->width();
-                        size->setRawValue(0);
-                        QTRY_COMPARE_LT_WITH_TIMEOUT(radar->width(), usual * 0.9, TestTimeout::mediumMs());
-                        size->setRawValue(2);
-                        QTRY_COMPARE_GT_WITH_TIMEOUT(radar->width(), usual * 1.2, TestTimeout::mediumMs());
+            Fact* const size = SettingsManager::instance()->flyViewSettings()->obstacleRadarSize();
+            const auto restoreSize = qScopeGuard([size, saved = size->rawValue()] { size->setRawValue(saved); });
+            size->setRawValue(size->rawDefaultValue());
+            QTRY_COMPARE_GT_WITH_TIMEOUT(radar->width(), 0.0, TestTimeout::mediumMs());
+            const qreal usual = radar->width();
+            size->setRawValue(0);
+            QTRY_COMPARE_LT_WITH_TIMEOUT(radar->width(), usual * 0.9, TestTimeout::mediumMs());
+            size->setRawValue(2);
+            QTRY_COMPARE_GT_WITH_TIMEOUT(radar->width(), usual * 1.2, TestTimeout::mediumMs());
 
-                        // The distance is only told of something close, inside the disc
-                        FlyViewSettings* const settings = SettingsManager::instance()->flyViewSettings();
-                        Fact* const danger = settings->obstacleDangerDistance();
-                        Fact* const caution = settings->obstacleCautionDistance();
-                        const auto restoreDistances = qScopeGuard(
-                            [danger, caution, savedDanger = danger->rawValue(), savedCaution = caution->rawValue()] {
-                                danger->setRawValue(savedDanger);
-                                caution->setRawValue(savedCaution);
-                            });
-                        QQuickItem* const distance = findItem(_rootItem, QStringLiteral("obstacleRadarDistance"));
-                        QVERIFY(distance);
-                        danger->setRawValue(0.5);
-                        caution->setRawValue(0.5);
-                        QTRY_VERIFY(!distance->isVisible());
-                        caution->setRawValue(200.0);
-                        QTRY_VERIFY(distance->isVisible());
-                        const QRectF disc(0.0, 0.0, radar->width(), radar->height());
-                        QTRY_VERIFY(disc.contains(radar->mapRectFromItem(distance, distance->boundingRect())));
+            // The distance is only told of something close, inside the disc
+            FlyViewSettings* const settings = SettingsManager::instance()->flyViewSettings();
+            Fact* const danger = settings->obstacleDangerDistance();
+            Fact* const caution = settings->obstacleCautionDistance();
+            const auto restoreDistances =
+                qScopeGuard([danger, caution, savedDanger = danger->rawValue(), savedCaution = caution->rawValue()] {
+                    danger->setRawValue(savedDanger);
+                    caution->setRawValue(savedCaution);
+                });
+            QQuickItem* const distance = findItem(_rootItem, QStringLiteral("obstacleRadarDistance"));
+            QVERIFY(distance);
+            danger->setRawValue(0.5);
+            caution->setRawValue(0.5);
+            QTRY_VERIFY(!distance->isVisible());
+            caution->setRawValue(200.0);
+            QTRY_VERIFY(distance->isVisible());
+            const QRectF disc(0.0, 0.0, radar->width(), radar->height());
+            QTRY_VERIFY(disc.contains(radar->mapRectFromItem(distance, distance->boundingRect())));
 
-                        Fact* const showRadar = SettingsManager::instance()->flyViewSettings()->showObstacleRadar();
-                        const auto restoreSetting =
-                            qScopeGuard([showRadar, saved = showRadar->rawValue()] { showRadar->setRawValue(saved); });
-                        showRadar->setRawValue(false);
-                        QTRY_VERIFY(!radar->isVisible());
-                    });
+            Fact* const showRadar = SettingsManager::instance()->flyViewSettings()->showObstacleRadar();
+            const auto restoreSetting =
+                qScopeGuard([showRadar, saved = showRadar->rawValue()] { showRadar->setRawValue(saved); });
+            showRadar->setRawValue(false);
+            QTRY_VERIFY(!radar->isVisible());
+        });
 }
 
 void FlyViewProximityRadarUITest::_testRadarHiddenWithoutProximity()

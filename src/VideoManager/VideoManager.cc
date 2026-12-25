@@ -151,21 +151,21 @@ void VideoManager::_connectSource(VideoStreamController* source)
                                &VideoStreamController::streamInfoChanged, &VideoStreamController::tileChanged}) {
         (void) connect(source, changed, this, &VideoManager::_updateSourceSummary);
     }
-    (void) connect(source, &VideoStreamController::errorOccurred, this,
-                   [this, source](const QString& message, const VideoStreamFailure& failure) {
-                       qCWarning(VideoManagerLog) << source->name() << message;
-                       VideoReceiver* const receiver = source->receiver();
-                       if ((source == _primaryStream) && receiver &&
-                           (failure.cause != VideoStreamFailure::Cause::None)) {
-                           _untoldStreamError = StreamError{.receiver = receiver,
-                                                            .streamSerial = receiver->streamSerial(),
-                                                            .cause = failure.cause,
-                                                            .message = message};
-                           _scheduleStreamErrorCheck();
-                       } else {
-                           QGC::showAppMessage(message);
-                       }
-                   });
+    (void) connect(
+        source, &VideoStreamController::errorOccurred, this,
+        [this, source](const QString& message, const VideoStreamFailure& failure) {
+            qCWarning(VideoManagerLog) << source->name() << message;
+            VideoReceiver* const receiver = source->receiver();
+            if ((source == _primaryStream) && receiver && (failure.cause != VideoStreamFailure::Cause::None)) {
+                _untoldStreamError = StreamError{.receiver = receiver,
+                                                 .streamSerial = receiver->streamSerial(),
+                                                 .cause = failure.cause,
+                                                 .message = message};
+                _scheduleStreamErrorCheck();
+            } else {
+                QGC::showAppMessage(message);
+            }
+        });
     (void) connect(source, &VideoStreamController::alertTextChanged, this, &VideoManager::_scheduleStreamErrorCheck);
     (void) connect(source, &VideoStreamController::failureChanged, this, &VideoManager::_scheduleStreamErrorCheck);
 }
