@@ -10,13 +10,17 @@ import QGroundControl.VideoManager
 // Frame rate and bitrate of the measured video source (its resolution where the receiver can't count the bitrate, as
 // for the USB camera), orange while a source degrades. While no source is measured, what keeps the video from playing.
 // Shown while video is wanted, playing or not: the drawer, which shows each source's statistics and expands to the
-// video settings that change a running stream, has the only "Restart Video".
+// video settings that change a running stream, has the only "Restart Video". The icon shows whether
+// the camera is on a gimbal, whose angles follow.
 Item {
     id: root
 
     property bool showIndicator: _stats.valid || _videoWanted
     /// The manager whose sources the indicator reports.
     property VideoManager videoManager: QGroundControl.videoManager
+
+    /// The gimbal's angles are part of the indicator
+    readonly property bool showsGimbal: root.showIndicator && gimbalLoader.active
 
     readonly property VideoStreamController _measuredSource: root.videoManager.measuredSource
     readonly property videoStreamStats _stats: _measuredSource.stats
@@ -38,6 +42,8 @@ Item {
             return root.videoManager.mainSource.reconnecting ? qsTr("Reconnecting") : qsTr("Waiting")
         }
     }
+
+    readonly property Vehicle _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
 
     objectName:     "toolbar_videoStreamIndicator"
     width:          indicatorRow.width
@@ -62,9 +68,9 @@ Item {
         QGCColoredImage {
             anchors.verticalCenter: parent.verticalCenter
             width:              height
-            height:             parent.height * 0.65
+            height:             parent.height * 0.85
             objectName:         "videoStreamIcon"
-            source:             "/InstrumentValueIcons/video-camera.svg"
+            source:             gimbalLoader.active ? "/res/CameraGimbal.png" : "/qmlimages/Camera.svg"
             fillMode:           Image.PreserveAspectFit
             sourceSize.height:  height
             color:              root.videoManager.degraded ? qgcPal.colorOrange : qgcPal.textPrimary
@@ -98,10 +104,20 @@ Item {
                 wrapMode:   Text.WordWrap
             }
         }
+
+        Loader {
+            id:                 gimbalLoader
+            anchors.top:        parent.top
+            anchors.bottom:     parent.bottom
+            active:             root._activeVehicle ? root._activeVehicle.gimbalController.gimbals.count > 0 : false
+            sourceComponent:    GimbalIndicator { besideVideo: true }
+        }
     }
 
     MouseArea {
         anchors.fill:   parent
+        // The gimbal has a drawer of its own
+        anchors.rightMargin: gimbalLoader.active ? parent.width - gimbalLoader.x : 0
         onClicked:      mainWindow.showIndicatorDrawer(videoStreamPage, root)
     }
 

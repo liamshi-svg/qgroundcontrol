@@ -25,6 +25,7 @@
 #include "QGCPalette.h"
 #include "SettingsManager.h"
 #include "Vehicle.h"
+#include "VideoSettings.h"
 
 UT_REGISTER_TEST(ToolbarIndicatorUITest, TestLabel::Integration)
 
@@ -313,6 +314,44 @@ void ToolbarIndicatorUITest::_testGimbalIndicatorAngles()
                         showAzimuth->setRawValue(false);
                         QCOMPARE(yaw->property("text").toString(), QStringLiteral("-17°"));
                     });
+}
+
+void ToolbarIndicatorUITest::_testGimbalJoinsVideoIndicator()
+{
+    Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
+    const auto restoreVideoSource =
+        qScopeGuard([videoSource, saved = videoSource->rawValue()] { videoSource->setRawValue(saved); });
+    videoSource->setRawValue(QString::fromUtf8(VideoSettings::videoDisabled));
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableGimbal); },
+        [this, videoSource](QPointer<MockLink>, Vehicle*) {
+            const QString videoName = QStringLiteral("toolbar_videoStreamIndicator");
+            const QString gimbalName = QStringLiteral("toolbar_gimbalIndicator");
+            // Without video the gimbal has its own indicator
+            QQuickItem* const alone = findVisibleItem(_rootItem, gimbalName, TestTimeout::longMs());
+            QVERIFY(alone);
+            QVERIFY(!findVisibleItem(_rootItem, videoName, 0));
+
+            videoSource->setRawValue(QString::fromUtf8(VideoSettings::videoSourceUDPH264));
+            QQuickItem* const video = findVisibleItem(_rootItem, videoName, TestTimeout::mediumMs());
+            QVERIFY(video);
+            QQuickItem* const joined = findVisibleItem(video, gimbalName, TestTimeout::mediumMs());
+            QVERIFY(joined);
+            QTRY_VERIFY(!alone->isVisible());
+
+            // Each part opens its own drawer
+            QVERIFY(_exerciseIndicator(joined, gimbalName, true));
+            QVERIFY(_clickItemAt(video, 0.1, 0.5, videoName));
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("indicatorDrawerExpandButton")));
+            QVERIFY(_clickItemAt(findVisibleItem(_rootItem, QStringLiteral("indicatorDrawerExpandButton")), 0.5, 0.5,
+                                 QStringLiteral("indicatorDrawerExpandButton")));
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("videoStreamRestartButton"), TestTimeout::mediumMs()));
+            QTest::keyClick(_window, Qt::Key_Escape);
+            QTRY_VERIFY(!findVisibleItem(_rootItem, QStringLiteral("indicatorDrawerLoader"), 0));
+
+            videoSource->setRawValue(QString::fromUtf8(VideoSettings::videoDisabled));
+            QTRY_VERIFY(alone->isVisible());
+        });
 }
 
 void ToolbarIndicatorUITest::_testEmergencyStopReplacesDisarmInFlight_data()

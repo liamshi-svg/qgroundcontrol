@@ -13,13 +13,15 @@ Item {
     anchors.bottom: parent.bottom
     width:          gimbalIndicatorRow.width
 
-    property bool   showIndicator:              gimbalController.gimbals.count
+    /// Part of the video indicator, whose icon stands for the gimbal too
+    property bool   besideVideo:                false
+    property bool   showIndicator:              gimbals ? gimbals.count : false
 
     property var    activeVehicle:              QGroundControl.multiVehicleManager.activeVehicle
-    property var    gimbalController:           activeVehicle.gimbalController
-    property var    gimbals:                    gimbalController.gimbals
-    property var    activeGimbal:               gimbalController.activeGimbal
-    property var    multiGimbalSetup:           gimbalController.gimbals.count > 1
+    property var    gimbalController:           activeVehicle ? activeVehicle.gimbalController : null
+    property var    gimbals:                    gimbalController ? gimbalController.gimbals : null
+    property var    activeGimbal:               gimbalController ? gimbalController.activeGimbal : null
+    property var    multiGimbalSetup:           gimbals ? gimbals.count > 1 : false
     property bool   joystickButtonsAvailable:   activeVehicle ? joystickManager.activeJoystickEnabledForActiveVehicle : false
     property bool   showAzimuth:                QGroundControl.settingsManager.gimbalControllerSettings.toolbarIndicatorShowAzimuth.rawValue
 
@@ -61,9 +63,12 @@ Item {
             anchors.top:    parent.top
             anchors.bottom: parent.bottom
             spacing:        0
+            topPadding:     besideVideo ? (height - gimbalIdLabel.height) / 2 : 0
+            visible:        !besideVideo || multiGimbalSetup
 
             QGCColoredImage {
                 id:                      gimbalIndicatorIcon
+                visible:                 !besideVideo
                 anchors.horizontalCenter: parent.horizontalCenter
                 width:                   height
                 height:                  multiGimbalSetup ? parent.height - gimbalIdLabel.contentHeight : parent.height
