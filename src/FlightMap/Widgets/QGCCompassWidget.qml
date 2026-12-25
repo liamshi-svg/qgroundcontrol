@@ -28,6 +28,8 @@ Rectangle {
     property var  _flyViewSettings:             QGroundControl.settingsManager.flyViewSettings
     property bool _showAdditionalIndicators:    _flyViewSettings.showAdditionalIndicatorsCompass.value && !usedByMultipleVehicleList
     property bool _lockNoseUpCompass:           _flyViewSettings.lockNoseUpCompass.value && !usedByMultipleVehicleList
+    // No room for the heading between the vehicle and the letters
+    property bool _smallDial:                   size < headingLabel.height * 7.7
 
     function showCOG(){
         if (_groundSpeed < 0.5) {
@@ -62,6 +64,7 @@ Rectangle {
 
         CompassDial {
             anchors.fill:   parent
+            clearAngle:     _smallDial ? 180 + (_lockNoseUpCompass ? _heading : 0) : NaN
             visible:        !usedByMultipleVehicleList
         }
 
@@ -122,9 +125,9 @@ Rectangle {
     }
 
     QGCLabel {
+        id:                         headingLabel
         anchors.horizontalCenter:   parent.horizontalCenter
-        // On a small dial, clear of the letters on its rim
-        y:                          Math.min(size * 0.74, size - (height * 1.9))
+        y:                          _smallDial ? (size * 0.83) - (height / 2) : size * 0.74
         text:                       vehicle && !usedByMultipleVehicleList ? _heading.toFixed(0) + "°" : ""
         horizontalAlignment:        Text.AlignHCenter
     }
