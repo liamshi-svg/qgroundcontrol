@@ -16895,12 +16895,10 @@
     <message><extracomment>.QGC.MetaData.Facts[obstacleRadarSize].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance</source><translation>obstacle,proximity,radar,avoidance,障礙物,避障,雷達</translation></message>
     <message><extracomment>.QGC.MetaData.Facts[showObstacleRadar].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show the distances to obstacles around the vehicle in the radar at the bottom.</source><translation>顯示載具四周障礙物的距離，使用畫面下方的避障雷達。</translation></message>
     <message><extracomment>.QGC.MetaData.Facts[showObstacleRadar].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show obstacle radar</source><translation>顯示避障雷達</translation></message>
-    <message><extracomment>.QGC.MetaData.Facts[showObstacleRadar].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance</source><translation>obstacle,proximity,radar,avoidance,障礙物,避障,雷達</translation></message>
     <message><extracomment>.QGC.MetaData.Facts[showObstacleVideoHints].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Light up the edge of the video on the side of a close obstacle. Only for a camera that looks ahead.</source><translation>障礙物接近時，影像對應方向的邊緣會亮起。只適用於朝前的鏡頭。</translation></message>
 
     <message><extracomment>.QGC.MetaData.Facts[showObstacleVideoHints].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show obstacles at the edges of the video</source><translation>在影像邊緣提示障礙物</translation></message>
 
-    <message><extracomment>.QGC.MetaData.Facts[obstacleDangerDistance].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance</source><translation>obstacle,proximity,radar,avoidance,障礙物,避障,雷達</translation></message>
 
     <message><extracomment>.QGC.MetaData.Facts[obstacleSensorFov].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance,fov</source><translation>obstacle,proximity,radar,avoidance,fov,障礙物,避障,雷達,視角</translation></message>
 
