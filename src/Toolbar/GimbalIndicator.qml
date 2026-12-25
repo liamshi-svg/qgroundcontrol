@@ -369,6 +369,12 @@ Item {
                     fact:               _gimbalControllerSettings.showAzimuthIndicatorOnMap
                 }
 
+                LabelledFactTextField {
+                    label:      qsTr("Horizontal FOV")
+                    fact:       _gimbalControllerSettings.cameraHFov
+                    visible:    _gimbalControllerSettings.showAzimuthIndicatorOnMap.rawValue
+                }
+
                 FactCheckBoxSlider {
                     Layout.fillWidth:   true
                     text:               qsTr("Use Azimuth instead of local yaw on top toolbar indicator")
