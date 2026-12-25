@@ -157,7 +157,7 @@ Item {
         anchors.top:    parent.top
         anchors.bottom: parent.bottom
         anchors.right:  parent.right
-        width:          deviceBatteryIndicator.showIndicator ? deviceBatteryIndicator.width + ScreenTools.defaultFontPixelHeight * 0.66 * 2 : 0
+        width:          deviceBatteryIndicator.showIndicator ? deviceBatteryIndicator.width + ScreenTools.defaultFontPixelHeight * 0.4 * 2 : 0
         color:          qgcPal.windowTransparent
 
         DeviceBatteryIndicator {
