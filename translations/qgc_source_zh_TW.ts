@@ -28650,7 +28650,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="133"/>
         <source>A video signal is received, but no picture can be shown.</source>
-        <translation>有收到影像訊號，但無法顯示畫面。</translation>
+        <translation>有收到影像訊號，但無法顯示畫面。請檢查影像格式設定。</translation>
     </message>
     <message>
         <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="135"/>
