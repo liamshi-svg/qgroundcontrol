@@ -1138,7 +1138,7 @@ void VideoManagerTest::_testAlertTellsWhyPrimaryStreamFails()
 
     _primary->setState(State::Connecting);
     _primary->setFailure(unauthorized);
-    QVERIFY(stream->alertText().contains(QLatin1String("connect to the camera")));
+    QVERIFY(stream->alertText().contains(QLatin1String("user name and password")));
     QCOMPARE(lastEvent().code, QStringLiteral("VID-112"));
 
     // Video the user stopped is no fault. What a busy receiver tells late is not about the video started again, nor
@@ -1228,6 +1228,7 @@ void VideoManagerTest::_testAlertTextFollowsCode()
         return VideoStreamAlerts::textFor(alert);
     };
     QCOMPARE(text("VID-111"), text("VID-110"));
+    QVERIFY(text("VID-112") != text("VID-110"));
     QVERIFY(text("VID-114") != text("VID-110"));
     QCOMPARE(text("VID-122"), text("VID-120"));
     QVERIFY(text("VID-121", "mpegts_udp") != text("VID-121"));

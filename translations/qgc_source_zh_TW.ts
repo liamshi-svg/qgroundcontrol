@@ -28634,6 +28634,11 @@ If a vehicle still has this key configured, you will no longer be able to commun
 <context>
     <name>VideoStreamAlerts</name>
     <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="127"/>
+        <source>The camera refused the connection. Check the user name and password in the video address.</source>
+        <translation>攝影機拒絕連線。請檢查影像網址中的使用者名稱與密碼。</translation>
+    </message>
+    <message>
         <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="117"/>
         <source>This device can&apos;t start receiving UDP video. Another program may be using the port.</source>
         <translation>本機無法啟用 UDP 影像接收，可能是埠被其他程式占用。</translation>

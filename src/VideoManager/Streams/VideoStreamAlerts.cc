@@ -109,6 +109,9 @@ QString VideoStreamAlerts::textFor(const AlertEvent& alert)
     if (alert.code == QLatin1StringView("VID-133")) {
         return tr("A signal is received, but no video is recognized in it. Check the video format setting.");
     }
+    if (alert.code == QLatin1StringView("VID-112")) {
+        return tr("The camera refused the connection. Check the user name and password in the video address.");
+    }
     if (alert.code.startsWith(QLatin1StringView("VID-11"))) {
         return tr("Can't connect to the camera. Check the video link and the video address.");
     }
