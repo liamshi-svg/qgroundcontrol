@@ -131,7 +131,7 @@ Item {
         // Allowed at any tilt: toCoordinate picks the rendered terrain
         // surface, so the click lands where the user sees it even in 3D.
         onMapClicked: (position) => {
-            if (root.pipMode) {
+            if (root.pipMode || globals.indicatorDrawerJustClosed) {
                 return
             }
             if (!globals.guidedControllerFlyView.guidedUIVisible &&
