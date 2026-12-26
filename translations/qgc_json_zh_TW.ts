@@ -13241,7 +13241,7 @@
 
       <source>Periodically transmit heartbeat messages to inform vehicles that QGC is connected.</source>
 
-      <translation>定期傳送心跳訊息，通知載具 QGC 已連線。</translation>
+      <translation>定期傳送心跳訊息，通知載具 TTGroundControl 已連線。</translation>
 
     </message>
 
@@ -14303,13 +14303,13 @@
       <extracomment>.QGC.MetaData.Facts[baseReceiverManufacturers].longDesc</extracomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
       <source>Detect automatically identifies the receiver family on every connection: QGroundControl listens to the receiver's output and sends read-only identification queries at each supported baud rate, then configures the family it found. Until then the settings of every supported receiver are shown. Select a manufacturer to configure only that receiver family.</source>
-      <translation>「自動偵測」會在每次連線時識別接收器系列：QGroundControl 會監聽接收器的輸出，並以每個支援的鮑率傳送唯讀的識別查詢，再設定找到的接收器系列。識別完成前，會顯示所有支援接收器的設定。選擇製造商則只設定該系列的接收器。</translation>
+      <translation>「自動偵測」會在每次連線時識別接收器系列：TTGroundControl 會監聽接收器的輸出，並以每個支援的鮑率傳送唯讀的識別查詢，再設定找到的接收器系列。識別完成前，會顯示所有支援接收器的設定。選擇製造商則只設定該系列的接收器。</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[connectionType].longDesc</extracomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
       <source>Serial connects a receiver on a local port. TCP connects a receiver's network port or a serial-to-TCP bridge. UDP listens for the output of a receiver QGroundControl does not configure.</source>
-      <translation>「序列埠」透過本機連接埠連線接收器；「TCP」連線接收器的網路連接埠或序列轉 TCP 橋接器；「UDP」監聽 QGroundControl 不進行設定的接收器所送出的輸出。</translation>
+      <translation>「序列埠」透過本機連接埠連線接收器；「TCP」連線接收器的網路連接埠或序列轉 TCP 橋接器；「UDP」監聽 TTGroundControl 不進行設定的接收器所送出的輸出。</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[tcpHost].shortDesc, .QGC.MetaData.Facts[tcpHost].label</extracomment>
@@ -14357,7 +14357,7 @@
       <extracomment>.QGC.MetaData.Facts[autoConnect].longDesc</extracomment>
       <location filename="/home/runner/work/qgroundcontrol/qgroundcontrol/src/Settings/RTK.SettingsGroup.json"/>
       <source>Connect the saved receiver when QGroundControl starts, reconnect it with increasing delays when the connection is lost, and reconnect a serial receiver as soon as it is plugged back in. A configured base without a saved serial device connects to an RTK receiver detected on USB instead. Disconnect pauses automatic connection until you connect again. When off, receivers connect only when you select Connect, and a lost connection is reported. Automatic connections never save settings to receiver flash.</source>
-      <translation>QGroundControl 啟動時會連線已儲存的接收器；連線中斷時以逐步拉長的間隔重新連線；序列接收器重新插上後會立即重新連線。若已設定的基準站沒有儲存序列裝置，則改為連線透過 USB 偵測到的 RTK 接收器。按下「中斷連線」會暫停自動連線，直到您再次連線。關閉此選項時，只有在您選擇「連線」時才會連線接收器，連線中斷時會發出通知。自動連線絕不會把設定儲存到接收器的快閃記憶體。</translation>
+      <translation>TTGroundControl 啟動時會連線已儲存的接收器；連線中斷時以逐步拉長的間隔重新連線；序列接收器重新插上後會立即重新連線。若已設定的基準站沒有儲存序列裝置，則改為連線透過 USB 偵測到的 RTK 接收器。按下「中斷連線」會暫停自動連線，直到您再次連線。關閉此選項時，只有在您選擇「連線」時才會連線接收器，連線中斷時會發出通知。自動連線絕不會把設定儲存到接收器的快閃記憶體。</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[autoConnect].keywords</extracomment>
@@ -21680,7 +21680,7 @@
 
       <source>Plan View</source>
 
-      <translation>計畫畫面</translation>
+      <translation>規劃畫面</translation>
 
     </message>
 

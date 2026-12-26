@@ -6487,7 +6487,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/AutoPilotPlugins/Common/ESP8266Component.qml" line="437"/>
         <source>This will restart the WiFi Bridge so the settings you&apos;ve changed can take effect. Note that you may have to change your computer WiFi settings and QGroundControl link settings to match these changes. Are you sure you want to restart it?</source>
-        <translation>這將重啟WiFi橋，以使你更改的設定生效。請注意，你有可能需要去更改你計算機的WiFi設定和QGroundControl的連線設定去適配這些變更。你確定要重啟嗎？</translation>
+        <translation>這將重啟WiFi橋，以使你更改的設定生效。請注意，你有可能需要去更改你計算機的WiFi設定和TTGroundControl的連線設定去適配這些變更。你確定要重啟嗎？</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/ESP8266Component.qml" line="452"/>
@@ -9189,7 +9189,7 @@ VTOL</translation>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="305"/>
         <source>For this connection only, allow QGroundControl to write requested base role or base-setting changes to receiver flash and restart it. Changes may remain saved even if reconnecting fails. No factory reset is performed. Permission is cleared after each attempt and is never used by automatic connections. To use the receiver as a rover again, restore its role with Quectel QGNSS or $PQTMCFGRCVRMODE,W,1 followed by $PQTMSAVEPAR.</source>
-        <translation>僅限本次連線，允許 QGroundControl 將要求的基地台角色或設定變更寫入接收器快閃記憶體並重新啟動。即使重新連線失敗，變更仍可能已儲存；此操作不會恢復原廠設定。每次嘗試後都會清除授權，自動連線不會使用此授權。若要再次將接收器作為流動站使用，請透過 Quectel QGNSS 還原角色，或依序傳送 $PQTMCFGRCVRMODE,W,1 與 $PQTMSAVEPAR。</translation>
+        <translation>僅限本次連線，允許 TTGroundControl 將要求的基地台角色或設定變更寫入接收器快閃記憶體並重新啟動。即使重新連線失敗，變更仍可能已儲存；此操作不會恢復原廠設定。每次嘗試後都會清除授權，自動連線不會使用此授權。若要再次將接收器作為流動站使用，請透過 Quectel QGNSS 還原角色，或依序傳送 $PQTMCFGRCVRMODE,W,1 與 $PQTMSAVEPAR。</translation>
     </message>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="185"/>
@@ -9219,12 +9219,12 @@ VTOL</translation>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="96"/>
         <source>QGroundControl never configures this receiver. Its NMEA, u-blox UBX or Septentrio SBF position output provides the ground station position. Configure the receiver&apos;s output externally and select its existing baud rate. No survey-in status is inferred.</source>
-        <translation>QGroundControl 不會修改此接收器的設定。接收器輸出的 NMEA、u-blox UBX 或 Septentrio SBF 定位資料可提供地面站位置。請在外部設定接收器輸出，並選擇目前使用的鮑率；系統不會推測測量狀態。</translation>
+        <translation>TTGroundControl 不會修改此接收器的設定。接收器輸出的 NMEA、u-blox UBX 或 Septentrio SBF 定位資料可提供地面站位置。請在外部設定接收器輸出，並選擇目前使用的鮑率；系統不會推測測量狀態。</translation>
     </message>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="144"/>
         <source>Connect to a receiver&apos;s TCP port or a serial-to-TCP bridge. A bridge must already run the receiver link at 115200 baud; QGroundControl cannot change a bridge&apos;s rate.</source>
-        <translation>連接至接收器的 TCP 埠或序列埠轉 TCP 橋接器。橋接器必須已設定為以 115200 鮑率連接接收器；QGroundControl 無法變更橋接器的鮑率。</translation>
+        <translation>連接至接收器的 TCP 埠或序列埠轉 TCP 橋接器。橋接器必須已設定為以 115200 鮑率連接接收器；TTGroundControl 無法變更橋接器的鮑率。</translation>
     </message>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="128"/>
@@ -9234,7 +9234,7 @@ VTOL</translation>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="95"/>
         <source>QGroundControl configures a supported receiver as an RTK base station and forwards its RTCM corrections to vehicles.</source>
-        <translation>QGroundControl 會將支援的接收器設定為 RTK 基地台，並將 RTCM 差分改正資料轉送給載具。</translation>
+        <translation>TTGroundControl 會將支援的接收器設定為 RTK 基地台，並將 RTCM 差分改正資料轉送給載具。</translation>
     </message>
 </context>
 <context>
@@ -13921,16 +13921,52 @@ VTOL</translation>
     </message>
 </context>
 <context>
+    <name>LogEntry</name>
+    <message>
+        <location filename="../src/LogManager/LogEntry.cc" line="118"/>
+        <source>Time</source>
+        <translation>時間</translation>
+    </message>
+    <message>
+        <location filename="../src/LogManager/LogEntry.cc" line="120"/>
+        <source>Category</source>
+        <translation>類別</translation>
+    </message>
+    <message>
+        <location filename="../src/LogManager/LogEntry.cc" line="122"/>
+        <source>Message</source>
+        <translation>訊息</translation>
+    </message>
+    <message>
+        <location filename="../src/LogManager/LogEntry.cc" line="124"/>
+        <source>Source</source>
+        <translation>來源</translation>
+    </message>
+</context>
+<context>
+    <name>MapsSettings</name>
+    <message>
+        <location filename="../src/Settings/MapsSettings.cc" line="9"/>
+        <source>Allows access to additional providers</source>
+        <translation>可存取其他地圖來源</translation>
+    </message>
+    <message>
+        <location filename="../src/Settings/MapsSettings.cc" line="10"/>
+        <source>URL with {x} {y} {z} or {zoom} substitutions</source>
+        <translation>網址可使用 {x} {y} {z} 或 {zoom} 作為代換欄位</translation>
+    </message>
+</context>
+<context>
     <name>MapScale</name>
     <message>
         <location filename="../src/FlightMap/MapScale.qml" line="29"/>
         <source> km</source>
-        <translation> 千米</translation>
+        <translation> 公里</translation>
     </message>
     <message>
         <location filename="../src/FlightMap/MapScale.qml" line="31"/>
         <source> m</source>
-        <translation> 米</translation>
+        <translation> 公尺</translation>
     </message>
     <message>
         <location filename="../src/FlightMap/MapScale.qml" line="42"/>
@@ -17951,7 +17987,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/FirmwarePlugin/PX4/PX4FirmwarePlugin.cc" line="758"/>
         <source>QGroundControl supports PX4 Pro firmware Version %1.%2.%3 and above. You are using a version prior to that which will lead to unpredictable results. Please upgrade your firmware.</source>
-        <translation>QGroundControl 支援 PX4 Pro 韌體 %1.%2.%3 及以上版本。您正使用之前的版本，這將導致不可預知的結果。請升級韌體。</translation>
+        <translation>TTGroundControl 支援 PX4 Pro 韌體 %1.%2.%3 及以上版本。您正使用之前的版本，這將導致不可預知的結果。請升級韌體。</translation>
     </message>
 </context>
 <context>
@@ -22331,12 +22367,12 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/FlyView/PreFlightSoundCheck.qml" line="8"/>
         <source>QGC audio output enabled. System audio output enabled, too?</source>
-        <translation>QGC 音訊輸出已啟用。系統音訊輸出也確認啟用了嗎？</translation>
+        <translation>TTGroundControl 音訊輸出已啟用。系統音訊輸出也確認啟用了嗎？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightSoundCheck.qml" line="9"/>
         <source>QGC audio output is disabled. Please enable it under application settings-&gt;general to hear audio warnings!</source>
-        <translation>QGC 音訊輸出被停用。請在「應用程式設定 → 一般」下啟用它以聽到音訊警告！</translation>
+        <translation>TTGroundControl 音訊輸出被停用。請在「應用程式設定 → 一般」下啟用它以聽到音訊警告！</translation>
     </message>
 </context>
 <context>
@@ -22480,7 +22516,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/QtLocationPlugin/QGCCachedTileSet.cpp" line="101"/>
         <source>The download of &quot;%1&quot; did not start: QGroundControl could not check the version of its terrain data, which needs an internet connection. Resume the download once connected.</source>
-        <translation>「%1」未開始下載：QGroundControl 無法檢查地形資料的版本，這需要網際網路連線。連線後請繼續下載。</translation>
+        <translation>「%1」未開始下載：TTGroundControl 無法檢查地形資料的版本，這需要網際網路連線。連線後請繼續下載。</translation>
     </message>
     <message>
         <location filename="../src/QtLocationPlugin/QGCCachedTileSet.cpp" line="104"/>
@@ -22742,7 +22778,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
         <source>QGroundControl now takes terrain elevation from its own terrain tiles. These offline elevation tile sets hold data of the earlier source, which is no longer used, and were removed: %1.
 
 Create them again to have terrain elevation without an internet connection.</source>
-        <translation>QGroundControl 現在改用自己的地形圖磚取得地形高程。以下離線高程圖磚組含有先前來源的資料，該來源已不再使用，因此已移除：%1。
+        <translation>TTGroundControl 現在改用自己的地形圖磚取得地形高程。以下離線高程圖磚組含有先前來源的資料，該來源已不再使用，因此已移除：%1。
 
 如需在沒有網際網路連線時使用地形高程，請重新建立。</translation>
     </message>
@@ -22767,7 +22803,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/QtLocationPlugin/QGCMapEngineManager.cc" line="515"/>
         <source>QGroundControl could not confirm that their terrain is of the current data version, so it could hold errors that have since been corrected. Download the terrain of those areas again.</source>
-        <translation>QGroundControl 無法確認這些地形是否為目前的資料版本，其中可能含有之後已修正的錯誤。請重新下載這些區域的地形。</translation>
+        <translation>TTGroundControl 無法確認這些地形是否為目前的資料版本，其中可能含有之後已修正的錯誤。請重新下載這些區域的地形。</translation>
     </message>
     <message>
         <location filename="../src/QtLocationPlugin/QGCMapEngineManager.cc" line="517"/>
@@ -26809,7 +26845,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/Terrain/TerrainDataMonitor.cc" line="129"/>
         <source>An error in QGroundControl&apos;s terrain elevation data was corrected in version %1.</source>
-        <translation>QGroundControl 的地形高程資料錯誤已在 %1 版修正。</translation>
+        <translation>TTGroundControl 的地形高程資料錯誤已在 %1 版修正。</translation>
     </message>
     <message>
         <location filename="../src/Terrain/TerrainDataMonitor.cc" line="131"/>
@@ -28521,6 +28557,11 @@ If a vehicle still has this key configured, you will no longer be able to commun
 </context>
 <context>
     <name>VideoSettings</name>
+    <message>
+        <location filename="../src/Settings/VideoSettings.cc" line="15"/>
+        <source>MAVLink camera stream is automatically configured</source>
+        <translation>MAVLink 相機的影像串流已自動設定</translation>
+    </message>
     <message>
         <location filename="../src/Settings/VideoSettings.h" line="130"/>
         <source>Video Stream Disabled</source>
