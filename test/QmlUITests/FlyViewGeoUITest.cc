@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <functional>
+#include <memory>
 #include <optional>
 
 #include <QtCore/QDebug>
@@ -19,6 +20,8 @@
 #include <QtGui/QQuaternion>
 #include <QtGui/QVector3D>
 #include <QtPositioning/QGeoCoordinate>
+#include <QtQml/QQmlComponent>
+#include <QtQml/QQmlEngine>
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QQuickWindow>
 #include <QtTest/QSignalSpy>
@@ -190,6 +193,14 @@ void FlyViewGeoUITest::_testEngineEnabledAtStartup()
     QCOMPARE_LT(cam->center().distanceTo(savedCenter), 1.0);
     const qreal savedZoomDistance = cam->distanceForZoomLevel(kSavedZoom);
     QCOMPARE_LT(qAbs(cam->distance() - savedZoomDistance), savedZoomDistance * 1e-6);
+
+    // The map scale fits the startup view without waiting for the first zoom
+    QQuickItem* const scaleText = findItem(_rootItem, QStringLiteral("scaleText"));
+    QVERIFY2(scaleText, "Map scale not found");
+    QTRY_VERIFY_WITH_TIMEOUT(scaleText->property("visible").toBool(), kSettleTimeoutMs);
+    const QString startupScale = scaleText->property("text").toString();
+    QVERIFY(QMetaObject::invokeMethod(scaleText->parentItem(), "calculateScale"));
+    QCOMPARE(startupScale, scaleText->property("text").toString());
 
     // Scene camera node tracks the GeoMapCamera startup pose (overhead at the
     // saved map zoom distance, identity rotation, origin anchored at the camera center)
@@ -1399,7 +1410,208 @@ void FlyViewGeoUITest::_testMissionLoiterCircleIsNotEditable()
         });
 }
 
-// The vehicle marker draws an arrow at each gimbal's azimuth, turned with the map, while the setting is on
+// In 3D the vehicle stays in the middle with its nose up. A drag leaves it until the button is clicked, zooming
+// doesn't.
+void FlyViewGeoUITest::_testFollowsVehicleIn3D()
+{
+    const auto viewGuard = startWithMapInFullView();
+    runWithMockLink([] { return MockLink::startPX4MockLink(); },
+                    [this](QPointer<MockLink>, Vehicle* vehicle) {
+                        QQuickItem* const viewport =
+                            findVisibleItem(_rootItem, QStringLiteral("geoMapViewport"), kItemAppearTimeoutMs);
+                        QVERIFY2(viewport, "GeoMap 3D viewport not visible");
+                        QQuickItem* const map = viewport->parentItem();
+                        auto* const cam = map->findChild<GeoMapCamera*>(QStringLiteral("geoMapCamera"));
+                        QVERIFY2(cam, "GeoMapCamera not found");
+                        QQuickItem* const label = findItem(_rootItem, QStringLiteral("geoMapVehicleLabel"));
+                        QVERIFY2(label, "Vehicle marker not found");
+                        const QQuickItem* const marker = label->parentItem();
+                        const QPointF middle(viewport->width() / 2, viewport->height() / 2);
+
+                        const auto isCentered = [marker, viewport, middle] {
+                            const QPointF shown = marker->mapToItem(viewport, marker->boundingRect().center());
+                            return (shown - middle).manhattanLength() < 5.0;
+                        };
+                        // The view turns smoothly and so lags a little behind a turning vehicle
+                        const auto isNoseUp = [cam, vehicle] {
+                            const double offset = cam->heading() + vehicle->heading()->rawValue().toDouble();
+                            return qAbs(std::remainder(offset, 360.0)) < 8.0;
+                        };
+                        QTRY_VERIFY_WITH_TIMEOUT(vehicle->coordinate().isValid(), TestTimeout::mediumMs());
+
+                        constexpr double kUserHeading = 120.0;
+                        cam->setHeading(kUserHeading);
+                        QVERIFY(!map->property("followingVehicle").toBool());
+                        cam->setMode(GeoMapCamera::Mode::Mode3D);
+                        QTRY_COMPARE_WITH_TIMEOUT(cam->tilt(), GeoMapCamera::kDefault3DTilt, kSettleTimeoutMs);
+                        QTRY_VERIFY_WITH_TIMEOUT(isNoseUp() && isCentered(), kSettleTimeoutMs);
+
+                        const double distance = cam->distance();
+                        const QString buttonName = QStringLiteral("geoMapFollowVehicleButton");
+                        const QPointF wheelPos = viewport->mapToScene(QPointF(middle.x() + 60, middle.y() + 60));
+                        QTest::wheelEvent(_window, wheelPos, QPoint(0, 120));
+                        QTRY_VERIFY_WITH_TIMEOUT(cam->distance() < distance, kSettleTimeoutMs);
+                        QTRY_VERIFY_WITH_TIMEOUT(isCentered(), kSettleTimeoutMs);
+                        QVERIFY(!findVisibleItem(_rootItem, buttonName, 0));
+
+                        const QPoint from = viewport->mapToScene(middle + QPointF(60, 60)).toPoint();
+                        QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, from);
+                        for (int i = 1; i <= 10; i++) {
+                            QTest::mouseMove(_window, from + QPoint(8 * i, 6 * i));
+                        }
+                        QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, from + QPoint(80, 60));
+                        QQuickItem* const button = findVisibleItem(_rootItem, buttonName, kItemAppearTimeoutMs);
+                        QVERIFY2(button, "No button to go back to the vehicle");
+                        const QGeoCoordinate lookedAt = cam->center();
+                        QVERIFY(!isCentered());
+
+                        // The turning vehicle doesn't pull the map back
+                        const double lookedAlong = cam->heading();
+                        QSignalSpy headingSpy(vehicle->heading(), &Fact::rawValueChanged);
+                        QVERIFY_SIGNAL_WAIT(headingSpy, TestTimeout::mediumMs());
+                        QCOMPARE(cam->center(), lookedAt);
+                        QCOMPARE(cam->heading(), lookedAlong);
+
+                        // Going back keeps the zoom chosen while looking around
+                        const double distanceBefore = cam->distance();
+                        QTest::wheelEvent(_window, wheelPos, QPoint(0, 240));
+                        QTRY_VERIFY_WITH_TIMEOUT(cam->distance() < distanceBefore, kSettleTimeoutMs);
+                        const double chosenDistance = cam->distance();
+                        QVERIFY(_clickItemAt(button, 0.5, 0.5, buttonName));
+                        QTRY_VERIFY_WITH_TIMEOUT(isNoseUp() && isCentered(), kSettleTimeoutMs);
+                        QCOMPARE(map->property("followDistance").toDouble(), chosenDistance);
+                        QVERIFY(!findVisibleItem(_rootItem, buttonName, 0));
+
+                        // Taking off creates QGCPressure, which warns on hosts without a pressure backend
+                        ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                                         QRegularExpression(QStringLiteral("Failed to connect to pressure backend")));
+                        ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                                         QRegularExpression(QStringLiteral("Error Initializing Pressure Sensor")));
+
+                        // Higher than the camera was above the ground
+                        constexpr double kHeight = 5000.0;
+                        QCOMPARE_LT(cam->distance(), kHeight);
+                        const double followDistance = map->property("followDistance").toDouble();
+                        const double lowAltitude = vehicle->coordinate().altitude();
+                        vehicle->sendMavCommand(vehicle->defaultComponentId(), MAV_CMD_NAV_TAKEOFF, false, 0, 0, 0, 0,
+                                                0, 0, static_cast<float>(kHeight));
+                        QTRY_VERIFY_WITH_TIMEOUT(vehicle->coordinate().altitude() > lowAltitude + (kHeight / 2),
+                                                 TestTimeout::mediumMs());
+                        QTRY_VERIFY_WITH_TIMEOUT(isNoseUp() && isCentered(), kSettleTimeoutMs);
+                        QVERIFY(marker->isVisible());
+                        QCOMPARE(map->property("followDistance").toDouble(), followDistance);
+                        QCOMPARE_GT(cam->distance() * std::cos(qDegreesToRadians(cam->tilt())), kHeight / 2);
+
+                        // From nearby the vehicle is drawn larger
+                        QCOMPARE(marker->property("closeUp").toDouble(), 1.0);
+                        cam->setDistance(50);
+                        QTRY_COMPARE_GT_WITH_TIMEOUT(marker->property("closeUp").toDouble(), 2.0, kSettleTimeoutMs);
+
+                        // A zoom set from elsewhere stays
+                        constexpr double kSetDistance = 700.0;
+                        cam->setDistance(kSetDistance);
+                        QCOMPARE(map->property("followDistance").toDouble(), kSetDistance);
+                        QTRY_COMPARE_GT_WITH_TIMEOUT(cam->distance(), kHeight / 2, kSettleTimeoutMs);
+                        QCOMPARE(map->property("followDistance").toDouble(), kSetDistance);
+                        QCOMPARE(QGroundControlQmlGlobal::flightMapZoom(), cam->zoomLevelForDistance(kSetDistance));
+
+                        // The other maps keep the heading the user chose
+                        QCOMPARE(QGroundControlQmlGlobal::flightMapHeading(), kUserHeading);
+                        cam->setMode(GeoMapCamera::Mode::Mode2D);
+                        QTRY_COMPARE_WITH_TIMEOUT(cam->heading(), kUserHeading, kSettleTimeoutMs);
+                        QCOMPARE(cam->distance(), kSetDistance);
+                    });
+}
+
+// The followed vehicle moves on evenly between two reported positions
+void FlyViewGeoUITest::_testPositionGlide()
+{
+    startUI();
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+    QQmlComponent component(qmlEngine(_rootItem));
+    component.setData("import QGroundControl.GeoMap\nGeoMapPositionGlide {}", QUrl());
+    const std::unique_ptr<QObject> glide(component.create());
+    QVERIFY2(glide, qPrintable(component.errorString()));
+
+    const auto drawn = [&glide] { return glide->property("coordinate").value<QGeoCoordinate>(); };
+    const auto report = [&glide](const QGeoCoordinate& position) {
+        glide->setProperty("target", QVariant::fromValue(position));
+    };
+    const auto advance = [&glide](double seconds) {
+        QVERIFY(QMetaObject::invokeMethod(glide.get(), "advance", Q_ARG(QVariant, QVariant(seconds))));
+    };
+
+    const QGeoCoordinate start(47.4, 8.5, 500);
+    QGeoCoordinate next = start.atDistanceAndAzimuth(2, 90);
+    next.setAltitude(501);
+    report(start);
+    QCOMPARE(drawn(), start);
+    glide->setProperty("enabled", true);
+    report(next);
+    QCOMPARE(drawn(), start);
+    advance(0.02);
+    const double moved = drawn().distanceTo(start);
+    QCOMPARE_GT(moved, 0.0);
+    QCOMPARE_LT(moved, start.distanceTo(next));
+    QCOMPARE_GT(drawn().altitude(), start.altitude());
+    QCOMPARE_LT(drawn().altitude(), next.altitude());
+    advance(0.01);
+    QCOMPARE_GT(drawn().distanceTo(start), moved);
+    advance(1);
+    QCOMPARE(drawn(), next);
+    QVERIFY(!glide->property("gliding").toBool());
+
+    // A position far away is a new one, not a move
+    const QGeoCoordinate elsewhere = start.atDistanceAndAzimuth(1000, 0);
+    report(elsewhere);
+    QCOMPARE(drawn(), elsewhere);
+
+    // No longer following: no lag
+    report(elsewhere.atDistanceAndAzimuth(2, 0));
+    QVERIFY(glide->property("gliding").toBool());
+    glide->setProperty("enabled", false);
+    QCOMPARE(drawn(), elsewhere.atDistanceAndAzimuth(2, 0));
+
+    stopUI();
+}
+
+// The gimbal buttons over the video are where the panel of the actions opens
+void FlyViewGeoUITest::_testGimbalButtonsMakeWayForActions()
+{
+    const auto fullViewGuard = startWithMapInFullView();
+    Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
+    Fact* const showButtons = SettingsManager::instance()->gimbalControllerSettings()->showPitchButtons();
+    const auto settingsGuard = qScopeGuard(
+        [videoSource, showButtons, savedSource = videoSource->rawValue(), savedShow = showButtons->rawValue()] {
+            videoSource->setRawValue(savedSource);
+            showButtons->setRawValue(savedShow);
+        });
+    videoSource->setRawValue(QString::fromLatin1(VideoSettings::videoSourceUDPH264));
+    showButtons->setRawValue(true);
+
+    runWithMockLink([] { return MockLink::startPX4MockLinkWithMission(MockConfiguration::OptionEnableGimbal); },
+                    [this](QPointer<MockLink>, Vehicle*) {
+                        const QString pipName = QStringLiteral("flyViewPipView");
+                        QQuickItem* const pipView = findVisibleItem(_rootItem, pipName, kItemAppearTimeoutMs);
+                        QVERIFY2(pipView, "PiP view not visible");
+                        QVERIFY(_clickItemAt(pipView, 0.5, 0.5, pipName));
+                        QQuickItem* const gimbalButton =
+                            findVisibleItem(_rootItem, QStringLiteral("gimbalPitchDownButton"), kItemAppearTimeoutMs);
+                        QVERIFY2(gimbalButton, "Gimbal buttons not visible over the video");
+
+                        const QString actionsName = QStringLiteral("flyToolStrip_actionsButton");
+                        QQuickItem* const actions = findVisibleItem(_rootItem, actionsName, kItemAppearTimeoutMs);
+                        QVERIFY2(actions, "Actions button not visible");
+                        QVERIFY(_clickItemAt(actions, 0.5, 0.5, actionsName));
+                        QTRY_VERIFY_WITH_TIMEOUT(!gimbalButton->isVisible(), kSettleTimeoutMs);
+                        QVERIFY(_clickItemAt(actions, 0.5, 0.5, actionsName));
+                        QTRY_VERIFY_WITH_TIMEOUT(gimbalButton->isVisible(), kSettleTimeoutMs);
+                    });
+}
+
+// The vehicle marker draws a fan at each gimbal's azimuth, turned with the map, while the setting is on
 void FlyViewGeoUITest::_testVehicleMarkerGimbalAzimuth()
 {
     Fact* const showAzimuth = SettingsManager::instance()->gimbalControllerSettings()->showAzimuthIndicatorOnMap();
@@ -1411,9 +1623,10 @@ void FlyViewGeoUITest::_testVehicleMarkerGimbalAzimuth()
     runWithMockLink(
         [] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableGimbal); },
         [this, showAzimuth](QPointer<MockLink>, Vehicle* vehicle) {
-            const QString arrowName = QStringLiteral("geoMapVehicleGimbalAzimuth");
-            QQuickItem* const arrow = findVisibleItem(_rootItem, arrowName, kItemAppearTimeoutMs);
-            QVERIFY2(arrow, "Gimbal azimuth arrow not visible");
+            const QString fanName = QStringLiteral("geoMapVehicleGimbalAzimuth");
+            // On the ground there is no footprint to show in the fan's place
+            QQuickItem* const fan = findVisibleItem(_rootItem, fanName, kItemAppearTimeoutMs);
+            QVERIFY2(fan, "Gimbal azimuth fan not visible");
 
             QQuickItem* const viewport = findVisibleItem(_rootItem, QStringLiteral("geoMapViewport"));
             QVERIFY2(viewport, "GeoMap 3D viewport not visible");
@@ -1424,12 +1637,23 @@ void FlyViewGeoUITest::_testVehicleMarkerGimbalAzimuth()
 
             constexpr double kCameraHeading = 90.0;
             cam->setHeading(kCameraHeading);
-            QTRY_COMPARE_WITH_TIMEOUT(arrow->rotation(),
-                                      gimbal->absoluteYaw()->rawValue().toDouble() + kCameraHeading + 180.0,
+            QTRY_COMPARE_WITH_TIMEOUT(fan->rotation(), gimbal->absoluteYaw()->rawValue().toDouble() + kCameraHeading,
                                       kSettleTimeoutMs);
 
+            // In the air the ground the camera sees is drawn instead
+            ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                             QRegularExpression(QStringLiteral("Failed to connect to pressure backend")));
+            ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                             QRegularExpression(QStringLiteral("Error Initializing Pressure Sensor")));
+            vehicle->sendMavCommand(vehicle->defaultComponentId(), MAV_CMD_NAV_TAKEOFF, false /* showError */, 0.0f,
+                                    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 10.0f /* altitude */);
+            const QString footprintName = QStringLiteral("geoMapCameraFootprint");
+            QVERIFY2(findVisibleItem(_rootItem, footprintName, kItemAppearTimeoutMs), "Camera footprint not visible");
+            QTRY_VERIFY_WITH_TIMEOUT(!fan->isVisible(), kSettleTimeoutMs);
+
             showAzimuth->setRawValue(false);
-            QVERIFY2(!findVisibleItem(_rootItem, arrowName, 0), "Gimbal azimuth arrow visible with the setting off");
+            QVERIFY2(!findVisibleItem(_rootItem, fanName, 0), "Gimbal azimuth fan visible with the setting off");
+            QVERIFY2(!findVisibleItem(_rootItem, footprintName, 0), "Camera footprint visible with the setting off");
         });
 }
 

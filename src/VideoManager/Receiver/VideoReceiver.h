@@ -13,6 +13,8 @@
 #include <QtQmlIntegration/QtQmlIntegration>
 
 #include "VideoScreenshot.h"
+#include "VideoStreamArrival.h"
+#include "VideoStreamFailure.h"
 #include "VideoStreamStats.h"
 
 class QQuickItem;
@@ -143,6 +145,31 @@ public:
     /// The stream's health, measured about once a second while it streams; invalid while it doesn't.
     VideoStreamStats stats() const { return _stats; }
 
+    /// What keeps the stream from showing now, also while it reconnects on its own and once it has given up. It is the
+    /// condition as it is, however short: how long it has to last to be worth telling is the caller's to say. Cleared
+    /// when a picture is decoded, when data arrives again after a failure to get any, and when the stream is stopped or
+    /// started anew; a failure to decode also when the video output is set or removed. Only a receiver that
+    /// tellsFailure() tells it.
+    VideoStreamFailure failure() const { return _failure; }
+
+    /// Whether failure(), gaveUp(), arrival() and tellsCurrentStream() are told: by the GStreamer receiver. Without
+    /// them nothing follows from a stream that shows no picture.
+    virtual bool tellsFailure() const { return false; }
+
+    /// The stream failed and isn't tried again. Unlike State::Stopped, which a stream yet to start has as well.
+    bool gaveUp() const { return _gaveUp; }
+
+    /// False while the receiver, which works on another thread, still tells about the stream as it was before the last
+    /// setActive(), restart() or setConfig() that starts it anew.
+    bool tellsCurrentStream() const { return _toldStreamSerial == _streamSerial; }
+
+    /// Counts the times the stream was started anew or stopped.
+    quint64 streamSerial() const { return _streamSerial; }
+
+    /// The latest frames, as of the first one and then about once a second. It has no signal. Only a receiver
+    /// that tellsFailure() tells it.
+    VideoStreamArrival arrival() const { return _arrival; }
+
     /// Stores @p config. While active, a change to anything but autoReconnect restarts the stream; an empty URI stops
     /// it until a URI is set again.
     void setConfig(const Config& config);
@@ -203,10 +230,13 @@ signals:
     void recordingFinished(const QString& file, const QString& error);
     void videoSizeChanged(QSize size);
     void statsChanged(const VideoStreamStats& stats);
+    void failureChanged(const VideoStreamFailure& failure);
+    void gaveUpChanged(bool gaveUp);
     /// A failure worth telling the user about (stream error with autoReconnect off, a stream that is received but
     /// can't be decoded, recording error, a screenshot that couldn't be saved). Not emitted for failures the receiver
-    /// recovers from by reconnecting.
-    void errorOccurred(const QString& message);
+    /// recovers from by reconnecting. @p failure is the stream's failure() when the message is about that, and has no
+    /// cause when it is about anything else.
+    void errorOccurred(const QString& message, const VideoStreamFailure& failure = {});
 
 protected:
     virtual void onConfigChanged() = 0;
@@ -230,6 +260,13 @@ protected:
     void setVideoSize(QSize size);
     /// Backends publish a new measurement, and an invalid one once the stream stops or reconnects.
     void setStats(const VideoStreamStats& stats);
+    void setFailure(const VideoStreamFailure& failure);
+    void setGaveUp(bool gaveUp);
+
+    void setArrival(const VideoStreamArrival& arrival) { _arrival = arrival; }
+
+    /// A receiver that tellsFailure() hands the serial back ahead of the first thing it tells about that stream.
+    void setToldStreamSerial(quint64 serial) { _toldStreamSerial = serial; }
 
 private:
     void _onVideoOutputDestroyed();
@@ -245,4 +282,9 @@ private:
     bool _recording = false;
     QSize _videoSize;
     VideoStreamStats _stats;
+    VideoStreamFailure _failure;
+    VideoStreamArrival _arrival;
+    bool _gaveUp = false;
+    quint64 _streamSerial = 0;
+    quint64 _toldStreamSerial = 0;
 };

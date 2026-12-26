@@ -127,4 +127,15 @@ Row {
             }
         }
     }
+
+    QGCButton {
+        objectName: "geoMapFollowVehicleButton"
+        height: root._diameter
+        backRadius: root._diameter / 2
+        primary: true
+        text: qsTr("Back to vehicle")
+        iconSource: "/InstrumentValueIcons/location-current.svg"
+        visible: root.geoMap && root.geoMap.followSuspended
+        onClicked: root.geoMap.followVehicle()
+    }
 }

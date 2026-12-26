@@ -30,6 +30,44 @@ void StreamWatchdog::start(std::chrono::seconds timeout, std::optional<std::chro
     _lastSourceFrameMs.store(0, std::memory_order_relaxed);
     _lastSinkFrameMs.store(0, std::memory_order_relaxed);
     _sinkFrameSeen.store(false, std::memory_order_relaxed);
+    _data.reset();
+    forgetPictures();
+}
+
+void StreamWatchdog::RunMeter::reset()
+{
+    _lastMs.store(0, std::memory_order_relaxed);
+    _beganMs.store(0, std::memory_order_relaxed);
+}
+
+void StreamWatchdog::RunMeter::note(qint64 nowMs)
+{
+    const qint64 lastMs = _lastMs.load(std::memory_order_relaxed);
+    if ((lastMs == 0) || ((nowMs - lastMs) > VideoFrameRun::MAX_GAP_MS)) {
+        _beganMs.store(nowMs, std::memory_order_relaxed);
+    }
+    _lastMs.store(nowMs, std::memory_order_release);
+}
+
+std::optional<VideoFrameRun> StreamWatchdog::RunMeter::run() const
+{
+    const qint64 lastMs = _lastMs.load(std::memory_order_acquire);
+    if (lastMs == 0) {
+        return std::nullopt;
+    }
+    // A run that begins in between must not look longer than it is
+    return VideoFrameRun{.beganMs = std::min(_beganMs.load(std::memory_order_relaxed), lastMs), .lastMs = lastMs};
+}
+
+void StreamWatchdog::forgetPictures()
+{
+    _pictures.reset();
+    _picturesDueMs = 0;
+}
+
+VideoStreamArrival StreamWatchdog::arrival() const
+{
+    return {.data = _data.run(), .pictures = _pictures.run()};
 }
 
 void StreamWatchdog::start(std::chrono::seconds timeout, std::optional<std::chrono::milliseconds> firstFrameGrace)
@@ -41,12 +79,14 @@ quint64 StreamWatchdog::noteSourceFrame(qint64 nowMs)
 {
     // The time before the count, which publishes it: check() reads them the other way round.
     _lastSourceFrameMs.store(nowMs, std::memory_order_relaxed);
+    _data.note(nowMs);
     return _sourceFrames.fetch_add(1, std::memory_order_release) + 1;
 }
 
 bool StreamWatchdog::noteSinkFrame(qint64 nowMs)
 {
     _lastSinkFrameMs.store(nowMs, std::memory_order_relaxed);
+    _pictures.note(nowMs);
     return !_sinkFrameSeen.exchange(true, std::memory_order_relaxed);
 }
 
@@ -59,6 +99,9 @@ void StreamWatchdog::startSinkClock(qint64 nowMs)
 {
     _lastSinkFrameMs.store(nowMs, std::memory_order_relaxed);
     _sinkFrameSeen.store(false, std::memory_order_relaxed);
+    if (_picturesDueMs == 0) {
+        _picturesDueMs = nowMs;
+    }
 }
 
 StreamWatchdog::Result StreamWatchdog::check(qint64 nowMs, bool displaying)
@@ -76,7 +119,7 @@ StreamWatchdog::Result StreamWatchdog::check(qint64 nowMs, bool displaying)
         const qint64 sourceTimeoutMs = firstFrameSeen ? _timeoutMs : (_timeoutMs + *_firstFrameGraceMs);
         const qint64 sourceSilentMs = nowMs - lastSourceFrameMs;
         if (sourceSilentMs > sourceTimeoutMs) {
-            return {.stall = Stall::Source, .silentMs = sourceSilentMs};
+            return {.stall = Stall::Source, .silentMs = sourceSilentMs, .sinceMs = lastSourceFrameMs};
         }
     }
 
@@ -85,9 +128,12 @@ StreamWatchdog::Result StreamWatchdog::check(qint64 nowMs, bool displaying)
         // stall.
         const qint64 sinkTimeoutMs =
             _sinkTimeoutMs + (_sinkFrameSeen.load(std::memory_order_relaxed) ? 0 : _firstSinkFrameGraceMs);
-        const qint64 sinkSilentMs = nowMs - _lastSinkFrameMs.load(std::memory_order_relaxed);
+        const qint64 lastSinkFrameMs = _lastSinkFrameMs.load(std::memory_order_relaxed);
+        const qint64 sinkSilentMs = nowMs - lastSinkFrameMs;
         if (sinkSilentMs > sinkTimeoutMs) {
-            return {.stall = Stall::Decoder, .silentMs = sinkSilentMs};
+            const std::optional<VideoFrameRun> pictures = _pictures.run();
+            const qint64 dueMs = (_picturesDueMs > 0) ? _picturesDueMs : lastSinkFrameMs;
+            return {.stall = Stall::Decoder, .silentMs = sinkSilentMs, .sinceMs = pictures ? pictures->lastMs : dueMs};
         }
     }
 

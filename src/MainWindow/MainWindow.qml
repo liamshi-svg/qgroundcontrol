@@ -99,6 +99,9 @@ ApplicationWindow {
 
         // Property to manage RemoteID quick access to settings page
         property bool               commingFromRIDIndicator:        false
+
+        // A second tap meant for a toolbar menu that just closed must not act on the map below it
+        readonly property alias     indicatorDrawerJustClosed:      indicatorDrawerClosedTimer.running
     }
 
     /// Default color palette used throughout the UI
@@ -716,6 +719,11 @@ ApplicationWindow {
         }
     }
 
+    Timer {
+        id:         indicatorDrawerClosedTimer
+        interval:   800
+    }
+
     Popup {
         id:             indicatorDrawer
         x:              calcXPosition()
@@ -754,6 +762,7 @@ ApplicationWindow {
             indicatorDrawerLoader.sourceComponent   = indicatorDrawer.sourceComponent
         }
         onClosed: {
+            indicatorDrawerClosedTimer.restart()
             _expanded                               = false
             indicatorItem                           = undefined
             indicatorDrawerLoader.sourceComponent   = undefined

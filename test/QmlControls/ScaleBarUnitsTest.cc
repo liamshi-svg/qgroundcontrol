@@ -5,6 +5,7 @@
 #include <QtCore/QScopeGuard>
 #include <QtQml/QQmlComponent>
 #include <QtQml/QQmlEngine>
+#include <QtQuick/QQuickItem>
 
 #include "SettingsManager.h"
 #include "UnitsSettings.h"
@@ -31,6 +32,26 @@ import QtQuick
 import QGroundControl.Viewer3D
 
 Viewer3DScaleBar {}
+)";
+
+constexpr const char* kLateMapScaleQml = R"(
+import QtQuick
+import QtPositioning
+import QGroundControl.FlightMap
+
+MapScale {
+    mapControl: unreadyMap
+    property Item unreadyMap: Item {
+        property real zoomLevel: 15
+        property bool isSatelliteMap: false
+        function toCoordinate(point, clipToViewPort) { return QtPositioning.coordinate() }
+    }
+    property Item readyMap: Item {
+        property real zoomLevel: 15
+        property bool isSatelliteMap: false
+        function toCoordinate(point, clipToViewPort) { return QtPositioning.coordinate(0, point.x * 0.0001) }
+    }
+}
 )";
 
 }  // namespace
@@ -79,6 +100,25 @@ void ScaleBarUnitsTest::_scaleTextFollowsUnitsChange()
 
     const QString feetText = scaleText->property("text").toString();
     QVERIFY2(feetText.endsWith(QStringLiteral(" ft")), qPrintable(feetText));
+}
+
+void ScaleBarUnitsTest::_scaleHiddenUntilMapIsReady()
+{
+    QQmlEngine engine;
+    engine.addImportPath(QStringLiteral("qrc:/qml"));
+    QQmlComponent component(&engine);
+    component.setData(kLateMapScaleQml, QUrl());
+    const std::unique_ptr<QObject> object(component.create());
+    QQuickItem* const scale = qobject_cast<QQuickItem*>(object.get());
+    QVERIFY2(scale, qPrintable(component.errorString()));
+    const QQuickItem* const scaleText = scale->findChild<QQuickItem*>(QStringLiteral("scaleText"));
+    QVERIFY(scaleText);
+
+    QVERIFY(!scaleText->isVisible());
+
+    QVERIFY(scale->setProperty("mapControl", scale->property("readyMap")));
+    QVERIFY(scaleText->isVisible());
+    QVERIFY(scaleText->property("text").toString() != QStringLiteral("0 m"));
 }
 
 UT_REGISTER_TEST(ScaleBarUnitsTest, TestLabel::Unit)

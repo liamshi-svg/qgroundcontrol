@@ -8,6 +8,7 @@ import QGroundControl.FlyView
 
 ToolStripAction {
     id:         action
+    objectName: "flyToolStrip_actionsButton"
     text:       qsTr("Actions")
     iconSource: "qrc:/qmlimages/HamburgerThin.svg"
     visible:    _additionalActions.anyActionAvailable || _mavlinkActions.anyActionAvailable || _customActions.anyActionAvailable

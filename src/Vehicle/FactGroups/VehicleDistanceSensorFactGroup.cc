@@ -1,5 +1,8 @@
 #include "VehicleDistanceSensorFactGroup.h"
 
+#include <algorithm>
+#include <limits>
+
 #include "MAVLinkLib.h"
 #include "Vehicle.h"
 
@@ -18,6 +21,9 @@ VehicleDistanceSensorFactGroup::VehicleDistanceSensorFactGroup(QObject *parent)
     _addFact(&_rotationPitch270Fact);
     _addFact(&_minDistanceFact);
     _addFact(&_maxDistanceFact);
+
+    _outdatedTimer.setInterval(PROXIMITY_TIMEOUT / 6);
+    (void) connect(&_outdatedTimer, &QTimer::timeout, this, &VehicleDistanceSensorFactGroup::_clearOutdated);
 }
 
 void VehicleDistanceSensorFactGroup::handleMessage(Vehicle *vehicle, const mavlink_message_t &message)
@@ -56,8 +62,44 @@ void VehicleDistanceSensorFactGroup::handleMessage(Vehicle *vehicle, const mavli
         }
     }
 
-    minDistance()->setRawValue(distanceSensor.min_distance / 100.0);
-    maxDistance()->setRawValue(distanceSensor.max_distance / 100.0);
+    // The orientations around the vehicle are the first ones of the enum, in the order of _sectorFacts
+    const bool around = distanceSensor.orientation < _sectorFacts.size();
+
+    // One below the vehicle has another range, which must not replace that of the ones around it
+    if (around || !_proximityAvailable) {
+        minDistance()->setRawValue(distanceSensor.min_distance / 100.0);
+        maxDistance()->setRawValue(distanceSensor.max_distance / 100.0);
+    }
 
     _setTelemetryAvailable(true);
+
+    if (around) {
+        _sectorAges[distanceSensor.orientation].start();
+        if (!_proximityAvailable) {
+            _proximityAvailable = true;
+            _outdatedTimer.start();
+            emit proximityAvailableChanged(true);
+        }
+        _setProximityStale(false);
+    }
+}
+
+void VehicleDistanceSensorFactGroup::_clearOutdated()
+{
+    for (size_t i = 0; i < _sectorAges.size(); ++i) {
+        if (_sectorAges[i].isValid() && _sectorAges[i].hasExpired(PROXIMITY_TIMEOUT.count())) {
+            _sectorAges[i].invalidate();
+            _sectorFacts[i]->setRawValue(std::numeric_limits<double>::quiet_NaN());
+        }
+    }
+    _setProximityStale(
+        std::none_of(_sectorAges.begin(), _sectorAges.end(), [](const QElapsedTimer& age) { return age.isValid(); }));
+}
+
+void VehicleDistanceSensorFactGroup::_setProximityStale(bool stale)
+{
+    if (_proximityStale != stale) {
+        _proximityStale = stale;
+        emit proximityStaleChanged(_proximityStale);
+    }
 }

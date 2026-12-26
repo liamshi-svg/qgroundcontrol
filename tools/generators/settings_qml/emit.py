@@ -303,7 +303,10 @@ def generate_pages_model_qml(pages_json_path: Path, custom_pages_dir: Path | Non
 
     for entry in load_pages_data(pages_json_path, custom_pages_dir):
         if entry.get("divider"):
-            entries.append({"divider": True})
+            heading = require_qml_safe_string(
+                entry.get("heading", ""), "divider heading", pages_json_path
+            )
+            entries.append({"divider": True, "heading": heading})
             continue
 
         name = require_qml_safe_string(entry["name"], "page name", pages_json_path)

@@ -37,6 +37,8 @@ DropPanel {
 
     sourceComponent: Component {
         ColumnLayout {
+            objectName: "flyViewMapClickActions"
+
             spacing: ScreenTools.defaultFontPixelWidth / 2
 
             QGCButton {

@@ -589,11 +589,11 @@ void VideoQmlTest::_testIndicatorReportsMeasuredSource()
     VideoStreamStats thermalStats;
     thermalStats.valid = true;
     thermalStats.fps = 9.0;
-    thermalStats.bitrateKbps = 850.0;
+    thermalStats.bitrateKbps = 870.0;
     _thermal->setStats(thermalStats);
     QVERIFY(indicator->property("showIndicator").toBool());
     QVERIFY(showsText(indicator, QStringLiteral("9 fps")));
-    QVERIFY(showsText(indicator, QStringLiteral("850 kbit/s")));
+    QVERIFY(showsText(indicator, QStringLiteral("0.9 M")));
 
     // The primary stream's come before them.
     VideoStreamStats primaryStats;
@@ -602,7 +602,7 @@ void VideoQmlTest::_testIndicatorReportsMeasuredSource()
     primaryStats.bitrateKbps = 8000.0;
     _primary->setStats(primaryStats);
     QVERIFY(showsText(indicator, QStringLiteral("30 fps")));
-    QVERIFY(showsText(indicator, QStringLiteral("8.0 Mbit/s")));
+    QVERIFY(showsText(indicator, QStringLiteral("8.0 M")));
 
     // The USB camera, which runs in the primary stream's place, has no bitrate to show: its resolution instead.
     _primary->setStats({});
@@ -804,6 +804,137 @@ void VideoQmlTest::_testTelemetryOverlayFollowsTelemetry()
 
     setTelemetry(QString());
     QVERIFY(!overlay->isVisible());
+}
+
+void VideoQmlTest::_testVideoViewTellsAlertWithoutPicture()
+{
+    InlineQmlEngine engine;
+    const std::unique_ptr<QQuickItem> view = engine.create<QQuickItem>(
+        kVideoViewQml, {{QStringLiteral("videoManager"), QVariant::fromValue(_videoManager.get())}});
+    QVERIFY2(view, qPrintable(engine.error()));
+    // Items outside a scene are never visible.
+    QQuickWindow window;
+    view->setParentItem(window.contentItem());
+    QVERIFY(showsText(view.get(), QStringLiteral("WAITING FOR VIDEO")));
+
+    _primary->setFailure({.cause = VideoStreamFailure::Cause::Unauthorized, .rtspStatus = 401});
+    const QString alertText = _videoManager->primaryStream()->alertText();
+    QVERIFY(!alertText.isEmpty());
+    QVERIFY(showsText(view.get(), alertText));
+    QVERIFY(!showsText(view.get(), QStringLiteral("WAITING FOR VIDEO")));
+
+    // A picture hides it at once, though the alert lasts until the picture has proved to stay.
+    _primary->setFailure({});
+    _primary->setState(VideoReceiver::State::Streaming);
+    _primary->setDecoding(true);
+    QCOMPARE(_videoManager->primaryStream()->alertText(), alertText);
+    QVERIFY(!showsText(view.get(), alertText));
+
+    // Over the last frame of a lost stream it goes below the notice.
+    _primary->setDecoding(false);
+    QVERIFY(_videoManager->primaryStream()->reconnecting());
+    QVERIFY(showsText(view.get(), QStringLiteral("VIDEO LOST - RECONNECTING\n") + alertText));
+}
+
+void VideoQmlTest::_testMessageTellsStreamErrorNoViewShows()
+{
+    using Cause = VideoStreamFailure::Cause;
+    const VideoStreamFailure unauthorized{.cause = Cause::Unauthorized, .rtspStatus = 401};
+    const VideoStreamFailure undecodable{.cause = Cause::DecodeFailed};
+    const QRegularExpression message(QStringLiteral("stream failed"));
+    ignoreLogMessage("Video.VideoManager", QtWarningMsg, message);
+
+    InlineQmlEngine engine;
+    const std::unique_ptr<QQuickItem> view = engine.create<QQuickItem>(
+        kVideoViewQml, {{QStringLiteral("videoManager"), QVariant::fromValue(_videoManager.get())}});
+    QVERIFY2(view, qPrintable(engine.error()));
+    QQuickWindow window;
+    window.resize(640, 360);
+    view->setParentItem(window.contentItem());
+    window.show();
+    _settle();
+    QVERIFY(window.isVisible());
+    VideoStreamController* const stream = _videoManager->primaryStream();
+    const auto fail = [this](const VideoStreamFailure& failure) {
+        _primary->setFailure(failure);
+        emit _primary->errorOccurred(QStringLiteral("stream failed"), failure);
+        _settle();
+    };
+    const auto startOver = [this] {
+        _videoManager->stopVideo();
+        _videoManager->startVideo();
+        _settle();
+    };
+
+    // The view tells it: no message, which the test would fail for.
+    fail(unauthorized);
+    QVERIFY(showsText(view.get(), stream->alertText()));
+    QVERIFY(!_videoManager->_untoldStreamError);
+
+    // Out of sight, as behind the Plan view or collapsed, it doesn't: one message. Back in sight it tells it still.
+    startOver();
+    view->setVisible(false);
+    expectAppMessage(message);
+    fail(unauthorized);
+    verifyExpectedLogMessage();
+    view->setVisible(true);
+    _settle();
+    QVERIFY(!stream->alertText().isEmpty());
+    QVERIFY(showsText(view.get(), stream->alertText()));
+
+    // The label still belongs to the view when the entire window is hidden.
+    startOver();
+    window.hide();
+    QVERIFY(!window.isVisible());
+    expectAppMessage(message);
+    fail(unauthorized);
+    verifyExpectedLogMessage();
+
+    // A pending error of an earlier attempt can't become a message for the restarted stream.
+    startOver();
+    fail(undecodable);
+    QVERIFY(_videoManager->_untoldStreamError);
+    _primary->restart();
+    _primary->setFailure(unauthorized);
+    _settle();
+    QVERIFY(!stream->alertText().isEmpty());
+    QVERIFY(!_videoManager->_untoldStreamError);
+
+    window.show();
+    _settle();
+
+    // An error ahead of its alert waits for it. There is nothing left to tell once the video is back.
+    startOver();
+    fail(undecodable);
+    QVERIFY(stream->alertText().isEmpty());
+    QVERIFY(_videoManager->_untoldStreamError);
+    _primary->setFailure({});
+    _settle();
+    QVERIFY(!_videoManager->_untoldStreamError);
+
+    // Suspension detaches the receiver even though the view stays registered for when the app comes back.
+    fail(undecodable);
+    QVERIFY(_videoManager->_untoldStreamError);
+    expectAppMessage(message);
+    _videoManager->_onApplicationStateChanged(Qt::ApplicationSuspended);
+    QVERIFY(stream->videoOutput());
+    QVERIFY(!_primary->videoOutput());
+    _primary->setFailure({});
+    _settle();
+    verifyExpectedLogMessage();
+
+    _videoManager->_onApplicationStateChanged(Qt::ApplicationActive);
+    QCOMPARE(_primary->videoOutput(), stream->videoOutput());
+    _settle();
+
+    // When it is the view that goes, there is no alert to come.
+    fail(undecodable);
+    expectAppMessage(message);
+    stream->unregisterVideoOutput(stream->videoOutput());
+    _settle();
+    _primary->setFailure({});
+    _settle();
+    verifyExpectedLogMessage();
 }
 
 void VideoQmlTest::_testCameraPinchZoomSteps()

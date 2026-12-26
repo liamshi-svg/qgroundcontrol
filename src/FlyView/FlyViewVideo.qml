@@ -73,9 +73,11 @@ Item {
         videoHeight:             videoStreaming.videoHeight
     }
 
-    ProximityRadarVideoView{
-        anchors.fill:   parent
-        vehicle:        QGroundControl.multiVehicleManager.activeVehicle
+    ObstacleVideoHints {
+        anchors.fill:       parent
+        anchors.topMargin:  root.pipState.state === root.pipState.fullState ? root.topInset : 0
+        vehicle:            QGroundControl.multiVehicleManager.activeVehicle
+        fullSize:           root.pipState.state === root.pipState.fullState
     }
 
     ObstacleDistanceOverlayVideo {

@@ -9481,6 +9481,10 @@ VTOL</translation>
 <context>
     <name>GeoMapControls</name>
     <message>
+        <source>Back to vehicle</source>
+        <translation>回到飛機</translation>
+    </message>
+    <message>
         <location filename="../src/GeoMap/GeoMapControls.qml" line="36"/>
         <source>3D</source>
         <translation>3D</translation>
@@ -10112,31 +10116,6 @@ VTOL</translation>
         <translation>已收起</translation>
     </message>
     <message>
-        <location filename="../src/Toolbar/GimbalIndicator.qml" line="89"/>
-        <source>Yaw locked</source>
-        <translation>偏航已鎖定</translation>
-    </message>
-    <message>
-        <location filename="../src/Toolbar/GimbalIndicator.qml" line="89"/>
-        <source>Yaw follow</source>
-        <translation>偏航跟隨</translation>
-    </message>
-    <message>
-        <location filename="../src/Toolbar/GimbalIndicator.qml" line="97"/>
-        <source>P: </source>
-        <translation>P：</translation>
-    </message>
-    <message>
-        <location filename="../src/Toolbar/GimbalIndicator.qml" line="105"/>
-        <source>Az: </source>
-        <translation>方位：</translation>
-    </message>
-    <message>
-        <location filename="../src/Toolbar/GimbalIndicator.qml" line="106"/>
-        <source>Y: </source>
-        <translation>Y：</translation>
-    </message>
-    <message>
         <location filename="../src/Toolbar/GimbalIndicator.qml" line="136"/>
         <source>Active Gimbal</source>
         <translation>作用中的雲台</translation>
@@ -10595,29 +10574,6 @@ VTOL</translation>
         <location filename="../src/QmlControls/HeightIndicator.qml" line="13"/>
         <source>30 ft</source>
         <translation>30 英尺</translation>
-    </message>
-</context>
-<context>
-    <name>HelpSettings</name>
-    <message>
-        <location filename="../src/AppSettings/HelpSettings.qml" line="27"/>
-        <source>QGroundControl User Guide</source>
-        <translation>QGroundControl使用者指南</translation>
-    </message>
-    <message>
-        <location filename="../src/AppSettings/HelpSettings.qml" line="34"/>
-        <source>PX4 Users Discussion Forum</source>
-        <translation>PX4使用者論壇</translation>
-    </message>
-    <message>
-        <location filename="../src/AppSettings/HelpSettings.qml" line="41"/>
-        <source>ArduPilot Users Discussion Forum</source>
-        <translation>ArduPilot使用者論壇</translation>
-    </message>
-    <message>
-        <location filename="../src/AppSettings/HelpSettings.qml" line="48"/>
-        <source>QGroundControl Discord Channel</source>
-        <translation>QGroundControl Discord 頻道</translation>
     </message>
 </context>
 <context>
@@ -22392,6 +22348,61 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     </message>
 </context>
 <context>
+    <name>ObstacleEventBanner</name>
+    <message>
+        <source>Obstacle sensor lost. A return goes on without it, watch out</source>
+        <translation>避障感測器中斷，返航中會繼續飛，請注意</translation>
+    </message>
+    <message>
+        <source>Obstacle at waypoint %1, taken as passed</source>
+        <translation>航點 %1 旁有障礙物，視為已通過</translation>
+    </message>
+    <message>
+        <source>Obstacle too close, stopped</source>
+        <translation>障礙物太近，已停住</translation>
+    </message>
+    <message>
+        <source>No way to the waypoint, stopped</source>
+        <translation>找不到路到航點，已停住</translation>
+    </message>
+    <message>
+        <source>No way home found, take over</source>
+        <translation>找不到返航路線，請接手</translation>
+    </message>
+    <message>
+        <source>Obstacle sensor works again</source>
+        <translation>避障感測器恢復</translation>
+    </message>
+    <message>
+        <source>Obstacle avoidance failed, stopped</source>
+        <translation>避障程式故障，已停住</translation>
+    </message>
+    <message>
+        <source>Route planner off, the autopilot&apos;s own avoidance is used</source>
+        <translation>路徑規劃已停用，改用飛控內建避障</translation>
+    </message>
+    <message>
+        <source>Nose not turned, going on</source>
+        <translation>機頭未轉正，繼續飛行</translation>
+    </message>
+    <message>
+        <source>Passed above waypoint %1</source>
+        <translation>航點 %1 從上方通過</translation>
+    </message>
+    <message>
+        <source>Climbing over the obstacle</source>
+        <translation>正在從上方越過障礙物</translation>
+    </message>
+    <message>
+        <source>Avoidance command can&apos;t be carried out, stopped</source>
+        <translation>避障指令無法執行，已停住</translation>
+    </message>
+    <message>
+        <source>No place to land, stopped</source>
+        <translation>沒有地方降落，已停住</translation>
+    </message>
+</context>
+<context>
     <name>ProximityRadarValues</name>
     <message>
         <location filename="../src/FlyView/ProximityRadarValues.qml" line="34"/>
@@ -28621,6 +28632,49 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
 </context>
 <context>
+    <name>VideoStreamAlerts</name>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="127"/>
+        <source>The camera refused the connection. Check the user name and password in the video address.</source>
+        <translation>攝影機拒絕連線。請檢查影像網址中的使用者名稱與密碼。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="117"/>
+        <source>This device can&apos;t start receiving UDP video. Another program may be using the port.</source>
+        <translation>本機無法啟用 UDP 影像接收，可能是埠被其他程式占用。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="121"/>
+        <source>No video received, or the video format setting doesn&apos;t match.</source>
+        <translation>沒有收到影像，或影像格式設定不符。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="124"/>
+        <source>A signal is received, but no video is recognized in it. Check the video format setting.</source>
+        <translation>有收到訊號，但無法辨識影像。請檢查影像格式設定。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="127"/>
+        <source>Can&apos;t connect to the camera. Check the video link and the video address.</source>
+        <translation>連不上攝影機。請檢查圖傳與影像網址。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="130"/>
+        <source>No video received. Check that the camera is sending video.</source>
+        <translation>沒有收到影像。請檢查攝影機是否在送影像。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="133"/>
+        <source>A video signal is received, but no picture can be shown.</source>
+        <translation>有收到影像訊號，但無法顯示畫面。請檢查影像格式設定。</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoManager/Streams/VideoStreamAlerts.cc" line="135"/>
+        <source>Unknown problem (code %1)</source>
+        <translation>未知問題（代碼 %1）</translation>
+    </message>
+</context>
+<context>
     <name>VideoStreamFormat</name>
     <message>
         <location filename="../src/VideoManager/Qml/VideoStreamFormat.js" line="6"/>
@@ -28658,17 +28712,17 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="38"/>
         <source>Reconnecting</source>
-        <translation>重新連線中</translation>
+        <translation>重連中</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="38"/>
         <source>Waiting</source>
-        <translation>等待影像</translation>
+        <translation>等待中</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="71"/>
         <source>%1 fps</source>
-        <translation>%1 FPS</translation>
+        <translation>%1 fps</translation>
     </message>
     <message>
         <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="77"/>
@@ -28684,6 +28738,10 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="130"/>
         <source>All Video Settings</source>
         <translation>所有影像設定</translation>
+    </message>
+    <message>
+        <source>%1 M</source>
+        <translation>%1 M</translation>
     </message>
 </context>
 <context>
@@ -29556,7 +29614,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
     <message>
         <source>Airspace: disconnected</source>
-        <translation>空域：尚未連線</translation>
+        <translation>空域：等待飛機連線</translation>
     </message>
     <message>
         <source>Waiting for position</source>
@@ -29568,7 +29626,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
     <message>
         <source>No loaded zone matched</source>
-        <translation>未命中已載入區域</translation>
+        <translation>範圍外</translation>
     </message>
     <message>
         <source>Airspace: yellow zone</source>

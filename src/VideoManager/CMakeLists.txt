@@ -18,6 +18,8 @@ target_sources(
         Recording/VideoRecordingService.h
         Streams/VehicleVideoStreams.cc
         Streams/VehicleVideoStreams.h
+        Streams/VideoStreamAlerts.cc
+        Streams/VideoStreamAlerts.h
         Streams/VideoStreamController.cc
         Streams/VideoStreamController.h
         Streams/VideoStreamResolver.cc

@@ -8,6 +8,7 @@
 #include "MultiVehicleManager.h"
 #include "UnitTest.h"
 #include "Vehicle.h"
+#include "VehicleDistanceSensorFactGroup.h"
 
 namespace {
 
@@ -27,6 +28,16 @@ constexpr const char *kPopulatedFacts[] = {
 constexpr const char *kUnpopulatedFacts[] = {
     "rotationYaw135", "rotationYaw225",
 };
+
+void report(VehicleDistanceSensorFactGroup& group, MAV_SENSOR_ORIENTATION orientation, uint16_t centimeters,
+            uint16_t maxCentimeters = 1200)
+{
+    const float quaternion[4]{};
+    mavlink_message_t message{};
+    (void) mavlink_msg_distance_sensor_pack(1, MAV_COMP_ID_AUTOPILOT1, &message, 0, 20, maxCentimeters, centimeters,
+                                            MAV_DISTANCE_SENSOR_LASER, 10, orientation, 255, 0.F, 0.F, quaternion, 0);
+    group.handleMessage(nullptr, message);
+}
 
 } // namespace
 
@@ -125,6 +136,41 @@ void VehicleDistanceSensorFactGroupTest::_testNoProximityWithoutOption()
     QVERIFY2(!distanceSensors->telemetryAvailable(), "Distance sensor telemetry should not arrive without OptionEnableProximity");
 
     _disconnectMockLink();
+}
+
+void VehicleDistanceSensorFactGroupTest::_testDownwardSensorStaysOut()
+{
+    VehicleDistanceSensorFactGroup group;
+    report(group, MAV_SENSOR_ROTATION_PITCH_270, 480, 5000);
+    QVERIFY(group.telemetryAvailable());
+    QVERIFY(!group.proximityAvailable());
+    QCOMPARE(group.maxDistance()->rawValue().toDouble(), 50.);
+
+    report(group, MAV_SENSOR_ROTATION_YAW_315, 184);
+    report(group, MAV_SENSOR_ROTATION_PITCH_270, 480, 5000);
+    QVERIFY(group.proximityAvailable());
+    QCOMPARE(group.rotationYaw315()->rawValue().toDouble(), 1.84);
+    QCOMPARE(group.rotationPitch270()->rawValue().toDouble(), 4.8);
+    QCOMPARE(group.maxDistance()->rawValue().toDouble(), 12.);
+}
+
+void VehicleDistanceSensorFactGroupTest::_testOutdatedValuesAreCleared()
+{
+    VehicleDistanceSensorFactGroup group;
+    QSignalSpy staleSpy(&group, &VehicleDistanceSensorFactGroup::proximityStaleChanged);
+    report(group, MAV_SENSOR_ROTATION_YAW_315, 184);
+    report(group, MAV_SENSOR_ROTATION_PITCH_270, 480);
+    QVERIFY(!group.proximityStale());
+
+    QVERIFY_SIGNAL_WAIT(staleSpy, TestTimeout::mediumMs());
+    QVERIFY(group.proximityAvailable());
+    QVERIFY(group.proximityStale());
+    QVERIFY(qIsNaN(group.rotationYaw315()->rawValue().toDouble()));
+    QCOMPARE(group.rotationPitch270()->rawValue().toDouble(), 4.8);
+
+    report(group, MAV_SENSOR_ROTATION_NONE, 700);
+    QVERIFY(!group.proximityStale());
+    QCOMPARE(group.rotationNone()->rawValue().toDouble(), 7.);
 }
 
 UT_REGISTER_TEST(VehicleDistanceSensorFactGroupTest, TestLabel::Integration, TestLabel::Vehicle)

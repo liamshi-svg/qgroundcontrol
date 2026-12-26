@@ -10,13 +10,17 @@ import QGroundControl.VideoManager
 // Frame rate and bitrate of the measured video source (its resolution where the receiver can't count the bitrate, as
 // for the USB camera), orange while a source degrades. While no source is measured, what keeps the video from playing.
 // Shown while video is wanted, playing or not: the drawer, which shows each source's statistics and expands to the
-// video settings that change a running stream, has the only "Restart Video".
+// video settings that change a running stream, has the only "Restart Video". The icon shows whether
+// the camera is on a gimbal, whose angles follow.
 Item {
     id: root
 
     property bool showIndicator: _stats.valid || _videoWanted
     /// The manager whose sources the indicator reports.
     property VideoManager videoManager: QGroundControl.videoManager
+
+    /// The gimbal's angles are part of the indicator
+    readonly property bool showsGimbal: root.showIndicator && gimbalLoader.active
 
     readonly property VideoStreamController _measuredSource: root.videoManager.measuredSource
     readonly property videoStreamStats _stats: _measuredSource.stats
@@ -39,12 +43,21 @@ Item {
         }
     }
 
+    readonly property Vehicle _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
+
     objectName:     "toolbar_videoStreamIndicator"
     width:          indicatorRow.width
     anchors.top:    parent.top
     anchors.bottom: parent.bottom
 
     QGCPalette { id: qgcPal }
+
+    // Keeps the toolbar from shifting with the figures
+    TextMetrics {
+        id:     widestFigure
+        font:   bitrateLabel.font
+        text:   qsTr("%1 M").arg("00.0")
+    }
 
     Row {
         id:             indicatorRow
@@ -53,11 +66,11 @@ Item {
         spacing:        ScreenTools.defaultFontPixelWidth / 2
 
         QGCColoredImage {
+            anchors.verticalCenter: parent.verticalCenter
             width:              height
-            anchors.top:        parent.top
-            anchors.bottom:     parent.bottom
+            height:             parent.height * 0.85
             objectName:         "videoStreamIcon"
-            source:             "/InstrumentValueIcons/video-camera.svg"
+            source:             gimbalLoader.active ? "/res/CameraGimbal.png" : "/qmlimages/Camera.svg"
             fillMode:           Image.PreserveAspectFit
             sourceSize.height:  height
             color:              root.videoManager.degraded ? qgcPal.colorOrange : qgcPal.textPrimary
@@ -68,12 +81,16 @@ Item {
             spacing:                0
 
             QGCLabel {
+                width:      Math.max(implicitWidth, widestFigure.advanceWidth)
                 text:       qsTr("%1 fps").arg(root._stats.fps.toFixed(0))
                 visible:    root._stats.valid
             }
 
             QGCLabel {
-                text:       root._stats.bitrateKbps >= 0 ? VideoStreamFormat.bitrateText(root._stats.bitrateKbps)
+                id:         bitrateLabel
+                width:      Math.max(implicitWidth, widestFigure.advanceWidth)
+                // Mbit/s
+                text:       root._stats.bitrateKbps >= 0 ? qsTr("%1 M").arg((root._stats.bitrateKbps / 1000).toFixed(1))
                                                          : qsTr("%1p").arg(root._measuredSource.videoSize.height)
                 visible:    root._stats.valid
             }
@@ -87,10 +104,20 @@ Item {
                 wrapMode:   Text.WordWrap
             }
         }
+
+        Loader {
+            id:                 gimbalLoader
+            anchors.top:        parent.top
+            anchors.bottom:     parent.bottom
+            active:             root._activeVehicle ? root._activeVehicle.gimbalController.gimbals.count > 0 : false
+            sourceComponent:    GimbalIndicator { besideVideo: true }
+        }
     }
 
     MouseArea {
         anchors.fill:   parent
+        // The gimbal has a drawer of its own
+        anchors.rightMargin: gimbalLoader.active ? parent.width - gimbalLoader.x : 0
         onClicked:      mainWindow.showIndicatorDrawer(videoStreamPage, root)
     }
 

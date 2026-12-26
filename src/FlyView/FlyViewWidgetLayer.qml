@@ -51,7 +51,13 @@ Item {
         }
         bottomRight: {
             const row = bottomRightRowLayout
-            return row.visible ? Qt.rect(row.x, row.y, row.width, row.height) : Qt.rect(_root.width, _root.height, 0, 0)
+            const radar = obstacleRadar
+            if (!row.visible && !radar.visible) {
+                return Qt.rect(_root.width, _root.height, 0, 0)
+            }
+            const left = Math.min(row.visible ? row.x : _root.width, radar.visible ? radar.x : _root.width)
+            const top = Math.min(row.visible ? row.y : _root.height, radar.visible ? radar.y : _root.height)
+            return Qt.rect(left, top, _root.width - left, _root.height - top)
         }
         // The loader spans the full width but only the stick pads at each end cover the map
         virtualJoystickLeft: {
@@ -87,6 +93,16 @@ Item {
         anchors.bottom:     parent.bottom
         anchors.right:      parent.right
         spacing:            _layoutSpacing
+    }
+
+    // In the middle whatever the instruments beside it take, and left of them on a narrow screen
+    ObstacleRadar {
+        id: obstacleRadar
+
+        anchors.bottom: parent.bottom
+        x: Math.min((parent.width - width) / 2, bottomRightRowLayout.x - width - _toolsMargin)
+        z: QGroundControl.zOrderWidgets
+        vehicle: _activeVehicle
     }
 
     FlyViewMissionCompleteDialog {
@@ -177,7 +193,8 @@ Item {
         id:     gimbalPitchButtons
         x:      toolStrip.visible ? toolStrip.x + toolStrip.width + _toolsMargin : _toolsMargin
         z:      QGroundControl.zOrderWidgets
-        placed: !!mapControl && mapControl.pipState.state !== mapControl.pipState.fullState
+        // The drop panel of the tool strip opens at the same place, and a click beside it only closes it
+        placed: !!mapControl && mapControl.pipState.state !== mapControl.pipState.fullState && !toolStrip.dropPanelVisible
 
         function _topOfOccluder(rect) {
             return rect.width > 0 && rect.x < x + width && rect.x + rect.width > x ? rect.y : _root.height
@@ -205,6 +222,13 @@ Item {
         value:          gimbalPitchButtons._wantY
         when:           !gimbalPitchButtons.pressed
         restoreMode:    Binding.RestoreNone
+    }
+
+    ObstacleEventBanner {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height * 0.15
+        z: QGroundControl.zOrderTopMost
+        vehicle: _activeVehicle
     }
 
     VehicleWarnings {

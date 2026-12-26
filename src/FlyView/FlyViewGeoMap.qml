@@ -43,6 +43,7 @@ GeoMapView {
     // applied per-vehicle in the marker Repeater below, where it can't be
     // shared since each vehicle has its own home position).
     property real _activeVehicleHomeTerrainBias: 0
+    property Item _activeVehicleItem: null
 
     function _updateActiveVehicleHomeTerrainBias() {
         if (root.surfaceModel && root._activeVehicle && root._activeVehicle.homePosition.isValid && !isNaN(root._activeVehicle.homePosition.altitude)) {
@@ -129,6 +130,16 @@ GeoMapView {
         }
     }
 
+    // Under everything else that is drawn
+    GeoMapCameraFootprint {
+        id: cameraFootprint
+        scene: root.scene
+        surfaceModel: root.surfaceModel
+        vehicle: root._activeVehicle
+        position: root.drawnVehicleCoordinate
+        homeTerrainBias: root._activeVehicleHomeTerrainBias
+    }
+
     // Vehicle home (launch) location
     GeoMapPin {
         scene: root.scene
@@ -142,9 +153,20 @@ GeoMapView {
         model: QGroundControl.multiVehicleManager.vehicles
 
         GeoMapVehicleItem {
+            id: vehicleItem
             scene: root.scene
             surfaceModel: root.surfaceModel
             vehicle: object
+            position: object === root._activeVehicle ? root.drawnVehicleCoordinate : object.coordinate
+            showsViewDirection: object !== root._activeVehicle || !cameraFootprint.available
+
+            Binding {
+                target: root
+                property: "_activeVehicleItem"
+                value: vehicleItem
+                when: object === root._activeVehicle
+                restoreMode: Binding.RestoreNone
+            }
         }
     }
 
@@ -167,6 +189,7 @@ GeoMapView {
         surfaceModel: root.surfaceModel
         missionController: root._missionController
         homeTerrainBias: root._activeVehicleHomeTerrainBias
+        vehicleItem: root._activeVehicleItem
         // Clicking a marker adjusts the vehicle's current mission item after confirmation
         onItemClicked: (item) => root._confirmSetWaypoint(item.sequenceNumber)
         onGroupClicked: (items, marker) => {
@@ -244,17 +267,6 @@ GeoMapView {
             vehicle: root._activeVehicle
             homeAltitude: root._activeVehicle ? root._activeVehicle.homePosition.altitude : NaN
             homeTerrainBias: root._activeVehicleHomeTerrainBias
-        }
-    }
-
-    // Proximity sensor arcs per vehicle
-    Repeater {
-        model: QGroundControl.multiVehicleManager.vehicles
-
-        FlyViewGeoProximityRadar {
-            scene: root.scene
-            surfaceModel: root.surfaceModel
-            vehicle: object
         }
     }
 

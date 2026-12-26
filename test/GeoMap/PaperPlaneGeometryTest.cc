@@ -83,9 +83,9 @@ void PaperPlaneGeometryTest::_normalsAndColors()
     QCOMPARE(keel[kNormalOffset + 2], 0.0f);
     QCOMPARE_GT(std::abs(keel[kNormalOffset]), 0.9f);
 
-    // Left wing darker than the right (icon's two red shades); white keel
+    // Left wing darker than the right (icon's two blue shades); white keel
     // fuselage brighter than both
-    QCOMPARE_LT(vertexAt(data, 0)[kColorOffset], vertexAt(data, 3)[kColorOffset]);
+    QCOMPARE_LT(vertexAt(data, 0)[kColorOffset + 1], vertexAt(data, 3)[kColorOffset + 1]);
     QCOMPARE_GT(keel[kColorOffset + 1], vertexAt(data, 3)[kColorOffset + 1]);
 }
 

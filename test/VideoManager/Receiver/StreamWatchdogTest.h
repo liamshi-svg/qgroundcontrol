@@ -14,4 +14,6 @@ private slots:
     void _testFirstFrameGrace();
     void _testSinkSilenceCountsFromItsClock();
     void _testSinkLimits();
+    void _testFrameRuns();
+    void _testStallTellsTheLastPicture();
 };

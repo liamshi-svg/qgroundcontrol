@@ -195,6 +195,7 @@ void GeoMapItem::_setProjected(bool projected)
     }
     _projected = projected;
     if (!_projected) {
+        _setCameraDepth(0.0);
         // Park off-screen rather than toggling visible, which would fight
         // user bindings on this item's own visible property
         setPosition(kParkedPosition);
@@ -212,6 +213,15 @@ void GeoMapItem::_setScenePosition(const QVector3D& scenePosition)
         _node3D->setProperty("position", _scenePosition);
     }
     emit scenePositionChanged();
+}
+
+void GeoMapItem::_setCameraDepth(qreal cameraDepth)
+{
+    if (cameraDepth == _cameraDepth) {
+        return;
+    }
+    _cameraDepth = cameraDepth;
+    emit cameraDepthChanged();
 }
 
 void GeoMapItem::_rebuildNode3D()
@@ -312,6 +322,7 @@ void GeoMapItem::_updatePosition()
         _setProjected(false);
         return;
     }
+    _setCameraDepth(camera->depthOf(world, sceneZ));
     setPosition(*screen - _anchorPoint);
     _setProjected(true);
 }

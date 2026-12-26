@@ -5,7 +5,7 @@ import QGroundControl
 import QGroundControl.Controls
 import QGroundControl.Toolbar
 
-/// Charge of the tablet or computer running the app, beside a picture of that device: a battery would look like the
+/// Charge of the tablet or computer running the app, below a picture of that device: a battery would look like the
 /// vehicle's.
 Item {
     id: root
@@ -13,12 +13,12 @@ Item {
     readonly property bool showIndicator: battery.available
     readonly property var _palette: QGroundControl.globalPalette
     readonly property bool _isTablet: ScreenTools.isMobile
-    readonly property real _bezel: Math.max(2, Math.round(ScreenTools.defaultFontPixelHeight * 0.12))
+    readonly property real _bezel: Math.max(1, Math.round(ScreenTools.defaultFontPixelHeight * 0.08))
     readonly property color _levelColor: battery.percent <= 15 ? _palette.errorIndicator
                                          : battery.percent <= 30 ? _palette.colorYellow
                                          : toolbarText.color
 
-    implicitWidth: device.width + percentLabel.anchors.leftMargin + percentLabel.width
+    implicitWidth: Math.max(device.width, percentLabel.width)
 
     DeviceBattery {
         id: battery
@@ -37,10 +37,10 @@ Item {
 
     Item {
         id: device
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
-        width: ScreenTools.defaultFontPixelHeight * (root._isTablet ? 1.3 : 2.2)
-        height: ScreenTools.defaultFontPixelHeight * (root._isTablet ? 1.9 : 1.6)
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: (parent.height - height - percentLabel.height) / 2
+        width: ScreenTools.defaultFontPixelHeight * (root._isTablet ? 0.85 : 1.45)
+        height: ScreenTools.defaultFontPixelHeight * (root._isTablet ? 1.25 : 1.05)
 
         Rectangle {
             id: body
@@ -106,11 +106,12 @@ Item {
 
     QGCLabel {
         id: percentLabel
-        anchors.left: device.right
-        anchors.leftMargin: ScreenTools.defaultFontPixelWidth * 0.75
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: device.bottom
         // As wide as the widest text, so the other indicators do not move with the charge
         width: Math.ceil(widestText.advanceWidth)
+        horizontalAlignment: Text.AlignHCenter
+        font.pointSize: ScreenTools.smallFontPointSize
         text: battery.percent + "%"
         color: root._levelColor
     }

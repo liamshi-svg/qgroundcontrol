@@ -86,6 +86,7 @@ target_link_libraries(QGCUnitTests PRIVATE QGCTestTiming)
 
 add_subdirectory(UnitTestFramework)
 add_subdirectory(ADSB)
+add_subdirectory(Alerts)
 add_subdirectory(AnalyzeView)
 add_subdirectory(API)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT CMAKE_CROSSCOMPILING)

@@ -21,6 +21,7 @@
 #include "GstVideoReceiver.h"
 #include "RecordingBranch.h"
 #include "VideoReceiver.h"
+#include "VideoStreamFailure.h"
 
 namespace GstReceiverTest {
 struct Gate;
@@ -168,6 +169,7 @@ struct Receiver
         , recordingFinishedSpy(receiver.get(), &VideoReceiver::recordingFinished)
         , sizeSpy(receiver.get(), &VideoReceiver::videoSizeChanged)
         , errorSpy(receiver.get(), &VideoReceiver::errorOccurred)
+        , failureSpy(receiver.get(), &VideoReceiver::failureChanged)
         , sender(stream)
     {
         window.resize(kFrameWidth, kFrameHeight);
@@ -188,6 +190,25 @@ struct Receiver
         return UnitTest::waitForCondition([this, state] { return receiver->state() == state; },
                                           TestTimeout::mediumDuration(), u"receiver state");
     }
+
+    [[nodiscard]] bool waitForFailure(VideoStreamFailure::Cause cause) const
+    {
+        return UnitTest::waitForCondition([this, cause] { return receiver->failure().cause == cause; },
+                                          TestTimeout::mediumDuration(), u"receiver failure");
+    }
+
+    /// The causes failureChanged() told, in order.
+    QList<VideoStreamFailure::Cause> failureCauses() const
+    {
+        QList<VideoStreamFailure::Cause> causes;
+        for (const QList<QVariant>& arguments : failureSpy) {
+            causes.append(arguments.constFirst().value<VideoStreamFailure>().cause);
+        }
+        return causes;
+    }
+
+    /// The failure that errorOccurred()'s report @p index is about.
+    VideoStreamFailure reportedFailure(int index) const { return errorSpy.at(index).at(1).value<VideoStreamFailure>(); }
 
     /// The UDP port the receiver's source listens on, 0 without one.
     quint16 udpPort() const
@@ -317,6 +338,7 @@ struct Receiver
     QSignalSpy recordingFinishedSpy;
     QSignalSpy sizeSpy;
     QSignalSpy errorSpy;
+    QSignalSpy failureSpy;
     GstTest::FixtureRtpSender sender;
 };
 

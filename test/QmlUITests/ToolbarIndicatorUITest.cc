@@ -14,6 +14,9 @@
 
 #include "AppSettings.h"
 #include "Fact.h"
+#include "Gimbal.h"
+#include "GimbalController.h"
+#include "GimbalControllerSettings.h"
 #include "HealthAndArmingCheckReport.h"
 #include "MavlinkSettings.h"
 #include "MockConfiguration.h"
@@ -22,6 +25,7 @@
 #include "QGCPalette.h"
 #include "SettingsManager.h"
 #include "Vehicle.h"
+#include "VideoSettings.h"
 
 UT_REGISTER_TEST(ToolbarIndicatorUITest, TestLabel::Integration)
 
@@ -283,6 +287,71 @@ void ToolbarIndicatorUITest::_testAPMCopterIndicators()
     _runIndicatorTest(
         [] { return MockLink::startAPMArduCopterMockLink(MockConfiguration::OptionEnableGimbal); },
         QStringLiteral("APMCopter"));
+}
+
+void ToolbarIndicatorUITest::_testGimbalIndicatorAngles()
+{
+    Fact* const showAzimuth = SettingsManager::instance()->gimbalControllerSettings()->toolbarIndicatorShowAzimuth();
+    const auto restoreSetting =
+        qScopeGuard([showAzimuth, saved = showAzimuth->rawValue()] { showAzimuth->setRawValue(saved); });
+    runWithMockLink([] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableGimbal); },
+                    [this, showAzimuth](QPointer<MockLink>, Vehicle* vehicle) {
+                        QQuickItem* const pitch =
+                            findVisibleItem(_rootItem, QStringLiteral("toolbar_gimbalPitch"), TestTimeout::longMs());
+                        QVERIFY(pitch);
+                        QQuickItem* const yaw = findVisibleItem(_rootItem, QStringLiteral("toolbar_gimbalYaw"));
+                        QVERIFY(yaw);
+                        Gimbal* const gimbal = vehicle->gimbalController()->activeGimbal();
+                        QVERIFY(gimbal);
+
+                        // No events are processed in between, so the simulated gimbal doesn't change them
+                        showAzimuth->setRawValue(true);
+                        gimbal->setAbsolutePitch(-44.7F);
+                        gimbal->setAbsoluteYaw(-17.F);
+                        gimbal->setBodyYaw(-17.F);
+                        QCOMPARE(pitch->property("text").toString(), QStringLiteral("-45°"));
+                        QCOMPARE(yaw->property("text").toString(), QStringLiteral("343°"));
+                        showAzimuth->setRawValue(false);
+                        QCOMPARE(yaw->property("text").toString(), QStringLiteral("-17°"));
+                    });
+}
+
+void ToolbarIndicatorUITest::_testGimbalJoinsVideoIndicator()
+{
+    Fact* const videoSource = SettingsManager::instance()->videoSettings()->videoSource();
+    const auto restoreVideoSource =
+        qScopeGuard([videoSource, saved = videoSource->rawValue()] { videoSource->setRawValue(saved); });
+    videoSource->setRawValue(QString::fromUtf8(VideoSettings::videoDisabled));
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableGimbal); },
+        [this, videoSource](QPointer<MockLink>, Vehicle*) {
+            const QString videoName = QStringLiteral("toolbar_videoStreamIndicator");
+            const QString gimbalName = QStringLiteral("toolbar_gimbalIndicator");
+            // Without video the gimbal has its own indicator
+            QQuickItem* const alone = findVisibleItem(_rootItem, gimbalName, TestTimeout::longMs());
+            QVERIFY(alone);
+            QVERIFY(!findVisibleItem(_rootItem, videoName, 0));
+
+            videoSource->setRawValue(QString::fromUtf8(VideoSettings::videoSourceUDPH264));
+            QQuickItem* const video = findVisibleItem(_rootItem, videoName, TestTimeout::mediumMs());
+            QVERIFY(video);
+            QQuickItem* const joined = findVisibleItem(video, gimbalName, TestTimeout::mediumMs());
+            QVERIFY(joined);
+            QTRY_VERIFY(!alone->isVisible());
+
+            // Each part opens its own drawer
+            QVERIFY(_exerciseIndicator(joined, gimbalName, true));
+            QVERIFY(_clickItemAt(video, 0.1, 0.5, videoName));
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("indicatorDrawerExpandButton")));
+            QVERIFY(_clickItemAt(findVisibleItem(_rootItem, QStringLiteral("indicatorDrawerExpandButton")), 0.5, 0.5,
+                                 QStringLiteral("indicatorDrawerExpandButton")));
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("videoStreamRestartButton"), TestTimeout::mediumMs()));
+            QTest::keyClick(_window, Qt::Key_Escape);
+            QTRY_VERIFY(!findVisibleItem(_rootItem, QStringLiteral("indicatorDrawerLoader"), 0));
+
+            videoSource->setRawValue(QString::fromUtf8(VideoSettings::videoDisabled));
+            QTRY_VERIFY(alone->isVisible());
+        });
 }
 
 void ToolbarIndicatorUITest::_testEmergencyStopReplacesDisarmInFlight_data()

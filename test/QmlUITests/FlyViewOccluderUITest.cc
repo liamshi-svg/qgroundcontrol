@@ -16,6 +16,7 @@
 
 #include "AppSettings.h"
 #include "Fact.h"
+#include "FlyViewSettings.h"
 #include "GeoMapCamera.h"
 #include "GeoScene.h"
 #include "MapPositionTracker.h"
@@ -181,6 +182,150 @@ void FlyViewOccluderUITest::_testVirtualJoystickDragMovesStickNotMap()
         });
 }
 
+// A tap anywhere on the toolbar is for the toolbar: the map below it neither opens its click menu nor moves
+void FlyViewOccluderUITest::_testToolBarKeepsTapsOffMap()
+{
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(); },
+        [this](QPointer<MockLink>, Vehicle*) {
+            QQuickItem* const mapItem =
+                findVisibleItem(_rootItem, QStringLiteral("geoMapViewport"), kItemAppearTimeoutMs);
+            QVERIFY2(mapItem, "GeoMap 3D viewport not visible");
+            QQuickItem* const toolBar =
+                findVisibleItem(_rootItem, QStringLiteral("flyViewToolBar"), kItemAppearTimeoutMs);
+            QVERIFY2(toolBar, "Toolbar not visible");
+            QSignalSpy mapClickedSpy(mapItem->parentItem(), SIGNAL(mapClicked(QVariant)));
+            QVERIFY(mapClickedSpy.isValid());
+
+            // Fingers are seldom still
+            const QList<QPoint> moves{QPoint(0, 0), QPoint(3, 2), QPoint(0, 5)};
+            QStringList reached;
+            constexpr int kPlaces = 25;
+            for (int place = 1; place < kPlaces; ++place) {
+                for (const QPoint& move : moves) {
+                    const QPoint start =
+                        toolBar->mapToScene(QPointF(toolBar->width() * place / kPlaces, toolBar->height() / 2))
+                            .toPoint();
+                    QTest::touchEvent(_window, touchDevice()).press(0, start);
+                    if (!move.isNull()) {
+                        QTest::touchEvent(_window, touchDevice()).move(0, start + move);
+                    }
+                    QTest::touchEvent(_window, touchDevice()).release(0, start + move);
+                    QCoreApplication::processEvents();
+                    if (mapClickedSpy.count() > 0) {
+                        reached.append(QStringLiteral("%1/%2 moved %3").arg(place).arg(kPlaces).arg(move.y()));
+                        mapClickedSpy.clear();
+                    }
+                    // Closes what the tap opened
+                    QTest::keyClick(_window, Qt::Key_Escape);
+                }
+            }
+            QVERIFY2(reached.isEmpty(), qPrintable(reached.join(QStringLiteral(", "))));
+        });
+}
+
+void FlyViewOccluderUITest::_testFlightModeMenuKeepsTapsOffMap()
+{
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(); },
+        [this](QPointer<MockLink>, Vehicle*) {
+            QQuickItem* const mapItem =
+                findVisibleItem(_rootItem, QStringLiteral("geoMapViewport"), kItemAppearTimeoutMs);
+            QVERIFY2(mapItem, "GeoMap 3D viewport not visible");
+            QQuickItem* const indicator =
+                findVisibleItem(_rootItem, QStringLiteral("toolbar_flightModeIndicator"), kItemAppearTimeoutMs);
+            QVERIFY2(indicator, "Flight mode indicator not visible");
+            const QString mapActions = QStringLiteral("flyViewMapClickActions");
+
+            const auto press = [this](const QPoint& at) { QTest::touchEvent(_window, touchDevice()).press(0, at); };
+            const auto move = [this](const QPoint& at) { QTest::touchEvent(_window, touchDevice()).move(0, at); };
+            const auto release = [this](const QPoint& at) { QTest::touchEvent(_window, touchDevice()).release(0, at); };
+            const auto sceneCenter = [](const QQuickItem* item) {
+                return item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+            };
+
+            const QStringList gestures{QStringLiteral("hold"),         QStringLiteral("hold and move"),
+                                       QStringLiteral("hold and tap"), QStringLiteral("tap"),
+                                       QStringLiteral("double tap"),   QStringLiteral("gap"),
+                                       QStringLiteral("outside"),      QStringLiteral("double tap outside")};
+            QStringList reached;
+            for (const QString& gesture : gestures) {
+                const QPoint opener = sceneCenter(indicator);
+                press(opener);
+                release(opener);
+                QQuickItem* const button =
+                    findVisibleItem(_rootItem, QStringLiteral("flightModeButton_1"), kItemAppearTimeoutMs);
+                QVERIFY2(button, qPrintable(gesture));
+                QTRY_VERIFY_WITH_TIMEOUT(button->width() > 0 && sceneCenter(button).y() > opener.y(), kSettleTimeoutMs);
+                const QPointer<QQuickItem> guardedButton(button);
+                const QPoint center = sceneCenter(button);
+                const QPoint gap = button->mapToScene(QPointF(button->width() / 2, button->height() + 1)).toPoint();
+                const QPoint outside(_window->width() * 2 / 3, _window->height() / 2);
+
+                if (gesture.startsWith(QStringLiteral("hold"))) {
+                    press(center);
+                    // Choosing a mode closes the menu below the finger
+                    QTRY_VERIFY_WITH_TIMEOUT(!guardedButton || !guardedButton->isVisible(), kSettleTimeoutMs);
+                    if (gesture != QStringLiteral("hold")) {
+                        move(center + QPoint(2, 1));
+                    }
+                    release(center + QPoint(2, 1));
+                    if (gesture == QStringLiteral("hold and tap")) {
+                        press(center);
+                        release(center);
+                    }
+                } else {
+                    const QPoint at = gesture == QStringLiteral("gap")              ? gap
+                                      : gesture.contains(QStringLiteral("outside")) ? outside
+                                                                                    : center;
+                    const int taps = gesture.startsWith(QStringLiteral("double")) ? 2 : 1;
+                    for (int tap = 0; tap < taps; ++tap) {
+                        press(at);
+                        release(at);
+                    }
+                }
+                if (findVisibleItem(_rootItem, mapActions, TestTimeout::shortMs())) {
+                    reached.append(gesture);
+                }
+                QTest::keyClick(_window, Qt::Key_Escape);
+                QTRY_VERIFY_WITH_TIMEOUT(!guardedButton || !guardedButton->isVisible(), kSettleTimeoutMs);
+            }
+            QVERIFY2(reached.isEmpty(), qPrintable(reached.join(QStringLiteral(", "))));
+
+            // The map takes taps again soon after the menu closed
+            const QPoint onMap(_window->width() * 2 / 3, _window->height() / 2);
+            const auto tapOpensActions = [&] {
+                press(onMap);
+                release(onMap);
+                return findVisibleItem(_rootItem, mapActions, 0) != nullptr;
+            };
+            QVERIFY(waitForCondition(tapOpensActions, kSettleTimeoutMs, QStringLiteral("map actions")));
+        });
+}
+
+void FlyViewOccluderUITest::_testInstrumentPanelChoices()
+{
+    Fact* const choice = SettingsManager::instance()->flyViewSettings()->instrumentQmlFile2();
+    const auto restoreSetting = qScopeGuard([choice, saved = choice->rawValue()] { choice->setRawValue(saved); });
+
+    runWithMockLink([] { return MockLink::startPX4MockLink(); },
+                    [this, choice](QPointer<MockLink>, Vehicle*) {
+                        choice->setRawValue(choice->rawDefaultValue());
+                        QQuickItem* const panel =
+                            findVisibleItem(_rootItem, QStringLiteral("flyViewInstrumentPanel"), kItemAppearTimeoutMs);
+                        QVERIFY2(panel, "Instrument panel not visible");
+                        QTRY_COMPARE_GT_WITH_TIMEOUT(panel->width(), 0.0, kSettleTimeoutMs);
+                        const qreal usualWidth = panel->width();
+
+                        const QString widgets = QStringLiteral("qrc:/qml/QGroundControl/FlightMap/Widgets/");
+                        choice->setRawValue(widgets + QStringLiteral("SmallCompassAttitude.qml"));
+                        QTRY_COMPARE_LT_WITH_TIMEOUT(panel->width(), usualWidth * 0.8, kSettleTimeoutMs);
+                        QCOMPARE_GT(panel->width(), 0.0);
+                        choice->setRawValue(widgets + QStringLiteral("NoInstrumentPanel.qml"));
+                        QTRY_COMPARE_WITH_TIMEOUT(panel->width(), 0.0, kSettleTimeoutMs);
+                    });
+}
+
 // A collapsed PiP only covers the map with its restore button, so only that is an occluder
 void FlyViewOccluderUITest::_testCollapsedPipOccludesRestoreButtonOnly()
 {
@@ -198,6 +343,8 @@ void FlyViewOccluderUITest::_testCollapsedPipOccludesRestoreButtonOnly()
     const QPointer<QQuickItem> pipView =
         findVisibleItem(_rootItem, QStringLiteral("flyViewPipView"), kItemAppearTimeoutMs);
     QVERIFY2(pipView, "PiP view not visible");
+    const QQuickItem* const fullView = pipView->parentItem();
+    QCOMPARE_LT(qAbs((pipView->width() * fullView->height()) - (pipView->height() * fullView->width())), 1.0);
     QQuickItem* const widgetLayer = findVisibleItem(_rootItem, QStringLiteral("flyViewWidgetLayer"));
     QVERIFY2(widgetLayer, "Fly View widget layer not visible");
     QObject* const occluders = widgetLayer->property("occluders").value<QObject*>();

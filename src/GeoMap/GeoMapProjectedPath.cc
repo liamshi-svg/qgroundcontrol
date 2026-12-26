@@ -9,13 +9,27 @@
 
 #include "GeoMapProjectedPath.h"
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <optional>
+
+#include <QtCore/QPointF>
+#include <QtCore/QtMath>
 
 #include "GeoMapCamera.h"
 #include "GeoScene.h"
 #include "SurfacePatchModel.h"
 #include "TileMath.h"
+
+namespace {
+
+constexpr double kFootprintMinHeight = 2.0;
+constexpr double kFootprintMaxDistance = 500.0;
+constexpr double kFootprintMaxHeights = 10.0;
+constexpr int kFootprintEdgeSegments = 4;  // the edges follow the terrain
+
+}  // namespace
 
 GeoMapProjectedPath::GeoMapProjectedPath(QObject* parent) : QObject(parent) {}
 
@@ -201,4 +215,46 @@ QVariantList GeoMapProjectedPath::circleCoordinates(const QGeoCoordinate& center
         coordinates.append(QVariant::fromValue(center.atDistanceAndAzimuth(radiusMeters, azimuth)));
     }
     return coordinates;
+}
+
+QVariantList GeoMapProjectedPath::footprintCoordinates(const QGeoCoordinate& position, double azimuth, double pitch,
+                                                       double height, double horizontalFov, double verticalFov)
+{
+    const auto isFov = [](double degrees) { return (degrees > 0.0) && (degrees < 180.0); };
+    if (!position.isValid() || !std::isfinite(azimuth) || !std::isfinite(pitch) || !(height >= kFootprintMinHeight) ||
+        !std::isfinite(height) || !isFov(horizontalFov) || !isFov(verticalFov)) {
+        return {};
+    }
+
+    // Each row of the picture sees a line across the ground, at one angle below the horizon
+    const double center = qDegreesToRadians(pitch);
+    const double halfVertical = qDegreesToRadians(verticalFov) / 2.0;
+    const double cut = std::atan(height / std::min(height * kFootprintMaxHeights, kFootprintMaxDistance));
+    const double nearRow = std::max(center - halfVertical, cut - M_PI);
+    const double farRow = std::min(center + halfVertical, -cut);
+    if (nearRow >= farRow) {
+        return {};
+    }
+
+    // x to the right of the vehicle and y ahead of it, as the camera looks
+    const auto rowEnd = [&](double row, double side) {
+        const double range = height / -std::sin(row);
+        const double depth = range * std::cos(row - center);
+        return QPointF(side * depth * std::tan(qDegreesToRadians(horizontalFov) / 2.0), range * std::cos(row));
+    };
+    const std::array corners{rowEnd(nearRow, -1.0), rowEnd(farRow, -1.0), rowEnd(farRow, 1.0), rowEnd(nearRow, 1.0)};
+
+    QVariantList ring;
+    ring.reserve((corners.size() * kFootprintEdgeSegments) + 1);
+    for (size_t corner = 0; corner < corners.size(); ++corner) {
+        const QPointF& from = corners[corner];
+        const QPointF& to = corners[(corner + 1) % corners.size()];
+        for (int segment = 0; segment < kFootprintEdgeSegments; ++segment) {
+            const QPointF point = from + ((to - from) * segment / kFootprintEdgeSegments);
+            const double bearing = azimuth + qRadiansToDegrees(std::atan2(point.x(), point.y()));
+            ring.append(QVariant::fromValue(position.atDistanceAndAzimuth(std::hypot(point.x(), point.y()), bearing)));
+        }
+    }
+    ring.append(ring.first());
+    return ring;
 }

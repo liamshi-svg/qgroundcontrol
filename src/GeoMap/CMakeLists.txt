@@ -79,6 +79,7 @@ qt_add_qml_module(
         GeoMap.qml
         GeoMapADSBVehicleItem.qml
         GeoMapAltitude.js
+        GeoMapCameraFootprint.qml
         GeoMapCircle.qml
         GeoMapCircleVisuals.qml
         GeoMapControls.qml
@@ -109,6 +110,7 @@ qt_add_qml_module(
         GeoMapPolygonVisuals.qml
         GeoMapPolyline.qml
         GeoMapPolylineVisuals.qml
+        GeoMapPositionGlide.qml
         GeoMapRallyPoint.qml
         GeoMapSegmentArrow.qml
         GeoMapSegmentLengthLabel.qml

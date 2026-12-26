@@ -24,20 +24,21 @@ GeoMapItem {
     id: root
 
     property var vehicle
+    property var position: vehicle ? vehicle.coordinate : QtPositioning.coordinate() ///< Where the vehicle is drawn
     property real size: ScreenTools.defaultFontPixelHeight * 3
+    property bool showsViewDirection: true ///< False while the ground the active gimbal's camera sees is drawn
+    /// How much larger than its usual size the 3D model is drawn: it grows as the camera comes close
+    readonly property real closeUp: cameraDepth > 0 ? Math.max(1, Math.min(4, 150 / cameraDepth)) : 1
 
     width: size
     height: size
     anchorPoint: Qt.point(width / 2, height / 2)
     altitudeMode: GeoMapItem.Absolute
-    // coordinate.altitude (GLOBAL_POSITION_INT), not the altitudeAMSL fact:
+    // position.altitude (GLOBAL_POSITION_INT), not the altitudeAMSL fact:
     // on PX4 the fact switches to the baro-frame ALTITUDE message, which
     // disagrees with the GPS frame used by the trajectory and HOME_POSITION
-    coordinate: vehicle ? QtPositioning.coordinate(vehicle.coordinate.latitude,
-                                                   vehicle.coordinate.longitude,
-                                                   vehicle.coordinate.altitude + _homeTerrainBias)
-                        : QtPositioning.coordinate()
-    visible: vehicle ? vehicle.coordinate.isValid : false
+    coordinate: QtPositioning.coordinate(position.latitude, position.longitude, position.altitude + _homeTerrainBias)
+    visible: position.isValid
 
     readonly property var _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
     readonly property real _dimming: vehicle && vehicle === _activeVehicle ? 1.0 : 0.5
@@ -46,6 +47,7 @@ GeoMapItem {
     readonly property real _pitch: vehicle && !isNaN(vehicle.pitch.value) ? vehicle.pitch.value : 0
     readonly property var _camera: scene ? scene.camera : null
     readonly property real _cameraHeading: _camera ? _camera.heading : 0
+    readonly property real _cameraTilt: _camera ? _camera.tilt : 0
     readonly property bool _multiVehicle: QGroundControl.multiVehicleManager.vehicles.count > 1
     readonly property bool _showGimbalAzimuth: QGroundControl.settingsManager.gimbalControllerSettings.showAzimuthIndicatorOnMap.rawValue
 
@@ -65,64 +67,38 @@ GeoMapItem {
     onVehicleChanged: _updateHomeTerrainBias()
     onSurfaceModelChanged: _updateHomeTerrainBias()
 
-    // Constant apparent size: scene units per screen pixel at the camera's
-    // look-at distance. Built-in QtQuick3D meshes are 100 units across.
-    readonly property real _modelScale: _camera
-        ? root.size * _camera.distance * _camera.unitsPerPixelAtUnitDistance / 100
+    // Constant apparent size but for closeUp: scene units per screen pixel at the vehicle.
+    // Built-in QtQuick3D meshes are 100 units across.
+    readonly property real _modelScale: cameraDepth > 0
+        ? root.size * closeUp * cameraDepth * _camera.unitsPerPixelAtUnitDistance / 100
         : 1
+    // Part of the way to the camera the model is moved, and made smaller by. It looks the same from there, but the
+    // markers around the vehicle don't cover it
+    readonly property real _raise: 0.3
 
-    QGCPalette { id: qgcPal }
-
-    // Gimbal azimuth arrows, one per gimbal. They stay in screen space in 3D too, where the
-    // direction is exact for a top-down camera and approximate under tilt.
+    // Where the camera of each gimbal looks. In screen space in 3D too, foreshortened as the ground is
     Repeater {
         model: root.vehicle ? root.vehicle.gimbalController.gimbals : []
 
-        Item {
+        GimbalViewFan {
             objectName: "geoMapVehicleGimbalAzimuth"
             anchors.centerIn: parent
-            width: root.width * 2
-            height: root.height * 2
-            // Camera heading rotates map north on screen; the arrow follows
-            rotation: gimbalYaw + root._cameraHeading + 180
-            visible: !isNaN(gimbalYaw) && root._showGimbalAzimuth
-            opacity: root._dimming * (root.vehicle && object === root.vehicle.gimbalController.activeGimbal ? 1.0 : 0.4)
+            width: root.size * 4
+            height: width
+            // Camera heading rotates map north on screen; the fan follows
+            rotation: gimbalYaw + root._cameraHeading
+            // The 3D model it surrounds grows
+            scale: 1 + ((Math.min(root.closeUp, 2) - 1) * (1 - root.contentOpacity2D))
+            visible: !isNaN(gimbalYaw) && root._showGimbalAzimuth && (root.showsViewDirection || !_active)
+            opacity: root._dimming * (_active ? 1.0 : 0.4)
 
             readonly property real gimbalYaw: object.absoluteYaw.rawValue
+            readonly property bool _active: !!root.vehicle && object === root.vehicle.gimbalController.activeGimbal
 
-            Canvas {
-                anchors.centerIn: parent
-                anchors.verticalCenterOffset: root.width
-                width: root.width
-                height: root.height
-
-                onPaint: {
-                    const context = getContext("2d")
-                    context.clearRect(0, 0, width, height)
-
-                    const centerX = width / 2
-                    const centerY = height / 2
-                    const halfWidth = width * 0.6
-
-                    context.save()
-                    context.globalAlpha = 0.9
-                    context.beginPath()
-                    context.moveTo(centerX, centerY + height * 0.2)
-                    context.lineTo(centerX - halfWidth, centerY + height * 0.6)
-                    context.lineTo(centerX, centerY - height * 0.5)
-                    context.lineTo(centerX + halfWidth, centerY + height * 0.6)
-                    context.lineTo(centerX, centerY + height * 0.2)
-                    context.closePath()
-
-                    const gradient = context.createLinearGradient(centerX, height, centerX, 0)
-                    gradient.addColorStop(0.3, Qt.rgba(255, 255, 255, 0))
-                    gradient.addColorStop(0.5, Qt.rgba(255, 255, 255, 0.5))
-                    gradient.addColorStop(1, qgcPal.mapIndicator)
-
-                    context.fillStyle = gradient
-                    context.fill()
-                    context.restore()
-                }
+            transform: Scale {
+                origin.x: root.size * 2
+                origin.y: root.size * 2
+                yScale: Math.max(0.3, Math.cos(root._cameraTilt * Math.PI / 180))
             }
         }
     }
@@ -158,18 +134,24 @@ GeoMapItem {
         // y north, z up; heading is CW from north while positive z-rotation
         // is CCW, hence the negation.
         Node {
-            eulerRotation.z: -root._heading
-            scale: Qt.vector3d(root._modelScale, root._modelScale, root._modelScale)
+            Node {
+                readonly property real modelScale: root._modelScale * (1 - root._raise)
 
-            Model {
-                eulerRotation.x: root._pitch
-                eulerRotation.y: root._roll
-                geometry: PaperPlaneGeometry {}
-                opacity: root._dimming
+                position: root._camera ? root._camera.scenePosition.minus(root.scenePosition).times(root._raise)
+                                       : Qt.vector3d(0, 0, 0)
+                eulerRotation.z: -root._heading
+                scale: Qt.vector3d(modelScale, modelScale, modelScale)
 
-                materials: PrincipledMaterial {
-                    vertexColorsEnabled: true
-                    cullMode: Material.NoCulling
+                Model {
+                    eulerRotation.x: root._pitch
+                    eulerRotation.y: root._roll
+                    geometry: PaperPlaneGeometry {}
+                    opacity: root._dimming
+
+                    materials: PrincipledMaterial {
+                        vertexColorsEnabled: true
+                        cullMode: Material.NoCulling
+                    }
                 }
             }
         }

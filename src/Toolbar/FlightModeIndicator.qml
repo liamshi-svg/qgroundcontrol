@@ -155,6 +155,7 @@ Item {
 
                     QGCDelayButton {
                         id:                 modeButton
+                        objectName:         "flightModeButton_" + index
                         text:               modelData
                         delay:              flightModeSettings.requireModeChangeConfirmation.rawValue ? defaultDelay : 0
                         Layout.fillWidth:   true

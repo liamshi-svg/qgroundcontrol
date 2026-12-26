@@ -17,6 +17,9 @@ private slots:
     void _testVirtualJoystickDragMovesStickNotMap();
     void _testCollapsedPipOccludesRestoreButtonOnly();
     void _testFlyViewWidgetsKeepGesturesOffMap();
+    void _testToolBarKeepsTapsOffMap();
+    void _testFlightModeMenuKeepsTapsOffMap();
+    void _testInstrumentPanelChoices();
     void _testPlanViewPanelsKeepGesturesOffMap();
     void _testMapMarkerHandsDragToMap();
     void _testRightVirtualJoystickAvoidsTopRightPanel();

@@ -1,9 +1,11 @@
 #include "GeoMapProjectedPathTest.h"
 
+#include <array>
+#include <cmath>
+
+#include <QtCore/QtMath>
 #include <QtPositioning/QGeoCoordinate>
 #include <QtTest/QSignalSpy>
-
-#include <cmath>
 
 #include "GeoMapCamera.h"
 #include "GeoMapProjectedPath.h"
@@ -310,6 +312,55 @@ void GeoMapProjectedPathTest::_circleCoordinates()
     QVERIFY(GeoMapProjectedPath::circleCoordinates(QGeoCoordinate(), radius).isEmpty());
     QVERIFY(GeoMapProjectedPath::circleCoordinates(center, 0.0).isEmpty());
     QVERIFY(GeoMapProjectedPath::circleCoordinates(center, radius, 2).isEmpty());
+}
+
+void GeoMapProjectedPathTest::_footprintCoordinates_data()
+{
+    QTest::addColumn<double>("pitch");
+    // Meters ahead of the vehicle and to the side, from 30 m with 80 by 50 degrees
+    QTest::addColumn<double>("nearDistance");
+    QTest::addColumn<double>("nearHalfWidth");
+    QTest::addColumn<double>("farDistance");
+    QTest::addColumn<double>("farHalfWidth");
+
+    QTest::newRow("down") << -90.0 << -13.99 << 25.17 << 13.99 << 25.17;
+    QTest::newRow("ahead and down") << -45.0 << 10.92 << 24.28 << 82.42 << 66.70;
+    QTest::newRow("level, cut before the horizon") << 0.0 << 64.34 << 53.99 << 300.0 << 251.73;
+    QTest::newRow("back and down") << -135.0 << -82.42 << 66.70 << -10.92 << 24.28;
+}
+
+void GeoMapProjectedPathTest::_footprintCoordinates()
+{
+    QFETCH(double, pitch);
+    QFETCH(double, nearDistance);
+    QFETCH(double, nearHalfWidth);
+    QFETCH(double, farDistance);
+    QFETCH(double, farHalfWidth);
+
+    constexpr double kAzimuth = 30.0;
+    const QVariantList ring = GeoMapProjectedPath::footprintCoordinates(kCenter, kAzimuth, pitch, 30.0, 80.0, 50.0);
+    QCOMPARE(ring.count(), 17);
+    QCOMPARE(ring.first(), ring.last());
+
+    const std::array<QPointF, 4> expected{QPointF(-nearHalfWidth, nearDistance), QPointF(-farHalfWidth, farDistance),
+                                          QPointF(farHalfWidth, farDistance), QPointF(nearHalfWidth, nearDistance)};
+    for (size_t corner = 0; corner < expected.size(); ++corner) {
+        const QGeoCoordinate actual = ring[static_cast<qsizetype>(corner) * 4].value<QGeoCoordinate>();
+        const QPointF& offset = expected[corner];
+        const QGeoCoordinate wanted = kCenter.atDistanceAndAzimuth(
+            std::hypot(offset.x(), offset.y()), kAzimuth + qRadiansToDegrees(std::atan2(offset.x(), offset.y())));
+        QCOMPARE_LT(actual.distanceTo(wanted), 0.1);
+    }
+}
+
+void GeoMapProjectedPathTest::_noFootprint()
+{
+    // Above the horizon, on the ground, without a position, and without angles
+    QVERIFY(GeoMapProjectedPath::footprintCoordinates(kCenter, 0.0, 40.0, 30.0, 80.0, 50.0).isEmpty());
+    QVERIFY(GeoMapProjectedPath::footprintCoordinates(kCenter, 0.0, -90.0, 0.5, 80.0, 50.0).isEmpty());
+    QVERIFY(GeoMapProjectedPath::footprintCoordinates(QGeoCoordinate(), 0.0, -90.0, 30.0, 80.0, 50.0).isEmpty());
+    QVERIFY(GeoMapProjectedPath::footprintCoordinates(kCenter, qQNaN(), -90.0, 30.0, 80.0, 50.0).isEmpty());
+    QVERIFY(GeoMapProjectedPath::footprintCoordinates(kCenter, 0.0, -90.0, 30.0, 0.0, 50.0).isEmpty());
 }
 
 UT_REGISTER_TEST_LIGHTWEIGHT(GeoMapProjectedPathTest, TestLabel::Unit)

@@ -26,6 +26,7 @@ public:
     DEFINE_SETTINGFACT(forwardFlightGoToLocationLoiterRad)
     DEFINE_SETTINGFACT(goToLocationRequiresConfirmInGuided)
     DEFINE_SETTINGFACT(keepMapCenteredOnVehicle)
+    DEFINE_SETTINGFACT(followVehicleIn3D)
     DEFINE_SETTINGFACT(showSimpleCameraControl)
     DEFINE_SETTINGFACT(showObstacleDistanceOverlay)
     DEFINE_SETTINGFACT(updateHomePosition)
@@ -35,4 +36,10 @@ public:
     DEFINE_SETTINGFACT(enableAutomaticMissionPopups)
     DEFINE_SETTINGFACT(allowForceArm)
     DEFINE_SETTINGFACT(showGripperButton)
+    DEFINE_SETTINGFACT(showObstacleRadar)
+    DEFINE_SETTINGFACT(obstacleRadarSize)
+    DEFINE_SETTINGFACT(obstacleDangerDistance)
+    DEFINE_SETTINGFACT(obstacleCautionDistance)
+    DEFINE_SETTINGFACT(obstacleSensorFov)
+    DEFINE_SETTINGFACT(showObstacleVideoHints)
 };

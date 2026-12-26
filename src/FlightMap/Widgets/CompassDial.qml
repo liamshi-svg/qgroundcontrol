@@ -9,6 +9,8 @@ Item {
     id: control
 
     property real offsetRadius: width / 2 - ScreenTools.defaultFontPixelHeight / 2
+    /// Degrees on the dial around which no letter is shown, NaN to show them all
+    property real clearAngle: NaN
 
     function translateCenterToAngleX(radius, angle) {
         return radius * Math.sin(angle * (Math.PI / 180))
@@ -18,9 +20,15 @@ Item {
         return -radius * Math.cos(angle * (Math.PI / 180))
     }
 
+    function letterVisible(angle) {
+        const apart = (((angle - clearAngle) % 360) + 360) % 360
+        return isNaN(clearAngle) || Math.min(apart, 360 - apart) > 55
+    }
+
     QGCLabel {
         anchors.centerIn:   parent
         text:               "N"
+        visible:            control.letterVisible(0)
         rotation:           _lockNoseUpCompass ? _heading : 0
 
         transform: Translate {
@@ -32,6 +40,7 @@ Item {
     QGCLabel {
         anchors.centerIn:   parent
         text:               "E"
+        visible:            control.letterVisible(90)
         rotation:           _lockNoseUpCompass ? _heading : 0
 
         transform: Translate {
@@ -43,6 +52,7 @@ Item {
     QGCLabel {
         anchors.centerIn:   parent
         text:               "S"
+        visible:            control.letterVisible(180)
         rotation:           _lockNoseUpCompass ? _heading : 0
 
         transform: Translate {
@@ -54,6 +64,7 @@ Item {
     QGCLabel {
         anchors.centerIn:   parent
         text:               "W"
+        visible:            control.letterVisible(270)
         rotation:           _lockNoseUpCompass ? _heading : 0
 
         transform: Translate {

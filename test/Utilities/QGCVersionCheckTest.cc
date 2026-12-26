@@ -2,6 +2,7 @@
 
 #include <QtCore/QString>
 
+#include "QGCCorePlugin.h"
 #include "QGCVersionCheck.h"
 
 void QGCVersionCheckTest::_newerVersionDetected_data()
@@ -55,6 +56,11 @@ void QGCVersionCheckTest::_notifyOncePerVersion()
     QFETCH(bool, expected);
 
     QCOMPARE(QGCVersionCheck::shouldNotify(latest, lastNotified), expected);
+}
+
+void QGCVersionCheckTest::_doesNotAskUpstream()
+{
+    QVERIFY(QGCCorePlugin::instance()->stableVersionCheckFileUrl().isEmpty());
 }
 
 UT_REGISTER_TEST(QGCVersionCheckTest, TestLabel::Unit, TestLabel::Utilities)

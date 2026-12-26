@@ -60,6 +60,12 @@ Item {
     property alias allowVehicleLocationCenter: _positionTracker.allowVehicleLocationCenter
     property alias keepVehicleCentered: _positionTracker.keepVehicleCentered
     property alias positionTracker: _positionTracker
+    property bool followVehicleIn3D: false                          ///< true: in 3D the vehicle stays in the middle of the screen, its nose up
+    readonly property bool canFollowVehicle: followVehicleIn3D && visible && geoCamera.mode === GeoMapCamera.Mode3D
+                                             && _activeVehicleCoordinate.isValid
+    property bool followSuspended: false                            ///< The user looks around the map, until followVehicle is called
+    readonly property bool followingVehicle: canFollowVehicle && !followSuspended
+    property real followDistance: 0                                 ///< From the camera to the followed vehicle
     property rect followViewportRect: Qt.rect(0, 0, width, height)   ///< Map area the followed vehicle is kept within
     property var followOccluders: []                                ///< Rects within the viewport covered by host UI
     property bool followOffscreenVehicle: true                      ///< false: the map is not recentered when the vehicle leaves the viewport
@@ -83,8 +89,14 @@ Item {
 
     readonly property int cameraAnimationMs: 500
 
+    readonly property real _minFollowDistance: 10
+    property bool _placingCamera: false     // The camera moves for the following, not to a new view
+
     readonly property var _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
     readonly property var _activeVehicleCoordinate: _activeVehicle ? _activeVehicle.coordinate : QtPositioning.coordinate()
+    /// Where the active vehicle is drawn: while following, on its way from one reported position to the next
+    readonly property var drawnVehicleCoordinate: positionGlide.coordinate
+
     // Vehicle items render at coordinate.altitude + home terrain bias (see
     // GeoMapVehicleItem): occluder-follow must track that same rendered point or
     // the recenter target is vertically off by the bias under a tilted camera
@@ -105,7 +117,99 @@ Item {
         }
     }
 
+    // Camera heading that shows the vehicle's nose up, the current one if the vehicle doesn't tell its heading
+    readonly property real _noseUpHeading: _activeVehicle && !isNaN(_activeVehicle.heading.rawValue)
+                                           ? -_activeVehicle.heading.rawValue : geoCamera.heading
+    readonly property real _noseUpTurn: ((_noseUpHeading - geoCamera.heading + 900) % 360) - 180
+    // Turning redraws the whole map, so the nose has to leave the middle by more than the wind moves it
+    readonly property real _minTurn: 3
+    property bool _turning: false
+
+    on_NoseUpTurnChanged: {
+        if (Math.abs(_noseUpTurn) > _minTurn) {
+            _turning = true
+        } else if (Math.abs(_noseUpTurn) < 0.2) {
+            _turning = false
+        }
+    }
+
+    // Center for which the vehicle, at its height, is drawn at the screen point. The solve assumes the camera
+    // pivot elevation stays put, but the pivot rides the terrain (_updateCenterElevation): re-solve at the
+    // elevation the pivot will settle to at the destination
+    function _centerForVehicleAt(vehicleCoordinate, screenPoint) {
+        const target = geoScene.centerForCoordinateAtScreenPoint(vehicleCoordinate, screenPoint)
+        return geoScene.centerForCoordinateAtScreenPoint(vehicleCoordinate, screenPoint,
+                                                         patchModel.terrainDataHeightAt(target))
+    }
+
+    function followVehicle() {
+        completeCameraAnimations()
+        followSuspended = false
+        _centerFollowedVehicle()
+    }
+
+    function _suspendFollowing() {
+        followSuspended = canFollowVehicle
+    }
+
+    // The camera turns about a point of the ground. That point goes behind the vehicle as seen from the camera, so
+    // the camera stays followDistance away from the vehicle however high it flies
+    function _centerFollowedVehicle(heading = geoCamera.heading) {
+        const position = positionGlide.coordinate
+        if (!canFollowVehicle || followSuspended || !position.isValid) {
+            return
+        }
+        const altitude = isNaN(position.altitude) ? 0 : position.altitude + _homeTerrainBias
+        const tilt = geoCamera.tilt * Math.PI / 180
+        const zScale = geoScene.verticalScale * geoScene.terrainScale
+        let ground = patchModel.terrainDataHeightAt(position)
+        for (let i = 0; i < 2; i++) {
+            const behind = (altitude - ground) * geoScene.terrainScale * Math.tan(tilt)
+            ground = patchModel.terrainDataHeightAt(position.atDistanceAndAzimuth(behind, -heading))
+        }
+        _placingCamera = true
+        geoCamera.lookAtPoint(position, altitude * zScale, heading, followDistance, ground * zScale)
+        _placingCamera = false
+    }
+
+    // Runs a zoom of the camera about a screen point. Following goes on, nearer to or farther from the vehicle
+    function _zoomAt(screenPoint, zoom) {
+        if (!followingVehicle) {
+            zoom(screenPoint)
+            return
+        }
+        const before = geoCamera.distance
+        _placingCamera = true
+        zoom(Qt.point(width / 2, height / 2))
+        _placingCamera = false
+        followDistance = Math.max(_minFollowDistance, followDistance * geoCamera.distance / before)
+        _centerFollowedVehicle()
+    }
+
+    onCanFollowVehicleChanged: {
+        if (canFollowVehicle) {
+            followDistance = geoCamera.distance
+            _centerFollowedVehicle()
+        } else {
+            if (!followSuspended && _activeVehicleCoordinate.isValid) {
+                geoCamera.distance = followDistance
+                geoCamera.center = _activeVehicleCoordinate
+            }
+            followSuspended = false
+        }
+    }
     on_ActiveVehicleChanged: _updateHomeTerrainBias()
+
+    // A zoom set from elsewhere, or while looking around, is how far from the vehicle to be
+    Connections {
+        target: geoCamera
+
+        function onDistanceChanged() {
+            if (root.canFollowVehicle && !root._placingCamera) {
+                root.followDistance = geoCamera.distance
+            }
+        }
+    }
 
     // Render-statistics overlay (FPS, frame timing, draw calls, texture/mesh
     // memory) for perf work; owned here because it needs the internal View3D
@@ -124,6 +228,7 @@ Item {
 
     // Compass reset: animate heading back to north
     function animateHeadingToNorth() {
+        _suspendFollowing()
         headingAnimation.stop()
         // Wrap through 360 for the short way home; the setter normalizes the
         // final value back to 0
@@ -243,30 +348,61 @@ Item {
         animating: recenterAnimation.running
 
         onCenterMap: (coordinate, firstPosition) => {
+            // Following in 3D centers by itself, and not at all while the user looks around
+            if (root.canFollowVehicle && !firstPosition) {
+                return
+            }
             recenterAnimation.stop()
             geoCamera.center = coordinate
             if (firstPosition) {
                 geoCamera.distance = geoCamera.distanceForZoomLevel(QGroundControl.flightMapInitialZoom)
+                root.followDistance = geoCamera.distance
             }
+            root._centerFollowedVehicle()
         }
 
         onRecenterVehicleTo: (screenPoint) => {
             recenterAnimation.stop()
             recenterAnimation.from = geoCamera.center
-            // The solve assumes the camera pivot elevation stays put, but the
-            // pivot rides the terrain (_updateCenterElevation): re-solve at
-            // the elevation the pivot will settle to at the destination
-            let target = geoScene.centerForCoordinateAtScreenPoint(root._trackedVehicleCoordinate, screenPoint)
-            target = geoScene.centerForCoordinateAtScreenPoint(root._trackedVehicleCoordinate, screenPoint,
-                                                               patchModel.terrainDataHeightAt(target))
-            recenterAnimation.to = target
+            recenterAnimation.to = root._centerForVehicleAt(root._trackedVehicleCoordinate, screenPoint)
             recenterAnimation.start()
+        }
+    }
+
+    GeoMapPositionGlide {
+        id: positionGlide
+
+        target: root._activeVehicleCoordinate
+        enabled: root.followingVehicle
+        onCoordinateChanged: {
+            if (!followAnimation.advancing) {
+                root._centerFollowedVehicle()
+            }
+        }
+    }
+
+    // Moves and turns the followed view smoothly although position and heading arrive in steps. Stands still in
+    // between, as a running frame animation redraws the whole map
+    FrameAnimation {
+        id: followAnimation
+
+        readonly property real turnSeconds: 0.3
+        property bool advancing: false
+
+        running: root.followingVehicle
+                 && (tiltAnimation.running || terrainAnimation.running || root._turning || positionGlide.gliding)
+        onTriggered: {
+            advancing = true
+            positionGlide.advance(frameTime)
+            advancing = false
+            const turn = root._turning ? root._noseUpTurn * (1 - Math.exp(-frameTime / turnSeconds)) : 0
+            root._centerFollowedVehicle(geoCamera.heading + turn)
         }
     }
 
     Timer {
         interval: 500
-        running: root.visible && root.followOffscreenVehicle
+        running: root.visible && root.followOffscreenVehicle && !root.canFollowVehicle
         repeat: true
         onTriggered: {
             const screenPos = geoScene.screenPositionFor(root._trackedVehicleCoordinate)
@@ -407,6 +543,7 @@ Item {
             onActiveChanged: {
                 if (active) {
                     root.completeCameraAnimations()
+                    root._suspendFollowing()
                     // Anchor at the current position, not pressPosition: after a
                     // two-finger pinch drops to one finger this handler re-activates
                     // with a stale pressPosition, and anchoring there jumps the map.
@@ -438,6 +575,7 @@ Item {
             onActiveChanged: {
                 if (active) {
                     root.completeCameraAnimations()
+                    root._suspendFollowing()
                     geoCamera.beginOrbit(centroid.pressPosition, root._surfaceZAt(centroid.pressPosition))
                     // Apply motion accumulated before activation: a short drag
                     // can activate and release with no further centroid change
@@ -459,7 +597,7 @@ Item {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: (event) => {
                 root.completeCameraAnimations()
-                geoCamera.zoom(event.angleDelta.y, point.position)
+                root._zoomAt(point.position, (screenPoint) => geoCamera.zoom(event.angleDelta.y, screenPoint))
             }
         }
 
@@ -476,6 +614,7 @@ Item {
             onActiveChanged: {
                 if (active) {
                     root.completeCameraAnimations()
+                    root._suspendFollowing()
                     geoCamera.beginOrbit(centroid.pressPosition, root._surfaceZAt(centroid.pressPosition))
                     // Apply motion accumulated before activation (see orbitHandler)
                     geoCamera.orbitTo(centroid.position)
@@ -502,6 +641,7 @@ Item {
             onActiveChanged: {
                 if (active) {
                     root.completeCameraAnimations()
+                    root._suspendFollowing()
                     geoCamera.beginLook(centroid.pressPosition)
                     // Apply motion accumulated before activation (see orbitHandler)
                     geoCamera.lookTo(centroid.position)
@@ -530,6 +670,7 @@ Item {
             onActiveChanged: {
                 if (active) {
                     root.completeCameraAnimations()
+                    root._suspendFollowing()
                     geoCamera.beginLook(centroid.pressPosition)
                     // Apply motion accumulated before activation (see orbitHandler)
                     geoCamera.lookTo(centroid.position)
@@ -555,8 +696,15 @@ Item {
                     root.completeCameraAnimations()
                 }
             }
-            onScaleChanged: (delta) => geoCamera.zoomBy(1 / delta, centroid.position)
-            onRotationChanged: (delta) => geoCamera.rotateBy(delta, centroid.position)
+            onScaleChanged: (delta) => {
+                root._zoomAt(centroid.position, (screenPoint) => geoCamera.zoomBy(1 / delta, screenPoint))
+            }
+            onRotationChanged: (delta) => {
+                // The nose gives the direction while following
+                if (!root.followingVehicle) {
+                    geoCamera.rotateBy(delta, centroid.position)
+                }
+            }
         }
 
         // Plain click/tap: the default DragThreshold gesture policy means any
@@ -685,7 +833,9 @@ Item {
             terrainAnimation.start()
         }
         function onCenterChanged() {
-            root._updateCenterElevation()
+            if (!root._placingCamera) {
+                root._updateCenterElevation()
+            }
         }
     }
 

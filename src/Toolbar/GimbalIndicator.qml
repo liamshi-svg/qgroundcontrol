@@ -13,13 +13,15 @@ Item {
     anchors.bottom: parent.bottom
     width:          gimbalIndicatorRow.width
 
-    property bool   showIndicator:              gimbalController.gimbals.count
+    /// Part of the video indicator, whose icon stands for the gimbal too
+    property bool   besideVideo:                false
+    property bool   showIndicator:              gimbals ? gimbals.count : false
 
     property var    activeVehicle:              QGroundControl.multiVehicleManager.activeVehicle
-    property var    gimbalController:           activeVehicle.gimbalController
-    property var    gimbals:                    gimbalController.gimbals
-    property var    activeGimbal:               gimbalController.activeGimbal
-    property var    multiGimbalSetup:           gimbalController.gimbals.count > 1
+    property var    gimbalController:           activeVehicle ? activeVehicle.gimbalController : null
+    property var    gimbals:                    gimbalController ? gimbalController.gimbals : null
+    property var    activeGimbal:               gimbalController ? gimbalController.activeGimbal : null
+    property var    multiGimbalSetup:           gimbals ? gimbals.count > 1 : false
     property bool   joystickButtonsAvailable:   activeVehicle ? joystickManager.activeJoystickEnabledForActiveVehicle : false
     property bool   showAzimuth:                QGroundControl.settingsManager.gimbalControllerSettings.toolbarIndicatorShowAzimuth.rawValue
 
@@ -31,11 +33,22 @@ Item {
     property var    settingsPanelVisible:       false
 
     property var _gimbalControllerSettings: QGroundControl.settingsManager.gimbalControllerSettings
+    property bool _retracted:       activeGimbal ? activeGimbal.retracted : false
+    property real _anglePointSize:  _retracted ? ScreenTools.smallFontPointSize : ScreenTools.defaultFontPointSize
 
     /// Names a gimbal as "<manager compid>-<device id>", e.g. "154-1", so that gimbals
     /// belonging to different managers can be told apart.
     function gimbalName(gimbal) {
         return gimbal ? (gimbal.managerCompid.valueString + "-" + gimbal.deviceId.valueString) : ""
+    }
+
+    /// Whole degrees, a bearing as the compass gives it
+    function angleText(degrees, bearing) {
+        if (isNaN(degrees)) {
+            return "–"
+        }
+        const whole = Math.round(degrees)
+        return (bearing ? ((whole % 360) + 360) % 360 : whole) + "°"
     }
 
     QGCPalette { id: qgcPal }
@@ -50,9 +63,12 @@ Item {
             anchors.top:    parent.top
             anchors.bottom: parent.bottom
             spacing:        0
+            topPadding:     besideVideo ? (height - gimbalIdLabel.height) / 2 : 0
+            visible:        !besideVideo || multiGimbalSetup
 
             QGCColoredImage {
                 id:                      gimbalIndicatorIcon
+                visible:                 !besideVideo
                 anchors.horizontalCenter: parent.horizontalCenter
                 width:                   height
                 height:                  multiGimbalSetup ? parent.height - gimbalIdLabel.contentHeight : parent.height
@@ -74,40 +90,84 @@ Item {
         }
 
         // Telemetry and status indicator
-        GridLayout {
-            anchors.verticalCenter:  parent.verticalCenter
-            columns:        2
-            rows:           2
-            rowSpacing:     0
-            columnSpacing:  margins / 2
+        ColumnLayout {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing:                0
 
             QGCLabel {
-                id:                     statusLabel
-                font.pointSize:         ScreenTools.smallFontPointSize
-                text:                   activeGimbal && activeGimbal.retracted ?
-                                            qsTr("Retracted") :
-                                            (activeGimbal && activeGimbal.yawLock ? qsTr("Yaw locked") : qsTr("Yaw follow"))
-                color:                  qgcPal.textPrimary
-                Layout.columnSpan:      2
-                Layout.alignment:       Qt.AlignHCenter
-            }
-            QGCLabel {
-                id:             pitchLabel
                 font.pointSize: ScreenTools.smallFontPointSize
-                text:           activeGimbal ? qsTr("P: ") + activeGimbal.absolutePitch.valueString : ""
+                text:           qsTr("Retracted")
                 color:          qgcPal.textPrimary
+                visible:        _retracted
             }
-            QGCLabel {
-                id:             panLabel
-                font.pointSize: ScreenTools.smallFontPointSize
-                text:           activeGimbal ?
-                                    (showAzimuth ?
-                                        (qsTr("Az: ") + activeGimbal.absoluteYaw.valueString) :
-                                        (qsTr("Y: ") + activeGimbal.bodyYaw.valueString)) :
-                                    ""
-                color:          qgcPal.textPrimary
+
+            RowLayout {
+                spacing: margins / 2
+
+                QGCColoredImage {
+                    Layout.preferredWidth:  pitchLabel.font.pixelSize
+                    Layout.preferredHeight: pitchLabel.font.pixelSize
+                    sourceSize.height:      pitchLabel.font.pixelSize
+                    source:                 "/qmlimages/AxisArrows.svg"
+                    fillMode:               Image.PreserveAspectFit
+                    color:                  qgcPal.textPrimary
+                }
+
+                QGCLabel {
+                    id:                     pitchLabel
+                    objectName:             "toolbar_gimbalPitch"
+                    Layout.preferredWidth:  widestAngle.advanceWidth
+                    horizontalAlignment:    Text.AlignRight
+                    font.pointSize:         _anglePointSize
+                    text:                   activeGimbal ? control.angleText(activeGimbal.absolutePitch.rawValue, false) : ""
+                    color:                  qgcPal.textPrimary
+                }
+            }
+
+            RowLayout {
+                spacing: margins / 2
+
+                QGCColoredImage {
+                    Layout.preferredWidth:  panLabel.font.pixelSize
+                    Layout.preferredHeight: panLabel.font.pixelSize
+                    sourceSize.height:      panLabel.font.pixelSize
+                    source:                 "/qmlimages/AxisArrows.svg"
+                    fillMode:               Image.PreserveAspectFit
+                    rotation:               90
+                    color:                  qgcPal.textPrimary
+                }
+
+                QGCLabel {
+                    id:                     panLabel
+                    objectName:             "toolbar_gimbalYaw"
+                    Layout.preferredWidth:  widestAngle.advanceWidth
+                    horizontalAlignment:    Text.AlignRight
+                    font.pointSize:         _anglePointSize
+                    text:                   activeGimbal ?
+                                                control.angleText((showAzimuth ? activeGimbal.absoluteYaw : activeGimbal.bodyYaw).rawValue, showAzimuth) :
+                                                ""
+                    color:                  qgcPal.textPrimary
+                }
+
+                QGCColoredImage {
+                    objectName:             "toolbar_gimbalYawLock"
+                    Layout.preferredWidth:  panLabel.font.pixelSize
+                    Layout.preferredHeight: panLabel.font.pixelSize
+                    sourceSize.height:      panLabel.font.pixelSize
+                    source:                 "qrc:/InstrumentValueIcons/lock-closed.svg"
+                    fillMode:               Image.PreserveAspectFit
+                    color:                  qgcPal.textPrimary
+                    visible:                activeGimbal ? activeGimbal.yawLock : false
+                }
             }
         }
+    }
+
+    // Keeps the toolbar from shifting with the angles
+    TextMetrics {
+        id:     widestAngle
+        font:   pitchLabel.font
+        text:   "-180°"
     }
 
     MouseArea {
@@ -307,6 +367,12 @@ Item {
                     Layout.fillWidth:   true
                     text:               qsTr("Show gimbal Azimuth indicator in map")
                     fact:               _gimbalControllerSettings.showAzimuthIndicatorOnMap
+                }
+
+                LabelledFactTextField {
+                    label:      qsTr("Horizontal FOV")
+                    fact:       _gimbalControllerSettings.cameraHFov
+                    visible:    _gimbalControllerSettings.showAzimuthIndicatorOnMap.rawValue
                 }
 
                 FactCheckBoxSlider {

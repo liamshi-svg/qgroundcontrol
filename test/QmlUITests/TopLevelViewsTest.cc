@@ -50,29 +50,29 @@ static void setVideoSource(const char* source)
     SettingsManager::instance()->videoSettings()->videoSource()->setRawValue(QString::fromLatin1(source));
 }
 
-static void collectSettingsDividers(QQuickItem* item, QList<QQuickItem*>& dividers)
+static void collectItemsByPrefix(QQuickItem* item, const QString& prefix, QList<QQuickItem*>& items)
 {
     if (!item) {
         return;
     }
-    if (item->objectName().startsWith(QStringLiteral("settingsDivider_"))) {
-        dividers.append(item);
+    if (item->objectName().startsWith(prefix)) {
+        items.append(item);
     }
     const auto children = item->childItems();
     for (auto* child : children) {
-        collectSettingsDividers(child, dividers);
+        collectItemsByPrefix(child, prefix, items);
     }
 }
 
-// Settings sidebar dividers are named settingsDivider_<modelIndex>; returns them in model order
-static QList<QQuickItem*> findSettingsDividers(QQuickItem* root)
+// Settings sidebar dividers and headings are named <prefix><modelIndex>; returns them in model order
+static QList<QQuickItem*> findItemsByPrefix(QQuickItem* root, const QString& prefix)
 {
-    QList<QQuickItem*> dividers;
-    collectSettingsDividers(root, dividers);
-    std::sort(dividers.begin(), dividers.end(), [](const QQuickItem* a, const QQuickItem* b) {
+    QList<QQuickItem*> items;
+    collectItemsByPrefix(root, prefix, items);
+    std::sort(items.begin(), items.end(), [](const QQuickItem* a, const QQuickItem* b) {
         return a->objectName().section('_', 1).toInt() < b->objectName().section('_', 1).toInt();
     });
-    return dividers;
+    return items;
 }
 
 static void collectVisibleSettingsButtons(QQuickItem* item, QList<QQuickItem*>& buttons)
@@ -209,7 +209,7 @@ void TopLevelViewsTest::_testNavigateViews()
             QStringLiteral("General"),        QStringLiteral("Fly View"),   QStringLiteral("Plan View"),
             QStringLiteral("ADSB Server"),    QStringLiteral("Comm Links"), QStringLiteral("App Logging"),
             QStringLiteral("App Log Viewer"), QStringLiteral("Maps"),       QStringLiteral("Remote ID"),
-            QStringLiteral("Telemetry"),      QStringLiteral("Video"),      QStringLiteral("Help"),
+            QStringLiteral("Telemetry"),      QStringLiteral("Video"),      QStringLiteral("Obstacle Display"),
         };
 
         for (const QString& page : settingsPages) {
@@ -391,8 +391,8 @@ void TopLevelViewsTest::_testSettingsSearchExcludesHiddenSections()
     QTRY_VERIFY(findVisibleItem(_rootItem, QStringLiteral("settingsButton_Video"), 0));
 }
 
-// A divider only shows between two groups that both contain an available page. The
-// trailing divider precedes the debug-only pages, so it must hide in release builds.
+// A heading shows above every group with an available page. The trailing divider has no
+// heading and precedes the debug-only pages, so it must hide in release builds.
 void TopLevelViewsTest::_testSettingsDividerVisibility()
 {
     startUI();
@@ -402,25 +402,32 @@ void TopLevelViewsTest::_testSettingsDividerVisibility()
     QVERIFY(clickToolSelectDropdownButton(QStringLiteral("toolbar_viewSettings")));
     QVERIFY(findVisibleItem(_rootItem, QStringLiteral("settings_buttonList")));
 
-    // SettingsPages.json: dividers after Plan View, after 3D View, after Help
-    const QList<QQuickItem*> dividers = findSettingsDividers(_rootItem);
-    QCOMPARE(dividers.size(), 3);
-    QTRY_VERIFY(dividers[0]->isVisible());
-    QTRY_VERIFY(dividers[1]->isVisible());
-    QTRY_COMPARE(dividers[2]->isVisible(), ScreenToolsController::isDebug());
+    const QList<QQuickItem*> dividers = findItemsByPrefix(_rootItem, QStringLiteral("settingsDivider_"));
+    const QList<QQuickItem*> headings = findItemsByPrefix(_rootItem, QStringLiteral("settingsHeading_"));
+    QCOMPARE(dividers.size(), 6);
+    QCOMPARE(headings.size(), 5);
+    const auto groupsShown = [&dividers, &headings]() {
+        // No line above the first group
+        return !dividers.first()->isVisible() &&
+               std::all_of(dividers.cbegin() + 1, dividers.cend() - 1,
+                           [](const QQuickItem* divider) { return divider->isVisible(); }) &&
+               std::all_of(headings.cbegin(), headings.cend(),
+                           [](const QQuickItem* heading) { return heading->isVisible(); });
+    };
+    QTRY_VERIFY(groupsShown());
+    QTRY_COMPARE(dividers.last()->isVisible(), ScreenToolsController::isDebug());
 
     // Search flattens the list into matches only
     QQuickItem* const searchField = findVisibleItem(_rootItem, QStringLiteral("settings_searchField"));
     QVERIFY(searchField);
     searchField->setProperty("text", QStringLiteral("video"));
-    for (QQuickItem* divider : dividers) {
-        QTRY_VERIFY(!divider->isVisible());
+    for (QQuickItem* item : dividers + headings) {
+        QTRY_VERIFY(!item->isVisible());
     }
 
     searchField->setProperty("text", QString());
-    QTRY_VERIFY(dividers[0]->isVisible());
-    QTRY_VERIFY(dividers[1]->isVisible());
-    QTRY_COMPARE(dividers[2]->isVisible(), ScreenToolsController::isDebug());
+    QTRY_VERIFY(groupsShown());
+    QTRY_COMPARE(dividers.last()->isVisible(), ScreenToolsController::isDebug());
 }
 
 // With no vehicle the component group is empty and Parameters is hidden: the divider

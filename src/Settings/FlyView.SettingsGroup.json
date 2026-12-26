@@ -80,6 +80,14 @@
             "keywords": "center map"
         },
         {
+            "name": "followVehicleIn3D",
+            "shortDesc": "In 3D, keep the vehicle in the middle of the map and turn the map with its nose.",
+            "type": "bool",
+            "default": true,
+            "label": "Follow Vehicle In 3D",
+            "keywords": "3d,follow,center map,nose"
+        },
+        {
             "name": "showSimpleCameraControl",
             "shortDesc": "Display simple camera trigger controls using MAVLink DIGICAM_CONTROL commands.",
             "type": "bool",
@@ -134,8 +142,8 @@
             "name": "instrumentQmlFile2",
             "shortDesc": "Select the instrument panel display style for the Fly view.",
             "type": "string",
-            "enumStrings": "Integrated Compass & Attitude,Horizontal Compass & Attitude,Large Vertical",
-            "enumValues": "qrc:/qml/QGroundControl/FlightMap/Widgets/IntegratedCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/HorizontalCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/VerticalCompassAttitude.qml",
+            "enumStrings": "Integrated Compass & Attitude,Horizontal Compass & Attitude,Large Vertical,Small Compass & Attitude,Off",
+            "enumValues": "qrc:/qml/QGroundControl/FlightMap/Widgets/IntegratedCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/HorizontalCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/VerticalCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/SmallCompassAttitude.qml,qrc:/qml/QGroundControl/FlightMap/Widgets/NoInstrumentPanel.qml",
             "default": "qrc:/qml/QGroundControl/FlightMap/Widgets/IntegratedCompassAttitude.qml",
             "label": "Qml file for instrument panel",
             "keywords": "instrument,hud"
@@ -179,6 +187,67 @@
             "default": true,
             "label": "Show gripper button",
             "keywords": "gripper,payload"
+        },
+        {
+            "name": "showObstacleRadar",
+            "shortDesc": "Show the distances to obstacles around the vehicle in the radar at the bottom.",
+            "type": "bool",
+            "default": true,
+            "label": "Show obstacle radar",
+            "keywords": "obstacle,proximity,radar,avoidance"
+        },
+        {
+            "name": "obstacleRadarSize",
+            "shortDesc": "Size of the obstacle radar at the bottom.",
+            "type": "uint32",
+            "enumStrings": "Small,Medium,Large",
+            "enumValues": "0,1,2",
+            "default": 1,
+            "label": "Obstacle radar size",
+            "keywords": "obstacle,proximity,radar,avoidance"
+        },
+        {
+            "name": "obstacleDangerDistance",
+            "shortDesc": "Obstacles closer than this are shown in red",
+            "type": "double",
+            "min": 0.5,
+            "max": 100,
+            "default": 3,
+            "decimalPlaces": 1,
+            "units": "m",
+            "label": "Red below",
+            "keywords": "obstacle,proximity,radar,avoidance"
+        },
+        {
+            "name": "obstacleCautionDistance",
+            "shortDesc": "Obstacles closer than this are shown in yellow",
+            "type": "double",
+            "min": 0.5,
+            "max": 200,
+            "default": 6,
+            "decimalPlaces": 1,
+            "units": "m",
+            "label": "Yellow below",
+            "keywords": "obstacle,proximity,radar,avoidance"
+        },
+        {
+            "name": "obstacleSensorFov",
+            "shortDesc": "Horizontal angle the obstacle sensors cover, centered on the nose. Directions outside of it are shown as unknown instead of free.",
+            "type": "uint32",
+            "min": 1,
+            "max": 360,
+            "default": 360,
+            "units": "deg",
+            "label": "Obstacle sensor field of view",
+            "keywords": "obstacle,proximity,radar,avoidance,fov"
+        },
+        {
+            "name": "showObstacleVideoHints",
+            "shortDesc": "Light up the edge of the video on the side of a close obstacle. Only for a camera that looks ahead.",
+            "type": "bool",
+            "default": true,
+            "label": "Show obstacles at the edges of the video",
+            "keywords": "obstacle,proximity,radar,avoidance,video"
         }
     ]
 }

@@ -24,7 +24,7 @@ FILE_TYPE_DEFAULTS: dict[str, tuple[str, str]] = {
     "FactMetaData": ("shortDesc,longDesc,enumStrings,label,keywords", "name"),
     "VehicleConfig": ("title,label,text,heading,keywords", "title"),
     "SettingsUI": ("heading,sectionName,label,text,placeholder,keywords", "heading,sectionName"),
-    "SettingsPages": ("name", "name"),
+    "SettingsPages": ("name,heading", "name,heading"),
 }
 
 COMMA_SEPARATED_FIELDS = {"enumStrings", "keywords"}
