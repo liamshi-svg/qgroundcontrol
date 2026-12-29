@@ -774,12 +774,12 @@ uint32_t PX4FirmwarePlugin::highLatencyCustomModeTo32Bits(uint16_t hlCustomMode)
 QString PX4FirmwarePlugin::_getLatestVersionFileUrl(Vehicle* vehicle) const
 {
     Q_UNUSED(vehicle);
-    return QStringLiteral("https://api.github.com/repos/PX4/Firmware/releases");
+    return QStringLiteral("https://api.github.com/repos/PX4/Firmware/releases/latest");
 }
 
 QString PX4FirmwarePlugin::_versionRegex() const
 {
-    return QStringLiteral("v([0-9,\\.]*) Stable");
+    return QStringLiteral("\"tag_name\"\\s*:\\s*\"v([0-9.]+)\"");
 }
 
 bool PX4FirmwarePlugin::supportsNegativeThrust(Vehicle* vehicle) const

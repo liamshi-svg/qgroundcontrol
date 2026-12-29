@@ -378,6 +378,9 @@ public:
     /// Used to check if running firmware is latest stable version.
     virtual void checkIfIsLatestStable(Vehicle *vehicle) const;
 
+    /// @return Version in the contents of the firmware's latest version file, empty if there is none
+    QString latestStableVersion(const QByteArray& versionFileContents) const;
+
     /// Settings key identifying the stable firmware stream (firmware + vehicle class) for this vehicle
     static QString stableFirmwareSettingsKey(const Vehicle* vehicle);
 

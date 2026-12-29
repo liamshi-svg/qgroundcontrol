@@ -379,16 +379,8 @@ void FirmwarePlugin::_versionFileDownloadFinished(const QString& remoteFile, con
         return;
     }
 
-    QTextStream stream(&versionFile);
-    const QString versionFileContents = stream.readAll();
-    QString version;
-    const QRegularExpressionMatch match = QRegularExpression(_versionRegex()).match(versionFileContents);
-
-    qCDebug(FirmwarePluginLog) << "Looking for version number...";
-
-    if (match.hasMatch()) {
-        version = match.captured(1);
-    } else {
+    const QString version = latestStableVersion(versionFile.readAll());
+    if (version.isEmpty()) {
         qCWarning(FirmwarePluginLog) << "Unable to parse version info from file" << remoteFile;
         return;
     }
@@ -414,6 +406,11 @@ void FirmwarePlugin::_versionFileDownloadFinished(const QString& remoteFile, con
 
         QGC::showAppMessage(tr("Vehicle is not running latest stable firmware! Running %1, latest stable is %2.").arg(currentVersionNumber, version));
     }
+}
+
+QString FirmwarePlugin::latestStableVersion(const QByteArray& versionFileContents) const
+{
+    return QRegularExpression(_versionRegex()).match(QString::fromUtf8(versionFileContents)).captured(1);
 }
 
 QString FirmwarePlugin::stableFirmwareSettingsKey(const Vehicle* vehicle)

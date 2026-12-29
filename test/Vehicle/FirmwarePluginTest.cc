@@ -5,6 +5,7 @@
 #include "ArduCopterFirmwarePlugin.h"
 #include "ArduSubFirmwarePlugin.h"
 #include "FirmwarePlugin.h"
+#include "PX4FirmwarePlugin.h"
 
 void FirmwarePluginTest::_stableFirmwareNotifiedOncePerVersion_data()
 {
@@ -27,6 +28,32 @@ void FirmwarePluginTest::_stableFirmwareNotifiedOncePerVersion()
     QFETCH(bool, expected);
 
     QCOMPARE(FirmwarePlugin::isStableFirmwareVersionUnseen(latest, seen), expected);
+}
+
+void FirmwarePluginTest::_latestStableVersion_data()
+{
+    QTest::addColumn<bool>("px4");
+    QTest::addColumn<QByteArray>("contents");
+    QTest::addColumn<QString>("expected");
+
+    // The release notes mention other versions
+    QTest::newRow("px4") << true
+                         << QByteArray(R"({"tag_name":"v1.18.0","name":"v1.18.0 - Stable","body":"v1.14.4 Stable"})")
+                         << "1.18.0";
+    QTest::newRow("px4 without a version") << true << QByteArray(R"({"message":"Not Found"})") << "";
+    QTest::newRow("apm") << false << QByteArray("commit 0123\n\nAPMVERSION: ArduCopter V4.6.3\n") << "4.6.3";
+}
+
+void FirmwarePluginTest::_latestStableVersion()
+{
+    QFETCH(bool, px4);
+    QFETCH(QByteArray, contents);
+    QFETCH(QString, expected);
+
+    const PX4FirmwarePlugin px4Plugin;
+    const ArduCopterFirmwarePlugin apmPlugin;
+    const FirmwarePlugin& plugin = px4 ? static_cast<const FirmwarePlugin&>(px4Plugin) : apmPlugin;
+    QCOMPARE(plugin.latestStableVersion(contents), expected);
 }
 
 void FirmwarePluginTest::_arduSubHasNoRtlFlightMode()
