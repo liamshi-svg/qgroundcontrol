@@ -4,6 +4,7 @@
 
 #include <QtQml/QQmlComponent>
 #include <QtQml/QQmlEngine>
+#include <QtQuick/QQuickItem>
 
 namespace {
 
@@ -22,7 +23,7 @@ AirspaceMapModel {
     readonly property int shown: repeater.count
     readonly property int lines: yellowLines.count
 
-    function shows(first, last) {
+    function shows(first: int, last: int): bool {
         const keys = []
         for (let i = 0; i < polygons.count; ++i) {
             keys.push(Number(polygons.get(i).key))
@@ -100,6 +101,9 @@ void AirspaceMapModelTest::_clearsWhileHiddenAndForNewData()
     QVERIFY2(model, qPrintable(component.errorString()));
     QTRY_VERIFY_WITH_TIMEOUT(showsShapes(model.get(), 0, 199), TestTimeout::mediumMs());
 
+    // An item without a parent cannot be shown again
+    QQuickItem parent;
+    qobject_cast<QQuickItem*>(model.get())->setParentItem(&parent);
     model->setProperty("visible", false);
     QCOMPARE(model->property("shown").toInt(), 0);
     QCOMPARE(model->property("lines").toInt(), 0);
