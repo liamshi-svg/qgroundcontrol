@@ -32,11 +32,12 @@ Item {
         model: viewport.polygons
 
         delegate: GeoMapDrapedArea {
-            required property var modelData
+            required property string key
+            readonly property var _polygon: root._monitor.mapPolygon(key)
             scene: root.mapView.scene
             surfaceModel: root.mapView.surfaceModel
-            coordinates: modelData.outer
-            holes: modelData.holes
+            coordinates: _polygon.outer ?? []
+            holes: _polygon.holes ?? []
             fillColor: Qt.rgba(1, 0, 0, root._options.redPercent / 100)
         }
     }
@@ -44,11 +45,13 @@ Item {
     Repeater {
         model: viewport.yellowLines
 
-        delegate: GeoMapPolyline {
-            required property var modelData
+        // Not a GeoMapPolyline: until its line is draped, that projects every vertex again as the camera moves
+        delegate: GeoMapDrapedArea {
+            required property string key
             scene: root.mapView.scene
             surfaceModel: root.mapView.surfaceModel
-            coordinates: modelData
+            closed: false
+            coordinates: root._monitor.mapYellowLine(key)
             strokeColor: "#ffff00"
             strokeWidth: 2
         }

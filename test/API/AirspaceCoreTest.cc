@@ -141,6 +141,38 @@ void AirspaceCoreTest::_testReloadPicksUpNewData()
     QCOMPARE(monitor.datasetDate(), QStringLiteral("2026-12-01"));
 }
 
+void AirspaceCoreTest::_testMapShapesByKey()
+{
+    QVERIFY(QDir().mkpath(AirspaceMonitor::dataFolder()));
+    QVERIFY(writeDataset(AirspaceMonitor::dataFolder(), false, QStringLiteral("2026-11-12")));
+    AirspaceMonitor monitor;
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+
+    const QVariantMap shapes = monitor.mapPolygons(23, 119, 26, 122);
+    QCOMPARE(shapes.value(QStringLiteral("limited")).toBool(), false);
+    const QStringList polygons = shapes.value(QStringLiteral("polygons")).toStringList();
+    const QStringList yellowLines = shapes.value(QStringLiteral("yellowLines")).toStringList();
+    QCOMPARE(polygons.size(), 1);
+    QCOMPARE(yellowLines.size(), 1);
+
+    // A moved view gives the same shapes the same keys
+    QCOMPARE(monitor.mapPolygons(23.5, 119.5, 26, 122), shapes);
+    QVERIFY(monitor.mapPolygons(10, 100, 11, 101).value(QStringLiteral("polygons")).toList().isEmpty());
+
+    // The map closes the ring of a polygon itself, but not the path of a line
+    const QVariantMap polygon = monitor.mapPolygon(polygons.first());
+    QCOMPARE(polygon.value(QStringLiteral("outer")).toList().size(), 4);
+    QVERIFY(polygon.value(QStringLiteral("holes")).toList().isEmpty());
+    const QVariantList line = monitor.mapYellowLine(yellowLines.first());
+    QCOMPARE(line.size(), 5);
+    QCOMPARE(line.first().value<QGeoCoordinate>(), QGeoCoordinate(24, 120));
+
+    for (const QString& key : {QString(), QStringLiteral("9/0/0"), QStringLiteral("0/0/9"), QStringLiteral("-1/0/0")}) {
+        QVERIFY(monitor.mapPolygon(key).isEmpty());
+        QVERIFY(monitor.mapYellowLine(key).isEmpty());
+    }
+}
+
 void AirspaceCoreTest::_testBuildCollection()
 {
     const QJsonArray square{QJsonArray{QJsonArray{120, 24}, QJsonArray{121, 24}, QJsonArray{121, 25},

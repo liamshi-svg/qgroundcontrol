@@ -5,6 +5,8 @@
 target_sources(
     QGCUnitTests
     PRIVATE
+        AirspaceMapModelTest.cc
+        AirspaceMapModelTest.h
         MapMarkerGroupingTest.cc
         MapMarkerGroupingTest.h
         MapPositionTrackerTest.cc
@@ -32,6 +34,7 @@ target_sources(
 
 target_include_directories(QGCUnitTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
+add_qgc_test(AirspaceMapModelTest LABELS Unit)
 add_qgc_test(MapMarkerGroupingTest LABELS Unit)
 add_qgc_test(MapPositionTrackerTest LABELS Unit)
 add_qgc_test(ObjectItemModelBaseTest LABELS Unit)

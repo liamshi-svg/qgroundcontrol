@@ -65,7 +65,14 @@ public:
 
     Q_INVOKABLE void resetVehicle(bool connected);
     Q_INVOKABLE void acceptPosition(const QGeoCoordinate& coordinate);
+
+    /// What to draw in an area: "polygons" and "yellowLines" hold keys, which are valid until catalogChanged, and
+    /// "limited" tells that some shapes were left out.
     Q_INVOKABLE QVariantMap mapPolygons(double south, double west, double north, double east) const;
+    /// The "outer" ring and the "holes" of one of the polygons, empty for an unknown key
+    Q_INVOKABLE QVariantMap mapPolygon(const QString& key) const;
+    /// The path of one of the yellow lines, empty for an unknown key
+    Q_INVOKABLE QVariantList mapYellowLine(const QString& key) const;
 
 signals:
     void resultChanged();

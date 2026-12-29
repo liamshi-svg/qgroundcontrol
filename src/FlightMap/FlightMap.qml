@@ -41,15 +41,15 @@ Map {
     }
 
     MapItemView {
-        // Keep both airspace layers in the same frame when their model changes.
         incubateDelegates: false
         model: airspaceViewport.polygons
         delegate: MapPolygon {
-            required property var modelData
+            required property string key
+            readonly property var _polygon: airspaceViewport.monitor.mapPolygon(key)
             autoFadeIn: false
             border.width: 0
             color: Qt.rgba(1, 0, 0, AccessController.airspaceOptions.redPercent / 100)
-            geoShape: QtPositioning.polygon(modelData.outer, modelData.holes)
+            geoShape: QtPositioning.polygon(_polygon.outer ?? [], _polygon.holes ?? [])
         }
     }
 
@@ -57,11 +57,11 @@ Map {
         incubateDelegates: false
         model: airspaceViewport.yellowLines
         delegate: MapPolyline {
-            required property var modelData
+            required property string key
             autoFadeIn: false
             line.color: "#ffff00"
             line.width: 2
-            path: modelData
+            path: airspaceViewport.monitor.mapYellowLine(key)
         }
     }
 

@@ -19,6 +19,33 @@
 
 using Catalog = AirspaceCore::Catalog;
 
+namespace {
+
+struct AirspaceShape
+{
+    const Catalog::Polygon* polygon = nullptr;
+    QString key;
+};
+
+/// @return Polygon that a key made of the numbers of its zone, polygon and ring stands for, nullptr if there is none
+const Catalog::Polygon* polygonForKey(const QList<Catalog::Zone>& zones, const QString& key, qsizetype& ring)
+{
+    const QStringList numbers = key.split(u'/');
+    if (numbers.size() != 3) {
+        return nullptr;
+    }
+    const qsizetype zone = numbers[0].toInt();
+    const qsizetype polygon = numbers[1].toInt();
+    ring = numbers[2].toInt();
+    if (zone < 0 || zone >= zones.size() || polygon < 0 || polygon >= zones[zone].polygons.size() || ring < 0 ||
+        ring >= zones[zone].polygons[polygon].rings.size()) {
+        return nullptr;
+    }
+    return &zones[zone].polygons[polygon];
+}
+
+}  // namespace
+
 AirspaceMonitor::AirspaceMonitor(QObject* parent)
     : QObject(parent)
 {
@@ -105,16 +132,18 @@ QVariantMap AirspaceMonitor::mapPolygons(double south, double west, double north
     QVariantList yellowLines;
     bool limited = false;
     const auto select = [&](const QList<Catalog::Zone>& zones) {
-        QList<const Catalog::Polygon*> candidates;
+        QList<AirspaceShape> candidates;
         qsizetype totalVertices = 0;
-        for (const auto& zone : zones) {
-            for (const auto& polygon : zone.polygons) {
+        for (qsizetype zone = 0; zone < zones.size(); ++zone) {
+            const auto& zonePolygons = zones[zone].polygons;
+            for (qsizetype i = 0; i < zonePolygons.size(); ++i) {
+                const auto& polygon = zonePolygons[i];
                 const QRectF& bounds = polygon.bounds;
                 if (!viewport.intersects(bounds) && !viewport.intersects(bounds.translated(-360, 0)) &&
                     !viewport.intersects(bounds.translated(360, 0))) {
                     continue;
                 }
-                candidates.append(&polygon);
+                candidates.append({&polygon, QStringLiteral("%1/%2/").arg(zone).arg(i)});
                 for (const auto& ring : polygon.rings) {
                     totalVertices += ring.size();
                 }
@@ -135,45 +164,62 @@ QVariantMap AirspaceMonitor::mapPolygons(double south, double west, double north
             return area;
         };
         std::stable_sort(candidates.begin(), candidates.end(),
-                         [&](const auto* left, const auto* right) { return visibleArea(left) > visibleArea(right); });
-        QList<const Catalog::Polygon*> selected;
+                         [&](const AirspaceShape& left, const AirspaceShape& right) {
+                             return visibleArea(left.polygon) > visibleArea(right.polygon);
+                         });
+        QList<AirspaceShape> selected;
         qsizetype vertices = 0;
-        for (const auto* polygon : candidates) {
+        for (const AirspaceShape& shape : candidates) {
             if (selected.size() == maximumPolygonsPerLayer) {
                 break;
             }
             qsizetype count = 0;
-            for (const auto& ring : polygon->rings) {
+            for (const auto& ring : shape.polygon->rings) {
                 count += ring.size();
             }
             if (vertices + count <= maximumVerticesPerLayer || selected.isEmpty()) {
-                selected.append(polygon);
+                selected.append(shape);
                 vertices += count;
             }
         }
         return selected;
     };
 
-    const auto red = select(_catalog->red);
-    for (const auto* polygon : red) {
-        QVariantList holes;
-        for (qsizetype i = 1; i < polygon->rings.size(); ++i) {
-            const auto& ring = polygon->rings[i];
-            holes.append(QVariant::fromValue(Catalog::mapCoordinates(ring, ring.size() - 1)));
-        }
-        const auto& outer = polygon->rings.first();
-        polygons.append(QVariantMap{{QStringLiteral("red"), true},
-                                    {QStringLiteral("outer"), Catalog::mapCoordinates(outer, outer.size() - 1)},
-                                    {QStringLiteral("holes"), holes}});
+    for (const AirspaceShape& shape : select(_catalog->red)) {
+        polygons.append(QString(shape.key + u'0'));
     }
-    for (const auto* polygon : select(_catalog->yellow)) {
-        for (const auto& ring : polygon->rings) {
-            yellowLines.append(QVariant::fromValue(Catalog::mapCoordinates(ring, ring.size())));
+    for (const AirspaceShape& shape : select(_catalog->yellow)) {
+        for (qsizetype ring = 0; ring < shape.polygon->rings.size(); ++ring) {
+            yellowLines.append(QString(shape.key + QString::number(ring)));
         }
     }
     return {{QStringLiteral("limited"), limited},
             {QStringLiteral("polygons"), polygons},
             {QStringLiteral("yellowLines"), yellowLines}};
+}
+
+QVariantMap AirspaceMonitor::mapPolygon(const QString& key) const
+{
+    qsizetype ring = 0;
+    const Catalog::Polygon* const polygon = _catalog ? polygonForKey(_catalog->red, key, ring) : nullptr;
+    if (!polygon) {
+        return {};
+    }
+    QVariantList holes;
+    for (qsizetype i = 1; i < polygon->rings.size(); ++i) {
+        const auto& hole = polygon->rings[i];
+        holes.append(QVariant::fromValue(Catalog::mapCoordinates(hole, hole.size() - 1)));
+    }
+    const auto& outer = polygon->rings.first();
+    return {{QStringLiteral("outer"), Catalog::mapCoordinates(outer, outer.size() - 1)},
+            {QStringLiteral("holes"), holes}};
+}
+
+QVariantList AirspaceMonitor::mapYellowLine(const QString& key) const
+{
+    qsizetype ring = 0;
+    const Catalog::Polygon* const polygon = _catalog ? polygonForKey(_catalog->yellow, key, ring) : nullptr;
+    return polygon ? Catalog::mapCoordinates(polygon->rings[ring], polygon->rings[ring].size()) : QVariantList();
 }
 
 void AirspaceMonitor::resetVehicle(bool connected)

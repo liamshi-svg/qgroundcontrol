@@ -13,6 +13,7 @@ private slots:
     void _testNoDataMeansUnavailable();
     void _testSharedFolderAndExtraDirectory();
     void _testReloadPicksUpNewData();
+    void _testMapShapesByKey();
     void _testBuildCollection();
     void _testFingerprintRoundTrip();
     void _testStatisticsAnswer();
