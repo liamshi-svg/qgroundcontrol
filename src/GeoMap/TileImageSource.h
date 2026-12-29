@@ -27,7 +27,8 @@ class QNetworkReply;
 /// the shared tile cache database first, fall back to a provider network fetch
 /// on miss (URL/headers from the provider registry), and store fetched tiles
 /// back into the cache. Patches are slippy-tile addressed, so one request maps
-/// to exactly one provider tile.
+/// to exactly one provider tile, or to a piece of a lower zoom one where the
+/// provider has no imagery at the requested zoom.
 ///
 /// Results are always delivered asynchronously. No signal is emitted for a
 /// cancelled request. No internal retries: a failed request stays failed, and
@@ -60,14 +61,20 @@ signals:
     void tileImageFailed(int requestId);
 
 private:
-    void _fetchFromNetwork(int requestId, const TileMath::TileKey& key);
+    // \a levelsUp: the image comes from the ancestor of \a key that many zoom levels up
+    void _lookUpTile(int requestId, const TileMath::TileKey& key, int levelsUp);
+    void _fetchFromNetwork(int requestId, const TileMath::TileKey& key, int levelsUp);
+    /// The lowest level from \a levelsUp on not known to lack imagery, -1 if there is none
+    int _nextLevelUp(const TileMath::TileKey& key, int levelsUp) const;
     void _failAsync(int requestId);
-    void _deliver(int requestId, const TileMath::TileKey& key, const QByteArray& data);
-    void _finishSucceeded(int requestId, const QImage& image);
+    void _deliver(int requestId, const TileMath::TileKey& key, int levelsUp, const QByteArray& data);
+    void _finishSucceeded(int requestId, const TileMath::TileKey& key, int levelsUp, const QImage& image);
     void _finishFailed(int requestId);
     void _warnFailure(const TileMath::TileKey& key, const QString& reason);
 
     static constexpr int kFailureWarnIntervalMs = 10000;  ///< throttle for fetch-failure warnings
+
+    static constexpr int kMaxLevelsUp = 8;                ///< a coarser image than that shows nothing useful
 
     const QString _mapType;
     const int _mapId;
@@ -75,5 +82,6 @@ private:
     int _requestIdCounter = 0;
     QSet<int> _pending;                         ///< ids that have not finished or been cancelled
     QHash<int, QNetworkReply*> _activeReplies;  ///< in-flight network fetches by request id
+    QSet<TileMath::TileKey> _tilesWithoutImagery;  ///< not asked for again
     QElapsedTimer _failureWarnTimer;            ///< restarted on each emitted failure warning
 };

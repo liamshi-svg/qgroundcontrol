@@ -16,6 +16,7 @@ private slots:
     void _networkEmptyBodyFails();
     void _networkGarbageBodyFailsAndNotCached();
     void _bingPlaceholderNotDelivered();
+    void _missingImageryComesFromLowerZoom();
     void _cachedUnusableTileFallsBackToNetwork();
     void _cancelAbortsNetworkFetch();
 };

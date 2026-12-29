@@ -120,6 +120,12 @@ QByteArray pngBody()
     return data;
 }
 
+QByteArray bingPlaceholder()
+{
+    QFile file(QStringLiteral(":/res/BingNoTileBytes.dat"));
+    return file.open(QFile::ReadOnly) ? file.readAll() : QByteArray();
+}
+
 }  // namespace
 
 void TileImageSourceTest::_tileDelivered()
@@ -324,9 +330,7 @@ void TileImageSourceTest::_bingPlaceholderNotDelivered()
     // Bing serves a placeholder image instead of an HTTP error where it has
     // no imagery: it decodes fine, but delivering or caching it would drape
     // it onto patches
-    QFile file(QStringLiteral(":/res/BingNoTileBytes.dat"));
-    QVERIFY(file.open(QFile::ReadOnly));
-    const QByteArray placeholder = file.readAll();
+    const QByteArray placeholder = bingPlaceholder();
     QVERIFY(!placeholder.isEmpty());
 
     const TileMath::TileKey key{kKey.x + 14, kKey.y, kKey.zoom};
@@ -336,15 +340,67 @@ void TileImageSourceTest::_bingPlaceholderNotDelivered()
     QSignalSpy readySpy(&source, &TileImageSource::tileImageReady);
     QSignalSpy failedSpy(&source, &TileImageSource::tileImageFailed);
 
-    UnitTestTileGenerator::setForcedMissCount(1);
+    // The tile and the 8 levels above it
+    constexpr int kLevels = 9;
+    UnitTestTileGenerator::setForcedMissCount(kLevels);
     const auto guard = qScopeGuard([] { UnitTestTileGenerator::setForcedMissCount(0); });
 
     expectLogMessage("GeoMap.TileImageSource", QtWarningMsg, QRegularExpression(QStringLiteral("no-tile placeholder")));
     source.requestTileImage(key);
     QTRY_COMPARE_WITH_TIMEOUT(failedSpy.count(), 1, 5000);
     verifyExpectedLogMessage();
-    QCOMPARE(nam.requestCount, 1);
+    QCOMPARE(nam.requestCount, kLevels);
     QVERIFY(readySpy.isEmpty());
+
+    // The provider is not asked again
+    source.requestTileImage(key);
+    QTRY_COMPARE_WITH_TIMEOUT(failedSpy.count(), 2, 5000);
+    QCOMPARE(nam.requestCount, kLevels);
+}
+
+void TileImageSourceTest::_missingImageryComesFromLowerZoom()
+{
+    const QString type = QStringLiteral("Bing Hybrid");
+    // Odd and even: the top right quarter of the parent
+    const TileMath::TileKey key{(kKey.x + 40) | 1, (kKey.y + 40) & ~1, kKey.zoom};
+    QImage parentImage(64, 64, QImage::Format_RGB32);
+    parentImage.fill(Qt::red);
+    for (int y = 0; y < 32; y++) {
+        for (int x = 32; x < 64; x++) {
+            parentImage.setPixelColor(x, y, Qt::blue);
+        }
+    }
+    QByteArray parentData;
+    QBuffer buffer(&parentData);
+    QVERIFY(buffer.open(QIODevice::WriteOnly));
+    QVERIFY(parentImage.save(&buffer, "PNG"));
+    // The cache worker runs tasks in order: the store lands before the lookups
+    QGeoFileTileCacheQGC::cacheTile(type, key.x >> 1, key.y >> 1, key.zoom - 1, parentData, QStringLiteral("png"));
+
+    MockNam nam;
+    nam.body = bingPlaceholder();
+    QVERIFY(!nam.body.isEmpty());
+    TileImageSource source(type, nullptr, &nam);
+    QSignalSpy readySpy(&source, &TileImageSource::tileImageReady);
+    QSignalSpy failedSpy(&source, &TileImageSource::tileImageFailed);
+
+    UnitTestTileGenerator::setForcedMissCount(1);
+    const auto guard = qScopeGuard([] { UnitTestTileGenerator::setForcedMissCount(0); });
+
+    const int requestId = source.requestTileImage(key);
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 1, 5000);
+    QCOMPARE(readySpy.first().at(0).toInt(), requestId);
+    const QImage image = readySpy.first().at(1).value<QImage>();
+    QCOMPARE(image.size(), QSize(32, 32));
+    QCOMPARE(image.pixelColor(0, 0), QColor(Qt::blue));
+    QCOMPARE(image.pixelColor(31, 31), QColor(Qt::blue));
+    QCOMPARE(nam.requestCount, 1);
+
+    // Known to be missing: straight to the parent
+    source.requestTileImage(key);
+    QTRY_COMPARE_WITH_TIMEOUT(readySpy.count(), 2, 5000);
+    QCOMPARE(nam.requestCount, 1);
+    QVERIFY(failedSpy.isEmpty());
 }
 
 void TileImageSourceTest::_cachedUnusableTileFallsBackToNetwork()

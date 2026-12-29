@@ -72,7 +72,9 @@ Patch imagery is the same provider tiles QGC uses everywhere else (Google Satell
 OpenStreetMap, ...). `TileImageSource` exists because QGC's normal tile fetching is
 buried inside a QtLocation plugin that can only feed a QtLocation `Map`; GeoMap
 needs raw `QImage`s to upload as Quick 3D textures. It reuses the shared pieces
-(cache database, provider/URL registry) with the same cache-first policy.
+(cache database, provider/URL registry) with the same cache-first policy. Where Bing
+answers that it has no imagery at a zoom level, the matching piece of the nearest lower
+zoom tile is delivered instead.
 
 While a patch's own image is loading, `SurfacePatchModel` composites a stand-in from
 whatever is available — the patch's four child tiles when present (sharper), else a
