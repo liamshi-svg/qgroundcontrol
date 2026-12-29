@@ -20,20 +20,18 @@ QtObject {
     readonly property bool  stale:          _distanceSensors ? _distanceSensors.proximityStale : false
 
     /// Metres, clockwise from the nose every 45 degrees. Unlike the values below these are not held back for display.
-    readonly property var   distances:      _distanceSensors ? [
-        _distanceSensors.rotationNone.rawValue,
-        _distanceSensors.rotationYaw45.rawValue,
-        _distanceSensors.rotationYaw90.rawValue,
-        _distanceSensors.rotationYaw135.rawValue,
-        _distanceSensors.rotationYaw180.rawValue,
-        _distanceSensors.rotationYaw225.rawValue,
-        _distanceSensors.rotationYaw270.rawValue,
-        _distanceSensors.rotationYaw315.rawValue
-    ] : []
+    readonly property var   distances:      _distanceSensors ? Array.from(_distanceSensors.proximityDistances) : []
     readonly property var   levels:         distances.map((distance, sector) => _level(distance, sector))
     readonly property int   nearestSector:  nearestOf([ 0, 1, 2, 3, 4, 5, 6, 7 ])
-    readonly property int   nearestLevel:   nearestSector < 0 ? ProximityRadarValues.Unknown : levels[nearestSector]
+    readonly property int   nearestLevel:   nearestSector < 0 ? _unknownLevel : levels[nearestSector]
     readonly property string nearestText:   nearestSector < 0 ? "–" : distanceText(nearestSector)
+
+    // Qt 6.12.0 searches the imports for the name of a type each time another object uses it, which takes too long for
+    // what runs several times per message
+    readonly property int   _unknownLevel:  ProximityRadarValues.Unknown
+    readonly property int   _freeLevel:     ProximityRadarValues.Free
+    readonly property int   _cautionLevel:  ProximityRadarValues.Caution
+    readonly property int   _dangerLevel:   ProximityRadarValues.Danger
 
     readonly property var   _settings:      QGroundControl.settingsManager.flyViewSettings
     readonly property real  _danger:        _settings.obstacleDangerDistance.rawValue
@@ -43,18 +41,18 @@ QtObject {
 
     function _level(distance, sector) {
         if (isNaN(distance)) {
-            return ProximityRadarValues.Unknown
+            return _unknownLevel
         }
         // The end of a short range is not an obstacle
         if (_beyondRange(distance)) {
             // Autopilots report the full range for directions no sensor looks at
             const seen = seenPart(sector)
-            return seen.to <= seen.from ? ProximityRadarValues.Unknown : ProximityRadarValues.Free
+            return seen.to <= seen.from ? _unknownLevel : _freeLevel
         }
         if (distance < _danger) {
-            return ProximityRadarValues.Danger
+            return _dangerLevel
         }
-        return distance < _caution ? ProximityRadarValues.Caution : ProximityRadarValues.Free
+        return distance < _caution ? _cautionLevel : _freeLevel
     }
 
     function _beyondRange(distance) {
@@ -82,7 +80,7 @@ QtObject {
     function nearestOf(sectors) {
         let nearest = -1
         for (const sector of sectors) {
-            if (sector < levels.length && levels[sector] !== ProximityRadarValues.Unknown &&
+            if (sector < levels.length && levels[sector] !== _unknownLevel &&
                     (nearest < 0 || distances[sector] < distances[nearest])) {
                 nearest = sector
             }
@@ -115,20 +113,9 @@ QtObject {
     property real   rotationYaw315Value:    _distanceSensors ? _distanceSensors.rotationYaw315.value : NaN
     property real   maxDistance:            _distanceSensors ? _distanceSensors.maxDistance.value : NaN
 
-    property string rotationNoneValueString:    _distanceSensors ? _distanceSensors.rotationNone.valueString : _noValueStr
-    property string rotationYaw45ValueString:   _distanceSensors ? _distanceSensors.rotationYaw45.valueString : _noValueStr
-    property string rotationYaw90ValueString:   _distanceSensors ? _distanceSensors.rotationYaw90.valueString : _noValueStr
-    property string rotationYaw135ValueString:  _distanceSensors ? _distanceSensors.rotationYaw135.valueString : _noValueStr
-    property string rotationYaw180ValueString:  _distanceSensors ? _distanceSensors.rotationYaw180.valueString : _noValueStr
-    property string rotationYaw225ValueString:  _distanceSensors ? _distanceSensors.rotationYaw225.valueString : _noValueStr
-    property string rotationYaw270ValueString:  _distanceSensors ? _distanceSensors.rotationYaw270.valueString : _noValueStr
-    property string rotationYaw315ValueString:  _distanceSensors ? _distanceSensors.rotationYaw315.valueString : _noValueStr
-
     property var    rgRotationValues:           [ rotationNoneValue, rotationYaw45Value, rotationYaw90Value, rotationYaw135Value, rotationYaw180Value, rotationYaw225Value, rotationYaw270Value, rotationYaw315Value ]
-    property var    rgRotationValueStrings:     [ rotationNoneValueString, rotationYaw45ValueString, rotationYaw90ValueString, rotationYaw135ValueString, rotationYaw180ValueString, rotationYaw225ValueString, rotationYaw270ValueString, rotationYaw315ValueString ]
 
     property var    _distanceSensors:       vehicle ? vehicle.distanceSensors : null
-    property string _noValueStr:            qsTr("–.––")
 
     onRotationNoneValueChanged:     rotationValueChanged()
     onRotationYaw45ValueChanged:    rotationValueChanged()

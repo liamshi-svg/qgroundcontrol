@@ -27,6 +27,7 @@ class VehicleDistanceSensorFactGroup : public FactGroup
     Q_PROPERTY(Fact *maxDistance        READ maxDistance        CONSTANT)
     Q_PROPERTY(bool proximityAvailable READ proximityAvailable NOTIFY proximityAvailableChanged)
     Q_PROPERTY(bool proximityStale READ proximityStale NOTIFY proximityStaleChanged)
+    Q_PROPERTY(QList<qreal> proximityDistances READ proximityDistances NOTIFY proximityDistancesChanged)
     Q_PROPERTY(QList<qreal> proximityCoveredFrom READ proximityCoveredFrom NOTIFY proximityCoverageChanged)
     Q_PROPERTY(QList<qreal> proximityCoveredTo READ proximityCoveredTo NOTIFY proximityCoverageChanged)
 
@@ -52,6 +53,10 @@ public:
     /// Such sensors have reported, but none does any more
     bool proximityStale() const { return _proximityStale; }
 
+    /// Metres, clockwise from the nose every 45 degrees, NaN where nothing is known. The Facts above change one by one,
+    /// this changes once per message.
+    QList<qreal> proximityDistances() const { return _distances; }
+
     /// The part of each 45 degree sector that is reported, in degrees clockwise from the middle of the sector
     QList<qreal> proximityCoveredFrom() const { return _coveredFrom; }
     QList<qreal> proximityCoveredTo() const { return _coveredTo; }
@@ -65,6 +70,7 @@ public:
 signals:
     void proximityAvailableChanged(bool proximityAvailable);
     void proximityStaleChanged(bool proximityStale);
+    void proximityDistancesChanged();
     void proximityCoverageChanged();
 
 private slots:
@@ -110,6 +116,7 @@ private:
     // Kept apart, as a vehicle can send both and the nearer one counts
     SectorReadings _distanceSensorReadings;
     SectorReadings _obstacleDistanceReadings;
+    QList<qreal> _distances = QList<qreal>(SECTOR_COUNT, std::numeric_limits<double>::quiet_NaN());
     QList<qreal> _coveredFrom = QList<qreal>(SECTOR_COUNT, -HALF_SECTOR);
     QList<qreal> _coveredTo = QList<qreal>(SECTOR_COUNT, HALF_SECTOR);
     QTimer _outdatedTimer;

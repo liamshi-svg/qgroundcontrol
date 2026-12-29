@@ -177,7 +177,7 @@ void VehicleDistanceSensorFactGroup::_updateSectors()
 {
     QList<qreal> coveredFrom(SECTOR_COUNT, -HALF_SECTOR);
     QList<qreal> coveredTo(SECTOR_COUNT, HALF_SECTOR);
-    std::array<double, SECTOR_COUNT> distances;
+    QList<qreal> distances(SECTOR_COUNT);
     bool anyKnown = false;
 
     for (size_t i = 0; i < SECTOR_COUNT; ++i) {
@@ -210,6 +210,13 @@ void VehicleDistanceSensorFactGroup::_updateSectors()
         if (!qIsNaN(distances[i]) || !qIsNaN(_sectorFacts[i]->rawValue().toDouble())) {
             _sectorFacts[i]->setRawValue(distances[i]);
         }
+    }
+    const bool sameDistances =
+        std::equal(distances.cbegin(), distances.cend(), _distances.cbegin(),
+                   [](qreal a, qreal b) { return (a == b) || (qIsNaN(a) && qIsNaN(b)); });
+    if (!sameDistances) {
+        _distances = distances;
+        emit proximityDistancesChanged();
     }
     _setProximityStale(!anyKnown);
 }

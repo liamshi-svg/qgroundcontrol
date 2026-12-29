@@ -183,6 +183,20 @@ void ProximityRadarValuesTest::_testLevels()
     camera.handleMessage(nullptr, ringMessage);
     values->setProperty("sensors", QVariant::fromValue(&camera));
     QCOMPARE(levels(), (QList<int>{Free, Free, Unknown, Unknown, Unknown, Unknown, Unknown, Unknown}));
+
+    // Everything drawn from the distances is made again with each change, so all sectors of a message change at once
+    const QSignalSpy distancesSpy(values.data(), SIGNAL(distancesChanged()));
+    QVERIFY(distancesSpy.isValid());
+    std::array<uint16_t, MAVLINK_MSG_OBSTACLE_DISTANCE_FIELD_DISTANCES_LEN> around;
+    around.fill(500);
+    mavlink_message_t aroundMessage{};
+    (void) mavlink_msg_obstacle_distance_pack(1, MAV_COMP_ID_OBSTACLE_AVOIDANCE, &aroundMessage, 0,
+                                              MAV_DISTANCE_SENSOR_UNKNOWN, around.data(), 5, 40, 1200, 0.F, 0.F,
+                                              MAV_FRAME_BODY_FRD);
+    camera.handleMessage(nullptr, aroundMessage);
+    QCOMPARE(levels(), QList<int>(8, Caution));
+    QCOMPARE(distancesSpy.count(), 1);
+    camera.handleMessage(nullptr, ringMessage);
     QVariant seen;
     QVERIFY(QMetaObject::invokeMethod(values.data(), "seenPart", Q_RETURN_ARG(QVariant, seen),
                                       Q_ARG(QVariant, QVariant(1))));
