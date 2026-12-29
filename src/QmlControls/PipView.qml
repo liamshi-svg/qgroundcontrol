@@ -15,6 +15,7 @@ Item {
     property var    item2:                  null    // Optional, may come and go
     property string item1IsFullSettingsKey          // Settings key to save whether item1 was saved in full mode
     property bool   show:                   true
+    property bool   atTop:                  false   // Grows downwards, so the resize handle goes to the bottom
 
     // Area covering the parent, in PipView coordinates: just the restore button while collapsed
     readonly property rect occupiedRect: _isExpanded ? Qt.rect(0, 0, width, height) : Qt.rect(showPip.x, showPip.y, showPip.width, showPip.height)
@@ -157,11 +158,13 @@ Item {
     // Resize icon
     Image {
         id:             pipResizeIcon
+        objectName:     "pipResizeHandle"
         source:         "/qmlimages/pipResize.png"
         fillMode:       Image.PreserveAspectFit
         mipmap:         true
+        mirrorVertically: _root.atTop
         anchors.right:  parent.right
-        anchors.top:    parent.top
+        y:              _root.atTop ? parent.height - height : 0
         visible:        _isExpanded && (ScreenTools.isMobile || pipMouseArea.containsMouse)
         height:         ScreenTools.defaultFontPixelHeight * 2.5
         width:          ScreenTools.defaultFontPixelHeight * 2.5

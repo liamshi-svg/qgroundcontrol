@@ -315,6 +315,51 @@ void FlyViewVideoFirstUITest::_testMapButtonsMakeWayForTerrainProgress()
                     });
 }
 
+void FlyViewVideoFirstUITest::_testPipResizeHandleFacesTheFreeSide_data()
+{
+    QTest::addColumn<bool>("sticks");
+
+    QTest::addRow("at the bottom") << false;
+    QTest::addRow("at the top, above the sticks") << true;
+}
+
+void FlyViewVideoFirstUITest::_testPipResizeHandleFacesTheFreeSide()
+{
+    QFETCH(bool, sticks);
+
+    Fact* const virtualJoystick = SettingsManager::instance()->appSettings()->virtualJoystick();
+    const auto restoreSticks =
+        qScopeGuard([virtualJoystick, saved = virtualJoystick->rawValue()] { virtualJoystick->setRawValue(saved); });
+    virtualJoystick->setRawValue(sticks);
+
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(); },
+        [this, sticks](QPointer<MockLink>, Vehicle*) {
+            QQuickItem* const pip =
+                findVisibleItem(_rootItem, QStringLiteral("flyViewPipView"), TestTimeout::mediumMs());
+            QVERIFY2(pip, "PiP view not visible");
+            // Hidden until the mouse is over it on a desktop
+            QQuickItem* const handle = findItem(_rootItem, QStringLiteral("pipResizeHandle"));
+            QVERIFY(handle);
+            QTRY_COMPARE(pip->property("atTop").toBool(), sticks);
+            QTRY_COMPARE(handle->y(), sticks ? pip->height() - handle->height() : 0.0);
+            QCOMPARE(handle->x() + handle->width(), pip->width());
+
+            const qreal width = pip->width();
+            const qreal height = pip->height();
+            const QPoint start =
+                handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2)).toPoint();
+            const QPoint outwards(60, sticks ? 35 : -35);
+            QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, start);
+            QTest::mouseMove(_window, start + (outwards / 2));
+            QTest::mouseMove(_window, start + outwards);
+            QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, start + outwards);
+            QTRY_COMPARE_GT(pip->width(), width + 30);
+            QVERIFY(pip->height() > height);
+            QTRY_COMPARE(handle->y(), sticks ? pip->height() - handle->height() : 0.0);
+        });
+}
+
 void FlyViewVideoFirstUITest::_testLayoutCanBeSwitched()
 {
     runWithMockLink([] { return MockLink::startPX4MockLink(); },

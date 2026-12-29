@@ -22,6 +22,8 @@ private slots:
     void _testNearestObstacleInCompass_data();
     void _testNearestObstacleInCompass();
     void _testMapButtonsMakeWayForTerrainProgress();
+    void _testPipResizeHandleFacesTheFreeSide_data();
+    void _testPipResizeHandleFacesTheFreeSide();
     void _testLayoutCanBeSwitched();
 
 private:

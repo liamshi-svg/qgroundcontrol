@@ -105,6 +105,7 @@ Item {
             anchors.left:           parent.left
             anchors.leftMargin:     _toolsMargin
             // The sticks take the bottom corners
+            atTop:                  _pipAtTop
             y:                      _pipAtTop ? toolbar.height + _toolsMargin : parent.height - height - _toolsMargin
             item1IsFullSettingsKey: "MainFlyWindowIsMap"
             item1:                  _mapControl
