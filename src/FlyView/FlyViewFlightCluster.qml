@@ -195,7 +195,7 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: headingLabel.bottom
                 text: proximity.nearestText
-                color: proximity.nearestLevel === ProximityRadarValues.Danger ? qgcPal.errorText : qgcPal.text
+                color: proximity.nearestLevel === ProximityRadarValues.Danger ? qgcPal.errorText : qgcPal.textPrimary
                 font.pointSize: ScreenTools.defaultFontPointSize * Math.max(0.85, root.fit)
                 font.bold: true
                 visible: compass._showNearest
