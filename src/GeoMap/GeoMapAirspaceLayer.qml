@@ -38,6 +38,7 @@ Item {
             surfaceModel: root.mapView.surfaceModel
             coordinates: _polygon.outer ?? []
             holes: _polygon.holes ?? []
+            outlined: false
             fillColor: Qt.rgba(1, 0, 0, root._options.redPercent / 100)
         }
     }

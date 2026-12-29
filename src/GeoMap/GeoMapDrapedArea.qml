@@ -13,10 +13,11 @@ GeoMapItem {
     property bool closed: true          ///< False draws coordinates as an open path: no closing edge, no fill
     property var holes: []              ///< Rings of QGeoCoordinates inside the polygon that its area leaves out
     property color fillColor: "transparent"
+    property bool outlined: true        ///< False skips the work for the outline of a polygon that is only filled
     property color strokeColor: "transparent"
     property real strokeWidth: 0        ///< Pixels
 
-    /// The area is built: the polygon is drawn here
+    /// The area is built: the polygon is drawn here. Always false without outlined.
     readonly property bool draped: _geometry ? _geometry.outline.length > 0 : false
 
     // Bridges the geometry's anchor out of the 3D delegate (see GeoMapFenceWall)
@@ -61,6 +62,7 @@ GeoMapItem {
                             scene: root.scene
                             surfaceModel: root.surfaceModel
                             filled: root.fillColor.a > 0
+                            outlined: root.outlined
                             closed: root.closed
                             holes: (root.visible && root.holes) ? root.holes : []
                             // Skip the geometry work entirely while hidden
