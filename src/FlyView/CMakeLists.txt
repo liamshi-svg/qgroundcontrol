@@ -31,6 +31,7 @@ qt_add_qml_module(
         FlyViewInstrumentPanel.qml
         FlyViewGripperButton.qml
         FlyViewGripperDropPanel.qml
+        FlyViewGripperPanel.qml
         FlyViewMapClickDropPanel.qml
         FlyViewMenu.qml
         FlyViewMissionCompleteDialog.qml

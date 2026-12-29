@@ -64,11 +64,6 @@ ToolIndicatorPage {
                     customActions: actionsButton._customActions
                 }
 
-                FlyViewGripperDropPanel {
-                    Layout.fillWidth: true
-                    visible: gripperButton.visible
-                }
-
                 QGCButton {
                     id: viewer3DButton
                     Layout.fillWidth: true
@@ -85,10 +80,6 @@ ToolIndicatorPage {
 
                 FlyViewAdditionalActionsButton {
                     id: actionsButton
-                }
-
-                FlyViewGripperButton {
-                    id: gripperButton
                 }
             }
 

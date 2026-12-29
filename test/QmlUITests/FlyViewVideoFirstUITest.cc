@@ -221,6 +221,35 @@ void FlyViewVideoFirstUITest::_testMenuDoesNotRepeatStartMission()
                     });
 }
 
+void FlyViewVideoFirstUITest::_testGripperIsBehindMore()
+{
+    runWithMockLink([] { return MockLink::startPX4MockLink(); },
+                    [this](QPointer<MockLink>, Vehicle* vehicle) {
+                        QVERIFY(vehicle->hasGripper());
+                        const QString releaseName = QStringLiteral("gripperAction_0");
+                        const QString moreName = QStringLiteral("flyViewCameraMoreButton");
+
+                        const QString logoName = QStringLiteral("toolbar_qgcLogo");
+                        QVERIFY(clickButton(logoName));
+                        QVERIFY(findVisibleItem(_rootItem,
+                                                QStringLiteral("toolbar_viewPlan"), TestTimeout::mediumMs()));
+                        QVERIFY(!findVisibleItem(_rootItem, releaseName, 0));
+                        QVERIFY(clickButton(QStringLiteral("toolbar_viewFly")));
+
+                        QTRY_VERIFY(!findVisibleItem(_rootItem, QStringLiteral("toolbar_viewPlan"), 0));
+                        QVERIFY(findVisibleItem(_rootItem, moreName, TestTimeout::mediumMs()));
+                        QVERIFY(clickButton(moreName));
+                        QVERIFY(findVisibleItem(_rootItem, releaseName, TestTimeout::mediumMs()));
+                        const QQuickItem* const panel =
+                            findVisibleItem(_rootItem, QStringLiteral("flyViewGripperPanel"));
+                        QVERIFY(panel);
+                        QVERIFY(QRectF(QPointF(), QSizeF(_window->size()))
+                                    .contains(panel->mapRectToScene(QRectF(QPointF(), panel->size()))));
+                        QVERIFY(clickButton(moreName));
+                        QTRY_VERIFY(!panel->isVisible());
+                    });
+}
+
 void FlyViewVideoFirstUITest::_testMapButtonsMakeWayForTerrainProgress()
 {
     const QString mapIsMainKey = QStringLiteral("QGCQml/MainFlyWindowIsMap");

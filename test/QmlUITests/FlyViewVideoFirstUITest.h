@@ -18,6 +18,7 @@ private slots:
     void _testClickOnVideoHidesControls();
     void _testMenuHasFlightActionsAndViews();
     void _testMenuDoesNotRepeatStartMission();
+    void _testGripperIsBehindMore();
     void _testMapButtonsMakeWayForTerrainProgress();
     void _testLayoutCanBeSwitched();
 

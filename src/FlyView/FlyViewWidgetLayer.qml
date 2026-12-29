@@ -56,6 +56,10 @@ Item {
             if (panel.visible) {
                 return Qt.rect(panel.x, panel.y, _root.width - panel.x, Math.max(panel.height, column.height))
             }
+            const gripper = gripperPanel
+            if (gripper.visible) {
+                return Qt.rect(gripper.x, column.y, column.x + column.width - gripper.x, Math.max(gripper.height, column.height))
+            }
             return Qt.rect(column.x, column.y, column.width, column.height)
         }
         bottomRight: {
@@ -89,8 +93,8 @@ Item {
         id:                     topRightPanel
         anchors.top:            parent.top
         anchors.topMargin:      topRightColumnLayout.anchors.topMargin
-        anchors.right:          topRightColumnLayout.left
-        anchors.rightMargin:    topRightColumnLayout.width > 0 ? _toolsMargin : 0
+        anchors.right:          gripperPanel.left
+        anchors.rightMargin:    gripperPanel.width + topRightColumnLayout.width > 0 ? _toolsMargin : 0
         // Ends above the sticks, which only make way for the camera panel
         maximumHeight:          (virtualJoystickMultiTouch.visible ? virtualJoystickMultiTouch.y : videoFirst ? flightActions.y : bottomRightRowLayout.y) - _toolsMargin - anchors.topMargin
     }
@@ -169,7 +173,19 @@ Item {
         z: QGroundControl.zOrderWidgets
         buttonSize: _touchSize
         maximumHeight: (sticksShown ? virtualJoystickMultiTouch.y : flightActions.y) - y - _toolsMargin
-        visible: videoFirst && videoIsMain && !clean && available
+        cameraControls: videoIsMain
+        visible: videoFirst && !clean && available
+    }
+
+    FlyViewGripperPanel {
+        id: gripperPanel
+        anchors.top: topRightColumnLayout.top
+        anchors.right: topRightColumnLayout.left
+        anchors.rightMargin: visible && topRightColumnLayout.width > 0 ? _toolsMargin : 0
+        z: QGroundControl.zOrderWidgets
+        buttonSize: _touchSize
+        visible: cameraColumn.visible && cameraColumn.expanded && cameraColumn.hasGripper
+        onActionSent: cameraColumn.expanded = false
     }
 
     ObstacleNearBanner {
@@ -333,18 +349,22 @@ Item {
 
     Row {
         id:                 mapScaleRow
-        x:                  videoFirst ? (topRightPanel.visible ? topRightPanel.x - _toolsMargin : _root.width) - width
+        // Left of what else is in the corner, as the terrain progress for a while after connecting
+        x:                  videoFirst ? _cornerLeft - (_cornerLeft < _root.width ? _toolsMargin : 0) - width
                                        : toolStrip.x + toolStrip.width + _toolsMargin
-        // Below the terrain progress, which shows up in the same corner for a while after connecting
-        y: {
-            if (!videoFirst) {
-                return 0
-            }
-            const column = topRightColumnLayout
-            return column.y + (column.height > 0 ? column.height + _toolsMargin : 0)
-        }
+        y:                  videoFirst ? topRightColumnLayout.y : 0
         layoutDirection:    videoFirst ? Qt.RightToLeft : Qt.LeftToRight
         spacing:            _toolsMargin
+
+        readonly property real _cornerLeft: {
+            if (topRightPanel.visible) {
+                return topRightPanel.x
+            }
+            if (gripperPanel.visible) {
+                return gripperPanel.x
+            }
+            return topRightColumnLayout.width > 0 || !cameraColumn.visible ? topRightColumnLayout.x : cameraColumn.x
+        }
 
         // MapScale auto-hides by fading opacity, not visibility
         property bool coversMap: geoMapControls.visible || (mapScale.visible && mapScale.opacity > 0)

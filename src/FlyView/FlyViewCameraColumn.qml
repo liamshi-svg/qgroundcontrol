@@ -3,20 +3,24 @@ import QtQuick
 import QGroundControl
 import QGroundControl.Controls
 
-/// Zoom, record and photo at the thumb. The last button opens the full camera panel.
+/// Zoom, record and photo at the thumb. The last button opens the full camera panel and the gripper.
 Rectangle {
     id: root
 
     required property real buttonSize
     /// Zoom leaves first when there is less room; the full panel has it too
     required property real maximumHeight
+    /// The camera buttons belong to the video; the gripper is there over the map too
+    property bool cameraControls: true
     property bool expanded: false
 
     readonly property var _vehicle: QGroundControl.multiVehicleManager.activeVehicle
     readonly property var _cameraManager: _vehicle ? _vehicle.cameraManager : null
-    readonly property var _camera: _cameraManager ? _cameraManager.currentCameraInstance : null
-    readonly property bool available: !!_camera && (_camera.capturesVideo || _camera.capturesPhotos ||
-                                                    _camera.hasTracking || _camera.hasVideoStream)
+    readonly property var _camera: _cameraManager && cameraControls ? _cameraManager.currentCameraInstance : null
+    readonly property bool hasGripper: !!_vehicle && _vehicle.hasGripper &&
+                                       QGroundControl.settingsManager.flyViewSettings.showGripperButton.rawValue
+    readonly property bool available: hasGripper || (!!_camera && (_camera.capturesVideo || _camera.capturesPhotos ||
+                                                                   _camera.hasTracking || _camera.hasVideoStream))
     readonly property bool _photoMode: !!_camera && (_camera.cameraMode === MavlinkCameraControlInterface.CAM_MODE_PHOTO ||
                                                      _camera.cameraMode === MavlinkCameraControlInterface.CAM_MODE_SURVEY)
     readonly property bool _showRecord: !!_camera && (_camera.hasModes ? !_photoMode : _camera.capturesVideo)
