@@ -24,6 +24,7 @@ private slots:
     void _testMapButtonsMakeWayForTerrainProgress();
     void _testPipResizeHandleFacesTheFreeSide_data();
     void _testPipResizeHandleFacesTheFreeSide();
+    void _testSticksAreSentDuringModeChange();
     void _testLayoutCanBeSwitched();
 
 private:

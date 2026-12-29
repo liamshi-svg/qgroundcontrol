@@ -11,6 +11,8 @@ target_sources(${CMAKE_PROJECT_NAME}
         px4_custom_mode.h
         PX4FirmwarePlugin.cc
         PX4FirmwarePlugin.h
+        PX4ModeSwitch.cc
+        PX4ModeSwitch.h
         PX4ParameterMetaData.cc
         PX4ParameterMetaData.h
         PX4VehicleReadiness.cc

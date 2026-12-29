@@ -281,6 +281,9 @@ public:
 
     void setTakeoffFailureMode(TakeoffFailureMode_t mode) { _takeoffFailureMode = mode; }
 
+    /// Unit test support: keep the flight mode when SET_MODE asks for another one, as firmware does that rejects it
+    void setIgnoreSetMode(bool ignore) { _ignoreSetMode = ignore; }
+
     /// Change an int32 parameter value directly on MockLink. Used to simulate the
     /// firmware storing calibration results (e.g. CAL_MAG0_ID).
     void setInt32ParamValue(int componentId, const QString &paramName, int32_t value) { _mapParamName2Value[componentId][paramName] = QVariant::fromValue(value); }
@@ -548,6 +551,7 @@ private:
     std::atomic<uint8_t> _prearmCheck = 0;  ///< One atomic so SYS_STATUS never sees half of a setPrearmCheck() update
     std::atomic<bool> _duplicateResponses = false;
     std::atomic<TakeoffFailureMode_t> _takeoffFailureMode = FailTakeoffNone;
+    std::atomic_bool _ignoreSetMode = false;
     bool _mavlinkV2Upgraded = false;    ///< True once outgoing traffic has switched from v1 to v2
     bool _signingEnabled = false;
     bool _highLatencyTransmissionEnabled = true;

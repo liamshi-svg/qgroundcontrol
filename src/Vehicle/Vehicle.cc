@@ -1510,6 +1510,8 @@ bool Vehicle::setFlightModeCustom(const QString& flightMode, uint8_t* base_mode,
 
 void Vehicle::setFlightMode(const QString& flightMode)
 {
+    emit flightModeRequested();
+
     uint8_t     base_mode;
     uint32_t    custom_mode;
 

@@ -7,6 +7,7 @@
 #include "AppMessages.h"
 #include "MAVLinkLib.h"
 #include "PX4AutoPilotPlugin.h"
+#include "PX4ModeSwitch.h"
 #include "PX4ParameterMetaData.h"
 #include "PX4VehicleReadiness.h"
 #include "ParameterManager.h"
@@ -284,6 +285,8 @@ namespace {
 void sendRepositionKeepLatLon(Vehicle* vehicle, float yaw, float amslAltitude,
                               const Vehicle::MavCmdAckHandlerInfo_t* ackHandlerInfo = nullptr)
 {
+    PX4ModeSwitch::cancel(vehicle);
+
     const int compId = vehicle->defaultComponentId();
     const float groundSpeed = -1.0f;  // no change
     const float flags = MAV_DO_REPOSITION_FLAGS_CHANGE_MODE;
@@ -319,12 +322,12 @@ void PX4FirmwarePlugin::pauseVehicle(Vehicle* vehicle) const
 void PX4FirmwarePlugin::guidedModeRTL(Vehicle* vehicle, bool smartRTL) const
 {
     Q_UNUSED(smartRTL);
-    _setFlightModeAndValidate(vehicle, rtlFlightMode());
+    PX4ModeSwitch::start(vehicle, rtlFlightMode());
 }
 
 void PX4FirmwarePlugin::guidedModeLand(Vehicle* vehicle) const
 {
-    _setFlightModeAndValidate(vehicle, landFlightMode());
+    PX4ModeSwitch::start(vehicle, landFlightMode());
 }
 
 namespace {
@@ -367,6 +370,7 @@ void PX4FirmwarePlugin::guidedModeTakeoff(Vehicle* vehicle, double takeoffAltRel
         return;
     }
 
+    PX4ModeSwitch::cancel(vehicle);
     double takeoffAltAMSL = takeoffAltRel + vehicleAltitudeAMSL;
 
     Vehicle::MavCmdAckHandlerInfo_t handlerInfo = {};
@@ -447,6 +451,8 @@ bool PX4FirmwarePlugin::guidedModeGotoLocation(Vehicle* vehicle, const QGeoCoord
         QGC::showAppMessage(tr("Unable to go to location, vehicle position not known."));
         return false;
     }
+
+    PX4ModeSwitch::cancel(vehicle);
 
     if (vehicle->capabilityBits() & MAV_PROTOCOL_CAPABILITY_COMMAND_INT) {
         vehicle->sendMavCommandInt(vehicle->defaultComponentId(),
@@ -601,32 +607,28 @@ bool PX4FirmwarePlugin::guidedModeROI(Vehicle* vehicle, const QGeoCoordinate& ro
 
 void PX4FirmwarePlugin::startTakeoff(Vehicle* vehicle) const
 {
-    if (_setFlightModeAndValidate(vehicle, takeOffFlightMode())) {
-        if (!_armVehicleAndValidate(vehicle)) {
-            QGC::showAppMessage(tr("Unable to start takeoff: Vehicle rejected arming."));
-            return;
-        }
-    } else {
-        QGC::showAppMessage(tr("Unable to start takeoff: Vehicle not changing to %1 flight mode.").arg(takeOffFlightMode()));
-    }
+    const QString flightMode = takeOffFlightMode();
+    PX4ModeSwitch::start(
+        vehicle, flightMode,
+        {.arm = true,
+         .modeFailedText = tr("Unable to start takeoff: Vehicle not changing to %1 flight mode.").arg(flightMode),
+         .armFailedText = tr("Unable to start takeoff: Vehicle rejected arming.")});
 }
 
 void PX4FirmwarePlugin::startMission(Vehicle* vehicle) const
 {
-    if (_setFlightModeAndValidate(vehicle, missionFlightMode())) {
-        if (!_armVehicleAndValidate(vehicle)) {
-            QGC::showAppMessage(tr("Unable to start mission: Vehicle rejected arming."));
-            return;
-        }
-    } else {
-        QGC::showAppMessage(tr("Unable to start mission: Vehicle not changing to %1 flight mode.").arg(missionFlightMode()));
-    }
+    const QString flightMode = missionFlightMode();
+    PX4ModeSwitch::start(
+        vehicle, flightMode,
+        {.arm = true,
+         .modeFailedText = tr("Unable to start mission: Vehicle not changing to %1 flight mode.").arg(flightMode),
+         .armFailedText = tr("Unable to start mission: Vehicle rejected arming.")});
 }
 
 void PX4FirmwarePlugin::setGuidedMode(Vehicle* vehicle, bool guidedMode) const
 {
     if (guidedMode) {
-        _setFlightModeAndValidate(vehicle, gotoFlightMode());
+        PX4ModeSwitch::start(vehicle, gotoFlightMode());
     } else {
         pauseVehicle(vehicle);
     }

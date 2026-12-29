@@ -1434,6 +1434,10 @@ void MockLink::_handleSetMode(const mavlink_message_t &msg)
         return;
     }
 
+    if (_ignoreSetMode) {
+        return;
+    }
+
     _mavBaseMode = request.base_mode;
     _mavCustomMode = request.custom_mode;
 }

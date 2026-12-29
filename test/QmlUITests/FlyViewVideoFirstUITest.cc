@@ -1,7 +1,9 @@
 #include "FlyViewVideoFirstUITest.h"
 
+#include <QtCore/QElapsedTimer>
 #include <QtCore/QScopeGuard>
 #include <QtCore/QSettings>
+#include <QtCore/QVariantAnimation>
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QQuickWindow>
 #include <QtTest/QTest>
@@ -358,6 +360,43 @@ void FlyViewVideoFirstUITest::_testPipResizeHandleFacesTheFreeSide()
             QVERIFY(pip->height() > height);
             QTRY_COMPARE(handle->y(), sticks ? pip->height() - handle->height() : 0.0);
         });
+}
+
+void FlyViewVideoFirstUITest::_testSticksAreSentDuringModeChange()
+{
+    Fact* const virtualJoystick = SettingsManager::instance()->appSettings()->virtualJoystick();
+    const auto restoreSticks =
+        qScopeGuard([virtualJoystick, saved = virtualJoystick->rawValue()] { virtualJoystick->setRawValue(saved); });
+    virtualJoystick->setRawValue(true);
+
+    runWithMockLink([] { return MockLink::startPX4MockLink(); },
+                    [this](QPointer<MockLink> mockLink, Vehicle* vehicle) {
+                        const auto sticksSent = [mockLink] {
+                            return mockLink->receivedMavlinkMessageCount(MAVLINK_MSG_ID_MANUAL_CONTROL);
+                        };
+                        QTRY_COMPARE_GT_WITH_TIMEOUT(sticksSent(), 0, TestTimeout::longMs());
+
+                        // The vehicle never confirms the mode, so the change takes as long as it can
+                        mockLink->setIgnoreSetMode(true);
+                        QElapsedTimer elapsed;
+                        int sentBefore = 0;
+                        // The button to hold triggers its action at the end of an animation, during which QML timers
+                        // cannot run
+                        QVariantAnimation hold;
+                        (void) connect(&hold, &QAbstractAnimation::finished, vehicle, [&] {
+                            sentBefore = sticksSent();
+                            elapsed.start();
+                            vehicle->guidedModeRTL(false /* smartRTL */);
+                        });
+                        hold.setDuration(50);
+                        hold.setStartValue(0.0);
+                        hold.setEndValue(1.0);
+                        hold.start();
+                        QTRY_VERIFY(elapsed.isValid());
+                        QTRY_COMPARE_GT(sticksSent(), sentBefore + 10);
+                        // PX4 takes the sticks for lost after half a second. This allows for a slow test host.
+                        QCOMPARE_LT(elapsed.elapsed(), 1000);
+                    });
 }
 
 void FlyViewVideoFirstUITest::_testLayoutCanBeSwitched()

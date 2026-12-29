@@ -777,6 +777,7 @@ signals:
     void armedPositionChanged();
     void armedChanged                   (bool armed);
     void flightModeChanged              (const QString& flightMode);
+    void flightModeRequested            ();     ///< A flight mode change is about to be sent to the vehicle
     /// The custom mode used for health and arming check mode groups changed. Unlike flightModeChanged this also fires
     /// when only CURRENT_MODE's intended mode changes.
     void effectiveCustomModeChanged();
