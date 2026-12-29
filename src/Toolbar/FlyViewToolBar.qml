@@ -222,8 +222,9 @@ Item {
         anchors.top:                control.bottom
         anchors.topMargin:          _margins
         x:                          control.mapFromItem(guidedActionConfirm.parent, guidedActionConfirm.x, 0).x + (guidedActionConfirm.width - guidedActionMessageDisplay.width) / 2
-        width:                      messageLabel.contentWidth + (_margins * 2)
+        width:                      Math.max(messageLabel.contentWidth, warningLabel.contentWidth) + (_margins * 2)
         height:                     messageLabel.contentHeight + (_margins * 2)
+                                        + (warningLabel.visible ? warningLabel.contentHeight : 0)
         color:                      qgcPal.windowTransparent
         radius:                     ScreenTools.defaultBorderRadius
         visible:                    guidedActionConfirm.visible && !control.videoFirst
@@ -235,6 +236,18 @@ Item {
             width:      ScreenTools.defaultFontPixelWidth * 30
             wrapMode:   Text.WordWrap
             text:       guidedActionConfirm.message
+        }
+
+        QGCLabel {
+            id:             warningLabel
+            anchors.top:    messageLabel.bottom
+            x:              _margins
+            width:          messageLabel.width
+            wrapMode:       Text.WordWrap
+            text:           guidedActionConfirm.warning
+            color:          qgcPal.warningText
+            font.bold:      true
+            visible:        text !== ""
         }
 
         PropertyAnimation {

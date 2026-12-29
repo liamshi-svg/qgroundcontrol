@@ -13,9 +13,11 @@ Item {
     readonly property alias slot: confirmSlot
     readonly property var _confirm: guidedController ? guidedController.confirmDialog : null
     readonly property real _margins: ScreenTools.defaultFontPixelHeight / 2
+    readonly property real _maxTextWidth: ScreenTools.defaultFontPixelWidth * 44
+    readonly property real _textHeight: message.height + (warning.text !== "" ? warning.height : 0)
 
-    width: Math.max(message.width, confirmSlot.width) + (_margins * 2)
-    height: message.height + confirmSlot.height + (_margins * 3)
+    width: Math.max(message.width, warning.width, confirmSlot.width) + (_margins * 2)
+    height: _textHeight + confirmSlot.height + (_margins * 3)
 
     QGCPalette {
         id: qgcPal
@@ -39,10 +41,24 @@ Item {
             id: message
             y: root._margins
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(implicitWidth, ScreenTools.defaultFontPixelWidth * 44)
+            width: Math.min(implicitWidth, root._maxTextWidth)
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             text: (root._confirm ? root._confirm.message + "\n" : "") + qsTr("Hold the button for 1 second to confirm")
+        }
+
+        QGCLabel {
+            id: warning
+            objectName: "flyViewConfirmWarning"
+            anchors.top: message.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(implicitWidth, root._maxTextWidth)
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+            text: root._confirm ? root._confirm.warning : ""
+            color: qgcPal.warningText
+            font.bold: true
+            visible: text !== ""
         }
     }
 
@@ -50,7 +66,7 @@ Item {
     Item {
         id: confirmSlot
         anchors.horizontalCenter: parent.horizontalCenter
-        y: message.height + (root._margins * 2)
+        y: root._textHeight + (root._margins * 2)
         width: root._confirm ? root._confirm.width : 0
         height: root.buttonSize
     }

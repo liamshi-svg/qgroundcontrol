@@ -132,7 +132,7 @@ Item {
     property bool showTakeoff:              _guidedActionsEnabled && _activeVehicle && (_activeVehicle.supports.guidedTakeoffWithAltitude || _activeVehicle.supports.guidedTakeoffWithoutAltitude) && !_vehicleUnderway
     property bool showLand:                 _guidedActionsEnabled && _activeVehicle && _activeVehicle.supports.guidedMode && _vehicleArmed && !_activeVehicle.fixedWing && !_vehicleInLandMode
     property bool showStartMission:         _guidedActionsEnabled && _missionAvailable && !_missionActive && !_vehicleUnderway
-    property bool showContinueMission:      _guidedActionsEnabled && _missionAvailable && !_missionActive && _vehicleArmed && _vehicleUnderway && (_currentMissionIndex < _visualItemsCount - 1)
+    property bool showContinueMission:      _canContinueMission && (_currentMissionIndex < _visualItemsCount - 1)
     property bool showPause:                _guidedActionsEnabled && _activeVehicle && _vehicleArmed && _activeVehicle.supports.pauseVehicle && _vehicleUnderway && !_vehiclePaused && !_fixedWingOnApproach
     property bool showChangeAlt:            _guidedActionsEnabled && _activeVehicle && _vehicleUnderway && _activeVehicle.supports.guidedMode && _vehicleArmed && !_missionActive
     property bool showChangeLoiterRadius:   _guidedActionsEnabled && _activeVehicle && _vehicleUnderway && _activeVehicle.supports.guidedMode && _vehicleArmed && !_missionActive && _vehicleInFwdFlight && fwdFlightGotoMapCircle.visible
@@ -171,6 +171,10 @@ Item {
     property int    _visualItemsCount:      missionController.visualItems ? missionController.visualItems.count : 0
     property int    _currentMissionIndex:   missionController.currentMissionIndex
     property int    _resumeMissionIndex:    missionController.resumeMissionIndex
+    property bool   _canContinueMission:    _guidedActionsEnabled && _missionAvailable && !_missionActive &&
+                                            _vehicleArmed && _vehicleUnderway
+    property bool   _missionRanThisFlight:  false
+    property var    _missionRestartVehicle: null    ///< Starts the mission once it reports to be at the first item
     property bool   _hideEmergencyStop:     !_corePluginOptions.flyView.guidedBarShowEmergencyStop
     property bool   _hideOrbit:             !_corePluginOptions.flyView.guidedBarShowOrbit
     property bool   _hideROI:               !_corePluginOptions.flyView.guidedBarShowROI
@@ -247,7 +251,11 @@ Item {
         }
     }
 
-    on_ActiveVehicleChanged: _outputState()
+    on_ActiveVehicleChanged: {
+        _outputState()
+        _missionRanThisFlight = false
+        _cancelMissionRestart()
+    }
 
     Component.onCompleted:              _outputState()
     on_VehicleArmedChanged:             _outputState()
@@ -264,6 +272,11 @@ Item {
     on_CurrentMissionIndexChanged: {
         if (_isGuidedActionsControllerLogEnabled()) {
             console.log("_currentMissionIndex", _currentMissionIndex)
+        }
+        if (_missionRestartVehicle && _currentMissionIndex === 1) {
+            const vehicle = _missionRestartVehicle
+            _cancelMissionRestart()
+            vehicle.startMission()
         }
     }
     on_ResumeMissionIndexChanged: {
@@ -345,15 +358,109 @@ Item {
             // Otherwise it may trigger during the Start Mission sequence due to signal ordering or armed and resume mission index.
             _vehicleWasUnderway = true
         }
+        _missionRanThisFlight = _vehicleUnderway && _vehicleInMissionMode
     }
 
     property var _actionData
 
     on_FlightModeChanged: {
+        // The pilot or the vehicle decided otherwise
+        _cancelMissionRestart()
         _vehiclePaused =        _activeVehicle ? _flightMode === _activeVehicle.pauseFlightMode : false
         _vehicleInRTLMode =     _activeVehicle ? _flightMode === _activeVehicle.rtlFlightMode || _flightMode === _activeVehicle.smartRTLFlightMode : false
         _vehicleInLandMode =    _activeVehicle ? _flightMode === _activeVehicle.landFlightMode : false
         _vehicleInMissionMode = _activeVehicle ? _flightMode === _activeVehicle.missionFlightMode : false // Must be last to get correct signalling for showStartMission popups
+        if (_vehicleInMissionMode && _vehicleUnderway) {
+            _missionRanThisFlight = true
+        }
+    }
+
+    Timer {
+        id:             missionRestartTimer
+        interval:       5000
+        onTriggered: {
+            _cancelMissionRestart()
+            QGroundControl.showMessageDialog(
+                _root, startMissionTitle,
+                qsTr("The mission was not started: the vehicle did not go back to the first item."))
+        }
+    }
+
+    function _cancelMissionRestart() {
+        if (_missionRestartVehicle) {
+            missionRestartTimer.stop()
+            _missionRestartVehicle = null
+        }
+    }
+
+    function _startMissionFromBeginning() {
+        if (_currentMissionIndex <= 1) {
+            _activeVehicle.startMission()
+            return
+        }
+        _missionRestartVehicle = _activeVehicle
+        missionRestartTimer.restart()
+        _activeVehicle.setCurrentMissionSequence(1)
+    }
+
+    function _currentMissionItem() {
+        const items = missionController.visualItems
+        for (let i = 0; items && i < items.count; i++) {
+            if (items.get(i).sequenceNumber === _currentMissionIndex) {
+                return items.get(i)
+            }
+        }
+        return null
+    }
+
+    function _isReturnItem(item) {
+        return !!item && item.isSimpleItem && item.command === MAVLinkEnums.MAV_CMD_NAV_RETURN_TO_LAUNCH
+    }
+
+    // Where the mission starts if that is not the first item, else empty. An autopilot can keep the progress of an
+    // earlier flight, even through a reboot, and can also start over by itself without telling before.
+    function _missionProgressText() {
+        const items = missionController.visualItems
+        if (_currentMissionIndex <= 1 || !items || items.count === 0) {
+            return ""
+        }
+        const item = _currentMissionItem()
+        const last = items.get(items.count - 1).lastSequenceNumber
+        if (_isReturnItem(item)) {
+            return qsTr("The mission is at item %1 of %2, Return: the vehicle may return immediately")
+                .arg(_currentMissionIndex).arg(last)
+        }
+        if (item && item.isLandCommand) {
+            return qsTr("The mission is at item %1 of %2, Land: the vehicle may land immediately")
+                .arg(_currentMissionIndex).arg(last)
+        }
+        return qsTr("The mission starts at item %1 of %2, not at the beginning").arg(_currentMissionIndex).arg(last)
+    }
+
+    function _setupMissionConfirm(message) {
+        confirmDialog.message = message
+        confirmDialog.warning = Qt.binding(function() {
+            return confirmDialog.optionChecked ? "" : _missionProgressText()
+        })
+        confirmDialog.optionText = Qt.binding(function() {
+            return _currentMissionIndex > 1 ? qsTr("Start from the beginning") : ""
+        })
+        confirmDialog.optionChecked = false
+    }
+
+    // Asks first if the mission mode, chosen as a flight mode, would not do what the pilot expects from it: progress
+    // left from an earlier flight, or nothing left but to return or land. Returns whether it asks.
+    function confirmMissionMode(flightMode) {
+        if (!_activeVehicle || flightMode !== _activeVehicle.missionFlightMode || !_canContinueMission ||
+                _currentMissionIndex <= 1) {
+            return false
+        }
+        const item = _currentMissionItem()
+        if (_missionRanThisFlight && !_isReturnItem(item) && !(item && item.isLandCommand)) {
+            return false
+        }
+        confirmAction(actionContinueMission)
+        return true
     }
 
     Connections {
@@ -412,6 +519,7 @@ Item {
         confirmDialog.actionData = actionData
         confirmDialog.mapIndicator = mapIndicator
         confirmDialog.optionText = ""
+        confirmDialog.warning = ""
         _actionData = actionData
 
         setupSlider(actionCode)
@@ -460,7 +568,7 @@ Item {
         case actionStartMission:
             showImmediate = false
             confirmDialog.title = startMissionTitle
-            confirmDialog.message = startMissionMessage
+            _setupMissionConfirm(startMissionMessage)
             confirmDialog.hideTrigger = Qt.binding(function() { return !showStartMission || !startMissionReady })
             break;
         case actionMVStartMission:
@@ -470,8 +578,8 @@ Item {
         case actionContinueMission:
             showImmediate = false
             confirmDialog.title = continueMissionTitle
-            confirmDialog.message = continueMissionMessage
-            confirmDialog.hideTrigger = Qt.binding(function() { return !showContinueMission })
+            _setupMissionConfirm(continueMissionMessage)
+            confirmDialog.hideTrigger = Qt.binding(function() { return !_canContinueMission })
             break;
         case actionResumeMission:
             // Resume Mission is handled in mission end dialog
@@ -580,6 +688,7 @@ Item {
     function executeAction(actionCode, actionData, sliderOutputValue, optionChecked) {
         var i;
         var selectedVehicles;
+        _cancelMissionRestart()
         switch (actionCode) {
         case actionRTL:
             _activeVehicle.guidedModeRTL(optionChecked)
@@ -601,7 +710,11 @@ Item {
             break
         case actionStartMission:
         case actionContinueMission:
-            _activeVehicle.startMission()
+            if (optionChecked) {
+                _startMissionFromBeginning()
+            } else {
+                _activeVehicle.startMission()
+            }
             break
         case actionMVStartMission:
             selectedVehicles = QGroundControl.multiVehicleManager.selectedVehicles

@@ -1,6 +1,7 @@
 #include "FlyViewVideoFirstUITest.h"
 
 #include <QtCore/QElapsedTimer>
+#include <QtCore/QRegularExpression>
 #include <QtCore/QScopeGuard>
 #include <QtCore/QSettings>
 #include <QtCore/QVariantAnimation>
@@ -11,6 +12,7 @@
 #include "AppSettings.h"
 #include "Fact.h"
 #include "FlyViewSettings.h"
+#include "MAVLinkLib.h"
 #include "MockLink.h"
 #include "SettingsManager.h"
 #include "TerrainFactGroup.h"
@@ -221,6 +223,106 @@ void FlyViewVideoFirstUITest::_testMenuDoesNotRepeatStartMission()
                             QStringLiteral("flyViewAction_%1").arg(guided->property("actionStartMission").toInt());
                         QVERIFY(!findVisibleItem(_rootItem, startName, 0));
                     });
+}
+
+void FlyViewVideoFirstUITest::_reportCurrentMissionItem(Vehicle* vehicle, uint16_t sequence)
+{
+    mavlink_message_t message{};
+    (void) mavlink_msg_mission_current_pack(static_cast<uint8_t>(vehicle->id()), MAV_COMP_ID_AUTOPILOT1, &message,
+                                            sequence, 3, MISSION_STATE_UNKNOWN, 0, 0, 0, 0);
+    emit vehicle->mavlinkMessageReceived(message);
+}
+
+void FlyViewVideoFirstUITest::_testMissionLeftAtReturnCanStartOver()
+{
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLinkWithMission(); },
+        [this](QPointer<MockLink> mockLink, Vehicle* vehicle) {
+            const QString startName = QStringLiteral("flyViewSecondaryAction");
+            const QString warningName = QStringLiteral("flyViewConfirmWarning");
+            const QQuickItem* const startButton = findVisibleItem(_rootItem, startName, TestTimeout::longMs());
+            QVERIFY(startButton);
+            QTRY_VERIFY_WITH_TIMEOUT(startButton->isEnabled(), TestTimeout::longMs());
+
+            _reportCurrentMissionItem(vehicle, 0);
+            QVERIFY(clickButton(startName));
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("guidedActionConfirmButton"), TestTimeout::mediumMs()));
+            QVERIFY(!findVisibleItem(_rootItem, warningName, 0));
+
+            // The last item of the mission is Return
+            _reportCurrentMissionItem(vehicle, 2);
+            const QQuickItem* const warning = findVisibleItem(_rootItem, warningName, TestTimeout::mediumMs());
+            QVERIFY(warning);
+            QVERIFY2(warning->property("text").toString().contains(QStringLiteral("Return")),
+                     qPrintable(warning->property("text").toString()));
+
+            QVERIFY(clickButton(QStringLiteral("guidedActionOption")));
+            QTRY_VERIFY(!warning->isVisible());
+
+            const QQuickItem* const confirm =
+                findVisibleItem(_rootItem, QStringLiteral("guidedActionConfirmButton"), TestTimeout::mediumMs());
+            QVERIFY(confirm);
+            const QPoint center = confirm->mapToScene(QPointF(confirm->width() / 2, confirm->height() / 2)).toPoint();
+            mockLink->clearReceivedMavCommandCounts();
+            QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, center);
+            QTRY_VERIFY_WITH_TIMEOUT(!confirm->isVisible(), TestTimeout::mediumMs());
+            QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, center);
+
+            // It waits for the vehicle to be at the first item
+            QTRY_COMPARE_WITH_TIMEOUT(mockLink->receivedMavCommandCount(MAV_CMD_DO_SET_MISSION_CURRENT), 1,
+                                      TestTimeout::mediumMs());
+            QVERIFY(vehicle->flightMode() != vehicle->missionFlightMode());
+            QVERIFY(!vehicle->armed());
+            _reportCurrentMissionItem(vehicle, 0);
+            QTRY_COMPARE_WITH_TIMEOUT(vehicle->flightMode(), vehicle->missionFlightMode(), TestTimeout::mediumMs());
+        });
+}
+
+void FlyViewVideoFirstUITest::_testMissionModeAsksAboutOldProgress()
+{
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLinkWithMission(); },
+        [this](QPointer<MockLink>, Vehicle* vehicle) {
+            const QQuickItem* const startButton =
+                findVisibleItem(_rootItem, QStringLiteral("flyViewSecondaryAction"), TestTimeout::longMs());
+            QVERIFY(startButton);
+            auto* const guided = startButton->parentItem()->property("guidedController").value<QObject*>();
+            QVERIFY(guided);
+            const auto asks = [guided, vehicle] {
+                QVariant result;
+                (void) QMetaObject::invokeMethod(guided, "confirmMissionMode", Q_RETURN_ARG(QVariant, result),
+                                                 Q_ARG(QVariant, vehicle->missionFlightMode()));
+                return result.toBool();
+            };
+
+            // Nothing moves on the ground
+            _reportCurrentMissionItem(vehicle, 1);
+            QVERIFY(!asks());
+
+            // The airborne transition creates QGCPressure, which warns on hosts without a pressure backend
+            ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                             QRegularExpression(QStringLiteral("Failed to connect to pressure backend")));
+            ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                             QRegularExpression(QStringLiteral("Error Initializing Pressure Sensor")));
+            vehicle->sendMavCommand(vehicle->defaultComponentId(), MAV_CMD_NAV_TAKEOFF, false /* showError */, 0.0f,
+                                    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 10.0f /* altitude */);
+            QVERIFY_TRUE_WAIT(vehicle->underway(), TestTimeout::longMs());
+
+            QVERIFY(asks());
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("flyViewConfirmWarning"), TestTimeout::mediumMs()));
+            _reportCurrentMissionItem(vehicle, 0);
+            QVERIFY(!asks());
+
+            // Going on after a pause is what the pilot expects
+            _reportCurrentMissionItem(vehicle, 1);
+            vehicle->setFlightMode(vehicle->missionFlightMode());
+            QTRY_COMPARE_WITH_TIMEOUT(vehicle->flightMode(), vehicle->missionFlightMode(), TestTimeout::mediumMs());
+            vehicle->setFlightMode(vehicle->pauseFlightMode());
+            QTRY_COMPARE_WITH_TIMEOUT(vehicle->flightMode(), vehicle->pauseFlightMode(), TestTimeout::mediumMs());
+            QVERIFY(!asks());
+            _reportCurrentMissionItem(vehicle, 2);
+            QVERIFY(asks());
+        });
 }
 
 void FlyViewVideoFirstUITest::_testGripperIsBehindMore()

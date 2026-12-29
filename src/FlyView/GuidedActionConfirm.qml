@@ -15,6 +15,7 @@ Item {
     property var    messageDisplay
     property string title
     property string message
+    property string warning     ///< Shown below the message, emphasized
     property int    action
     property var    actionData
     property bool   hideTrigger:        false
@@ -131,6 +132,7 @@ Item {
 
         QGCCheckBox {
             id:                 optionCheckBox
+            objectName:         "guidedActionOption"
             visible:            text !== ""
         }
 

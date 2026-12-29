@@ -167,7 +167,10 @@ Item {
                             } else {
                                 //var controller = globals.guidedControllerFlyView
                                 //controller.confirmAction(controller.actionSetFlightMode, modelData)
-                                activeVehicle.flightMode = modelData
+                                const guided = globals.guidedControllerFlyView
+                                if (!guided || !guided.confirmMissionMode(modelData)) {
+                                    activeVehicle.flightMode = modelData
+                                }
                                 mainWindow.closeIndicatorDrawer()
                             }
                         }

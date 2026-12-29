@@ -18,6 +18,8 @@ private slots:
     void _testClickOnVideoHidesControls();
     void _testMenuHasFlightActionsAndViews();
     void _testMenuDoesNotRepeatStartMission();
+    void _testMissionLeftAtReturnCanStartOver();
+    void _testMissionModeAsksAboutOldProgress();
     void _testGripperIsBehindMore();
     void _testNearestObstacleInCompass_data();
     void _testNearestObstacleInCompass();
@@ -29,6 +31,7 @@ private slots:
 
 private:
     void _showVideoAsMain();
+    static void _reportCurrentMissionItem(Vehicle* vehicle, uint16_t sequence);
 
     QVariant _savedVideoSource;
 };

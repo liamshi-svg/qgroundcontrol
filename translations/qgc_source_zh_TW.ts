@@ -10372,6 +10372,26 @@ VTOL</translation>
         <translation>從目前航點繼續任務</translation>
     </message>
     <message>
+        <source>Start from the beginning</source>
+        <translation>從頭開始</translation>
+    </message>
+    <message>
+        <source>The mission was not started: the vehicle did not go back to the first item.</source>
+        <translation>任務沒有開始：飛機沒有回到第 1 項。</translation>
+    </message>
+    <message>
+        <source>The mission is at item %1 of %2, Return: the vehicle may return immediately</source>
+        <translation>任務停在第 %1 項（共 %2 項）「返航」：飛機可能會直接返航</translation>
+    </message>
+    <message>
+        <source>The mission is at item %1 of %2, Land: the vehicle may land immediately</source>
+        <translation>任務停在第 %1 項（共 %2 項）「降落」：飛機可能會直接降落</translation>
+    </message>
+    <message>
+        <source>The mission starts at item %1 of %2, not at the beginning</source>
+        <translation>任務會從第 %1 項（共 %2 項）開始，不是從頭開始</translation>
+    </message>
+    <message>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="64"/>
         <source>Land the vehicle at the current position</source>
         <translation>讓載具在目前位置降落</translation>
