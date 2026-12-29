@@ -98,9 +98,9 @@ Rectangle {
 
             readonly property real _heading: root.vehicle ? root.vehicle.heading.rawValue : NaN
             readonly property bool _showNearest: root._showObstacles && proximity.nearestSector >= 0
-            /// Too small for the arrow and two lines of text
+            /// Too small for the arrow, the N and two lines of text
             readonly property bool _small: root.fit < 0.8
-            readonly property real _headingY: _showNearest ? (_small ? 0.2 : 0.43) : 0.56
+            readonly property real _headingY: _showNearest ? (_small ? 0.2 : 0.32) : 0.56
 
             Layout.preferredWidth: root.height
             Layout.preferredHeight: root.height
@@ -156,7 +156,8 @@ Rectangle {
 
             QGCLabel {
                 readonly property real _angle: -compass._heading * Math.PI / 180
-                readonly property real _distance: compass.width * 0.33
+                // Clear of the lines of text whatever the heading
+                readonly property real _distance: compass.width * (compass._showNearest ? 0.36 : 0.33)
 
                 x: (parent.width - width) / 2 + _distance * Math.sin(_angle)
                 y: (parent.height - height) / 2 - _distance * Math.cos(_angle)
@@ -164,13 +165,13 @@ Rectangle {
                 color: qgcPal.errorText
                 font.pointSize: ScreenTools.smallFontPointSize
                 font.bold: true
-                visible: !isNaN(compass._heading)
+                visible: !isNaN(compass._heading) && !(compass._showNearest && compass._small)
             }
 
             QGCColoredImage {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.24
-                width: parent.width * (compass._showNearest ? 0.2 : 0.3)
+                y: parent.height * (compass._showNearest ? 0.2 : 0.24)
+                width: parent.width * (compass._showNearest ? 0.14 : 0.3)
                 height: width
                 visible: !(compass._showNearest && compass._small)
                 sourceSize.height: height
