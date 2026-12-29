@@ -9,6 +9,7 @@
 #include <QtCore/QUrl>
 #include <QtQml/QQmlAbstractUrlInterceptor>
 
+#include "FlyViewSettings.h"
 #include "UnitTest.h"
 
 class MockLink;
@@ -62,6 +63,9 @@ protected:
     /// to be exposed. Uses QVERIFY internally — check QTest::currentTestFailed()
     /// on return to propagate failures to the calling test slot.
     void startUI();
+
+    /// Fly View layout startUI() selects. Classic, which most of the tests were written for, unless a test sets it.
+    FlyViewSettings::FlyViewStyle _flyViewStyle = FlyViewSettings::Classic;
 
     /// Makes the next startUI() load \a replacement wherever the UI loads \a original, so a test can stand in
     /// for a QML file which custom builds override. Overrides are cleared after each test.

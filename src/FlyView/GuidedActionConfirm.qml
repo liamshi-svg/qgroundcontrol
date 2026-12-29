@@ -18,6 +18,7 @@ Item {
     property int    action
     property var    actionData
     property bool   hideTrigger:        false
+    property bool   large:              false   ///< Thumb sized buttons with a cancel button, held for longer
     property var    mapIndicator
     property alias  optionText:         optionCheckBox.text
     property alias  optionChecked:      optionCheckBox.checked
@@ -88,8 +89,22 @@ Item {
         height:     parent.height - 4
         spacing:    ScreenTools.defaultFontPixelWidth
 
+        QGCButton {
+            objectName:         "guidedActionCancelButton"
+            Layout.fillHeight:  true
+            backRadius:         height / 2
+            pointSize:          ScreenTools.mediumFontPointSize
+            text:               qsTr("Cancel")
+            visible:            control.large
+            onClicked:          confirmCancelled()
+        }
+
         QGCDelayButton {
             objectName:         "guidedActionConfirmButton"
+            Layout.fillHeight:  control.large
+            backRadius:         control.large ? height / 2 : ScreenTools.defaultBorderRadius
+            pointSize:          control.large ? ScreenTools.mediumFontPointSize : ScreenTools.defaultFontPointSize
+            defaultDelay:       control.large ? 1000 : 500
             text:               control.title
             enabled:            true
             primary:            true
@@ -121,6 +136,7 @@ Item {
 
         Item {
             id:                     closeButton
+            visible:                !control.large
             Layout.alignment:       Qt.AlignTop
             Layout.preferredWidth:  ScreenTools.minTouchPixels
             Layout.preferredHeight: ScreenTools.minTouchPixels

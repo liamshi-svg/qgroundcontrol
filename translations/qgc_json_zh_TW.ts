@@ -16904,6 +16904,10 @@
 
     <message><extracomment>.QGC.MetaData.Facts[showObstacleVideoHints].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>obstacle,proximity,radar,avoidance,video</source><translation>obstacle,proximity,radar,avoidance,video,障礙物,避障,雷達,影像</translation></message>
 
+    <message><extracomment>.QGC.MetaData.Facts[flyViewStyle].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Layout of the Fly View. Video first keeps the buttons at the thumbs, also on small screens.</source><translation>飛行畫面的配置。「影像為主」把按鈕放在拇指旁，小螢幕也適用。</translation></message>
+    <message><extracomment>.QGC.MetaData.Facts[flyViewStyle].enumStrings</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Video first,Classic</source><translation>影像為主,傳統介面</translation></message>
+    <message><extracomment>.QGC.MetaData.Facts[flyViewStyle].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Fly View layout</source><translation>飛行畫面樣式</translation></message>
+    <message><extracomment>.QGC.MetaData.Facts[flyViewStyle].keywords</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>layout,style,classic,interface</source><translation>layout,style,classic,interface,樣式,介面,配置,傳統</translation></message>
     <message><extracomment>.QGC.MetaData.Facts[showGripperButton].shortDesc</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show the gripper button in the Fly View when the vehicle has a gripper</source><translation>載具配備夾爪時，在飛行畫面顯示夾爪按鈕</translation></message>
 
     <message><extracomment>.QGC.MetaData.Facts[showGripperButton].label</extracomment><location filename="../src/Settings/FlyView.SettingsGroup.json"/><source>Show gripper button</source><translation>顯示夾爪按鈕</translation></message>

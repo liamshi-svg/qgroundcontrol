@@ -10,10 +10,18 @@ class FlyViewSettings : public SettingsGroup
     QML_ELEMENT
     QML_UNCREATABLE("")
 public:
+    enum FlyViewStyle
+    {
+        VideoFirst = 0,
+        Classic
+    };
+    Q_ENUM(FlyViewStyle)
+
     FlyViewSettings(QObject* parent = nullptr);
 
     DEFINE_SETTING_NAME_GROUP()
 
+    DEFINE_SETTINGFACT(flyViewStyle)
     DEFINE_SETTINGFACT(geoMapDebugUI)
     DEFINE_SETTINGFACT(geoMapCameraMode)
     DEFINE_SETTINGFACT(geoMapCameraTilt)

@@ -1,0 +1,26 @@
+#pragma once
+
+#include <QtCore/QVariant>
+
+#include "QmlUITestBase.h"
+
+/// UI tests for the video first layout of the Fly View.
+class FlyViewVideoFirstUITest : public QmlUITestBase
+{
+    Q_OBJECT
+
+private slots:
+    void init() override;
+    void cleanup() override;
+    void _testNothingOverlaps_data();
+    void _testNothingOverlaps();
+    void _testTakeoffAsksFirst();
+    void _testClickOnVideoHidesControls();
+    void _testMenuHasFlightActionsAndViews();
+    void _testLayoutCanBeSwitched();
+
+private:
+    void _showVideoAsMain();
+
+    QVariant _savedVideoSource;
+};

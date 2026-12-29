@@ -12,10 +12,12 @@ ColumnLayout {
     property bool placed: true
     /// Only the step buttons, when there is no room for the full set
     property bool compact: false
+    property real minimumButtonSize: 0
 
     readonly property bool pressed: upButton.pressed || levelButton.pressed || downButton.pressed || straightDownButton.pressed
-    readonly property real fullHeight: upButton.implicitHeight * 4 + spacing * 3
-    readonly property real compactHeight: upButton.implicitHeight * 2 + spacing
+    readonly property real fullHeight: _buttonHeight * 4 + spacing * 3
+    readonly property real compactHeight: _buttonHeight * 2 + spacing
+    readonly property real _buttonHeight: Math.max(upButton.implicitHeight, minimumButtonSize)
 
     property var _activeVehicle:      QGroundControl.multiVehicleManager.activeVehicle
     property var _gimbalController:   _activeVehicle ? _activeVehicle.gimbalController : null
@@ -42,12 +44,17 @@ ColumnLayout {
 
     component PitchButton: QGCButton {
         Layout.fillWidth:       true
-        Layout.preferredWidth:  ScreenTools.defaultFontPixelHeight * 3
+        Layout.preferredWidth:  Math.max(ScreenTools.defaultFontPixelHeight * 3, minimumButtonSize)
+        Layout.preferredHeight: Math.max(implicitHeight, minimumButtonSize)
+        backRadius:             minimumButtonSize > 0 ? height / 2 : ScreenTools.defaultBorderRadius
+
+        property real minimumButtonSize: 0
     }
 
     PitchButton {
         id:         upButton
         objectName: "gimbalPitchUpButton"
+        minimumButtonSize: root.minimumButtonSize
         text:       "▲"
         onClicked:  root._stepPitch(1)
     }
@@ -55,6 +62,7 @@ ColumnLayout {
     PitchButton {
         id:         levelButton
         objectName: "gimbalPitchLevelButton"
+        minimumButtonSize: root.minimumButtonSize
         text:       "0°"
         visible:    !root.compact
         onClicked:  root._setPitch(0)
@@ -63,6 +71,7 @@ ColumnLayout {
     PitchButton {
         id:         downButton
         objectName: "gimbalPitchDownButton"
+        minimumButtonSize: root.minimumButtonSize
         text:       "▼"
         onClicked:  root._stepPitch(-1)
     }
@@ -70,6 +79,7 @@ ColumnLayout {
     PitchButton {
         id:         straightDownButton
         objectName: "gimbalPitchStraightDownButton"
+        minimumButtonSize: root.minimumButtonSize
         text:       "-90°"
         visible:    !root.compact
         onClicked:  root._setPitch(-90)

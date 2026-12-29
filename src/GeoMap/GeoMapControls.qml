@@ -25,7 +25,8 @@ Row {
     spacing: ScreenTools.defaultFontPixelWidth / 2
 
     readonly property var _camera: root.geoMap ? root.geoMap.camera : null
-    readonly property real _diameter: ScreenTools.defaultFontPixelHeight * 2.25
+    property real minimumButtonSize: 0
+    readonly property real _diameter: Math.max(ScreenTools.defaultFontPixelHeight * 2.25, minimumButtonSize)
 
     QGCPalette { id: qgcPal; colorGroupEnabled: true }
 

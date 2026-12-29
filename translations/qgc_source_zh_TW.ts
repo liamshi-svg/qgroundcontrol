@@ -29802,4 +29802,106 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <translation>目前比例尺只顯示部分空域範圍。放大地圖可查看詳細範圍。</translation>
     </message>
 </context>
+<context>
+    <name>FlyViewCameraColumn</name>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation>拍照</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>收起</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>更多</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewConfirmPanel</name>
+    <message>
+        <source>Hold the button for 1 second to confirm</source>
+        <translation>按住按鈕 1 秒確認</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewFlightCluster</name>
+    <message>
+        <source>Distance</source>
+        <translation>距離</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>速度</translation>
+    </message>
+    <message>
+        <source>N</source>
+        <translation>N</translation>
+    </message>
+    <message>
+        <source>Altitude</source>
+        <translation>高度</translation>
+    </message>
+    <message>
+        <source>Climb</source>
+        <translation>升降</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewMenu</name>
+    <message>
+        <source>Close 3D View</source>
+        <translation>關閉 3D 檢視</translation>
+    </message>
+    <message>
+        <source>3D View</source>
+        <translation>3D 檢視</translation>
+    </message>
+</context>
+<context>
+    <name>ObstacleNearBanner</name>
+    <message>
+        <source>Obstacle ahead %1</source>
+        <translation>前方障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle ahead right %1</source>
+        <translation>右前方障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle right %1</source>
+        <translation>右側障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle behind right %1</source>
+        <translation>右後方障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle behind %1</source>
+        <translation>後方障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle behind left %1</source>
+        <translation>左後方障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle left %1</source>
+        <translation>左側障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle ahead left %1</source>
+        <translation>左前方障礙 %1</translation>
+    </message>
+</context>
+<context>
+    <name>GuidedActionConfirm</name>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+</context>
 </TS>

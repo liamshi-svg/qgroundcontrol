@@ -181,6 +181,8 @@ void QmlUITestBase::startUI()
     MAVLinkProtocol::instance()->init();
     MultiVehicleManager::instance()->init();
 
+    SettingsManager::instance()->flyViewSettings()->flyViewStyle()->setRawValue(_flyViewStyle);
+
     // Suppress first-run prompts so they don't block the UI
     AppSettings* appSettings = SettingsManager::instance()->appSettings();
     const QList<int> promptIds = QGCCorePlugin::instance()->firstRunPromptStdIds();

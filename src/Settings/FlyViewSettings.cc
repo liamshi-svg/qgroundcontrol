@@ -4,6 +4,7 @@ DECLARE_SETTINGGROUP(FlyView, "FlyView")
 {
 }
 
+DECLARE_SETTINGSFACT(FlyViewSettings, flyViewStyle)
 DECLARE_SETTINGSFACT(FlyViewSettings, geoMapDebugUI)
 DECLARE_SETTINGSFACT(FlyViewSettings, geoMapCameraMode)
 DECLARE_SETTINGSFACT(FlyViewSettings, geoMapCameraTilt)

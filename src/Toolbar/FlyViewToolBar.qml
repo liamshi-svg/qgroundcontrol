@@ -20,6 +20,14 @@ Item {
     property color  _mainStatusBGColor: qgcPal.brandPrimary
     property real   _leftRightMargin:   ScreenTools.defaultFontPixelWidth * 0.75
     property var    _guidedController:  globals.guidedControllerFlyView
+    property real   _pillMargin:        ScreenTools.defaultFontPixelHeight * 0.2
+    property color  _pillColor:         Qt.alpha(qgcPal.window, 0.88)
+
+    /// Where the guided action confirmation goes in the video first layout
+    property Item   confirmSlot
+    /// Leaves only the vehicle's warnings and values over the video
+    property bool   clean:              false
+    readonly property bool videoFirst:  QGroundControl.settingsManager.flyViewSettings.flyViewStyle.rawValue === FlyViewSettings.VideoFirst && !!confirmSlot
 
     function dropMainStatusIndicatorTool(showMessages = false) {
         mainStatusIndicator.dropMainStatusIndicator(showMessages);
@@ -45,8 +53,19 @@ Item {
 
             Item {
                 id:     leftPanel
-                width:  leftPanelLayout.implicitWidth
+                width:  leftPanelLayout.implicitWidth + (leftPanelLayout.x * 2)
                 height: parent.height
+                opacity: control.clean && !control._communicationLost ? 0 : 1
+                enabled: opacity > 0
+
+                Rectangle {
+                    objectName:         "toolbar_statusPill"
+                    anchors.fill:       parent
+                    anchors.margins:    control._pillMargin
+                    radius:             height / 2
+                    color:              control._pillColor
+                    visible:            control.videoFirst
+                }
 
                 // Gradient background behind Q button and main status indicator
                 Rectangle {
@@ -54,6 +73,7 @@ Item {
                     height:     parent.height
                     width:      mainStatusLayout.width
                     opacity:    qgcPal.windowTransparent.a
+                    visible:    !control.videoFirst
 
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
@@ -69,10 +89,12 @@ Item {
                     anchors.right:  parent.right
                     height:         parent.height
                     color:          qgcPal.windowTransparent
+                    visible:        !control.videoFirst
                 }
 
                 RowLayout {
                     id:         leftPanelLayout
+                    x:          control.videoFirst ? ScreenTools.defaultFontPixelHeight * 0.5 : 0
                     height:     parent.height
                     spacing:    ScreenTools.defaultFontPixelWidth * 2
 
@@ -87,7 +109,16 @@ Item {
                             Layout.fillHeight:  true
                             icon.source:        "/res/QGCLogoFull.png"
                             logo:               true
-                            onClicked:          mainWindow.showToolSelectDialog()
+                            onClicked:          control.videoFirst ? mainWindow.showIndicatorDrawer(flyViewMenu, null) : mainWindow.showToolSelectDialog()
+                        }
+
+                        Rectangle {
+                            Layout.alignment:       Qt.AlignVCenter
+                            Layout.preferredWidth:  ScreenTools.defaultFontPixelHeight * 0.6
+                            Layout.preferredHeight: Layout.preferredWidth
+                            radius:                 width / 2
+                            color:                  _mainStatusBGColor
+                            visible:                control.videoFirst
                         }
 
                         MainStatusIndicator {
@@ -114,16 +145,19 @@ Item {
             Item {
                 id:     centerPanel
                 // center panel takes up all remaining space in toolbar between left and right panels
-                width:  Math.max(guidedActionConfirm.visible ? guidedActionConfirm.width : 0, toolBarFlickable.width - (leftPanel.width + rightPanel.width))
+                width:  Math.max(guidedActionConfirm.visible && !control.videoFirst ? guidedActionConfirm.width : 0, toolBarFlickable.width - (leftPanel.width + rightPanel.width))
                 height: parent.height
 
                 Rectangle {
                     anchors.fill:   parent
                     color:          qgcPal.windowTransparent
+                    visible:        !control.videoFirst
                 }
 
                 GuidedActionConfirm {
                     id:                         guidedActionConfirm
+                    parent:                     control.videoFirst ? control.confirmSlot : centerPanel
+                    large:                      control.videoFirst
                     height:                     parent.height
                     anchors.horizontalCenter:   parent.horizontalCenter
                     guidedController:           control._guidedController
@@ -138,8 +172,10 @@ Item {
                 height: parent.height
 
                 Rectangle {
-                    anchors.fill:   parent
-                    color:          qgcPal.windowTransparent
+                    anchors.fill:       parent
+                    anchors.margins:    control.videoFirst ? control._pillMargin : 0
+                    radius:             control.videoFirst ? height / 2 : 0
+                    color:              control.videoFirst ? control._pillColor : qgcPal.windowTransparent
                 }
 
                 FlyViewToolBarIndicators {
@@ -158,7 +194,17 @@ Item {
         anchors.bottom: parent.bottom
         anchors.right:  parent.right
         width:          deviceBatteryIndicator.showIndicator ? deviceBatteryIndicator.width + ScreenTools.defaultFontPixelHeight * 0.4 * 2 : 0
-        color:          qgcPal.windowTransparent
+        color:          control.videoFirst ? "transparent" : qgcPal.windowTransparent
+
+        Rectangle {
+            anchors.fill:           parent
+            anchors.topMargin:      control._pillMargin
+            anchors.bottomMargin:   control._pillMargin
+            anchors.rightMargin:    control._pillMargin
+            radius:                 height / 2
+            color:                  control._pillColor
+            visible:                control.videoFirst && deviceBatteryIndicator.showIndicator
+        }
 
         DeviceBatteryIndicator {
             id:                 deviceBatteryIndicator
@@ -180,7 +226,7 @@ Item {
         height:                     messageLabel.contentHeight + (_margins * 2)
         color:                      qgcPal.windowTransparent
         radius:                     ScreenTools.defaultBorderRadius
-        visible:                    guidedActionConfirm.visible
+        visible:                    guidedActionConfirm.visible && !control.videoFirst
 
         QGCLabel {
             id:         messageLabel
@@ -205,6 +251,12 @@ Item {
             interval:       4000
             onTriggered:    messageOpacityAnimation.start()
         }
+    }
+
+    Component {
+        id: flyViewMenu
+
+        FlyViewMenu { }
     }
 
     ParameterDownloadProgress {

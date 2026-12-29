@@ -47,6 +47,14 @@ Item {
     property var    _layerOccluders:        widgetLayer.occluders
     property var    _mapOccluders:          _layerOccluders.all.concat(customOverlay.customOccluders).map(r => Qt.rect(r.x + widgetLayer.x, r.y + widgetLayer.y, r.width, r.height))
 
+    readonly property bool _videoFirst: QGroundControl.settingsManager.flyViewSettings.flyViewStyle.rawValue === FlyViewSettings.VideoFirst
+    // A click on the video leaves only what the pilot has to see over it, the next one brings the rest back
+    property bool   _cleanWanted:           false
+    readonly property bool _clean:          _cleanWanted && _videoFirst && !_mainWindowIsMap && videoControl.clicksFree
+    readonly property bool _pipAtTop:       _videoFirst && widgetLayer.sticksShown
+
+    on_MainWindowIsMapChanged: _cleanWanted = false
+
     property real   _fullItemZorder:    0
     property real   _pipItemZorder:     QGroundControl.zOrderWidgets
 
@@ -76,7 +84,7 @@ Item {
                 viewportRect:           Qt.rect(widgetLayer.x, widgetLayer.y, widgetLayer.width, widgetLayer.height)
                 occluders:              _mapOccluders
                 chromeTopMargin:        widgetLayer.y + _layerOccluders.topRight.y + _layerOccluders.topRight.height + _widgetMargin
-                chromeBottomMargin:     mapHolder.height - widgetLayer.y - Math.min(_layerOccluders.pipView.y, _layerOccluders.virtualJoystickLeft.y) + ScreenTools.defaultFontPixelWidth / 2
+                chromeBottomMargin:     mapHolder.height - widgetLayer.y - (_pipAtTop ? _layerOccluders.virtualJoystickLeft.y : Math.min(_layerOccluders.pipView.y, _layerOccluders.virtualJoystickLeft.y)) + ScreenTools.defaultFontPixelWidth / 2
                 mapName:                "FlightDisplayView"
                 enabled:                !_is3DMode
                 visible:                !_is3DMode
@@ -87,6 +95,7 @@ Item {
             id:         videoControl
             pipView:    _pipView
             topInset:   toolbar.height
+            onFreeClicked: _cleanWanted = !_cleanWanted
             rightInset: mapHolder.width - (widgetLayer.x + _layerOccluders.topRight.x)
         }
 
@@ -94,12 +103,13 @@ Item {
             id:                     _pipView
             objectName:             "flyViewPipView"
             anchors.left:           parent.left
-            anchors.bottom:         parent.bottom
-            anchors.margins:        _toolsMargin
+            anchors.leftMargin:     _toolsMargin
+            // The sticks take the bottom corners
+            y:                      _pipAtTop ? toolbar.height + _toolsMargin : parent.height - height - _toolsMargin
             item1IsFullSettingsKey: "MainFlyWindowIsMap"
             item1:                  _mapControl
             item2:                  QGroundControl.videoManager.hasVideo ? videoControl : null
-            show:                   QGroundControl.videoManager.hasVideo && !QGroundControl.videoManager.fullScreen &&
+            show:                   !_clean && QGroundControl.videoManager.hasVideo && !QGroundControl.videoManager.fullScreen &&
                                         (videoControl.pipState.state === videoControl.pipState.pipState ||
                                          (_mapControl && _mapControl.pipState.state === _mapControl.pipState.pipState))
             z:                      QGroundControl.zOrderWidgets
@@ -116,6 +126,9 @@ Item {
             anchors.topMargin:      toolbar.height + _widgetMargin
             z:                      _fullItemZorder + 2
             pipViewRect:            _pipView.visible ? Qt.rect(_pipView.x + _pipView.occupiedRect.x - x, _pipView.y + _pipView.occupiedRect.y - y, _pipView.occupiedRect.width, _pipView.occupiedRect.height) : Qt.rect(0, height, 0, 0)
+            videoFirst:             _videoFirst
+            videoIsMain:            !_mainWindowIsMap && !_is3DMode
+            clean:                  _clean
             mapControl:             _mapControl
             viewer3DCameraController: viewer3DLoader.item ? viewer3DLoader.item.cameraController : null
             visible:                !QGroundControl.videoManager.fullScreen
@@ -182,6 +195,8 @@ Item {
     FlyViewToolBar {
         id:                 toolbar
         guidedValueSlider:  _guidedValueSlider
+        confirmSlot:        widgetLayer.confirmSlot
+        clean:              _clean
         visible:            !QGroundControl.videoManager.fullScreen
     }
 }

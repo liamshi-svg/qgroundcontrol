@@ -10,6 +10,8 @@ Item {
     objectName: "obstacleRadar"
 
     property var vehicle
+    /// The owner clears this while something else shows the obstacles
+    property bool shown: true
 
     // Small, medium and large
     readonly property int _size: Math.min(QGroundControl.settingsManager.flyViewSettings.obstacleRadarSize.rawValue, 2)
@@ -30,7 +32,7 @@ Item {
 
     width: _diameter
     height: _diameter + (ScreenTools.defaultFontPixelHeight * 0.25)
-    visible: values.available && QGroundControl.settingsManager.flyViewSettings.showObstacleRadar.rawValue
+    visible: shown && values.available && QGroundControl.settingsManager.flyViewSettings.showObstacleRadar.rawValue
 
     QGCPalette {
         id: qgcPal
