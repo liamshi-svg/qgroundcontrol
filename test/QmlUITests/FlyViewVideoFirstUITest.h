@@ -19,6 +19,8 @@ private slots:
     void _testMenuHasFlightActionsAndViews();
     void _testMenuDoesNotRepeatStartMission();
     void _testGripperIsBehindMore();
+    void _testNearestObstacleInCompass_data();
+    void _testNearestObstacleInCompass();
     void _testMapButtonsMakeWayForTerrainProgress();
     void _testLayoutCanBeSwitched();
 

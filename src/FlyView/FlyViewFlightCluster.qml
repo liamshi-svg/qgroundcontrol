@@ -97,6 +97,10 @@ Rectangle {
             id: compass
 
             readonly property real _heading: root.vehicle ? root.vehicle.heading.rawValue : NaN
+            readonly property bool _showNearest: root._showObstacles && proximity.nearestSector >= 0
+            /// Too small for the arrow and two lines of text
+            readonly property bool _small: root.fit < 0.8
+            readonly property real _headingY: _showNearest ? (_small ? 0.2 : 0.43) : 0.56
 
             Layout.preferredWidth: root.height
             Layout.preferredHeight: root.height
@@ -166,8 +170,9 @@ Rectangle {
             QGCColoredImage {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.height * 0.24
-                width: parent.width * 0.3
+                width: parent.width * (compass._showNearest ? 0.2 : 0.3)
                 height: width
+                visible: !(compass._showNearest && compass._small)
                 sourceSize.height: height
                 source: proximity.stale && root._showObstacles ? "/qmlimages/Yield.svg"
                                                                : "/qmlimages/vehicleArrowOpaque.svg"
@@ -176,11 +181,24 @@ Rectangle {
             }
 
             QGCLabel {
+                id: headingLabel
+                objectName: "flightClusterHeading"
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.56
+                y: parent.height * compass._headingY
                 text: isNaN(compass._heading) ? "–" : compass._heading.toFixed(0) + "°"
                 font.pointSize: ScreenTools.defaultFontPointSize * Math.max(0.85, root.fit)
                 font.bold: true
+            }
+
+            QGCLabel {
+                objectName: "flightClusterNearestObstacle"
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: headingLabel.bottom
+                text: proximity.nearestText
+                color: proximity.nearestLevel === ProximityRadarValues.Danger ? qgcPal.errorText : qgcPal.text
+                font.pointSize: ScreenTools.defaultFontPointSize * Math.max(0.85, root.fit)
+                font.bold: true
+                visible: compass._showNearest
             }
         }
 

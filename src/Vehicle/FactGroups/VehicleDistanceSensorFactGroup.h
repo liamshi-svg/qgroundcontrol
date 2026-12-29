@@ -2,8 +2,10 @@
 
 #include <array>
 #include <chrono>
+#include <limits>
 
 #include <QtCore/QElapsedTimer>
+#include <QtCore/QList>
 #include <QtCore/QTimer>
 
 #include "FactGroup.h"
@@ -25,6 +27,8 @@ class VehicleDistanceSensorFactGroup : public FactGroup
     Q_PROPERTY(Fact *maxDistance        READ maxDistance        CONSTANT)
     Q_PROPERTY(bool proximityAvailable READ proximityAvailable NOTIFY proximityAvailableChanged)
     Q_PROPERTY(bool proximityStale READ proximityStale NOTIFY proximityStaleChanged)
+    Q_PROPERTY(QList<qreal> proximityCoveredFrom READ proximityCoveredFrom NOTIFY proximityCoverageChanged)
+    Q_PROPERTY(QList<qreal> proximityCoveredTo READ proximityCoveredTo NOTIFY proximityCoverageChanged)
 
 public:
     explicit VehicleDistanceSensorFactGroup(QObject *parent = nullptr);
@@ -48,6 +52,10 @@ public:
     /// Such sensors have reported, but none does any more
     bool proximityStale() const { return _proximityStale; }
 
+    /// The part of each 45 degree sector that is reported, in degrees clockwise from the middle of the sector
+    QList<qreal> proximityCoveredFrom() const { return _coveredFrom; }
+    QList<qreal> proximityCoveredTo() const { return _coveredTo; }
+
     /// A direction not reported for this long has no value any more
     static constexpr std::chrono::milliseconds PROXIMITY_TIMEOUT{1500};
 
@@ -57,11 +65,29 @@ public:
 signals:
     void proximityAvailableChanged(bool proximityAvailable);
     void proximityStaleChanged(bool proximityStale);
+    void proximityCoverageChanged();
 
 private slots:
     void _clearOutdated();
 
 private:
+    static constexpr qreal HALF_SECTOR = 22.5;
+    static constexpr size_t SECTOR_COUNT = 8;
+
+    /// What one kind of message tells of a sector
+    struct SectorReading
+    {
+        double meters = std::numeric_limits<double>::quiet_NaN(); ///< Infinity if nothing is within the range
+        qreal from = -HALF_SECTOR;
+        qreal to = HALF_SECTOR;
+        QElapsedTimer age;                                        ///< Invalid if nothing is known
+    };
+    using SectorReadings = std::array<SectorReading, SECTOR_COUNT>;
+
+    void _handleDistanceSensor(const mavlink_message_t &message);
+    void _handleObstacleDistance(Vehicle *vehicle, const mavlink_message_t &message);
+    void _setProximityRange(double minMeters, double maxMeters);
+    void _updateSectors();
     void _setProximityStale(bool stale);
 
     Fact _rotationNoneFact = Fact(0, QStringLiteral("rotationNone"), FactMetaData::valueTypeDouble);
@@ -78,10 +104,14 @@ private:
     Fact _maxDistanceFact = Fact(0, QStringLiteral("maxDistance"), FactMetaData::valueTypeDouble);
 
     /// Clockwise from the nose, every 45 degrees
-    const std::array<Fact*, 8> _sectorFacts{&_rotationNoneFact,   &_rotationYaw45Fact,  &_rotationYaw90Fact,
+    const std::array<Fact*, SECTOR_COUNT> _sectorFacts{&_rotationNoneFact,   &_rotationYaw45Fact,  &_rotationYaw90Fact,
                                             &_rotationYaw135Fact, &_rotationYaw180Fact, &_rotationYaw225Fact,
                                             &_rotationYaw270Fact, &_rotationYaw315Fact};
-    std::array<QElapsedTimer, 8> _sectorAges;
+    // Kept apart, as a vehicle can send both and the nearer one counts
+    SectorReadings _distanceSensorReadings;
+    SectorReadings _obstacleDistanceReadings;
+    QList<qreal> _coveredFrom = QList<qreal>(SECTOR_COUNT, -HALF_SECTOR);
+    QList<qreal> _coveredTo = QList<qreal>(SECTOR_COUNT, HALF_SECTOR);
     QTimer _outdatedTimer;
     bool _proximityAvailable = false;
     bool _proximityStale = false;

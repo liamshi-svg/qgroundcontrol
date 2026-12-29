@@ -4,6 +4,8 @@ import QGroundControl
 
 /// Object which exposes vehicle distanceSensors FactGroup information for use in UI
 QtObject {
+    id: root
+
     property var    vehicle
 
     property bool   telemetryAvailable: vehicle ? vehicle.distanceSensors.telemetryAvailable : false
@@ -43,15 +45,16 @@ QtObject {
         if (isNaN(distance)) {
             return ProximityRadarValues.Unknown
         }
+        // The end of a short range is not an obstacle
+        if (_beyondRange(distance)) {
+            // Autopilots report the full range for directions no sensor looks at
+            const seen = seenPart(sector)
+            return seen.to <= seen.from ? ProximityRadarValues.Unknown : ProximityRadarValues.Free
+        }
         if (distance < _danger) {
             return ProximityRadarValues.Danger
         }
-        if (distance < _caution) {
-            return ProximityRadarValues.Caution
-        }
-        // Autopilots report the full range for directions no sensor looks at
-        const seen = seenPart(sector)
-        return seen.to <= seen.from && _beyondRange(distance) ? ProximityRadarValues.Unknown : ProximityRadarValues.Free
+        return distance < _caution ? ProximityRadarValues.Caution : ProximityRadarValues.Free
     }
 
     function _beyondRange(distance) {
@@ -61,11 +64,13 @@ QtObject {
     /// The part of a sector the sensors cover, in degrees clockwise from the nose. Empty if to is not above from.
     function seenPart(sector) {
         const center = sector * 45
-        const turn = sector > 4 ? 360 : 0
+        const from = center + (_distanceSensors ? _distanceSensors.proximityCoveredFrom[sector] : -22.5)
+        const to = center + (_distanceSensors ? _distanceSensors.proximityCoveredTo[sector] : 22.5)
         if (_halfFov >= 180) {
-            return { from: center - 22.5, to: center + 22.5 }
+            return { from: from, to: to }
         }
-        return { from: Math.max(center - 22.5, turn - _halfFov), to: Math.min(center + 22.5, turn + _halfFov) }
+        const turn = sector > 4 ? 360 : 0
+        return { from: Math.max(from, turn - _halfFov), to: Math.min(to, turn + _halfFov) }
     }
 
     /// Where the filling of a sector begins between the vehicle (0) and the rim (1)
@@ -90,6 +95,11 @@ QtObject {
         const distance = conversion.metersToAppSettingsHorizontalDistanceUnits(distances[sector])
         const units = conversion.appSettingsHorizontalDistanceUnitsString
         return _beyondRange(distances[sector]) ? "> " + distance.toFixed(0) + " " + units : distance.toFixed(1) + " " + units
+    }
+
+    readonly property Connections _coverage: Connections {
+        target: root._distanceSensors
+        function onProximityCoverageChanged() { root.changed() }
     }
 
     onLevelsChanged: changed()

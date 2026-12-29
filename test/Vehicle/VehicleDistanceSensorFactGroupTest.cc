@@ -1,5 +1,9 @@
 #include "VehicleDistanceSensorFactGroupTest.h"
 
+#include <algorithm>
+#include <array>
+#include <iterator>
+
 #include <QtTest/QSignalSpy>
 #include <QtTest/QTest>
 
@@ -37,6 +41,39 @@ void report(VehicleDistanceSensorFactGroup& group, MAV_SENSOR_ORIENTATION orient
     (void) mavlink_msg_distance_sensor_pack(1, MAV_COMP_ID_AUTOPILOT1, &message, 0, 20, maxCentimeters, centimeters,
                                             MAV_DISTANCE_SENSOR_LASER, 10, orientation, 255, 0.F, 0.F, quaternion, 0);
     group.handleMessage(nullptr, message);
+}
+
+constexpr size_t RING_SIZE = MAVLINK_MSG_OBSTACLE_DISTANCE_FIELD_DISTANCES_LEN;
+constexpr uint16_t RING_RANGE = 1200;
+constexpr uint16_t RING_FREE = RING_RANGE + 1;
+constexpr uint16_t RING_UNKNOWN = UINT16_MAX;
+
+using Ring = std::array<uint16_t, RING_SIZE>;
+
+Ring uniformRing(uint16_t centimeters)
+{
+    Ring ring;
+    ring.fill(centimeters);
+    return ring;
+}
+
+/// What a forward camera with 87 degrees reports: 5 degrees each, clockwise from the nose
+Ring cameraRing()
+{
+    Ring ring = uniformRing(RING_UNKNOWN);
+    std::fill_n(ring.begin(), 9, RING_FREE);
+    std::fill_n(ring.rbegin(), 8, RING_FREE);
+    return ring;
+}
+
+void reportRing(VehicleDistanceSensorFactGroup& group, const Ring& ring, MAV_FRAME frame = MAV_FRAME_BODY_FRD,
+                Vehicle* vehicle = nullptr, float increment = 5.F, float offset = 0.F)
+{
+    mavlink_message_t message{};
+    (void) mavlink_msg_obstacle_distance_pack(1, MAV_COMP_ID_OBSTACLE_AVOIDANCE, &message, 0,
+                                              MAV_DISTANCE_SENSOR_UNKNOWN, ring.data(), 0, 40, RING_RANGE, increment,
+                                              offset, static_cast<uint8_t>(frame));
+    group.handleMessage(vehicle, message);
 }
 
 } // namespace
@@ -171,6 +208,107 @@ void VehicleDistanceSensorFactGroupTest::_testOutdatedValuesAreCleared()
     report(group, MAV_SENSOR_ROTATION_NONE, 700);
     QVERIFY(!group.proximityStale());
     QCOMPARE(group.rotationNone()->rawValue().toDouble(), 7.);
+}
+
+void VehicleDistanceSensorFactGroupTest::_testObstacleRing()
+{
+    VehicleDistanceSensorFactGroup group;
+    Ring ring = cameraRing();
+    ring[RING_SIZE - 7] = 450; // 35 degrees to the left
+    reportRing(group, ring);
+
+    QVERIFY(group.telemetryAvailable());
+    QVERIFY(group.proximityAvailable());
+    QVERIFY(!group.proximityStale());
+    QCOMPARE(group.maxDistance()->rawValue().toDouble(), 12.);
+    QCOMPARE(group.rotationNone()->rawValue().toDouble(), 12.);
+    QCOMPARE(group.rotationYaw45()->rawValue().toDouble(), 12.);
+    QCOMPARE(group.rotationYaw315()->rawValue().toDouble(), 4.5);
+    for (Fact* const unseen : {group.rotationYaw90(), group.rotationYaw135(), group.rotationYaw180(),
+                               group.rotationYaw225(), group.rotationYaw270()}) {
+        QVERIFY2(qIsNaN(unseen->rawValue().toDouble()), qPrintable(unseen->name()));
+    }
+
+    // The camera ends 42.5 degrees to the right, within the sector around 45 degrees
+    QCOMPARE(group.proximityCoveredFrom().at(0), -22.5);
+    QCOMPARE(group.proximityCoveredTo().at(0), 22.5);
+    QCOMPARE(group.proximityCoveredFrom().at(1), -22.5);
+    QCOMPARE(group.proximityCoveredTo().at(1), -2.5);
+    QCOMPARE(group.proximityCoveredTo().at(7), 22.5);
+
+    // Touching the sensor is an obstacle, not a missing value
+    ring[0] = 0;
+    reportRing(group, ring);
+    QCOMPARE(group.rotationNone()->rawValue().toDouble(), 0.);
+
+    QTRY_VERIFY_WITH_TIMEOUT(group.proximityStale(), TestTimeout::mediumMs());
+    QVERIFY(qIsNaN(group.rotationYaw315()->rawValue().toDouble()));
+
+    // Counter-clockwise from behind: element 9 is 45 degrees before that, behind on the right
+    ring = uniformRing(RING_FREE);
+    ring[9] = 300;
+    reportRing(group, ring, MAV_FRAME_BODY_FRD, nullptr, -5.F, 180.F);
+    QCOMPARE(group.rotationYaw135()->rawValue().toDouble(), 3.);
+    QCOMPARE(group.rotationYaw225()->rawValue().toDouble(), 12.);
+}
+
+void VehicleDistanceSensorFactGroupTest::_testObstacleRingFromNorth()
+{
+    _startVehicle(MockConfiguration::OptionNone);
+    QTRY_VERIFY_WITH_TIMEOUT(!qIsNaN(_vehicle->heading()->rawValue().toDouble()), TestTimeout::mediumMs());
+
+    // An obstacle where the nose points, told as an angle from north
+    const double heading = _vehicle->heading()->rawValue().toDouble();
+    Ring ring = uniformRing(RING_FREE);
+    ring[0] = 300;
+    VehicleDistanceSensorFactGroup group;
+    reportRing(group, ring, MAV_FRAME_GLOBAL, _vehicle, 5.F, static_cast<float>(heading));
+    QCOMPARE(group.rotationNone()->rawValue().toDouble(), 3.);
+    QCOMPARE(group.rotationYaw180()->rawValue().toDouble(), 12.);
+
+    // Without a heading the direction is not known
+    VehicleDistanceSensorFactGroup lost;
+    reportRing(lost, ring, MAV_FRAME_GLOBAL);
+    QVERIFY(!lost.proximityAvailable());
+
+    _disconnectMockLink();
+}
+
+void VehicleDistanceSensorFactGroupTest::_testObstacleRingWithoutData()
+{
+    VehicleDistanceSensorFactGroup group;
+    reportRing(group, uniformRing(RING_UNKNOWN));
+    QVERIFY(!group.proximityAvailable());
+
+    reportRing(group, uniformRing(RING_FREE), MAV_FRAME_BODY_FRD, nullptr, 0.F);
+    QVERIFY(!group.proximityAvailable());
+
+    reportRing(group, uniformRing(500));
+    QCOMPARE(group.rotationYaw90()->rawValue().toDouble(), 5.);
+    QSignalSpy changedSpy(group.rotationYaw90(), &Fact::rawValueChanged);
+    reportRing(group, uniformRing(RING_UNKNOWN));
+    QVERIFY(qIsNaN(group.rotationYaw90()->rawValue().toDouble()));
+    QVERIFY(group.proximityStale());
+    reportRing(group, uniformRing(RING_UNKNOWN));
+    QCOMPARE(changedSpy.count(), 1);
+}
+
+void VehicleDistanceSensorFactGroupTest::_testNearerOfBothMessagesCounts()
+{
+    VehicleDistanceSensorFactGroup group;
+    Ring ring = cameraRing();
+    ring[0] = 800;
+    reportRing(group, ring);
+    report(group, MAV_SENSOR_ROTATION_NONE, 350, 4000);
+    QCOMPARE(group.rotationNone()->rawValue().toDouble(), 3.5);
+    reportRing(group, ring);
+    QCOMPARE(group.rotationNone()->rawValue().toDouble(), 3.5);
+    ring[0] = 200;
+    reportRing(group, ring);
+    QCOMPARE(group.rotationNone()->rawValue().toDouble(), 2.);
+
+    // The range is that of the sensor which sees furthest
+    QCOMPARE(group.maxDistance()->rawValue().toDouble(), 40.);
 }
 
 UT_REGISTER_TEST(VehicleDistanceSensorFactGroupTest, TestLabel::Integration, TestLabel::Vehicle)

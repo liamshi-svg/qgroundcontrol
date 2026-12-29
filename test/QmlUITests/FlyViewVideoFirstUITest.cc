@@ -250,6 +250,39 @@ void FlyViewVideoFirstUITest::_testGripperIsBehindMore()
                     });
 }
 
+void FlyViewVideoFirstUITest::_testNearestObstacleInCompass_data()
+{
+    QTest::addColumn<QSize>("size");
+
+    QTest::addRow("5.5 inch") << QSize(863, 485);
+    QTest::addRow("8.7 inch") << QSize(1340, 800);
+}
+
+void FlyViewVideoFirstUITest::_testNearestObstacleInCompass()
+{
+    QFETCH(QSize, size);
+
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableProximity); },
+        [this, size](QPointer<MockLink>, Vehicle*) {
+            _window->resize(size);
+            QTRY_COMPARE(_window->size(), size);
+
+            const QQuickItem* const nearest = findVisibleItem(
+                _rootItem, QStringLiteral("flightClusterNearestObstacle"), TestTimeout::longMs());
+            QVERIFY(nearest);
+            const QQuickItem* const heading = findVisibleItem(_rootItem, QStringLiteral("flightClusterHeading"));
+            const QQuickItem* const cluster = findVisibleItem(_rootItem, QStringLiteral("flyViewFlightCluster"));
+            QVERIFY(heading);
+            QVERIFY(cluster);
+            const auto rect = [](const QQuickItem* item) {
+                return item->mapRectToScene(QRectF(QPointF(), item->size()));
+            };
+            QTRY_VERIFY(rect(cluster).contains(rect(nearest)));
+            QVERIFY(!rect(heading).adjusted(1, 1, -1, -1).intersects(rect(nearest)));
+        });
+}
+
 void FlyViewVideoFirstUITest::_testMapButtonsMakeWayForTerrainProgress()
 {
     const QString mapIsMainKey = QStringLiteral("QGCQml/MainFlyWindowIsMap");
