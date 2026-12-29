@@ -623,6 +623,11 @@ void FlyViewGeoUITest::_testModeToggleAndCompass()
     QVERIFY2(modeButton, "Mode toggle button not visible");
     QCOMPARE(modeButton->property("text").toString(), QStringLiteral("3D"));
 
+    // The markers of 3D mode are drawn before anyone switches to it, and only then
+    QObject* const warmUp = viewport->findChild<QObject*>(QStringLiteral("geoMapShaderWarmUp"));
+    QVERIFY2(warmUp, "Shader warm-up not found");
+    QTRY_VERIFY_WITH_TIMEOUT(!warmUp->property("active").toBool(), kSettleTimeoutMs);
+
     // Toggle to 3D: mode flips immediately, tilt and terrain animate up
     QVERIFY(clickButton(QStringLiteral("geoMapModeButton")));
     QCOMPARE(cam->mode(), GeoMapCamera::Mode::Mode3D);

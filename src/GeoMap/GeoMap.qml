@@ -91,6 +91,7 @@ Item {
 
     readonly property real _minFollowDistance: 10
     property bool _placingCamera: false     // The camera moves for the following, not to a new view
+    property int _warmUpFrames: 3           // Still to draw with a GeoMapShaderWarmUp in them
 
     readonly property var _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
     readonly property var _activeVehicleCoordinate: _activeVehicle ? _activeVehicle.coordinate : QtPositioning.coordinate()
@@ -449,6 +450,12 @@ Item {
             // Ray length to the farthest retained ground point is at most
             // maxRange + camera height <= (maxRangeMultiplier + 1) * distance
             clipFar: Math.max(100000, geoCamera.distance * (patchModel.maxRangeMultiplier + 1))
+
+            Loader3D {
+                objectName: "geoMapShaderWarmUp"
+                active: root._warmUpFrames > 0
+                sourceComponent: GeoMapShaderWarmUp { clipNear: geoCamera.clipNear }
+            }
         }
 
         // One surface patch per active SurfaceModel entry: draped tile
@@ -862,6 +869,15 @@ Item {
         target: root._activeVehicle
         function onHomePositionChanged() {
             root._updateHomeTerrainBias()
+        }
+    }
+
+    Connections {
+        target: root.Window.window
+        enabled: root._warmUpFrames > 0 && root.visible && root.width > 0 && root.height > 0
+
+        function onFrameSwapped() {
+            root._warmUpFrames--
         }
     }
 }

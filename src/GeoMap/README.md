@@ -164,6 +164,8 @@ with the 2D content during mode transitions. Built on it:
   (`SurfaceModel::renderedTriangles`, `DrapedPolygon`), so both follow the ground and hills hide them.
   With `closed: false` it draws an open path the same way (corridor centerlines and boundaries,
   see `GeoMapPolyline.qml`).
+- **`GeoMapShaderWarmUp.qml`** — draws the materials of the 3D markers once at startup, so that the first switch to 3D
+  does not wait for their shaders. A new `delegate3D` material that 2D mode does not draw belongs in it.
 
 Vehicle-related items apply a **home terrain bias** — the difference between the
 elevation dataset's height at the home position and the vehicle's reported home
