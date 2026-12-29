@@ -263,13 +263,12 @@ void FlyViewVideoFirstUITest::_testMissionLeftAtReturnCanStartOver()
                 findVisibleItem(_rootItem, QStringLiteral("guidedActionConfirmButton"), TestTimeout::mediumMs());
             QVERIFY(confirm);
             const QPoint center = confirm->mapToScene(QPointF(confirm->width() / 2, confirm->height() / 2)).toPoint();
-            mockLink->clearReceivedMavCommandCounts();
             QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, center);
             QTRY_VERIFY_WITH_TIMEOUT(!confirm->isVisible(), TestTimeout::mediumMs());
             QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, center);
 
             // It waits for the vehicle to be at the first item
-            QTRY_COMPARE_WITH_TIMEOUT(mockLink->receivedMavCommandCount(MAV_CMD_DO_SET_MISSION_CURRENT), 1,
+            QTRY_COMPARE_WITH_TIMEOUT(mockLink->receivedMavlinkMessageCount(MAVLINK_MSG_ID_MISSION_SET_CURRENT), 1,
                                       TestTimeout::mediumMs());
             QVERIFY(vehicle->flightMode() != vehicle->missionFlightMode());
             QVERIFY(!vehicle->armed());
