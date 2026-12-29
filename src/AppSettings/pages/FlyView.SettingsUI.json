@@ -37,7 +37,8 @@
                     "setting": "flyViewSettings.showSimpleCameraControl"
                 },
                 {
-                    "setting": "gimbalControllerSettings.showPitchButtons"
+                    "setting": "gimbalControllerSettings.showPitchButtons",
+                    "showWhen": "QGroundControl.settingsManager.flyViewSettings.flyViewStyle.rawValue === FlyViewSettings.Classic"
                 },
                 {
                     "setting": "flyViewSettings.showGripperButton"

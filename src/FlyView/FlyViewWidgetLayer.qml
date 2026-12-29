@@ -286,6 +286,7 @@ Item {
             return toolStrip.visible ? toolStrip.x + toolStrip.width + _toolsMargin : _toolsMargin
         }
         minimumButtonSize: videoFirst ? _touchSize : 0
+        wanted: videoFirst || QGroundControl.settingsManager.gimbalControllerSettings.showPitchButtons.rawValue
         z:      QGroundControl.zOrderWidgets
         // The drop panel of the tool strip opens at the same place, and a click beside it only closes it
         placed: !!mapControl && mapControl.pipState.state !== mapControl.pipState.fullState && !toolStrip.dropPanelVisible && !clean
@@ -334,7 +335,14 @@ Item {
         id:                 mapScaleRow
         x:                  videoFirst ? (topRightPanel.visible ? topRightPanel.x - _toolsMargin : _root.width) - width
                                        : toolStrip.x + toolStrip.width + _toolsMargin
-        y:                  videoFirst && sticksShown ? flightActions.height + _toolsMargin : 0
+        // Below the terrain progress, which shows up in the same corner for a while after connecting
+        y: {
+            if (!videoFirst) {
+                return 0
+            }
+            const column = topRightColumnLayout
+            return column.y + (column.height > 0 ? column.height + _toolsMargin : 0)
+        }
         layoutDirection:    videoFirst ? Qt.RightToLeft : Qt.LeftToRight
         spacing:            _toolsMargin
 

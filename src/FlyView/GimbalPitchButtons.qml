@@ -10,6 +10,7 @@ ColumnLayout {
 
     /// The owner clears this while the video is not the main view or something else needs the place
     property bool placed: true
+    property bool wanted: QGroundControl.settingsManager.gimbalControllerSettings.showPitchButtons.rawValue
     /// Only the step buttons, when there is no room for the full set
     property bool compact: false
     property real minimumButtonSize: 0
@@ -40,7 +41,7 @@ ColumnLayout {
     }
 
     spacing: ScreenTools.defaultFontPixelHeight / 4
-    visible: placed && QGroundControl.settingsManager.gimbalControllerSettings.showPitchButtons.rawValue && _gimbalAvailable
+    visible: placed && wanted && _gimbalAvailable
 
     component PitchButton: QGCButton {
         Layout.fillWidth:       true

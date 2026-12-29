@@ -13,6 +13,15 @@ ToolIndicatorPage {
     readonly property var _guidedController: globals.guidedControllerFlyView
     readonly property var _vehicle: QGroundControl.multiVehicleManager.activeVehicle
 
+    // The action the button beside the primary action offers already
+    readonly property int _actionOnScreen: {
+        if (_guidedController.showPause) {
+            return _guidedController.actionPause
+        }
+        return _guidedController.showStartMission ? _guidedController.actionStartMission
+                                                  : _guidedController.actionContinueMission
+    }
+
     // The panels shared with the tool strip close the drop panel they are in, here the drawer
     QtObject {
         id: dropPanel
@@ -24,10 +33,11 @@ ToolIndicatorPage {
 
     contentComponent: Component {
         RowLayout {
-            spacing: ScreenTools.defaultFontPixelHeight
+            spacing: 0
 
             ColumnLayout {
                 Layout.alignment: Qt.AlignTop
+                Layout.rightMargin: implicitWidth > 0 ? ScreenTools.defaultFontPixelHeight : 0
                 spacing: ScreenTools.defaultFontPixelHeight / 2
                 visible: !!root._vehicle || viewer3DButton.visible
 
@@ -46,7 +56,10 @@ ToolIndicatorPage {
 
                 FlyViewAdditionalActionsPanel {
                     Layout.fillWidth: true
-                    additionalActions: actionsButton._additionalActions
+                    additionalActions: ({
+                        model: actionsButton._additionalActions.model.filter(
+                            (entry) => entry.action !== root._actionOnScreen)
+                    })
                     mavlinkActions: actionsButton._mavlinkActions.actions
                     customActions: actionsButton._customActions
                 }

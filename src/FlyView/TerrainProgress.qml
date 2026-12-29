@@ -5,6 +5,7 @@ import QGroundControl
 import QGroundControl.Controls
 
 Rectangle {
+    objectName:     "terrainProgress"
     implicitWidth:  mainLayout.width + (_margins * 2)
     implicitHeight: mainLayout.height + (_margins * 2)
     color:          qgcPal.window

@@ -1,6 +1,7 @@
 #include "FlyViewVideoFirstUITest.h"
 
 #include <QtCore/QScopeGuard>
+#include <QtCore/QSettings>
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QQuickWindow>
 #include <QtTest/QTest>
@@ -10,6 +11,7 @@
 #include "FlyViewSettings.h"
 #include "MockLink.h"
 #include "SettingsManager.h"
+#include "TerrainFactGroup.h"
 #include "Vehicle.h"
 #include "VideoSettings.h"
 
@@ -68,7 +70,8 @@ void FlyViewVideoFirstUITest::_testNothingOverlaps()
         qScopeGuard([virtualJoystick, saved = virtualJoystick->rawValue()] { virtualJoystick->setRawValue(saved); });
     virtualJoystick->setRawValue(sticks);
 
-    runWithMockLink([] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableCamera); },
+    runWithMockLink([] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableCamera |
+                                                           MockConfiguration::OptionEnableGimbal); },
                     [this, size, sticks](QPointer<MockLink>, Vehicle*) {
                         _window->resize(size);
                         QTRY_COMPARE(_window->size(), size);
@@ -83,6 +86,9 @@ void FlyViewVideoFirstUITest::_testNothingOverlaps()
                             QStringLiteral("flyViewCameraColumn"),
                             QStringLiteral("flyViewPipView"),
                             QStringLiteral("toolbar_statusPill"),
+                            // Shown without asking for them in the settings
+                            QStringLiteral("gimbalPitchUpButton"),
+                            QStringLiteral("gimbalPitchDownButton"),
                         };
                         if (sticks) {
                             names << QStringLiteral("virtualJoystickLeftStick")
@@ -191,6 +197,59 @@ void FlyViewVideoFirstUITest::_testMenuHasFlightActionsAndViews()
                                                 QStringLiteral("toolbar_viewPlan"), TestTimeout::mediumMs()));
                         QVERIFY(clickButton(QStringLiteral("toolbar_viewPlan")));
                         QTRY_VERIFY(!findVisibleItem(_rootItem, QStringLiteral("flyViewFlightCluster")));
+                    });
+}
+
+void FlyViewVideoFirstUITest::_testMenuDoesNotRepeatStartMission()
+{
+    runWithMockLink([] { return MockLink::startPX4MockLinkWithMission(); },
+                    [this](QPointer<MockLink>, Vehicle*) {
+                        const QQuickItem* const startButton = findVisibleItem(
+                            _rootItem, QStringLiteral("flyViewSecondaryAction"), TestTimeout::longMs());
+                        QVERIFY(startButton);
+                        const auto* const guided =
+                            startButton->parentItem()->property("guidedController").value<QObject*>();
+                        QVERIFY(guided);
+                        QVERIFY(guided->property("showStartMission").toBool());
+
+                        QVERIFY(clickButton(QStringLiteral("toolbar_qgcLogo")));
+                        QVERIFY(findVisibleItem(_rootItem,
+                                                QStringLiteral("toolbar_viewPlan"), TestTimeout::mediumMs()));
+                        const QString startName =
+                            QStringLiteral("flyViewAction_%1").arg(guided->property("actionStartMission").toInt());
+                        QVERIFY(!findVisibleItem(_rootItem, startName, 0));
+                    });
+}
+
+void FlyViewVideoFirstUITest::_testMapButtonsMakeWayForTerrainProgress()
+{
+    const QString mapIsMainKey = QStringLiteral("QGCQml/MainFlyWindowIsMap");
+    const QVariant savedMapIsMain = QSettings().value(mapIsMainKey);
+    const auto restoreMain = qScopeGuard([&mapIsMainKey, &savedMapIsMain] {
+        QSettings settings;
+        if (savedMapIsMain.isValid()) {
+            settings.setValue(mapIsMainKey, savedMapIsMain);
+        } else {
+            settings.remove(mapIsMainKey);
+        }
+    });
+    QSettings().setValue(mapIsMainKey, true);
+
+    runWithMockLink([] { return MockLink::startPX4MockLink(); },
+                    [this](QPointer<MockLink>, Vehicle* vehicle) {
+                        const QQuickItem* const button = findVisibleItem(
+                            _rootItem, QStringLiteral("geoMapCompassButton"), TestTimeout::mediumMs());
+                        QVERIFY(button);
+                        auto* const terrain = qobject_cast<TerrainFactGroup*>(vehicle->terrainFactGroup());
+                        QVERIFY(terrain);
+                        terrain->blocksPending()->setRawValue(5);
+                        const QQuickItem* const progress =
+                            findVisibleItem(_rootItem, QStringLiteral("terrainProgress"), TestTimeout::mediumMs());
+                        QVERIFY(progress);
+                        const auto sceneRect = [](const QQuickItem* item) {
+                            return item->mapRectToScene(QRectF(QPointF(), item->size()));
+                        };
+                        QTRY_VERIFY(!sceneRect(progress).intersects(sceneRect(button)));
                     });
 }
 
