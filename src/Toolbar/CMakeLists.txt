@@ -13,6 +13,7 @@ qt_add_qml_module(
         DeviceBattery.cc
         DeviceBattery.h
     QML_FILES
+        AirspaceDialog.qml
         AirspaceIndicator.qml
         BatteryIndicator.qml
         DeviceBatteryIndicator.qml

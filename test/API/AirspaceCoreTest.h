@@ -15,6 +15,7 @@ private slots:
     void _testNewestDataIsUsed();
     void _testReloadPicksUpNewData();
     void _testMapShapesByKey();
+    void _testLookup();
     void _testZoneAnnouncements();
     void _testZoneAnnouncementsAtBoundary();
     void _testApproach();

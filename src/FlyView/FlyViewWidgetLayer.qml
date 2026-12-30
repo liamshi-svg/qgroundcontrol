@@ -190,7 +190,12 @@ Item {
 
     ObstacleNearBanner {
         id: obstacleNearBanner
+
+        /// Other banners start below
+        readonly property real bottomEdge: y + (visible ? height + _toolsMargin : 0)
+
         anchors.horizontalCenter: parent.horizontalCenter
+        y: airspaceLookup.bannerTop
         z: QGroundControl.zOrderTopMost
         vehicle: _activeVehicle
         shown: videoFirst
@@ -398,6 +403,40 @@ Item {
         restoreMode:    Binding.RestoreNone
     }
 
+    FlyViewAirspaceLookup {
+        id: airspaceLookup
+
+        /// Banners start below
+        readonly property real bannerTop: visible ? height + _toolsMargin : 0
+        readonly property real _left: {
+            let left = 0
+            if (pipViewRect.width > 0 && pipViewRect.y < height) {
+                left = pipViewRect.x + pipViewRect.width + _toolsMargin
+            }
+            if (gimbalPitchButtons.visible && gimbalPitchButtons.y < height) {
+                left = Math.max(left, gimbalPitchButtons.x + gimbalPitchButtons.width + _toolsMargin)
+            }
+            if (videoFirst) {
+                return left
+            }
+            return Math.max(left, mapScaleRow.x + (mapScaleRow.coversMap ? mapScaleRow.width + _toolsMargin : 0))
+        }
+        readonly property real _right: (videoFirst && mapScaleRow.coversMap ? mapScaleRow.x : _occluders.topRight.x)
+                                       - _toolsMargin
+
+        x: Math.max(_left, Math.min((_root.width - width) / 2, _right - width))
+        z: QGroundControl.zOrderWidgets
+        mapControl: _root.mapControl
+        vehicle: _activeVehicle
+        shown: !clean && QGCViewer3DManager.displayMode !== QGCViewer3DManager.View3D
+    }
+
+    Binding {
+        target: mapControl
+        property: "lookupPicking"
+        value: airspaceLookup.picking
+    }
+
     FlyViewAirspaceBanner {
         readonly property real _left: pipViewRect.width > 0 && pipViewRect.y < _root.height * 0.3 ? pipViewRect.x + pipViewRect.width + _toolsMargin : 0
         readonly property real _right: Math.max(_left, Math.min(_root.width * 0.8, _occluders.topRight.x - _toolsMargin))
@@ -405,7 +444,7 @@ Item {
         maximumWidth: Math.min(ScreenTools.defaultFontPixelWidth * 64, _right - _left)
         x: Math.max(_left, Math.min((_root.width - width) / 2, _right - width))
         y: obstacleEventBanner.visible ? obstacleEventBanner.y + obstacleEventBanner.height + _toolsMargin
-                                       : obstacleNearBanner.visible ? obstacleNearBanner.height + _toolsMargin : 0
+                                       : obstacleNearBanner.bottomEdge
         z: QGroundControl.zOrderTopMost
         vehicle: _activeVehicle
     }
@@ -413,7 +452,7 @@ Item {
     ObstacleEventBanner {
         id: obstacleEventBanner
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(parent.height * 0.15, obstacleNearBanner.visible ? obstacleNearBanner.height + _toolsMargin : 0)
+        y: Math.max(parent.height * 0.15, obstacleNearBanner.bottomEdge)
         z: QGroundControl.zOrderTopMost
         vehicle: _activeVehicle
     }

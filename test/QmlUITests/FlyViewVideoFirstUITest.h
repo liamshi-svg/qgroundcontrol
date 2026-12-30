@@ -1,6 +1,8 @@
 #pragma once
 
+#include <QtCore/QTemporaryDir>
 #include <QtCore/QVariant>
+#include <QtPositioning/QGeoCoordinate>
 
 #include "QmlUITestBase.h"
 
@@ -21,6 +23,8 @@ private slots:
     void _testMissionLeftAtReturnCanStartOver();
     void _testMissionModeAsksAboutOldProgress();
     void _testAirspaceBannerAndStop();
+    void _testAirspaceLookup_data();
+    void _testAirspaceLookup();
     void _testCruiseSpeedBar_data();
     void _testCruiseSpeedBar();
     void _testGripperIsBehindMore();
@@ -34,6 +38,8 @@ private slots:
 
 private:
     void _showVideoAsMain();
+    /// Loads a yellow zone around a position and a red one that begins about 33 m north of it
+    void _loadZonesAround(const QTemporaryDir& folder, const QGeoCoordinate& position);
     static void _reportCurrentMissionItem(Vehicle* vehicle, uint16_t sequence);
 
     QVariant _savedVideoSource;

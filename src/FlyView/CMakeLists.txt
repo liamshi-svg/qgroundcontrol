@@ -20,6 +20,7 @@ qt_add_qml_module(
         FlyViewAdditionalActionsPanel.qml
         FlyViewAdditionalCustomActionsList.qml
         FlyViewAirspaceBanner.qml
+        FlyViewAirspaceLookup.qml
         FlyViewBottomRightRowLayout.qml
         FlyViewCameraColumn.qml
         FlyViewConfirmPanel.qml

@@ -39,6 +39,10 @@ Item {
     property alias isSatelliteMap: geoMapControl.isSatelliteMap
     property alias pinchZoomDisabledByVirtualJoysticks: geoMapControl.pinchZoomDisabledByVirtualJoysticks
 
+    /// true: a click on the map gives lookupPicked instead of the guided actions
+    property bool lookupPicking: false
+    property var _lookupCoordinate: QtPositioning.coordinate()
+
     // Escape hatch for GeoMap-specific chrome/controls
     readonly property var geoMap: geoMapControl
 
@@ -52,8 +56,36 @@ Item {
 
     readonly property var _flyViewSettings: QGroundControl.settingsManager.flyViewSettings
 
+    signal lookupPicked(var coordinate)
+
     QGCPalette {
         id: mapPalette
+    }
+
+    /// Moves the map to a position and marks it. The map does not follow the vehicle until clearLookup.
+    function showLookup(coordinate, color, zoomIn) {
+        const closeZoom = 13
+        if (pipMode && pipView) {
+            pipView.showItem1Full()
+        }
+        _lookupCoordinate = coordinate
+        lookupPin.color = color
+        geoMapControl.completeCameraAnimations()
+        geoMapControl.followSuspended = geoMapControl.canFollowVehicle
+        geoMapControl.center = coordinate
+        if (zoomIn && geoMapControl.zoomLevel < closeZoom) {
+            geoMapControl.zoomLevel = closeZoom
+        }
+    }
+
+    function clearLookup() {
+        if (!_lookupCoordinate.isValid) {
+            return
+        }
+        _lookupCoordinate = QtPositioning.coordinate()
+        if (geoMapControl.canFollowVehicle) {
+            geoMapControl.followVehicle()
+        }
     }
 
     function _saveCameraView() {
@@ -131,13 +163,22 @@ Item {
         // The heading of the followed vehicle is no view the user chose for the other maps
         sharedHeading: !root.pipMode && !canFollowVehicle
         // The PiP window is too small for free camera panning to be useful
-        keepVehicleCentered: root.pipMode || root._flyViewSettings.keepMapCenteredOnVehicle.rawValue
+        keepVehicleCentered: root.pipMode || (root._flyViewSettings.keepMapCenteredOnVehicle.rawValue
+                                              && !root._lookupCoordinate.isValid)
+        followOffscreenVehicle: root.pipMode || !root._lookupCoordinate.isValid
 
         // Guided-action popup on click.
         // Allowed at any tilt: toCoordinate picks the rendered terrain
         // surface, so the click lands where the user sees it even in 3D.
         onMapClicked: (position) => {
             if (root.pipMode || globals.indicatorDrawerJustClosed) {
+                return
+            }
+            if (root.lookupPicking && !globals.guidedControllerFlyView.guidedUIVisible) {
+                const picked = root.toCoordinate(position, false /* clipToViewPort */)
+                if (picked.isValid) {
+                    root.lookupPicked(picked)
+                }
                 return
             }
             if (!globals.guidedControllerFlyView.guidedUIVisible &&
@@ -153,6 +194,15 @@ Item {
                 const dropPanel = mapClickDropPanelComponent.createObject(mainWindow, { mapClickCoord: clickCoord, clickRect: Qt.rect(windowPosition.x, windowPosition.y, 0, 0) })
                 dropPanel.open()
             }
+        }
+
+        GeoMapPin {
+            id: lookupPin
+            objectName: "airspaceLookupPin"
+            scene: geoMapControl.scene
+            surfaceModel: geoMapControl.surfaceModel
+            coordinate: root._lookupCoordinate
+            visible: root._lookupCoordinate.isValid
         }
     }
 

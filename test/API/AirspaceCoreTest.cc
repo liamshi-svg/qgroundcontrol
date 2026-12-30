@@ -208,6 +208,33 @@ void AirspaceCoreTest::_testMapShapesByKey()
     }
 }
 
+void AirspaceCoreTest::_testLookup()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    const auto state = [&monitor](const QGeoCoordinate& coordinate) {
+        return monitor.lookup(coordinate).value(QStringLiteral("state")).toInt();
+    };
+    QCOMPARE(state(kInRed), static_cast<int>(AirspaceMonitor::Loading));
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    monitor.resetVehicle(true);
+    monitor.acceptPosition(kOutside);
+    QSignalSpy redSpy(&monitor, &AirspaceMonitor::redAlert);
+    QSignalSpy yellowSpy(&monitor, &AirspaceMonitor::yellowAlert);
+
+    QCOMPARE(state(kInRed), static_cast<int>(AirspaceMonitor::Red));
+    QCOMPARE(state(kInYellow), static_cast<int>(AirspaceMonitor::Yellow));
+    QCOMPARE(state(kOutside), static_cast<int>(AirspaceMonitor::Clear));
+    const QStringList details = monitor.lookup(kInRed).value(QStringLiteral("details")).toStringList();
+    QCOMPARE(details, QStringList({QStringLiteral("Red"), QStringLiteral("Zone yellow-1")}));
+    QVERIFY(monitor.lookup(kOutside).value(QStringLiteral("details")).toStringList().isEmpty());
+
+    // The vehicle is still outside
+    QCOMPARE(monitor.state(), AirspaceMonitor::Clear);
+    QCOMPARE(redSpy.count(), 0);
+    QCOMPARE(yellowSpy.count(), 0);
+}
+
 void AirspaceCoreTest::_testZoneAnnouncements()
 {
     QVERIFY(writeNestedZones());

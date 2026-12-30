@@ -29770,6 +29770,73 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
 </context>
 <context>
+    <name>FlyViewAirspaceLookup</name>
+    <message>
+        <source>Enter latitude and longitude in degrees, such as 25.0330 and 121.5654</source>
+        <translation>請輸入緯度和經度，例如 25.0330 和 121.5654</translation>
+    </message>
+    <message>
+        <source>In a red zone (no-fly)</source>
+        <translation>在紅區（禁航區）內</translation>
+    </message>
+    <message>
+        <source>In a yellow zone (restricted)</source>
+        <translation>在黃區（限航區）內</translation>
+    </message>
+    <message>
+        <source>In no red or yellow zone of the loaded data</source>
+        <translation>不在已載入圖資的紅區或黃區內</translation>
+    </message>
+    <message>
+        <source>The airspace data is still loading, try again</source>
+        <translation>空域圖資還在載入，請稍後再查</translation>
+    </message>
+    <message>
+        <source>No airspace data is loaded: zones cannot be checked</source>
+        <translation>沒有載入空域圖資，無法查詢</translation>
+    </message>
+    <message>
+        <source>Red airspace zone</source>
+        <translation>民航空域紅區警示</translation>
+    </message>
+    <message>
+        <source>Yellow airspace zone</source>
+        <translation>民航空域黃區警示</translation>
+    </message>
+    <message>
+        <source>Position: %1, %2</source>
+        <translation>座標：%1, %2</translation>
+    </message>
+    <message>
+        <source>Data date: %1</source>
+        <translation>圖資日期：%1</translation>
+    </message>
+    <message>
+        <source>Check airspace</source>
+        <translation>查詢空域</translation>
+    </message>
+    <message>
+        <source>Latitude</source>
+        <translation>緯度</translation>
+    </message>
+    <message>
+        <source>Longitude</source>
+        <translation>經度</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>查詢</translation>
+    </message>
+    <message>
+        <source>Type a position or tap the map</source>
+        <translation>輸入座標或點地圖</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>確定</translation>
+    </message>
+</context>
+<context>
     <name>FlyViewAirspaceBanner</name>
     <message>
         <source>No-fly zone in about %1 s: %2</source>
@@ -29833,6 +29900,10 @@ If a vehicle still has this key configured, you will no longer be able to commun
 </context>
 <context>
     <name>CivilAirspaceSettings</name>
+    <message>
+        <source>Check positions on the main screen (type or tap the map)</source>
+        <translation>在主畫面查詢座標是否為禁航區（可輸入或點地圖）</translation>
+    </message>
     <message>
         <source>Included with this app</source>
         <translation>使用程式內附的圖資</translation>

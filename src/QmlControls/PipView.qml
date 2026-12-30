@@ -70,6 +70,12 @@ Item {
         _setPipIsExpanded(QGroundControl.loadBoolGlobalSetting(_pipExpandedSettingsKey, true))
     }
 
+    function showItem1Full() {
+        if (item1 && item1.pipState.state === item1.pipState.pipState) {
+            _swapPip()
+        }
+    }
+
     function _swapPip() {
         if (!item1 || !item2) {
             // Engine swap in flight (see _initForItems)

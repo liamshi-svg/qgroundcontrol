@@ -42,6 +42,17 @@ SettingsPage {
         }
 
         QGCCheckBoxSlider {
+            objectName: "civilAirspace_lookup"
+            Layout.fillWidth: true
+            text: qsTr("Check positions on the main screen (type or tap the map)")
+            checked: root._options.lookup
+            onClicked: {
+                AccessController.setAirspaceOption("lookup", checked)
+                checked = Qt.binding(() => root._options.lookup)
+            }
+        }
+
+        QGCCheckBoxSlider {
             Layout.fillWidth: true
             text: qsTr("Show red-zone pop-up alerts")
             checked: root._options.alerts

@@ -77,6 +77,10 @@ void FlyViewVideoFirstUITest::_testNothingOverlaps()
     const auto restoreSticks =
         qScopeGuard([virtualJoystick, saved = virtualJoystick->rawValue()] { virtualJoystick->setRawValue(saved); });
     virtualJoystick->setRawValue(sticks);
+    AccessController* const access = AccessController::instance();
+    const QString lookup = QStringLiteral("lookup");
+    const auto restoreLookup = qScopeGuard([access, lookup] { (void) access->setAirspaceOption(lookup, 0); });
+    QVERIFY(access->setAirspaceOption(lookup, 1));
 
     runWithMockLink(
         [] {
@@ -100,6 +104,7 @@ void FlyViewVideoFirstUITest::_testNothingOverlaps()
                 // Shown without asking for them in the settings
                 QStringLiteral("gimbalPitchUpButton"),
                 QStringLiteral("gimbalPitchDownButton"),
+                QStringLiteral("airspaceLookupPanel"),
             };
             if (sticks) {
                 names << QStringLiteral("virtualJoystickLeftStick") << QStringLiteral("virtualJoystickRightStick");
@@ -329,10 +334,8 @@ void FlyViewVideoFirstUITest::_testMissionModeAsksAboutOldProgress()
         });
 }
 
-void FlyViewVideoFirstUITest::_testAirspaceBannerAndStop()
+void FlyViewVideoFirstUITest::_loadZonesAround(const QTemporaryDir& folder, const QGeoCoordinate& position)
 {
-    QTemporaryDir folder;
-    QVERIFY(folder.isValid());
     const auto write = [&folder](const QString& name, const QString& content) {
         QFile file(QDir(folder.path()).filePath(name));
         return file.open(QIODevice::WriteOnly) && (file.write(content.toUtf8()) > 0);
@@ -347,6 +350,24 @@ void FlyViewVideoFirstUITest::_testAirspaceBannerAndStop()
             .arg(north, 0, 'f', 7)
             .arg(east, 0, 'f', 7);
     };
+    QVERIFY(write(QStringLiteral("yellow.geojson"),
+                  zone(QStringLiteral("Yellow test zone"), position.latitude() - 0.01, position.longitude() - 0.01,
+                       position.latitude() + 0.01, position.longitude() + 0.01)));
+    QVERIFY(write(QStringLiteral("red.geojson"),
+                  zone(QStringLiteral("Red test zone"), position.latitude() + 0.0003, position.longitude() - 0.001,
+                       position.latitude() + 0.002, position.longitude() + 0.001)));
+    QVERIFY(write(QStringLiteral("source-manifest.json"),
+                  QStringLiteral(R"({"retrieved_at":"2026-12-30","red":{"loaded_count":1},)"
+                                 R"("yellow":{"loaded_count":1}})")));
+    auto* const monitor = _window->property("civilAirspaceMonitor").value<QObject*>();
+    QVERIFY(monitor);
+    QVERIFY(monitor->setProperty("extraDirectory", folder.path()));
+}
+
+void FlyViewVideoFirstUITest::_testAirspaceBannerAndStop()
+{
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
     AccessController* const access = AccessController::instance();
     const QString stop = QStringLiteral("stop");
     const auto restoreStop = qScopeGuard([access, stop] { (void) access->setAirspaceOption(stop, 0); });
@@ -356,19 +377,11 @@ void FlyViewVideoFirstUITest::_testAirspaceBannerAndStop()
         [&](QPointer<MockLink> mockLink, Vehicle* vehicle) {
             QTRY_VERIFY_WITH_TIMEOUT(vehicle->coordinate().isValid(), TestTimeout::mediumMs());
             const QGeoCoordinate home = vehicle->coordinate();
-            // The vehicle is in the yellow zone, about 33 m south of the red one
-            QVERIFY(write(QStringLiteral("yellow.geojson"),
-                          zone(QStringLiteral("Yellow test zone"), home.latitude() - 0.01, home.longitude() - 0.01,
-                               home.latitude() + 0.01, home.longitude() + 0.01)));
-            QVERIFY(write(QStringLiteral("red.geojson"),
-                          zone(QStringLiteral("Red test zone"), home.latitude() + 0.0003, home.longitude() - 0.001,
-                               home.latitude() + 0.002, home.longitude() + 0.001)));
-            QVERIFY(write(QStringLiteral("source-manifest.json"),
-                          QStringLiteral(R"({"retrieved_at":"2026-12-30","red":{"loaded_count":1},)"
-                                         R"("yellow":{"loaded_count":1}})")));
+            _loadZonesAround(folder, home);
+            if (QTest::currentTestFailed()) {
+                return;
+            }
             auto* const monitor = _window->property("civilAirspaceMonitor").value<QObject*>();
-            QVERIFY(monitor);
-            QVERIFY(monitor->setProperty("extraDirectory", folder.path()));
 
             QQuickItem* const banner = findItem(_rootItem, QStringLiteral("flyViewAirspaceBanner"));
             QVERIFY(banner);
@@ -412,6 +425,104 @@ void FlyViewVideoFirstUITest::_testAirspaceBannerAndStop()
             const auto restoreEnabled =
                 qScopeGuard([access] { (void) access->setAirspaceOption(QStringLiteral("enabled"), 1); });
             QTRY_VERIFY_WITH_TIMEOUT(tells(QStringLiteral("turned off")), TestTimeout::longMs());
+        });
+}
+
+void FlyViewVideoFirstUITest::_testAirspaceLookup_data()
+{
+    QTest::addColumn<int>("style");
+
+    QTest::addRow("video first") << static_cast<int>(FlyViewSettings::VideoFirst);
+    QTest::addRow("classic") << static_cast<int>(FlyViewSettings::Classic);
+}
+
+void FlyViewVideoFirstUITest::_testAirspaceLookup()
+{
+    QFETCH(int, style);
+    _flyViewStyle = static_cast<decltype(_flyViewStyle)>(style);
+
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    AccessController* const access = AccessController::instance();
+    const QString option = QStringLiteral("lookup");
+    const auto restoreOption = qScopeGuard([access, option] { (void) access->setAirspaceOption(option, 0); });
+
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(); },
+        [&](QPointer<MockLink>, Vehicle* vehicle) {
+            QTRY_VERIFY_WITH_TIMEOUT(vehicle->coordinate().isValid(), TestTimeout::mediumMs());
+            const QGeoCoordinate home = vehicle->coordinate();
+            _loadZonesAround(folder, home);
+            if (QTest::currentTestFailed()) {
+                return;
+            }
+            const auto* const monitor = _window->property("civilAirspaceMonitor").value<QObject*>();
+            QTRY_COMPARE_WITH_TIMEOUT(monitor->property("datasetDate").toString(), QStringLiteral("2026-12-30"),
+                                      TestTimeout::longMs());
+
+            const QString panelName = QStringLiteral("airspaceLookupPanel");
+            const QString mapName = QStringLiteral("flyViewGeoMapAdapter");
+            QVERIFY(!findVisibleItem(_rootItem, panelName));
+            QVERIFY(access->setAirspaceOption(option, 1));
+            QVERIFY(findVisibleItem(_rootItem, panelName, TestTimeout::mediumMs()));
+
+            QQuickItem* const map = findItem(_rootItem, mapName);
+            QQuickItem* const latitude = findItem(_rootItem, QStringLiteral("airspaceLookupLatitude"));
+            QQuickItem* const longitude = findItem(_rootItem, QStringLiteral("airspaceLookupLongitude"));
+            QQuickItem* const pin = findItem(_rootItem, QStringLiteral("airspaceLookupPin"));
+            const QObject* const dialog = _window->findChild<QObject*>(QStringLiteral("airspaceLookupDialog"));
+            QVERIFY(map && latitude && longitude && pin && dialog);
+            const QString go = QStringLiteral("airspaceLookupGo");
+            const auto isOpen = [dialog] { return dialog->property("opened").toBool(); };
+            const auto center = [map] { return map->property("center").value<QGeoCoordinate>(); };
+            const auto check = [&](const QGeoCoordinate& position) {
+                latitude->setProperty("text", QString::number(position.latitude(), 'f', 7));
+                longitude->setProperty("text", QString::number(position.longitude(), 'f', 7));
+                return clickButton(go);
+            };
+
+            const QGeoCoordinate inRed(home.latitude() + 0.001, home.longitude());
+            QVERIFY(check(inRed));
+            QTRY_VERIFY(isOpen());
+            QVERIFY(dialog->property("title").toString().contains(QStringLiteral("Red")));
+            QVERIFY(dialog->property("text").toString().contains(QStringLiteral("Red test zone")));
+            QVERIFY(pin->isVisible());
+            QTRY_COMPARE_LT(center().distanceTo(inRed), 5.);
+            QVERIFY(!map->property("pipMode").toBool());
+
+            // Far away and in no zone. The vehicle does not pull the map back.
+            const QGeoCoordinate outside(home.latitude() + 1., home.longitude());
+            QVERIFY(check(outside));
+            QTRY_VERIFY(!isOpen());
+            QTRY_COMPARE_LT(center().distanceTo(outside), 5.);
+            const QVariant geoMap = map->property("geoMap");
+            QVERIFY(!geoMap.value<QObject*>()->property("followOffscreenVehicle").toBool());
+
+            // As copied from a map app
+            latitude->setProperty("text", QStringLiteral("(%1, %2)").arg(home.latitude()).arg(home.longitude()));
+            longitude->setProperty("text", QString());
+            QVERIFY(clickButton(go));
+            QTRY_VERIFY(isOpen());
+            QVERIFY(dialog->property("title").toString().contains(QStringLiteral("Yellow")));
+
+            latitude->setProperty("text", QStringLiteral("121.5"));
+            longitude->setProperty("text", QStringLiteral("25"));
+            QVERIFY(clickButton(go));
+            QTRY_VERIFY(!isOpen());
+            QVERIFY(!pin->isVisible());
+
+            // A tap looks up the position instead of offering the guided actions
+            QVERIFY(clickItemFraction(mapName, 0.35, 0.6));
+            QTRY_VERIFY(pin->isVisible());
+            QVERIFY(latitude->property("text").toString() != QStringLiteral("121.5"));
+            QVERIFY(!findVisibleItem(_rootItem, QStringLiteral("flyViewMapClickActions")));
+
+            vehicle->setArmed(true, false /* showError */);
+            QTRY_VERIFY_WITH_TIMEOUT(vehicle->armed(), TestTimeout::mediumMs());
+            QTRY_VERIFY(!map->property("lookupPicking").toBool());
+            QVERIFY(!pin->isVisible());
+            QVERIFY(clickButton(QStringLiteral("airspaceLookupOpen")));
+            QVERIFY(findVisibleItem(_rootItem, panelName, TestTimeout::mediumMs()));
         });
 }
 

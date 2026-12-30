@@ -100,61 +100,14 @@ Item {
         onClicked: detailsDialog.open()
     }
 
-    component AirspaceDialog: Dialog {
-        id: dialog
-
-        required property string actionText
-        property int actionRole: DialogButtonBox.RejectRole
-
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(parent.width * 0.9, ScreenTools.defaultFontPixelWidth * 72)
-        height: Math.min(parent.height * 0.75, ScreenTools.defaultFontPixelHeight * 20)
-        modal: true
-        onAboutToShow: mainWindow.dismissMapClickPanel()
-
-        background: Rectangle {
-            color: QGroundControl.globalPalette.window
-            border.color: QGroundControl.globalPalette.borderSubtle
-            radius: ScreenTools.defaultBorderRadius
-        }
-
-        header: QGCLabel {
-            padding: dialog.padding
-            text: dialog.title
-            font.pointSize: ScreenTools.mediumFontPointSize
-            wrapMode: Text.Wrap
-        }
-
-        footer: DialogButtonBox {
-            background: null
-            padding: dialog.padding
-            alignment: Qt.AlignRight
-
-            QGCButton {
-                text: dialog.actionText
-                primary: dialog.actionRole === DialogButtonBox.AcceptRole
-                DialogButtonBox.buttonRole: dialog.actionRole
-            }
-        }
-    }
-
     AirspaceDialog {
         id: detailsDialog
         title: qsTr("Civil airspace")
         actionText: qsTr("Close")
-        contentItem: ScrollView {
-            contentWidth: availableWidth
-            QGCLabel {
-                width: detailsDialog.availableWidth
-                textFormat: Text.PlainText
-                wrapMode: Text.Wrap
-                text: [root._status,
-                    qsTr("Data date: %1").arg(monitor.datasetDate || qsTr("Unknown")),
-                    qsTr("This check uses the loaded snapshot and horizontal position only."),
-                    ...Array.from(monitor.details)].join("\n\n")
-            }
-        }
+        text: [root._status,
+            qsTr("Data date: %1").arg(monitor.datasetDate || qsTr("Unknown")),
+            qsTr("This check uses the loaded snapshot and horizontal position only."),
+            ...Array.from(monitor.details)].join("\n\n")
     }
 
     AirspaceDialog {
@@ -164,14 +117,6 @@ Item {
         title: qsTr("Red airspace zone")
         actionText: qsTr("OK")
         actionRole: DialogButtonBox.AcceptRole
-        contentItem: ScrollView {
-            contentWidth: availableWidth
-            QGCLabel {
-                width: warning.availableWidth
-                textFormat: Text.PlainText
-                wrapMode: Text.Wrap
-                text: warning.reasons.join("\n\n") + "\n\n" + qsTr("OK acknowledges this notice only.")
-            }
-        }
+        text: reasons.join("\n\n") + "\n\n" + qsTr("OK acknowledges this notice only.")
     }
 }

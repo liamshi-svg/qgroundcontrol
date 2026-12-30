@@ -92,6 +92,9 @@ public:
     /// Speaks that the vehicle was stopped before a red zone.
     Q_INVOKABLE void announceStop();
 
+    /// The "state" (Loading, MissingData, Clear, Yellow or Red) and "details" of a position, whatever the vehicle does
+    Q_INVOKABLE QVariantMap lookup(const QGeoCoordinate& coordinate) const;
+
     /// What to draw in an area: "polygons" and "yellowLines" hold keys, which are valid until catalogChanged, and
     /// "limited" tells that some shapes were left out.
     Q_INVOKABLE QVariantMap mapPolygons(double south, double west, double north, double east) const;

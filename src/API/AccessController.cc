@@ -126,6 +126,7 @@ AccessController::AccessController(QObject* parent)
         {QStringLiteral("alerts"), savedAirspace.value(QStringLiteral("alerts"), true).toBool()},
         {QStringLiteral("voice"), savedAirspace.value(QStringLiteral("voice"), true).toBool()},
         {QStringLiteral("stop"), savedAirspace.value(QStringLiteral("stop"), false).toBool()},
+        {QStringLiteral("lookup"), savedAirspace.value(QStringLiteral("lookup"), false).toBool()},
         {QStringLiteral("autoUpdate"), savedAirspace.value(QStringLiteral("autoUpdate"), true).toBool()},
         {QStringLiteral("map"), savedAirspace.value(QStringLiteral("map"), true).toBool()},
         {QStringLiteral("redPercent"),

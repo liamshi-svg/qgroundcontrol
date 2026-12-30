@@ -226,6 +226,22 @@ QString AirspaceMonitor::datasetDate() const
     return _catalog ? _catalog->date : QString();
 }
 
+QVariantMap AirspaceMonitor::lookup(const QGeoCoordinate& coordinate) const
+{
+    State state = _loadFinished ? MissingData : Loading;
+    QStringList details;
+    if (_catalog && coordinate.isValid()) {
+        const QPointF point(coordinate.longitude(), coordinate.latitude());
+        const auto red = Catalog::hits(_catalog->red, point);
+        const auto yellow = Catalog::hits(_catalog->yellow, point);
+        state = !red.isEmpty() ? Red : (!yellow.isEmpty() ? Yellow : Clear);
+        for (const Catalog::Zone* zone : red + yellow) {
+            details.append(zone->detail);
+        }
+    }
+    return {{QStringLiteral("state"), static_cast<int>(state)}, {QStringLiteral("details"), details}};
+}
+
 QVariantMap AirspaceMonitor::mapPolygons(double south, double west, double north, double east) const
 {
     if (!_catalog || !std::isfinite(south) || !std::isfinite(west) || !std::isfinite(north) || !std::isfinite(east) ||
