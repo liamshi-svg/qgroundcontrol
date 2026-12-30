@@ -544,17 +544,23 @@ void FlyViewVideoFirstUITest::_testCruiseSpeedBar()
             const auto setTarget = [bar](double speed) {
                 return QMetaObject::invokeMethod(bar, "setTarget", Q_ARG(QVariant, speed));
             };
-            QVERIFY(setTarget(4.));
-            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), 4., TestTimeout::mediumMs());
+            QVERIFY(setTarget(2.5));
+            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), 2.5, TestTimeout::mediumMs());
             vehicle->setFlightMode(vehicle->rtlFlightMode());
             QTRY_COMPARE_WITH_TIMEOUT(vehicle->flightMode(), vehicle->rtlFlightMode(), TestTimeout::mediumMs());
             QTRY_VERIFY(qIsNaN(bar->property("target").toDouble()));
             QVERIFY(bar->isVisible());
+            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), -2., TestTimeout::mediumMs());
+            sendFromAvoidance();
+            QTRY_COMPARE_WITH_TIMEOUT(limit(), 3., TestTimeout::mediumMs());
+            vehicle->setFlightMode(vehicle->offboardFlightMode());
+            QTRY_COMPARE_WITH_TIMEOUT(vehicle->flightMode(), vehicle->offboardFlightMode(), TestTimeout::mediumMs());
+            QVERIFY(qIsNaN(bar->property("target").toDouble()));
             QVERIFY(setTarget(2.));
             QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), 2., TestTimeout::mediumMs());
             vehicle->setFlightMode(vehicle->missionFlightMode());
-            QTRY_COMPARE_WITH_TIMEOUT(bar->property("target").toDouble(), 4., TestTimeout::mediumMs());
-            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), 4., TestTimeout::mediumMs());
+            QTRY_COMPARE_WITH_TIMEOUT(bar->property("target").toDouble(), 2.5, TestTimeout::mediumMs());
+            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), 2.5, TestTimeout::mediumMs());
         });
 }
 

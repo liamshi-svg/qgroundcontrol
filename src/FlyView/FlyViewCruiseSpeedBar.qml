@@ -32,16 +32,19 @@ Rectangle {
     readonly property bool _armed: !!vehicle && vehicle.armed
     readonly property bool _multirotorUnderway: _armed && vehicle.airborne && !vehicle.inFwdFlight
                                                 && vehicle.haveMRSpeedLimits && vehicle.supports.guidedMode
-                                                && (vehicle.flightMode === vehicle.missionFlightMode || _returning
+                                                && (vehicle.flightMode === vehicle.missionFlightMode || _inReturnMode
                                                     || _avoidanceFlies)
-    readonly property bool _returning: !!vehicle && vehicle.flightMode !== ""
-                                       && (vehicle.flightMode === vehicle.rtlFlightMode
-                                           || vehicle.flightMode === vehicle.smartRTLFlightMode)
-    /// Avoidance takes a mission over in the mode for companion computers
+    readonly property bool _inReturnMode: !!vehicle && vehicle.flightMode !== ""
+                                          && (vehicle.flightMode === vehicle.rtlFlightMode
+                                              || vehicle.flightMode === vehicle.smartRTLFlightMode)
+    readonly property string _flightMode: vehicle ? vehicle.flightMode : ""
+    /// Avoidance takes a mission or a return over in the mode for companion computers
     readonly property bool _avoidanceFlies: _avoidanceLimits && vehicle.offboardFlightMode !== ""
                                             && vehicle.flightMode === vehicle.offboardFlightMode
     readonly property int _missionIndex: missionController.currentMissionIndex
 
+    /// Stays set while avoidance flies the return
+    property bool _returning: false
     property real _vehicleLimit: NaN
     property real _usualSpeed: NaN
     property real _missionTarget: NaN
@@ -90,7 +93,7 @@ Rectangle {
     function _resume() {
         _refreshSpeeds()
         if (_multirotorUnderway && !isNaN(target)) {
-            _send(target)
+            setTarget(target)
         }
     }
 
@@ -127,11 +130,22 @@ Rectangle {
         _refreshSpeeds()
     }
     on_MultirotorUnderwayChanged: _resume()
-    on_ReturningChanged: {
-        if (!_returning) {
-            _returnTarget = NaN
+    on_FlightModeChanged: {
+        if (_inReturnMode) {
+            _returning = true
+        } else if (!_avoidanceFlies) {
+            _returning = false
         }
-        _resume()
+    }
+    on_ReturningChanged: {
+        _returnTarget = NaN
+        if (_returning && !isNaN(_missionTarget)) {
+            // Avoidance would keep the speed of the mission
+            _refreshSpeeds()
+            _send(_defaultSpeedCommand)
+        } else {
+            _resume()
+        }
     }
     on_MissionIndexChanged: {
         // A speed in the plan replaces that of the pilot on the way
