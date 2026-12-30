@@ -5,9 +5,9 @@
 
 #include <QtCore/QElapsedTimer>
 #include <QtCore/QFile>
+#include <QtCore/QHash>
 #include <QtCore/QObject>
 #include <QtCore/QPointer>
-#include <QtCore/QSet>
 #include <QtCore/QSharedPointer>
 #include <QtCore/QTime>
 #include <QtCore/QTimer>
@@ -922,8 +922,10 @@ private:
     void _geoFenceManagerError          (int errorCode, const QString& errorMsg);
     void _rallyPointManagerError        (int errorCode, const QString& errorMsg);
     void _say                           (const QString& text);
-    /// Returns false for a message already spoken since the vehicle was disarmed. In flight every repeat is spoken.
-    bool _shouldSpeakMessage            (const QString& text);
+    /// Returns false for a repeat, which may differ in its measured values: of any message while disarmed, and of a
+    /// message less than critical shortly after it was spoken in flight.
+    bool _shouldSpeakMessage            (const QString& text, MAV_SEVERITY severity);
+    void _announceFlightMode            ();
     QString _vehicleIdSpeech            ();
     void _handleMavlinkLoggingData      (mavlink_message_t& message);
     void _handleMavlinkLoggingDataAcked (mavlink_message_t& message);
@@ -1025,6 +1027,7 @@ private:
     uint32_t _custom_mode_user_intention = 0;  ///< custom_mode_user_intention from CURRENT_MODE
     bool _has_custom_mode_user_intention = false;
     QString _lastAnnouncedFlightMode;
+    QTimer _flightModeSpeechTimer;
 
     /// Used to store a message being sent by sendMessageMultiple
     typedef struct {
@@ -1085,7 +1088,7 @@ private:
     float       _loadProgress           = 0.0f;
 
     QMap<QString, QTime> _noisySpokenPrearmMap; ///< Used to prevent PreArm messages from being spoken too often
-    QSet<QString> _messagesSpokenWhileDisarmed; ///< Cleared whenever the armed state changes
+    QHash<QString, QElapsedTimer> _spokenMessages; ///< Cleared whenever the armed state changes
 
     // Orbit status values
     bool            _orbitActive = false;
