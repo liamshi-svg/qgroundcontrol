@@ -81,12 +81,13 @@ void SettingsPageWidthUITest::_testPageFitsHerelinkWidth()
         if (!child->isVisible()) {
             continue;
         }
-        const qreal childRight = child->mapToScene(QPointF(child->width(), 0)).x();
-        QVERIFY2(
-            childRight <= rightEdge + kWidthTolerancePx,
+        const auto childRight = [child] { return child->mapToScene(QPointF(child->width(), 0)).x(); };
+        // The page is laid out over several frames
+        QTRY_VERIFY2(
+            childRight() <= rightEdge + kWidthTolerancePx,
             qPrintable(QStringLiteral("%1 extends %2 px past the page")
                            .arg(child->objectName().isEmpty() ? QStringLiteral("<unnamed child>") : child->objectName())
-                           .arg(childRight - rightEdge)));
+                           .arg(childRight() - rightEdge)));
     }
 
     stopUI();

@@ -402,9 +402,10 @@ void TopLevelViewsTest::_testSettingsDividerVisibility()
     QVERIFY(clickToolSelectDropdownButton(QStringLiteral("toolbar_viewSettings")));
     QVERIFY(findVisibleItem(_rootItem, QStringLiteral("settings_buttonList")));
 
-    const QList<QQuickItem*> dividers = findItemsByPrefix(_rootItem, QStringLiteral("settingsDivider_"));
+    // The settings load asynchronously
+    QList<QQuickItem*> dividers;
+    QTRY_COMPARE((dividers = findItemsByPrefix(_rootItem, QStringLiteral("settingsDivider_"))).size(), 6);
     const QList<QQuickItem*> headings = findItemsByPrefix(_rootItem, QStringLiteral("settingsHeading_"));
-    QCOMPARE(dividers.size(), 6);
     QCOMPARE(headings.size(), 5);
     const auto groupsShown = [&dividers, &headings]() {
         // No line above the first group
@@ -492,8 +493,8 @@ void TopLevelViewsTest::_testDiscoveredCameraReceiverSettingsVisible()
     QQuickItem* const sourceGroup = findVisibleItem(_rootItem, QStringLiteral("settingsGroup_VideoSource"));
     QVERIFY(sourceGroup);
     VideoSettings* const videoSettings = SettingsManager::instance()->videoSettings();
-    const QQuickItem* const sourceControl = findVisibleFactControl(sourceGroup, videoSettings->videoSource());
-    QVERIFY(sourceControl);
+    const QQuickItem* sourceControl = nullptr;
+    QTRY_VERIFY((sourceControl = findVisibleFactControl(sourceGroup, videoSettings->videoSource())));
     QTRY_VERIFY(!sourceControl->isEnabled());
     const QQuickItem* tileCameraControl = nullptr;
     QTRY_VERIFY((tileCameraControl = findVisibleFactControl(sourceGroup, videoSettings->uvcTileCamera())));
@@ -589,8 +590,8 @@ void TopLevelViewsTest::_testUsbCameraSettingsShowForTileCamera()
 
     QQuickItem* const videoPage = findVisibleItem(_rootItem, QStringLiteral("settingsPage_Video"));
     QVERIFY(videoPage);
-    QQuickItem* const rotation = findLabelledControl(videoPage, videoSettings->uvcCameraRotation()->label());
-    QVERIFY(rotation);
+    QQuickItem* rotation = nullptr;
+    QTRY_VERIFY((rotation = findLabelledControl(videoPage, videoSettings->uvcCameraRotation()->label())));
     QVERIFY(!rotation->isVisible());
 
     // The camera the test attaches isn't one Qt knows.
