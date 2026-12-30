@@ -3,6 +3,8 @@
 #include <chrono>
 
 #include <QtCore/QHash>
+#include <QtCore/QList>
+#include <QtCore/QLocale>
 #include <QtCore/QObject>
 #include <QtCore/QSet>
 #include <QtCore/QString>
@@ -71,6 +73,9 @@ private:
 
     /// Applies engine-dependent settings (locale, cached capabilities) for the current engine.
     void _applyEngineSettings();
+
+    /// Returns the voice locale for the app language: same territory, then same language, then US English.
+    static QLocale _speechLocale(const QLocale& appLocale, const QList<QLocale>& available, const QLocale& fallback);
 
     /// Finalizes initialization once the engine is Ready: applies settings, wires Facts, sets volume.
     void _finishInit();

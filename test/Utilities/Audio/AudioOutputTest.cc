@@ -59,6 +59,38 @@ void AudioOutputTest::_abbreviationsReplacedAtTokenBoundaries()
     QCOMPARE(AudioOutput::_replaceAbbreviations(input), expected);
 }
 
+void AudioOutputTest::_chineseTextIsNotRewritten()
+{
+    const QString text = QStringLiteral("高度 -10.5 m，GPS 1500ms");
+    QCOMPARE(AudioOutput::_fixTextMessageForAudio(text), text);
+}
+
+void AudioOutputTest::_speechLocaleFollowsAppLanguage_data()
+{
+    QTest::addColumn<QString>("app");
+    QTest::addColumn<QStringList>("available");
+    QTest::addColumn<QString>("expected");
+
+    QTest::addRow("same territory") << "zh_TW" << QStringList{"en_US", "zh_CN", "zh_TW"} << "zh_TW";
+    QTest::addRow("same language") << "zh_TW" << QStringList{"en_US", "zh_CN"} << "zh_CN";
+    QTest::addRow("no voice for the language") << "zh_TW" << QStringList{"de_DE", "en_US"} << "en_US";
+    QTest::addRow("no English voice either") << "zh_TW" << QStringList{"de_DE", "fr_FR"} << "fr_FR";
+    QTest::addRow("English app") << "en_US" << QStringList{"en_GB", "en_US", "zh_TW"} << "en_US";
+}
+
+void AudioOutputTest::_speechLocaleFollowsAppLanguage()
+{
+    QFETCH(QString, app);
+    QFETCH(QStringList, available);
+    QFETCH(QString, expected);
+
+    QList<QLocale> locales;
+    for (const QString& name : available) {
+        locales.append(QLocale(name));
+    }
+    QCOMPARE(AudioOutput::_speechLocale(QLocale(app), locales, QLocale("fr_FR")), QLocale(expected));
+}
+
 #include "UnitTest.h"
 
 UT_REGISTER_TEST(AudioOutputTest, TestLabel::Unit, TestLabel::Utilities)

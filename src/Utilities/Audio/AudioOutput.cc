@@ -1,6 +1,7 @@
 #include "AudioOutput.h"
 #include "Fact.h"
 #include "AppMessages.h"
+#include "QGCApplication.h"
 #include "QGCLoggingCategory.h"
 #ifdef QGC_PIPER_TTS
 #include "PiperTtsEngine.h"
@@ -205,6 +206,8 @@ void AudioOutput::_finishInit()
     _initialized = true;
     _setVolume();
 
+    (void) connect(qgcApp(), &QGCApplication::languageChanged, this, &AudioOutput::_applyEngineSettings);
+
     qCDebug(AudioOutputLog) << "AudioOutput initialized with volume:" << _volumeSetting() << "%";
 }
 
@@ -224,10 +227,7 @@ void AudioOutput::_applyEngineSettings()
         return;
     }
 
-    const QLocale defaultLocale("en_US");
-    if (_engine->availableLocales().contains(defaultLocale)) {
-        _engine->setLocale(defaultLocale);
-    }
+    _engine->setLocale(_speechLocale(qgcApp()->getCurrentLanguage(), _engine->availableLocales(), _engine->locale()));
 
     // Pin an explicit voice so output doesn't depend on the engine's per-OS default.
     const QList<QVoice> voices = _engine->availableVoices();
@@ -236,6 +236,28 @@ void AudioOutput::_applyEngineSettings()
     }
 
     _speakCapable = _engine->engineCapabilities().testFlag(QTextToSpeech::Capability::Speak);
+}
+
+QLocale AudioOutput::_speechLocale(const QLocale& appLocale, const QList<QLocale>& available, const QLocale& fallback)
+{
+    QLocale sameLanguage = QLocale::c();
+    for (const QLocale& locale : available) {
+        if (locale.language() != appLocale.language()) {
+            continue;
+        }
+        if (locale.territory() == appLocale.territory()) {
+            return locale;
+        }
+        if (sameLanguage == QLocale::c()) {
+            sameLanguage = locale;
+        }
+    }
+    if (sameLanguage != QLocale::c()) {
+        return sameLanguage;
+    }
+
+    const QLocale english(QLocale::English, QLocale::UnitedStates);
+    return available.contains(english) ? english : fallback;
 }
 
 void AudioOutput::_setVolume()
@@ -327,6 +349,12 @@ void AudioOutput::testAudioOutput()
 
 QString AudioOutput::_fixTextMessageForAudio(const QString &string)
 {
+    // The replacements are English words, which a Chinese voice would read in the middle of a Chinese sentence.
+    static const QRegularExpression hanRegex(QStringLiteral("\\p{Han}"));
+    if (string.contains(hanRegex)) {
+        return string;
+    }
+
     QString result = string;
     // Before abbreviations: spelled acronyms end in '.', which would hide the word a hyphen is attached to.
     result = _replaceNegativeSigns(result);
