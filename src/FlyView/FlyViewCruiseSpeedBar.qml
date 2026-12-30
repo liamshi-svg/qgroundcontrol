@@ -144,9 +144,9 @@ Rectangle {
     on_ReturningChanged: {
         _returnTarget = NaN
         if (_returning && !isNaN(_missionTarget)) {
-            // Avoidance would keep the speed of the mission
+            // The speed of the mission may still reach the vehicle after the return has started
             _refreshSpeeds()
-            _send(_defaultSpeedCommand)
+            restoreUsualSpeed()
         } else {
             _resume()
         }
