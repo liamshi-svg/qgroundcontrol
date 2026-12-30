@@ -32,6 +32,7 @@ GeoMap {
     property bool showCivilAirspace: false
     property real controlsLeftMargin: ScreenTools.defaultFontPixelWidth * 0.75
     property real controlsTopMargin: ScreenTools.defaultFontPixelWidth * 0.75
+    property real hintBottomMargin: 0  ///< Height at the bottom center that the host UI covers
 
     readonly property bool isSatelliteMap: _mapTypeSetting.indexOf("Satellite") > -1 || _mapTypeSetting.indexOf("Hybrid") > -1
 

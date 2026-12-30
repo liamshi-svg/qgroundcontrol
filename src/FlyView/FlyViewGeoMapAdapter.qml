@@ -120,6 +120,12 @@ Item {
 
         followViewportRect: root.viewportRect
         followOccluders: root.occluders
+        hintBottomMargin: {
+            const center = root.viewportRect.width / 2
+            const tops = root.occluders.filter(r => r.x < center && r.x + r.width > center && r.y > root.viewportRect.height / 2)
+                                       .map(r => r.y)
+            return tops.length ? root.height - root.viewportRect.y - Math.min(...tops) : 0
+        }
 
         followVehicleIn3D: root._flyViewSettings.followVehicleIn3D.rawValue
         // The heading of the followed vehicle is no view the user chose for the other maps

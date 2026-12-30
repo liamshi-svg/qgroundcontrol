@@ -61,7 +61,7 @@ Item {
     QGCLabel {
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: ScreenTools.defaultFontPixelHeight
+        anchors.bottomMargin: root.mapView.hintBottomMargin + ScreenTools.defaultFontPixelHeight
         visible: root._monitor.datasetDate !== "" && viewport.limited
         text: qsTr("Some civil airspace boundaries are hidden at this scale. Zoom in to see details.")
         color: "white"
