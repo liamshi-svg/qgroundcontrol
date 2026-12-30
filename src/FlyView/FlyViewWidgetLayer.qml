@@ -24,6 +24,7 @@ Item {
     property var    mapControl
     property var    viewer3DCameraController
     property bool   videoFirst:             false   ///< Values at the bottom center and buttons at the thumbs
+    property real   fullWidth:              width   ///< Also while a value slider takes some of it
     property bool   videoIsMain:            false
     property bool   clean:                  false   ///< Only what the pilot has to see over the video
 
@@ -228,8 +229,8 @@ Item {
     Loader {
         id:                         virtualJoystickMultiTouch
         z:                          QGroundControl.zOrderTopMost + 1
-        anchors.right:              parent.right
-        anchors.rightMargin:        _rightMargin
+        // A change of the width centers the sticks, also one that is held
+        width:                      videoFirst ? fullWidth : parent.width - anchors.leftMargin - _rightMargin
         height:                     Math.min(parent.height * (videoFirst ? 0.34 : 0.25), ScreenTools.defaultFontPixelWidth * 16)
         visible:                    _virtualJoystickEnabled && !QGroundControl.videoManager.fullScreen && !(_activeVehicle ? _activeVehicle.usingHighLatencyLink : false)
         anchors.bottom:             parent.bottom
@@ -261,7 +262,7 @@ Item {
                             Math.min(_root.width - panel.x + _toolsMargin, _root.width / 2 - height - anchors.leftMargin))
         }
 
-        property real rootWidth:            _root.width
+        property real rootWidth:            videoFirst ? fullWidth : _root.width
         property var  itemX:                virtualJoystickMultiTouch.x   // real X on screen
 
         onRootWidthChanged: virtualJoystickMultiTouch.status == Loader.Ready && visible ? virtualJoystickMultiTouch.item.uiTotalWidth = rootWidth : undefined

@@ -17,6 +17,7 @@ private slots:
     void _testNothingOverlaps_data();
     void _testNothingOverlaps();
     void _testTakeoffAsksFirst();
+    void _testSticksStayBesideAltitudeSlider();
     void _testClickOnVideoHidesControls();
     void _testMenuHasFlightActionsAndViews();
     void _testMenuDoesNotRepeatStartMission();

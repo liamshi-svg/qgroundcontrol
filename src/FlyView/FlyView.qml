@@ -128,6 +128,7 @@ Item {
             z:                      _fullItemZorder + 2
             pipViewRect:            _pipView.visible ? Qt.rect(_pipView.x + _pipView.occupiedRect.x - x, _pipView.y + _pipView.occupiedRect.y - y, _pipView.occupiedRect.width, _pipView.occupiedRect.height) : Qt.rect(0, height, 0, 0)
             videoFirst:             _videoFirst
+            fullWidth:              parent.width - _widgetMargin * 2
             videoIsMain:            !_mainWindowIsMap && !_is3DMode
             clean:                  _clean
             mapControl:             _mapControl
@@ -168,6 +169,8 @@ Item {
             anchors.top:        parent.top
             anchors.bottom:     parent.bottom
             anchors.topMargin:  toolbar.height
+            // Ends above the sticks, which stay in place
+            anchors.bottomMargin: _videoFirst && widgetLayer.sticksShown ? parent.height - widgetLayer.y - _layerOccluders.virtualJoystickRight.y : 0
             z:                  QGroundControl.zOrderTopMost
             visible:            false
         }
