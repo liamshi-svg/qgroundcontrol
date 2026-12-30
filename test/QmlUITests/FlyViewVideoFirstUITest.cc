@@ -179,33 +179,32 @@ void FlyViewVideoFirstUITest::_testSticksStayBesideAltitudeSlider()
         qScopeGuard([virtualJoystick, saved = virtualJoystick->rawValue()] { virtualJoystick->setRawValue(saved); });
     virtualJoystick->setRawValue(true);
 
-    runWithMockLink([] { return MockLink::startPX4MockLink(); },
-                    [this](QPointer<MockLink>, Vehicle*) {
-                        const QString takeoffName = QStringLiteral("flyViewPrimaryAction");
-                        const QQuickItem* const takeoff =
-                            findVisibleItem(_rootItem, takeoffName, TestTimeout::mediumMs());
-                        QVERIFY(takeoff);
-                        QTRY_VERIFY_WITH_TIMEOUT(takeoff->isEnabled(), TestTimeout::longMs());
-                        QQuickItem* const stick =
-                            findVisibleItem(_rootItem, QStringLiteral("virtualJoystickRightStick"));
-                        QVERIFY(stick);
-                        const auto sceneRect = [](const QQuickItem* item) {
-                            return item->mapRectToScene(QRectF(QPointF(), item->size()));
-                        };
-                        const QRectF before = sceneRect(stick);
-                        stick->setProperty("stickPositionX", stick->width() * 0.75);
-                        QCOMPARE(stick->property("xAxis").toReal(), 0.5);
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(); },
+        [this](QPointer<MockLink>, Vehicle*) {
+            const QString takeoffName = QStringLiteral("flyViewPrimaryAction");
+            const QQuickItem* const takeoff = findVisibleItem(_rootItem, takeoffName, TestTimeout::mediumMs());
+            QVERIFY(takeoff);
+            QTRY_VERIFY_WITH_TIMEOUT(takeoff->isEnabled(), TestTimeout::longMs());
+            QQuickItem* const stick = findVisibleItem(_rootItem, QStringLiteral("virtualJoystickRightStick"));
+            QVERIFY(stick);
+            const auto sceneRect = [](const QQuickItem* item) {
+                return item->mapRectToScene(QRectF(QPointF(), item->size()));
+            };
+            const QRectF before = sceneRect(stick);
+            stick->setProperty("stickPositionX", stick->width() * 0.75);
+            QCOMPARE(stick->property("xAxis").toReal(), 0.5);
 
-                        QVERIFY(clickButton(takeoffName));
-                        const QQuickItem* const slider = findVisibleItem(
-                            _rootItem, QStringLiteral("guidedValueSlider"), TestTimeout::mediumMs());
-                        QVERIFY(slider);
-                        QVERIFY(findVisibleItem(_rootItem, QStringLiteral("flyViewConfirmPanel")));
-                        QCOMPARE(sceneRect(stick), before);
-                        QVERIFY(!sceneRect(slider).intersects(before));
-                        // A held stick keeps its value
-                        QCOMPARE(stick->property("xAxis").toReal(), 0.5);
-                    });
+            QVERIFY(clickButton(takeoffName));
+            const QQuickItem* const slider =
+                findVisibleItem(_rootItem, QStringLiteral("guidedValueSlider"), TestTimeout::mediumMs());
+            QVERIFY(slider);
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("flyViewConfirmPanel")));
+            QCOMPARE(sceneRect(stick), before);
+            QVERIFY(!sceneRect(slider).intersects(before));
+            // A held stick keeps its value
+            QCOMPARE(stick->property("xAxis").toReal(), 0.5);
+        });
 }
 
 void FlyViewVideoFirstUITest::_testClickOnVideoHidesControls()
