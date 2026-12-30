@@ -185,7 +185,7 @@ Item {
                     height: width
                     source: "/res/XDelete.svg"
                     fillMode: Image.PreserveAspectFit
-                    color: qgcPal.text
+                    color: qgcPal.textPrimary
 
                     QGCMouseArea {
                         anchors.fill: parent
