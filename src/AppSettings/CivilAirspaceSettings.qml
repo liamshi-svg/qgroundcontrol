@@ -49,6 +49,17 @@ SettingsPage {
                 checked = Qt.binding(() => root._options.alerts)
             }
         }
+
+        QGCCheckBoxSlider {
+            objectName: "civilAirspace_voice"
+            Layout.fillWidth: true
+            text: qsTr("Speak when entering or leaving a red or yellow zone")
+            checked: root._options.voice
+            onClicked: {
+                AccessController.setAirspaceOption("voice", checked)
+                checked = Qt.binding(() => root._options.voice)
+            }
+        }
     }
 
     QGCGroupBox {

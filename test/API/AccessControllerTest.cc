@@ -189,12 +189,14 @@ void AccessControllerTest::_testAirspaceOptions()
 {
     const QString enabled = QStringLiteral("enabled");
     const QString redPercent = QStringLiteral("redPercent");
+    const QString voice = QStringLiteral("voice");
     const QString settingsPage = AccessController::settingsPageInterface(QStringLiteral("Civil Airspace"));
     AccessController controller(nullptr);
     controller.logout();
 
     QVERIFY(controller.airspaceOptions().value(enabled).toBool());
     QCOMPARE(controller.airspaceOptions().value(redPercent).toInt(), 35);
+    QVERIFY(controller.airspaceOptions().value(voice).toBool());
     QVERIFY(!controller.setAirspaceOption(enabled, false));
     QVERIFY(!controller.canAccess(settingsPage));
 
@@ -203,10 +205,12 @@ void AccessControllerTest::_testAirspaceOptions()
     QVERIFY(!controller.setAirspaceOption(QStringLiteral("unknown"), 1));
     QVERIFY(controller.setAirspaceOption(enabled, false));
     QVERIFY(controller.setAirspaceOption(redPercent, 150));
+    QVERIFY(controller.setAirspaceOption(voice, false));
 
     const AccessController restarted(nullptr);
     QVERIFY(!restarted.airspaceOptions().value(enabled).toBool());
     QCOMPARE(restarted.airspaceOptions().value(redPercent).toInt(), 90);
+    QVERIFY(!restarted.airspaceOptions().value(voice).toBool());
     QVERIFY(!restarted.operatorCanAccess(settingsPage));
 }
 

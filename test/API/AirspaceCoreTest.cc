@@ -8,6 +8,7 @@
 #include <QtCore/QRegularExpression>
 #include <QtCore/QStandardPaths>
 #include <QtCore/QTemporaryDir>
+#include <QtTest/QSignalSpy>
 
 #include "AirspaceCatalog.h"
 #include "AirspaceDataset.h"
@@ -58,6 +59,21 @@ bool writeDataset(const QString& folder, bool syncNames, const QString& date, in
                polygonLayer(QStringLiteral("yellow-1"))) &&
            writeFile(dir.filePath(syncNames ? QStringLiteral("manifest.json") : QStringLiteral("source-manifest.json")),
                      manifest(date, redCount));
+}
+
+const QGeoCoordinate kOutside(26, 122);
+const QGeoCoordinate kInYellow(24.2, 120.2);
+const QGeoCoordinate kInRed(24.5, 120.5);
+
+/// Installs a small red zone inside the yellow zone.
+bool writeNestedZones()
+{
+    const QString folder = AirspaceMonitor::dataFolder();
+    return QDir().mkpath(folder) && writeDataset(folder, false, QStringLiteral("2026-11-12")) &&
+           writeFile(QDir(folder).filePath(QStringLiteral("red.geojson")),
+                     QStringLiteral(R"({"type":"FeatureCollection","features":[{"type":"Feature","id":"red-1",)"
+                                    R"("properties":{"name":"Red"},"geometry":{"type":"Polygon","coordinates":)"
+                                    R"([[[120.4,24.4],[120.6,24.4],[120.6,24.6],[120.4,24.6],[120.4,24.4]]]}}]})"));
 }
 
 void removeSharedFolders()
@@ -171,6 +187,64 @@ void AirspaceCoreTest::_testMapShapesByKey()
         QVERIFY(monitor.mapPolygon(key).isEmpty());
         QVERIFY(monitor.mapYellowLine(key).isEmpty());
     }
+}
+
+void AirspaceCoreTest::_testZoneAnnouncements()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    monitor.setVoiceAlerts(true);
+    monitor._leaveTimer.setInterval(50);
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    QSignalSpy spy(&monitor, &AirspaceMonitor::zoneAnnounced);
+    monitor.resetVehicle(true);
+
+    monitor.acceptPosition(kOutside);
+    QCOMPARE(spy.count(), 0);
+    monitor.acceptPosition(kInYellow);
+    QCOMPARE(spy.count(), 1);
+    QVERIFY(spy.last().first().toString().contains(QStringLiteral("entered a restricted zone")));
+    monitor.acceptPosition(kInRed);
+    QCOMPARE(spy.count(), 2);
+    QVERIFY(spy.last().first().toString().contains(QStringLiteral("entered a no-fly zone")));
+
+    monitor.acceptPosition(kInYellow);
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 3, kTimeoutMs);
+    QVERIFY(spy.last().first().toString().contains(QStringLiteral("is in a restricted zone")));
+    monitor.acceptPosition(kOutside);
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 4, kTimeoutMs);
+    QVERIFY(spy.last().first().toString().contains(QStringLiteral("left the restricted zone")));
+
+    monitor.setVoiceAlerts(false);
+    monitor.acceptPosition(kInRed);
+    QCOMPARE(monitor.state(), AirspaceMonitor::Red);
+    QCOMPARE(spy.count(), 4);
+    monitor.setVoiceAlerts(true);
+    QCOMPARE(spy.count(), 5);
+}
+
+void AirspaceCoreTest::_testZoneAnnouncementsAtBoundary()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    monitor.setVoiceAlerts(true);
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    QSignalSpy spy(&monitor, &AirspaceMonitor::zoneAnnounced);
+    monitor.resetVehicle(true);
+
+    for (int i = 0; i < 5; ++i) {
+        monitor.acceptPosition(kInRed);
+        monitor.acceptPosition(kInYellow);
+        QVERIFY(monitor._leaveTimer.isActive());
+    }
+    monitor.acceptPosition(kInRed);
+    QVERIFY(!monitor._leaveTimer.isActive());
+    QCOMPARE(spy.count(), 1);
+
+    monitor.resetVehicle(false);
+    monitor.resetVehicle(true);
+    monitor.acceptPosition(kInRed);
+    QCOMPARE(spy.count(), 2);
 }
 
 void AirspaceCoreTest::_testBuildCollection()

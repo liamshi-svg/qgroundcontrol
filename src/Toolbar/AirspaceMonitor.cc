@@ -16,6 +16,7 @@
 
 #include "AirspaceCatalog.h"
 #include "AirspaceDataset.h"
+#include "AudioOutput.h"
 
 using Catalog = AirspaceCore::Catalog;
 
@@ -53,10 +54,16 @@ AirspaceMonitor::AirspaceMonitor(QObject* parent)
     _positionTimeout.setInterval(5000);
     connect(&_positionTimeout, &QTimer::timeout, this, [this]() {
         _position = {};
+        _leaveTimer.stop();
         if (_connected && _catalog) {
             _setResult(Stale);
         }
     });
+
+    // Position noise at a boundary must not repeat the announcements, so leaving a zone only counts after a while.
+    _leaveTimer.setSingleShot(true);
+    _leaveTimer.setInterval(10000);
+    connect(&_leaveTimer, &QTimer::timeout, this, [this]() { _announceZone(_pendingZone); });
 
     // Properties set from QML arrive before this runs, so the data is read once.
     QMetaObject::invokeMethod(this, &AirspaceMonitor::reload, Qt::QueuedConnection);
@@ -77,6 +84,18 @@ void AirspaceMonitor::setExtraDirectory(const QString& directory)
     if (_started) {
         reload();
     }
+}
+
+void AirspaceMonitor::setVoiceAlerts(bool voiceAlerts)
+{
+    if (_voiceAlerts == voiceAlerts) {
+        return;
+    }
+    _voiceAlerts = voiceAlerts;
+    _leaveTimer.stop();
+    _announcedZone = Clear;
+    emit voiceAlertsChanged();
+    _applyPosition();
 }
 
 void AirspaceMonitor::reload()
@@ -228,6 +247,8 @@ void AirspaceMonitor::resetVehicle(bool connected)
     _positionTimeout.stop();
     _position = {};
     _redHits.clear();
+    _leaveTimer.stop();
+    _announcedZone = Clear;
     _applyPosition();
 }
 
@@ -276,10 +297,46 @@ void AirspaceMonitor::_applyPosition()
         details.append(zone->detail);
     }
     _redHits = std::move(ids);
-    _setResult(!red.isEmpty() ? Red : (!yellow.isEmpty() ? Yellow : Clear), std::move(details));
+    const State zone = !red.isEmpty() ? Red : (!yellow.isEmpty() ? Yellow : Clear);
+    _setResult(zone, std::move(details));
+    _updateAnnouncedZone(zone);
     if (!newReasons.isEmpty()) {
         emit redAlert(newReasons);
     }
+}
+
+void AirspaceMonitor::_updateAnnouncedZone(State zone)
+{
+    if (!_voiceAlerts) {
+        return;
+    }
+    // Clear, Yellow and Red are ordered by severity
+    if (zone >= _announcedZone) {
+        _leaveTimer.stop();
+        if (zone > _announcedZone) {
+            _announceZone(zone);
+        }
+    } else if (!_leaveTimer.isActive() || zone != _pendingZone) {
+        _pendingZone = zone;
+        _leaveTimer.start();
+    }
+}
+
+void AirspaceMonitor::_announceZone(State zone)
+{
+    QString message;
+    if (zone == Red) {
+        message = tr("Warning, the vehicle has entered a no-fly zone");
+    } else if (zone == Yellow) {
+        message = _announcedZone == Red ? tr("The vehicle has left the no-fly zone and is in a restricted zone")
+                                        : tr("Caution, the vehicle has entered a restricted zone");
+    } else {
+        message = _announcedZone == Red ? tr("The vehicle has left the no-fly zone")
+                                        : tr("The vehicle has left the restricted zone");
+    }
+    _announcedZone = zone;
+    AudioOutput::instance()->say(message);
+    emit zoneAnnounced(message);
 }
 
 void AirspaceMonitor::_setResult(State state, QStringList details)

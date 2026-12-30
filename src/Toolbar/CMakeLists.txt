@@ -48,6 +48,7 @@ target_link_libraries(
     ToolbarModule
     PRIVATE
         AirspaceCore
+        QGCAudio
         Qt6::Concurrent
         Qt6::Positioning
         Qt6::Gui

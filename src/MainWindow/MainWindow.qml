@@ -23,6 +23,7 @@ ApplicationWindow {
 
     AirspaceMonitor {
         id: civilAirspace
+        voiceAlerts: AccessController.airspaceOptions.voice
         extraDirectory: QGroundControl.settingsManager.appSettings.savePath.rawValue + "/Airspace"
     }
     // The special casing for android prevents white bars from showing up on the edges of the screen with newer android versions

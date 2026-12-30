@@ -18,12 +18,16 @@ class AirspaceMonitor : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
+
+    friend class AirspaceCoreTest;
+
     Q_PROPERTY(State state READ state NOTIFY resultChanged)
     Q_PROPERTY(QStringList details READ details NOTIFY resultChanged)
     Q_PROPERTY(QString datasetDate READ datasetDate NOTIFY catalogChanged)
     Q_PROPERTY(bool dataAvailable READ dataAvailable NOTIFY catalogChanged)
     Q_PROPERTY(QString dataSource READ dataSource NOTIFY catalogChanged)
     Q_PROPERTY(QString dataFolder READ dataFolder CONSTANT)
+    Q_PROPERTY(bool voiceAlerts READ voiceAlerts WRITE setVoiceAlerts NOTIFY voiceAlertsChanged)
     Q_PROPERTY(QString extraDirectory READ extraDirectory WRITE setExtraDirectory NOTIFY extraDirectoryChanged)
 
 public:
@@ -60,6 +64,11 @@ public:
 
     void setExtraDirectory(const QString& directory);
 
+    bool voiceAlerts() const { return _voiceAlerts; }
+
+    /// Speaks when the vehicle enters or leaves a red or yellow zone.
+    void setVoiceAlerts(bool voiceAlerts);
+
     /// Reads the data again, after it was added or updated.
     Q_INVOKABLE void reload();
 
@@ -78,11 +87,15 @@ signals:
     void resultChanged();
     void catalogChanged();
     void extraDirectoryChanged();
+    void voiceAlertsChanged();
+    void zoneAnnounced(const QString& message);
     void redAlert(const QStringList& newReasons);
 
 private:
     void _applyPosition();
     void _setResult(State state, QStringList details = {});
+    void _updateAnnouncedZone(State zone);
+    void _announceZone(State zone);
 
     std::shared_ptr<const AirspaceCore::Catalog> _catalog;
     QString _extraDirectory;
@@ -94,5 +107,9 @@ private:
     QGeoCoordinate _position;
     QTimer _positionTimeout;
     QSet<QString> _redHits;
+    bool _voiceAlerts = false;
+    State _announcedZone = Clear;
+    State _pendingZone = Clear;
+    QTimer _leaveTimer;
     QStringList _details;
 };

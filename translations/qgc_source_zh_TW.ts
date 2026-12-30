@@ -29731,6 +29731,29 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
 </context>
 <context>
+    <name>AirspaceMonitor</name>
+    <message>
+        <source>Warning, the vehicle has entered a no-fly zone</source>
+        <translation>警告，飛機已進入禁航區</translation>
+    </message>
+    <message>
+        <source>The vehicle has left the no-fly zone and is in a restricted zone</source>
+        <translation>飛機已離開禁航區，目前在限航區</translation>
+    </message>
+    <message>
+        <source>Caution, the vehicle has entered a restricted zone</source>
+        <translation>注意，飛機已進入限航區</translation>
+    </message>
+    <message>
+        <source>The vehicle has left the no-fly zone</source>
+        <translation>飛機已離開禁航區</translation>
+    </message>
+    <message>
+        <source>The vehicle has left the restricted zone</source>
+        <translation>飛機已離開限航區</translation>
+    </message>
+</context>
+<context>
     <name>CivilAirspaceSettings</name>
     <message>
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="18"/>
@@ -29756,6 +29779,10 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="44"/>
         <source>Show red-zone pop-up alerts</source>
         <translation>彈出紅區警示</translation>
+    </message>
+    <message>
+        <source>Speak when entering or leaving a red or yellow zone</source>
+        <translation>進出禁航區（紅區）或限航區（黃區）時語音提醒</translation>
     </message>
     <message>
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="55"/>
