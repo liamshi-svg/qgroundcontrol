@@ -237,7 +237,12 @@ void AudioOutput::_applyEngineSettings()
     // Pin an explicit voice so output doesn't depend on the engine's per-OS default.
     const QList<QVoice> voices = _engine->availableVoices();
     if (!voices.isEmpty()) {
-        _engine->setVoice(voices.constFirst());
+        // Google's engine names its voices "...-local" and "...-network"; the latter need the internet.
+        const auto offline = std::ranges::find_if(
+            voices, [](const QVoice& voice) { return voice.name().endsWith(QLatin1String("-local")); });
+        _engine->setVoice((offline != voices.cend()) ? *offline : voices.constFirst());
+        qCDebug(AudioOutputLog) << "Voice:" << _engine->voice().name()
+                                << "locale:" << _engine->locale().name();
     }
 
     _speakCapable = _engine->engineCapabilities().testFlag(QTextToSpeech::Capability::Speak);
@@ -245,20 +250,10 @@ void AudioOutput::_applyEngineSettings()
 
 QLocale AudioOutput::_speechLocale(const QLocale& appLocale, const QList<QLocale>& available, const QLocale& fallback)
 {
-    QLocale sameLanguage = QLocale::c();
     for (const QLocale& locale : available) {
-        if (locale.language() != appLocale.language()) {
-            continue;
-        }
-        if (locale.territory() == appLocale.territory()) {
+        if ((locale.language() == appLocale.language()) && (locale.territory() == appLocale.territory())) {
             return locale;
         }
-        if (sameLanguage == QLocale::c()) {
-            sameLanguage = locale;
-        }
-    }
-    if (sameLanguage != QLocale::c()) {
-        return sameLanguage;
     }
 
     const QLocale english(QLocale::English, QLocale::UnitedStates);

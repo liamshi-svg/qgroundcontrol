@@ -78,7 +78,8 @@ private:
     /// Applies engine-dependent settings (locale, cached capabilities) for the current engine.
     void _applyEngineSettings();
 
-    /// Returns the voice locale for the app language: same territory, then same language, then US English.
+    /// Returns the voice locale for the app language and territory, or US English. Another territory is
+    /// not used: a Taiwanese user must not get a voice from China or Hong Kong.
     static QLocale _speechLocale(const QLocale& appLocale, const QList<QLocale>& available, const QLocale& fallback);
 
     /// Finalizes initialization once the engine is Ready: applies settings, wires Facts, sets volume.

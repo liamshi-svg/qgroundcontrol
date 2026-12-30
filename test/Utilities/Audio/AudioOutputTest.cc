@@ -72,7 +72,7 @@ void AudioOutputTest::_speechLocaleFollowsAppLanguage_data()
     QTest::addColumn<QString>("expected");
 
     QTest::addRow("same territory") << "zh_TW" << QStringList{"en_US", "zh_CN", "zh_TW"} << "zh_TW";
-    QTest::addRow("same language") << "zh_TW" << QStringList{"en_US", "zh_CN"} << "zh_CN";
+    QTest::addRow("other territories are not used") << "zh_TW" << QStringList{"yue_HK", "zh_CN", "en_US"} << "en_US";
     QTest::addRow("no voice for the language") << "zh_TW" << QStringList{"de_DE", "en_US"} << "en_US";
     QTest::addRow("no English voice either") << "zh_TW" << QStringList{"de_DE", "fr_FR"} << "fr_FR";
     QTest::addRow("English app") << "en_US" << QStringList{"en_GB", "en_US", "zh_TW"} << "en_US";
