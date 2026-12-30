@@ -241,8 +241,7 @@ void AudioOutput::_applyEngineSettings()
         const auto offline = std::ranges::find_if(
             voices, [](const QVoice& voice) { return voice.name().endsWith(QLatin1String("-local")); });
         _engine->setVoice((offline != voices.cend()) ? *offline : voices.constFirst());
-        qCDebug(AudioOutputLog) << "Voice:" << _engine->voice().name()
-                                << "locale:" << _engine->locale().name();
+        qCDebug(AudioOutputLog) << "Voice:" << _engine->voice().name() << "locale:" << _engine->locale().name();
     }
 
     _speakCapable = _engine->engineCapabilities().testFlag(QTextToSpeech::Capability::Speak);

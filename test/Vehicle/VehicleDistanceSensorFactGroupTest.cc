@@ -214,7 +214,7 @@ void VehicleDistanceSensorFactGroupTest::_testObstacleRing()
 {
     VehicleDistanceSensorFactGroup group;
     Ring ring = cameraRing();
-    ring[RING_SIZE - 7] = 450; // 35 degrees to the left
+    ring[RING_SIZE - 7] = 450;  // 35 degrees to the left
     reportRing(group, ring);
 
     QVERIFY(group.telemetryAvailable());

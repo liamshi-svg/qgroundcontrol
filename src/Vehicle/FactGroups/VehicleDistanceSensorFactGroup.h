@@ -59,6 +59,7 @@ public:
 
     /// The part of each 45 degree sector that is reported, in degrees clockwise from the middle of the sector
     QList<qreal> proximityCoveredFrom() const { return _coveredFrom; }
+
     QList<qreal> proximityCoveredTo() const { return _coveredTo; }
 
     /// A direction not reported for this long has no value any more
@@ -83,15 +84,16 @@ private:
     /// What one kind of message tells of a sector
     struct SectorReading
     {
-        double meters = std::numeric_limits<double>::quiet_NaN(); ///< Infinity if nothing is within the range
+        double meters = std::numeric_limits<double>::quiet_NaN();  ///< Infinity if nothing is within the range
         qreal from = -HALF_SECTOR;
         qreal to = HALF_SECTOR;
-        QElapsedTimer age;                                        ///< Invalid if nothing is known
+        QElapsedTimer age;  ///< Invalid if nothing is known
     };
+
     using SectorReadings = std::array<SectorReading, SECTOR_COUNT>;
 
-    void _handleDistanceSensor(const mavlink_message_t &message);
-    void _handleObstacleDistance(Vehicle *vehicle, const mavlink_message_t &message);
+    void _handleDistanceSensor(const mavlink_message_t& message);
+    void _handleObstacleDistance(Vehicle* vehicle, const mavlink_message_t& message);
     void _setProximityRange(double minMeters, double maxMeters);
     void _updateSectors();
     void _setProximityStale(bool stale);
@@ -111,8 +113,8 @@ private:
 
     /// Clockwise from the nose, every 45 degrees
     const std::array<Fact*, SECTOR_COUNT> _sectorFacts{&_rotationNoneFact,   &_rotationYaw45Fact,  &_rotationYaw90Fact,
-                                            &_rotationYaw135Fact, &_rotationYaw180Fact, &_rotationYaw225Fact,
-                                            &_rotationYaw270Fact, &_rotationYaw315Fact};
+                                                       &_rotationYaw135Fact, &_rotationYaw180Fact, &_rotationYaw225Fact,
+                                                       &_rotationYaw270Fact, &_rotationYaw315Fact};
     // Kept apart, as a vehicle can send both and the nearer one counts
     SectorReadings _distanceSensorReadings;
     SectorReadings _obstacleDistanceReadings;

@@ -30,18 +30,18 @@ VehicleDistanceSensorFactGroup::VehicleDistanceSensorFactGroup(QObject *parent)
 void VehicleDistanceSensorFactGroup::handleMessage(Vehicle *vehicle, const mavlink_message_t &message)
 {
     switch (message.msgid) {
-    case MAVLINK_MSG_ID_DISTANCE_SENSOR:
-        _handleDistanceSensor(message);
-        break;
-    case MAVLINK_MSG_ID_OBSTACLE_DISTANCE:
-        _handleObstacleDistance(vehicle, message);
-        break;
-    default:
-        break;
+        case MAVLINK_MSG_ID_DISTANCE_SENSOR:
+            _handleDistanceSensor(message);
+            break;
+        case MAVLINK_MSG_ID_OBSTACLE_DISTANCE:
+            _handleObstacleDistance(vehicle, message);
+            break;
+        default:
+            break;
     }
 }
 
-void VehicleDistanceSensorFactGroup::_handleDistanceSensor(const mavlink_message_t &message)
+void VehicleDistanceSensorFactGroup::_handleDistanceSensor(const mavlink_message_t& message)
 {
     mavlink_distance_sensor_t distanceSensor{};
     mavlink_msg_distance_sensor_decode(&message, &distanceSensor);
@@ -89,7 +89,7 @@ void VehicleDistanceSensorFactGroup::_handleDistanceSensor(const mavlink_message
     }
 }
 
-void VehicleDistanceSensorFactGroup::_handleObstacleDistance(Vehicle *vehicle, const mavlink_message_t &message)
+void VehicleDistanceSensorFactGroup::_handleObstacleDistance(Vehicle* vehicle, const mavlink_message_t& message)
 {
     mavlink_obstacle_distance_t obstacles{};
     mavlink_msg_obstacle_distance_decode(&message, &obstacles);
@@ -120,8 +120,8 @@ void VehicleDistanceSensorFactGroup::_handleObstacleDistance(Vehicle *vehicle, c
         if (centimeters == UINT16_MAX) {
             continue;
         }
-        const double meters = (centimeters > obstacles.max_distance) ? std::numeric_limits<double>::infinity()
-                                                                     : (centimeters / 100.0);
+        const double meters =
+            (centimeters > obstacles.max_distance) ? std::numeric_limits<double>::infinity() : (centimeters / 100.0);
         for (size_t sector = 0; sector < readings.size(); ++sector) {
             const qreal angle = std::remainder(firstAngle + (i * increment) - (sector * 2. * HALF_SECTOR), 360.);
             const qreal from = std::max(angle - halfWidth, -HALF_SECTOR);
@@ -161,10 +161,10 @@ void VehicleDistanceSensorFactGroup::_handleObstacleDistance(Vehicle *vehicle, c
 void VehicleDistanceSensorFactGroup::_setProximityRange(double minMeters, double maxMeters)
 {
     // The widest of several sensors, so that nothing one of them sees counts as beyond the range
-    minDistance()->setRawValue(
-        _proximityAvailable ? std::min(minDistance()->rawValue().toDouble(), minMeters) : minMeters);
-    maxDistance()->setRawValue(
-        _proximityAvailable ? std::max(maxDistance()->rawValue().toDouble(), maxMeters) : maxMeters);
+    minDistance()->setRawValue(_proximityAvailable ? std::min(minDistance()->rawValue().toDouble(), minMeters)
+                                                   : minMeters);
+    maxDistance()->setRawValue(_proximityAvailable ? std::max(maxDistance()->rawValue().toDouble(), maxMeters)
+                                                   : maxMeters);
 
     if (!_proximityAvailable) {
         _proximityAvailable = true;
@@ -211,9 +211,8 @@ void VehicleDistanceSensorFactGroup::_updateSectors()
             _sectorFacts[i]->setRawValue(distances[i]);
         }
     }
-    const bool sameDistances =
-        std::equal(distances.cbegin(), distances.cend(), _distances.cbegin(),
-                   [](qreal a, qreal b) { return (a == b) || (qIsNaN(a) && qIsNaN(b)); });
+    const bool sameDistances = std::equal(distances.cbegin(), distances.cend(), _distances.cbegin(),
+                                          [](qreal a, qreal b) { return (a == b) || (qIsNaN(a) && qIsNaN(b)); });
     if (!sameDistances) {
         _distances = distances;
         emit proximityDistancesChanged();

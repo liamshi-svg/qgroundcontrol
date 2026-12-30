@@ -99,8 +99,7 @@ int TileImageSource::_nextLevelUp(const TileMath::TileKey& key, int levelsUp) co
 void TileImageSource::_lookUpTile(int requestId, const TileMath::TileKey& key, int levelsUp)
 {
     const TileMath::TileKey source = ancestorOf(key, levelsUp);
-    QGCFetchTileTask* const task =
-        QGeoFileTileCacheQGC::createFetchTileTask(_mapType, source.x, source.y, source.zoom);
+    QGCFetchTileTask* const task = QGeoFileTileCacheQGC::createFetchTileTask(_mapType, source.x, source.y, source.zoom);
     connect(task, &QGCFetchTileTask::tileFetched, this, [this, requestId, key, levelsUp](QGCCacheTile* tile) {
         const std::unique_ptr<QGCCacheTile> guard(tile);  // caller-owned per task contract
         if (!_pending.contains(requestId)) {

@@ -1927,7 +1927,6 @@ double Vehicle::missionSpeedMultirotorMetersSecond()
     return _firmwarePlugin->missionSpeedMultirotorMetersSecond(this);
 }
 
-
 double Vehicle::maximumEquivalentAirspeed()
 {
     return _firmwarePlugin->maximumEquivalentAirspeed(this);

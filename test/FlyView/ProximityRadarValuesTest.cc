@@ -4,8 +4,8 @@
 #include <array>
 
 #include <QtCore/QScopeGuard>
-#include <QtQml/QQmlComponent>
 #include <QtQml/QJSValue>
+#include <QtQml/QQmlComponent>
 #include <QtQml/QQmlEngine>
 #include <QtTest/QSignalSpy>
 #include <QtTest/QTest>
@@ -166,8 +166,7 @@ void ProximityRadarValuesTest::_testLevels()
 
     // Nor is the end of a range shorter than the distance to warn at
     Fact* const caution = SettingsManager::instance()->flyViewSettings()->obstacleCautionDistance();
-    const auto restoreCaution =
-        qScopeGuard([caution, saved = caution->rawValue()] { caution->setRawValue(saved); });
+    const auto restoreCaution = qScopeGuard([caution, saved = caution->rawValue()] { caution->setRawValue(saved); });
     caution->setRawValue(20);
     QCOMPARE(levels().at(0), int(Free));
 

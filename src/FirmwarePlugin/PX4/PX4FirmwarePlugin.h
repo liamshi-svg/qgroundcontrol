@@ -26,7 +26,7 @@ public:
     void                setGuidedMode                   (Vehicle* vehicle, bool guidedMode) const override;
     QString             pauseFlightMode                 (void) const override;
     QString             missionFlightMode               (void) const override;
-    QString             offboardFlightMode              (void) const override;
+    QString offboardFlightMode(void) const override;
     QString             rtlFlightMode                   (void) const override;
     QString             landFlightMode                  (void) const override;
     QString             takeControlFlightMode           (void) const override;
@@ -40,7 +40,7 @@ public:
     void                guidedModeLand                  (Vehicle* vehicle) const override;
     void                guidedModeTakeoff               (Vehicle* vehicle, double takeoffAltRel) const override;
     double              maximumHorizontalSpeedMultirotorMetersSecond(Vehicle* vehicle) const override;
-    double              missionSpeedMultirotorMetersSecond(Vehicle* vehicle) const override;
+    double missionSpeedMultirotorMetersSecond(Vehicle* vehicle) const override;
     double              maximumEquivalentAirspeed(Vehicle* vehicle) const override;
     double              minimumEquivalentAirspeed(Vehicle* vehicle) const override;
     bool                mulirotorSpeedLimitsAvailable(Vehicle* vehicle) const override;

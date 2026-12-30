@@ -18,33 +18,31 @@ VehicleObjectAvoidance::VehicleObjectAvoidance(Vehicle *vehicle, QObject* parent
 }
 
 //-----------------------------------------------------------------------------
-void
-VehicleObjectAvoidance::handleMessage(const mavlink_message_t& message)
+void VehicleObjectAvoidance::handleMessage(const mavlink_message_t& message)
 {
     if (message.compid != MAV_COMP_ID_OBSTACLE_AVOIDANCE) {
         return;
     }
 
     switch (message.msgid) {
-    case MAVLINK_MSG_ID_HEARTBEAT:
-        _plannerTimeout.start();
-        _setPlannerActive(mavlink_msg_heartbeat_get_system_status(&message) == MAV_STATE_ACTIVE);
-        break;
-    case MAVLINK_MSG_ID_VELOCITY_LIMITS: {
-        // It keeps limiting the speed whatever state its heartbeat tells, as without camera images
-        const float limit = mavlink_msg_velocity_limits_get_horizontal_speed_limit(&message);
-        _speedLimitTimeout.start();
-        _setSpeedLimit((std::isfinite(limit) && limit > 0.f) ? static_cast<qreal>(limit) : qQNaN());
-        break;
-    }
-    default:
-        break;
+        case MAVLINK_MSG_ID_HEARTBEAT:
+            _plannerTimeout.start();
+            _setPlannerActive(mavlink_msg_heartbeat_get_system_status(&message) == MAV_STATE_ACTIVE);
+            break;
+        case MAVLINK_MSG_ID_VELOCITY_LIMITS: {
+            // It keeps limiting the speed whatever state its heartbeat tells, as without camera images
+            const float limit = mavlink_msg_velocity_limits_get_horizontal_speed_limit(&message);
+            _speedLimitTimeout.start();
+            _setSpeedLimit((std::isfinite(limit) && limit > 0.f) ? static_cast<qreal>(limit) : qQNaN());
+            break;
+        }
+        default:
+            break;
     }
 }
 
 //-----------------------------------------------------------------------------
-void
-VehicleObjectAvoidance::_setPlannerActive(bool active)
+void VehicleObjectAvoidance::_setPlannerActive(bool active)
 {
     if (_plannerActive != active) {
         _plannerActive = active;
@@ -53,8 +51,7 @@ VehicleObjectAvoidance::_setPlannerActive(bool active)
 }
 
 //-----------------------------------------------------------------------------
-void
-VehicleObjectAvoidance::_setSpeedLimit(qreal limit)
+void VehicleObjectAvoidance::_setSpeedLimit(qreal limit)
 {
     if (_speedLimit != limit && !(qIsNaN(_speedLimit) && qIsNaN(limit))) {
         _speedLimit = limit;

@@ -123,9 +123,9 @@ void AirspaceUpdater::_downloadFinished(const AirspaceFetcher::Outcome& outcome)
         return;
     }
     _nextCheck.setRemainingTime(kCheckInterval);
-    _setStatus(false, tr("The airspace data was updated: %1 red and %2 yellow zones")
-                          .arg(outcome.redCount)
-                          .arg(outcome.yellowCount));
+    _setStatus(
+        false,
+        tr("The airspace data was updated: %1 red and %2 yellow zones").arg(outcome.redCount).arg(outcome.yellowCount));
     emit updated();
 }
 

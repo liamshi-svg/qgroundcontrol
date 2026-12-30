@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+#include <atomic>
 #include <functional>
 #include <memory>
 
@@ -14,9 +16,6 @@
 #include <QtCore/QVariantList>
 #include <QtPositioning/QGeoCoordinate>
 #include <QtQmlIntegration/QtQmlIntegration>
-
-#include <array>
-#include <atomic>
 
 #include "QGCMAVLink.h"
 #include "VehicleFactGroup.h"
@@ -178,7 +177,7 @@ public:
     Q_PROPERTY(int                  sensorsHealthBits           READ sensorsHealthBits                                              NOTIFY sensorsHealthBitsChanged)
     Q_PROPERTY(int                  sensorsUnhealthyBits        READ sensorsUnhealthyBits                                           NOTIFY sensorsUnhealthyBitsChanged) ///< Combination of enabled and health
     Q_PROPERTY(QString              missionFlightMode           READ missionFlightMode                                              CONSTANT)
-    Q_PROPERTY(QString              offboardFlightMode          READ offboardFlightMode                                             CONSTANT)
+    Q_PROPERTY(QString offboardFlightMode READ offboardFlightMode CONSTANT)
     Q_PROPERTY(QString              pauseFlightMode             READ pauseFlightMode                                                CONSTANT)
     Q_PROPERTY(QString              rtlFlightMode               READ rtlFlightMode                                                  CONSTANT)
     Q_PROPERTY(QString              smartRTLFlightMode          READ smartRTLFlightMode                                             CONSTANT)
@@ -541,7 +540,7 @@ public:
     int             sensorsHealthBits           () const { return static_cast<int>(_onboardControlSensorsHealth); }
     int             sensorsUnhealthyBits        () const { return static_cast<int>(_onboardControlSensorsUnhealthy); }
     QString         missionFlightMode           () const;
-    QString         offboardFlightMode          () const;
+    QString offboardFlightMode() const;
     QString         pauseFlightMode             () const;
     QString         rtlFlightMode               () const;
     QString         smartRTLFlightMode          () const;
@@ -785,7 +784,7 @@ signals:
     void armedPositionChanged();
     void armedChanged                   (bool armed);
     void flightModeChanged              (const QString& flightMode);
-    void flightModeRequested            ();     ///< A flight mode change is about to be sent to the vehicle
+    void flightModeRequested();  ///< A flight mode change is about to be sent to the vehicle
     /// The custom mode used for health and arming check mode groups changed. Unlike flightModeChanged this also fires
     /// when only CURRENT_MODE's intended mode changes.
     void effectiveCustomModeChanged();
@@ -929,8 +928,8 @@ private:
     void _say                           (const QString& text);
     /// Returns false for a repeat, which may differ in its measured values: of any message while disarmed, and of a
     /// message less than critical shortly after it was spoken in flight.
-    bool _shouldSpeakMessage            (const QString& text, MAV_SEVERITY severity);
-    void _announceFlightMode            ();
+    bool _shouldSpeakMessage(const QString& text, MAV_SEVERITY severity);
+    void _announceFlightMode();
     QString _vehicleIdSpeech            ();
     void _handleMavlinkLoggingData      (mavlink_message_t& message);
     void _handleMavlinkLoggingDataAcked (mavlink_message_t& message);
@@ -1093,7 +1092,7 @@ private:
     float       _loadProgress           = 0.0f;
 
     QMap<QString, QTime> _noisySpokenPrearmMap; ///< Used to prevent PreArm messages from being spoken too often
-    QHash<QString, QElapsedTimer> _spokenMessages; ///< Cleared whenever the armed state changes
+    QHash<QString, QElapsedTimer> _spokenMessages;  ///< Cleared whenever the armed state changes
 
     // Orbit status values
     bool            _orbitActive = false;

@@ -78,57 +78,59 @@ void FlyViewVideoFirstUITest::_testNothingOverlaps()
         qScopeGuard([virtualJoystick, saved = virtualJoystick->rawValue()] { virtualJoystick->setRawValue(saved); });
     virtualJoystick->setRawValue(sticks);
 
-    runWithMockLink([] { return MockLink::startPX4MockLink(MockConfiguration::OptionEnableCamera |
-                                                           MockConfiguration::OptionEnableGimbal); },
-                    [this, size, sticks](QPointer<MockLink>, Vehicle*) {
-                        _window->resize(size);
-                        QTRY_COMPARE(_window->size(), size);
-                        _showVideoAsMain();
-                        if (QTest::currentTestFailed()) {
-                            return;
-                        }
+    runWithMockLink(
+        [] {
+            return MockLink::startPX4MockLink(MockConfiguration::OptionEnableCamera |
+                                              MockConfiguration::OptionEnableGimbal);
+        },
+        [this, size, sticks](QPointer<MockLink>, Vehicle*) {
+            _window->resize(size);
+            QTRY_COMPARE(_window->size(), size);
+            _showVideoAsMain();
+            if (QTest::currentTestFailed()) {
+                return;
+            }
 
-                        QStringList names{
-                            QStringLiteral("flyViewFlightCluster"),
-                            QStringLiteral("flyViewPrimaryAction"),
-                            QStringLiteral("flyViewCameraColumn"),
-                            QStringLiteral("flyViewPipView"),
-                            QStringLiteral("toolbar_statusPill"),
-                            // Shown without asking for them in the settings
-                            QStringLiteral("gimbalPitchUpButton"),
-                            QStringLiteral("gimbalPitchDownButton"),
-                        };
-                        if (sticks) {
-                            names << QStringLiteral("virtualJoystickLeftStick")
-                                  << QStringLiteral("virtualJoystickRightStick");
-                        }
-                        for (const QString& name : std::as_const(names)) {
-                            QVERIFY2(findVisibleItem(_rootItem, name, TestTimeout::mediumMs()), qPrintable(name));
-                        }
+            QStringList names{
+                QStringLiteral("flyViewFlightCluster"),
+                QStringLiteral("flyViewPrimaryAction"),
+                QStringLiteral("flyViewCameraColumn"),
+                QStringLiteral("flyViewPipView"),
+                QStringLiteral("toolbar_statusPill"),
+                // Shown without asking for them in the settings
+                QStringLiteral("gimbalPitchUpButton"),
+                QStringLiteral("gimbalPitchDownButton"),
+            };
+            if (sticks) {
+                names << QStringLiteral("virtualJoystickLeftStick") << QStringLiteral("virtualJoystickRightStick");
+            }
+            for (const QString& name : std::as_const(names)) {
+                QVERIFY2(findVisibleItem(_rootItem, name, TestTimeout::mediumMs()), qPrintable(name));
+            }
 
-                        const auto problem = [this, &names]() -> QString {
-                            const QRectF window(QPointF(), QSizeF(_window->size()));
-                            QList<QRectF> rects;
-                            for (const QString& name : names) {
-                                const QQuickItem* const item = findVisibleItem(_rootItem, name);
-                                if (!item) {
-                                    return name + QStringLiteral(" is hidden");
-                                }
-                                const QRectF rect = item->mapRectToScene(QRectF(QPointF(), item->size()));
-                                if (!window.adjusted(-1, -1, 1, 1).contains(rect)) {
-                                    return name + QStringLiteral(" leaves the window");
-                                }
-                                for (qsizetype i = 0; i < rects.size(); i++) {
-                                    if (rects.at(i).adjusted(1, 1, -1, -1).intersects(rect)) {
-                                        return names.at(i) + QStringLiteral(" overlaps ") + name;
-                                    }
-                                }
-                                rects << rect;
-                            }
-                            return {};
-                        };
-                        QTRY_COMPARE_WITH_TIMEOUT(problem(), QString(), TestTimeout::mediumMs());
-                    });
+            const auto problem = [this, &names]() -> QString {
+                const QRectF window(QPointF(), QSizeF(_window->size()));
+                QList<QRectF> rects;
+                for (const QString& name : names) {
+                    const QQuickItem* const item = findVisibleItem(_rootItem, name);
+                    if (!item) {
+                        return name + QStringLiteral(" is hidden");
+                    }
+                    const QRectF rect = item->mapRectToScene(QRectF(QPointF(), item->size()));
+                    if (!window.adjusted(-1, -1, 1, 1).contains(rect)) {
+                        return name + QStringLiteral(" leaves the window");
+                    }
+                    for (qsizetype i = 0; i < rects.size(); i++) {
+                        if (rects.at(i).adjusted(1, 1, -1, -1).intersects(rect)) {
+                            return names.at(i) + QStringLiteral(" overlaps ") + name;
+                        }
+                    }
+                    rects << rect;
+                }
+                return {};
+            };
+            QTRY_COMPARE_WITH_TIMEOUT(problem(), QString(), TestTimeout::mediumMs());
+        });
 }
 
 void FlyViewVideoFirstUITest::_testTakeoffAsksFirst()
@@ -173,8 +175,8 @@ void FlyViewVideoFirstUITest::_testClickOnVideoHidesControls()
                         if (QTest::currentTestFailed()) {
                             return;
                         }
-                        QQuickItem* const camera = findVisibleItem(_rootItem, QStringLiteral("flyViewCameraColumn"),
-                                                                   TestTimeout::mediumMs());
+                        QQuickItem* const camera =
+                            findVisibleItem(_rootItem, QStringLiteral("flyViewCameraColumn"), TestTimeout::mediumMs());
                         QVERIFY(camera);
                         QQuickItem* const cluster = findVisibleItem(_rootItem, QStringLiteral("flyViewFlightCluster"));
                         QVERIFY(cluster);
@@ -198,35 +200,34 @@ void FlyViewVideoFirstUITest::_testClickOnVideoHidesControls()
 
 void FlyViewVideoFirstUITest::_testMenuHasFlightActionsAndViews()
 {
-    runWithMockLink([] { return MockLink::startPX4MockLink(); },
-                    [this](QPointer<MockLink>, Vehicle*) {
-                        QVERIFY(clickButton(QStringLiteral("toolbar_qgcLogo")));
-                        QVERIFY(findVisibleItem(_rootItem,
-                                                QStringLiteral("toolbar_viewPlan"), TestTimeout::mediumMs()));
-                        QVERIFY(clickButton(QStringLiteral("toolbar_viewPlan")));
-                        QTRY_VERIFY(!findVisibleItem(_rootItem, QStringLiteral("flyViewFlightCluster")));
-                    });
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(); },
+        [this](QPointer<MockLink>, Vehicle*) {
+            QVERIFY(clickButton(QStringLiteral("toolbar_qgcLogo")));
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("toolbar_viewPlan"), TestTimeout::mediumMs()));
+            QVERIFY(clickButton(QStringLiteral("toolbar_viewPlan")));
+            QTRY_VERIFY(!findVisibleItem(_rootItem, QStringLiteral("flyViewFlightCluster")));
+        });
 }
 
 void FlyViewVideoFirstUITest::_testMenuDoesNotRepeatStartMission()
 {
-    runWithMockLink([] { return MockLink::startPX4MockLinkWithMission(); },
-                    [this](QPointer<MockLink>, Vehicle*) {
-                        const QQuickItem* const startButton = findVisibleItem(
-                            _rootItem, QStringLiteral("flyViewSecondaryAction"), TestTimeout::longMs());
-                        QVERIFY(startButton);
-                        const auto* const guided =
-                            startButton->parentItem()->property("guidedController").value<QObject*>();
-                        QVERIFY(guided);
-                        QVERIFY(guided->property("showStartMission").toBool());
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLinkWithMission(); },
+        [this](QPointer<MockLink>, Vehicle*) {
+            const QQuickItem* const startButton =
+                findVisibleItem(_rootItem, QStringLiteral("flyViewSecondaryAction"), TestTimeout::longMs());
+            QVERIFY(startButton);
+            const auto* const guided = startButton->parentItem()->property("guidedController").value<QObject*>();
+            QVERIFY(guided);
+            QVERIFY(guided->property("showStartMission").toBool());
 
-                        QVERIFY(clickButton(QStringLiteral("toolbar_qgcLogo")));
-                        QVERIFY(findVisibleItem(_rootItem,
-                                                QStringLiteral("toolbar_viewPlan"), TestTimeout::mediumMs()));
-                        const QString startName =
-                            QStringLiteral("flyViewAction_%1").arg(guided->property("actionStartMission").toInt());
-                        QVERIFY(!findVisibleItem(_rootItem, startName, 0));
-                    });
+            QVERIFY(clickButton(QStringLiteral("toolbar_qgcLogo")));
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("toolbar_viewPlan"), TestTimeout::mediumMs()));
+            const QString startName =
+                QStringLiteral("flyViewAction_%1").arg(guided->property("actionStartMission").toInt());
+            QVERIFY(!findVisibleItem(_rootItem, startName, 0));
+        });
 }
 
 void FlyViewVideoFirstUITest::_reportCurrentMissionItem(Vehicle* vehicle, uint16_t sequence)
@@ -486,10 +487,10 @@ void FlyViewVideoFirstUITest::_testCruiseSpeedBar()
             }
             const QQuickItem* const handle = findVisibleItem(_rootItem, QStringLiteral("cruiseSpeedHandle"));
             QVERIFY(handle);
-            QTRY_VERIFY2(handle->parentItem()->height() > handle->height() * 2,
-                         qPrintable(QStringLiteral("track %1, handle %2")
-                                        .arg(handle->parentItem()->height())
-                                        .arg(handle->height())));
+            QTRY_VERIFY2(
+                handle->parentItem()->height() > handle->height() * 2,
+                qPrintable(
+                    QStringLiteral("track %1, handle %2").arg(handle->parentItem()->height()).arg(handle->height())));
 
             const auto sentSpeed = [mockLink] {
                 mavlink_message_t message{};
@@ -572,31 +573,30 @@ void FlyViewVideoFirstUITest::_testCruiseSpeedBar()
 
 void FlyViewVideoFirstUITest::_testGripperIsBehindMore()
 {
-    runWithMockLink([] { return MockLink::startPX4MockLink(); },
-                    [this](QPointer<MockLink>, Vehicle* vehicle) {
-                        QVERIFY(vehicle->hasGripper());
-                        const QString releaseName = QStringLiteral("gripperAction_0");
-                        const QString moreName = QStringLiteral("flyViewCameraMoreButton");
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(); },
+        [this](QPointer<MockLink>, Vehicle* vehicle) {
+            QVERIFY(vehicle->hasGripper());
+            const QString releaseName = QStringLiteral("gripperAction_0");
+            const QString moreName = QStringLiteral("flyViewCameraMoreButton");
 
-                        const QString logoName = QStringLiteral("toolbar_qgcLogo");
-                        QVERIFY(clickButton(logoName));
-                        QVERIFY(findVisibleItem(_rootItem,
-                                                QStringLiteral("toolbar_viewPlan"), TestTimeout::mediumMs()));
-                        QVERIFY(!findVisibleItem(_rootItem, releaseName, 0));
-                        QVERIFY(clickButton(QStringLiteral("toolbar_viewFly")));
+            const QString logoName = QStringLiteral("toolbar_qgcLogo");
+            QVERIFY(clickButton(logoName));
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("toolbar_viewPlan"), TestTimeout::mediumMs()));
+            QVERIFY(!findVisibleItem(_rootItem, releaseName, 0));
+            QVERIFY(clickButton(QStringLiteral("toolbar_viewFly")));
 
-                        QTRY_VERIFY(!findVisibleItem(_rootItem, QStringLiteral("toolbar_viewPlan"), 0));
-                        QVERIFY(findVisibleItem(_rootItem, moreName, TestTimeout::mediumMs()));
-                        QVERIFY(clickButton(moreName));
-                        QVERIFY(findVisibleItem(_rootItem, releaseName, TestTimeout::mediumMs()));
-                        const QQuickItem* const panel =
-                            findVisibleItem(_rootItem, QStringLiteral("flyViewGripperPanel"));
-                        QVERIFY(panel);
-                        QVERIFY(QRectF(QPointF(), QSizeF(_window->size()))
-                                    .contains(panel->mapRectToScene(QRectF(QPointF(), panel->size()))));
-                        QVERIFY(clickButton(moreName));
-                        QTRY_VERIFY(!panel->isVisible());
-                    });
+            QTRY_VERIFY(!findVisibleItem(_rootItem, QStringLiteral("toolbar_viewPlan"), 0));
+            QVERIFY(findVisibleItem(_rootItem, moreName, TestTimeout::mediumMs()));
+            QVERIFY(clickButton(moreName));
+            QVERIFY(findVisibleItem(_rootItem, releaseName, TestTimeout::mediumMs()));
+            const QQuickItem* const panel = findVisibleItem(_rootItem, QStringLiteral("flyViewGripperPanel"));
+            QVERIFY(panel);
+            QVERIFY(QRectF(QPointF(), QSizeF(_window->size()))
+                        .contains(panel->mapRectToScene(QRectF(QPointF(), panel->size()))));
+            QVERIFY(clickButton(moreName));
+            QTRY_VERIFY(!panel->isVisible());
+        });
 }
 
 void FlyViewVideoFirstUITest::_testNearestObstacleInCompass_data()
@@ -617,8 +617,8 @@ void FlyViewVideoFirstUITest::_testNearestObstacleInCompass()
             _window->resize(size);
             QTRY_COMPARE(_window->size(), size);
 
-            const QQuickItem* const nearest = findVisibleItem(
-                _rootItem, QStringLiteral("flightClusterNearestObstacle"), TestTimeout::longMs());
+            const QQuickItem* const nearest =
+                findVisibleItem(_rootItem, QStringLiteral("flightClusterNearestObstacle"), TestTimeout::longMs());
             QVERIFY(nearest);
             const QQuickItem* const heading = findVisibleItem(_rootItem, QStringLiteral("flightClusterHeading"));
             const QQuickItem* const cluster = findVisibleItem(_rootItem, QStringLiteral("flyViewFlightCluster"));
@@ -648,8 +648,8 @@ void FlyViewVideoFirstUITest::_testMapButtonsMakeWayForTerrainProgress()
 
     runWithMockLink([] { return MockLink::startPX4MockLink(); },
                     [this](QPointer<MockLink>, Vehicle* vehicle) {
-                        const QQuickItem* const button = findVisibleItem(
-                            _rootItem, QStringLiteral("geoMapCompassButton"), TestTimeout::mediumMs());
+                        const QQuickItem* const button =
+                            findVisibleItem(_rootItem, QStringLiteral("geoMapCompassButton"), TestTimeout::mediumMs());
                         QVERIFY(button);
                         auto* const terrain = qobject_cast<TerrainFactGroup*>(vehicle->terrainFactGroup());
                         QVERIFY(terrain);
@@ -681,32 +681,31 @@ void FlyViewVideoFirstUITest::_testPipResizeHandleFacesTheFreeSide()
         qScopeGuard([virtualJoystick, saved = virtualJoystick->rawValue()] { virtualJoystick->setRawValue(saved); });
     virtualJoystick->setRawValue(sticks);
 
-    runWithMockLink(
-        [] { return MockLink::startPX4MockLink(); },
-        [this, sticks](QPointer<MockLink>, Vehicle*) {
-            QQuickItem* const pip =
-                findVisibleItem(_rootItem, QStringLiteral("flyViewPipView"), TestTimeout::mediumMs());
-            QVERIFY2(pip, "PiP view not visible");
-            // Hidden until the mouse is over it on a desktop
-            QQuickItem* const handle = findItem(_rootItem, QStringLiteral("pipResizeHandle"));
-            QVERIFY(handle);
-            QTRY_COMPARE(pip->property("atTop").toBool(), sticks);
-            QTRY_COMPARE(handle->y(), sticks ? pip->height() - handle->height() : 0.0);
-            QCOMPARE(handle->x() + handle->width(), pip->width());
+    runWithMockLink([] { return MockLink::startPX4MockLink(); },
+                    [this, sticks](QPointer<MockLink>, Vehicle*) {
+                        QQuickItem* const pip =
+                            findVisibleItem(_rootItem, QStringLiteral("flyViewPipView"), TestTimeout::mediumMs());
+                        QVERIFY2(pip, "PiP view not visible");
+                        // Hidden until the mouse is over it on a desktop
+                        QQuickItem* const handle = findItem(_rootItem, QStringLiteral("pipResizeHandle"));
+                        QVERIFY(handle);
+                        QTRY_COMPARE(pip->property("atTop").toBool(), sticks);
+                        QTRY_COMPARE(handle->y(), sticks ? pip->height() - handle->height() : 0.0);
+                        QCOMPARE(handle->x() + handle->width(), pip->width());
 
-            const qreal width = pip->width();
-            const qreal height = pip->height();
-            const QPoint start =
-                handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2)).toPoint();
-            const QPoint outwards(60, sticks ? 35 : -35);
-            QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, start);
-            QTest::mouseMove(_window, start + (outwards / 2));
-            QTest::mouseMove(_window, start + outwards);
-            QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, start + outwards);
-            QTRY_COMPARE_GT(pip->width(), width + 30);
-            QVERIFY(pip->height() > height);
-            QTRY_COMPARE(handle->y(), sticks ? pip->height() - handle->height() : 0.0);
-        });
+                        const qreal width = pip->width();
+                        const qreal height = pip->height();
+                        const QPoint start =
+                            handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2)).toPoint();
+                        const QPoint outwards(60, sticks ? 35 : -35);
+                        QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, start);
+                        QTest::mouseMove(_window, start + (outwards / 2));
+                        QTest::mouseMove(_window, start + outwards);
+                        QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, start + outwards);
+                        QTRY_COMPARE_GT(pip->width(), width + 30);
+                        QVERIFY(pip->height() > height);
+                        QTRY_COMPARE(handle->y(), sticks ? pip->height() - handle->height() : 0.0);
+                    });
 }
 
 void FlyViewVideoFirstUITest::_testSticksAreSentDuringModeChange()

@@ -18,9 +18,9 @@ class PX4ModeSwitch : public QObject
 public:
     struct Options
     {
-        bool arm = false;         ///< Arm once the vehicle is in the flight mode
-        QString modeFailedText;   ///< Shown if the vehicle does not change to the flight mode, unless empty
-        QString armFailedText;    ///< Shown if the vehicle does not arm, unless empty
+        bool arm = false;        ///< Arm once the vehicle is in the flight mode
+        QString modeFailedText;  ///< Shown if the vehicle does not change to the flight mode, unless empty
+        QString armFailedText;   ///< Shown if the vehicle does not arm, unless empty
     };
 
     static void start(Vehicle* vehicle, const QString& flightMode);

@@ -458,8 +458,8 @@ void AirspaceMonitor::_updateApproach(State zone)
         constexpr double metersPerDegree = 111320.;
         const QPointF from(_position.longitude(), _position.latitude());
         const double longitudeScale = std::max(0.01, std::cos(qDegreesToRadians(from.y())));
-        const QPointF to = from + QPointF(_velocity.x() / longitudeScale, _velocity.y()) *
-                                      (lookaheadSeconds / metersPerDegree);
+        const QPointF to =
+            from + QPointF(_velocity.x() / longitudeScale, _velocity.y()) * (lookaheadSeconds / metersPerDegree);
         ahead = firstZoneOnWay(_catalog->red, from, to);
         if (ahead.zone) {
             aheadZone = Red;
