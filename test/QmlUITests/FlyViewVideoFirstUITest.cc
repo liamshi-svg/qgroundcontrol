@@ -439,10 +439,6 @@ void FlyViewVideoFirstUITest::_testCruiseSpeedBar()
         [this, size, sticks](QPointer<MockLink> mockLink, Vehicle* vehicle) {
             _window->resize(size);
             QTRY_COMPARE(_window->size(), size);
-            _showVideoAsMain();
-            if (QTest::currentTestFailed()) {
-                return;
-            }
             QQuickItem* const bar = findItem(_rootItem, QStringLiteral("flyViewCruiseSpeedBar"));
             QVERIFY(bar);
             QVERIFY(!bar->isVisible());
@@ -457,7 +453,13 @@ void FlyViewVideoFirstUITest::_testCruiseSpeedBar()
                                     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 10.0f /* altitude */);
             QVERIFY_TRUE_WAIT(vehicle->airborne(), TestTimeout::longMs());
             vehicle->setFlightMode(vehicle->missionFlightMode());
+            // Over the map as well as over the video
             QTRY_VERIFY_WITH_TIMEOUT(bar->isVisible(), TestTimeout::mediumMs());
+            _showVideoAsMain();
+            if (QTest::currentTestFailed()) {
+                return;
+            }
+            QVERIFY(bar->isVisible());
 
             const auto limit = [bar] { return bar->property("limit").toDouble(); };
             const double vehicleLimit = vehicle->maximumHorizontalSpeedMultirotorMetersSecond();

@@ -166,7 +166,7 @@ Rectangle {
             objectName: "cruiseSpeedValue"
             anchors.horizontalCenter: parent.horizontalCenter
             text: root._text(root._speed)
-            color: isNaN(root.target) && !root.dragging ? qgcPal.text : qgcPal.colorGreen
+            color: isNaN(root.target) && !root.dragging ? qgcPal.textPrimary : qgcPal.colorGreen
             font.pointSize: ScreenTools.largeFontPointSize
             font.bold: true
         }
@@ -230,7 +230,7 @@ Rectangle {
             width: root.buttonSize * 0.8
             height: root.buttonSize * 0.5
             radius: height / 2
-            color: root.dragging ? qgcPal.buttonHighlight : qgcPal.text
+            color: root.dragging ? qgcPal.buttonHighlight : qgcPal.textPrimary
         }
 
         // Moves the speed by the way of the finger, so that a mere touch changes nothing

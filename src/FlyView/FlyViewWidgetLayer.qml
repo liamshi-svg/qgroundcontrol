@@ -355,7 +355,7 @@ Item {
         vehicle: _activeVehicle
         missionController: _missionController
         buttonSize: _touchSize
-        placed: gimbalPitchButtons.placed
+        placed: !!mapControl && !toolStrip.dropPanelVisible && !clean
     }
 
     // Stays put under the finger, as the gimbal buttons do
