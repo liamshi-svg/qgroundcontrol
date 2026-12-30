@@ -44,6 +44,9 @@ public:
     /// Initialize the Singleton
     void init(Fact *volumeFact, Fact *mutedFact);
 
+    /// Sets the app language, which selects the voice.
+    void setLanguage(const QLocale& language);
+
     /// Reads the specified text with optional text modifications.
     ///     @param text The text to be read.
     ///     @param textMods The text modifications to apply.
@@ -58,6 +61,7 @@ private:
     bool _initialized = false;
     bool _engineSwitched = false;
     bool _speakCapable = false;
+    QLocale _language{QLocale::English, QLocale::UnitedStates};
     Fact *_volumeFact = nullptr;
     Fact *_mutedFact = nullptr;
     double _lastVolume = -1.0;

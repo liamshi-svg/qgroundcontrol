@@ -1,7 +1,6 @@
 #include "AudioOutput.h"
 #include "Fact.h"
 #include "AppMessages.h"
-#include "QGCApplication.h"
 #include "QGCLoggingCategory.h"
 #ifdef QGC_PIPER_TTS
 #include "PiperTtsEngine.h"
@@ -206,9 +205,15 @@ void AudioOutput::_finishInit()
     _initialized = true;
     _setVolume();
 
-    (void) connect(qgcApp(), &QGCApplication::languageChanged, this, &AudioOutput::_applyEngineSettings);
-
     qCDebug(AudioOutputLog) << "AudioOutput initialized with volume:" << _volumeSetting() << "%";
+}
+
+void AudioOutput::setLanguage(const QLocale& language)
+{
+    _language = language;
+    if (_initialized) {
+        _applyEngineSettings();
+    }
 }
 
 double AudioOutput::_volumeSetting() const
@@ -227,7 +232,7 @@ void AudioOutput::_applyEngineSettings()
         return;
     }
 
-    _engine->setLocale(_speechLocale(qgcApp()->getCurrentLanguage(), _engine->availableLocales(), _engine->locale()));
+    _engine->setLocale(_speechLocale(_language, _engine->availableLocales(), _engine->locale()));
 
     // Pin an explicit voice so output doesn't depend on the engine's per-OS default.
     const QList<QVoice> voices = _engine->availableVoices();
