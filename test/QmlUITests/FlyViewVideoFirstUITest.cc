@@ -497,6 +497,12 @@ void FlyViewVideoFirstUITest::_testAirspaceLookup()
             QTRY_COMPARE_LT(center().distanceTo(outside), 5.);
             const QVariant geoMap = map->property("geoMap");
             QVERIFY(!geoMap.value<QObject*>()->property("followOffscreenVehicle").toBool());
+            if (style == static_cast<int>(FlyViewSettings::VideoFirst)) {
+                const QQuickItem* const cluster = findVisibleItem(_rootItem, QStringLiteral("flyViewFlightCluster"));
+                QVERIFY(cluster);
+                const qreal covered = map->height() - cluster->mapToItem(map, QPointF()).y();
+                QTRY_COMPARE_GE(geoMap.value<QObject*>()->property("hintBottomMargin").toReal(), covered - 1.);
+            }
 
             // As copied from a map app
             latitude->setProperty("text", QStringLiteral("(%1, %2)").arg(home.latitude()).arg(home.longitude()));

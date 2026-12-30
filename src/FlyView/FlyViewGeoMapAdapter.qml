@@ -28,7 +28,7 @@ Item {
     property var planMasterController
     property bool pipMode: false // true: map is shown in a small pip mode
     property rect viewportRect: Qt.rect(0, 0, width, height)  // Map area the vehicle is kept within
-    property var occluders: []                               // Rects within the viewport covered by UI
+    property var occluders: []                               // Rects of the map covered by UI
     property real chromeTopMargin: 0     // Map controls on the right edge start below this
     property real chromeBottomMargin: 0  // Map overlays on the bottom left stay above this
     property string mapName
@@ -153,10 +153,10 @@ Item {
         followViewportRect: root.viewportRect
         followOccluders: root.occluders
         hintBottomMargin: {
-            const center = root.viewportRect.width / 2
-            const tops = root.occluders.filter(r => r.x < center && r.x + r.width > center && r.y > root.viewportRect.height / 2)
+            const center = root.width / 2
+            const tops = root.occluders.filter(r => r.x < center && r.x + r.width > center && r.y > root.height / 2)
                                        .map(r => r.y)
-            return tops.length ? root.height - root.viewportRect.y - Math.min(...tops) : 0
+            return tops.length ? root.height - Math.min(...tops) : 0
         }
 
         followVehicleIn3D: root._flyViewSettings.followVehicleIn3D.rawValue
