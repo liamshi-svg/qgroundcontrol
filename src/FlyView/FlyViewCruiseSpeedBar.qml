@@ -3,7 +3,7 @@ import QtQuick
 import QGroundControl
 import QGroundControl.Controls
 
-/// Sets the speed of a running mission, as the cruise control of a car does.
+/// Sets the speed of a running mission or of the way back, as the cruise control of a car does.
 Rectangle {
     id: root
 
@@ -18,8 +18,8 @@ Rectangle {
 
     /// Highest speed (m/s) the pilot can set now: that of the flight controller, or less while avoidance limits it
     readonly property real limit: _avoidanceLimits ? Math.min(_vehicleLimit, _avoidanceLimit) : _vehicleLimit
-    /// Speed (m/s) the pilot has set for this flight, NaN for the one of the plan
-    property real target: NaN
+    /// Speed (m/s) the pilot has set, NaN for the usual one
+    readonly property real target: _returning ? _returnTarget : _missionTarget
 
     readonly property real _step: 0.5
     readonly property real _defaultSpeedCommand: -2   // MAV_CMD_DO_CHANGE_SPEED: return to default vehicle speed
@@ -30,16 +30,23 @@ Rectangle {
     readonly property real _avoidanceLimit: vehicle ? vehicle.objectAvoidance.speedLimit : NaN
     readonly property bool _avoidanceLimits: !isNaN(_avoidanceLimit)
     readonly property bool _armed: !!vehicle && vehicle.armed
-    readonly property bool _multirotorInMission: _armed && vehicle.airborne && !vehicle.inFwdFlight
-                                                 && vehicle.haveMRSpeedLimits && vehicle.supports.guidedMode
-                                                 && (vehicle.flightMode === vehicle.missionFlightMode || _avoidanceFlies)
+    readonly property bool _multirotorUnderway: _armed && vehicle.airborne && !vehicle.inFwdFlight
+                                                && vehicle.haveMRSpeedLimits && vehicle.supports.guidedMode
+                                                && (vehicle.flightMode === vehicle.missionFlightMode || _returning
+                                                    || _avoidanceFlies)
+    readonly property bool _returning: !!vehicle && vehicle.flightMode !== ""
+                                       && (vehicle.flightMode === vehicle.rtlFlightMode
+                                           || vehicle.flightMode === vehicle.smartRTLFlightMode)
     /// Avoidance takes a mission over in the mode for companion computers
     readonly property bool _avoidanceFlies: _avoidanceLimits && vehicle.offboardFlightMode !== ""
                                             && vehicle.flightMode === vehicle.offboardFlightMode
     readonly property int _missionIndex: missionController.currentMissionIndex
 
     property real _vehicleLimit: NaN
-    property real _planSpeed: NaN
+    property real _usualSpeed: NaN
+    property real _missionTarget: NaN
+    /// Only for this return: a failsafe has to come back at the usual speed
+    property real _returnTarget: NaN
     property real _dragSpeed: NaN
     property real _unsent: NaN
     property bool _awaitingAnswer: false
@@ -47,7 +54,7 @@ Rectangle {
         if (dragging && !isNaN(_dragSpeed)) {
             return _dragSpeed
         }
-        return Math.min(isNaN(target) ? _planSpeed : target, limit)
+        return Math.min(isNaN(target) ? _usualSpeed : target, limit)
     }
     readonly property real _position: limit > _minimum ? Math.max(0, Math.min(1, (_speed - _minimum) / (limit - _minimum))) : 0
 
@@ -60,15 +67,31 @@ Rectangle {
         sendTimer.restart()
     }
 
+    function _changeTarget(metersPerSecond) {
+        if (_returning) {
+            _returnTarget = metersPerSecond
+        } else {
+            _missionTarget = metersPerSecond
+        }
+    }
+
     function setTarget(metersPerSecond) {
-        target = Math.max(_minimum, Math.min(limit, metersPerSecond))
+        _changeTarget(Math.max(_minimum, Math.min(limit, metersPerSecond)))
         _send(target)
     }
 
-    function restorePlanSpeed() {
-        target = NaN
+    function restoreUsualSpeed() {
+        _changeTarget(NaN)
         // PX4 takes up "default speed" only at the next waypoint, a speed at once. Avoidance knows only the former.
-        _send(_avoidanceLimits ? _defaultSpeedCommand : _planSpeed)
+        _send(_avoidanceLimits ? _defaultSpeedCommand : _usualSpeed)
+    }
+
+    /// The flight controller forgets the speed when it starts a mission or a return
+    function _resume() {
+        _refreshSpeeds()
+        if (_multirotorUnderway && !isNaN(target)) {
+            _send(target)
+        }
     }
 
     function _refreshSpeeds() {
@@ -78,7 +101,7 @@ Rectangle {
         _vehicleLimit = vehicle.maximumHorizontalSpeedMultirotorMetersSecond()
         let speed = vehicle.missionSpeedMultirotorMetersSecond()
         const items = missionController.visualItems
-        for (let i = 0; items && i < items.count; i++) {
+        for (let i = 0; !_returning && items && i < items.count; i++) {
             const item = items.get(i)
             if (item.sequenceNumber > _missionIndex) {
                 break
@@ -87,46 +110,45 @@ Rectangle {
                 speed = item.specifiedFlightSpeed
             }
         }
-        _planSpeed = speed
+        _usualSpeed = speed
     }
 
     objectName: "flyViewCruiseSpeedBar"
     width: Math.max(buttonSize, header.implicitWidth, restoreButton.implicitWidth) + _margin * 2
     radius: ScreenTools.defaultBorderRadius * 2
     color: Qt.alpha(qgcPal.window, 0.88)
-    visible: placed && _multirotorInMission && limit > 0
+    visible: placed && _multirotorUnderway && limit > 0
 
     onVehicleChanged: {
         sendTimer.stop()
         _awaitingAnswer = false
-        target = NaN
+        _missionTarget = NaN
+        _returnTarget = NaN
         _refreshSpeeds()
     }
-    on_MultirotorInMissionChanged: {
-        _refreshSpeeds()
-        // The flight controller forgets the speed when a mission is started again
-        if (_multirotorInMission && !isNaN(target)) {
-            _send(target)
+    on_MultirotorUnderwayChanged: _resume()
+    on_ReturningChanged: {
+        if (!_returning) {
+            _returnTarget = NaN
         }
+        _resume()
     }
     on_MissionIndexChanged: {
-        _refreshSpeeds()
         // A speed in the plan replaces that of the pilot on the way
-        if (_multirotorInMission && !isNaN(target)) {
-            _send(target)
+        if (!_returning) {
+            _resume()
         }
     }
     on_ArmedChanged: {
-        if (!_armed && !isNaN(target)) {
-            target = NaN
-            if (vehicle) {
-                _send(_defaultSpeedCommand)
-            }
+        if (!_armed && !(isNaN(_missionTarget) && isNaN(_returnTarget))) {
+            _missionTarget = NaN
+            _returnTarget = NaN
+            _send(_defaultSpeedCommand)
         }
     }
     // Without this the vehicle would speed up on its own once avoidance ends
     onLimitChanged: {
-        if (_multirotorInMission && target > limit) {
+        if (_multirotorUnderway && target > limit) {
             setTarget(limit)
         }
     }
@@ -272,9 +294,9 @@ Rectangle {
         anchors.bottomMargin: root._margin
         width: parent.width - root._margin * 2
         height: Math.max(implicitHeight, root.buttonSize * 0.7)
-        text: qsTr("Plan speed")
+        text: qsTr("Usual speed")
         enabled: !isNaN(root.target)
-        onClicked: root.restorePlanSpeed()
+        onClicked: root.restoreUsualSpeed()
     }
 
     Connections {
@@ -286,7 +308,7 @@ Rectangle {
             }
             root._awaitingAnswer = false
             if (ackResult !== MAVLinkEnums.MAV_RESULT_ACCEPTED && !sendTimer.running) {
-                root.target = NaN
+                root._changeTarget(NaN)
             }
         }
     }

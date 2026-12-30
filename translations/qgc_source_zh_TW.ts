@@ -29981,7 +29981,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <translation>避障限速</translation>
     </message>
     <message>
-        <source>Plan speed</source>
+        <source>Usual speed</source>
         <translation>原速</translation>
     </message>
 </context>

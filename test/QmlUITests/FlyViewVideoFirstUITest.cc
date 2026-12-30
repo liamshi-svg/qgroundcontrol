@@ -539,6 +539,22 @@ void FlyViewVideoFirstUITest::_testCruiseSpeedBar()
             QVERIFY(qIsNaN(bar->property("target").toDouble()));
             QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), vehicle->missionSpeedMultirotorMetersSecond(),
                                       TestTimeout::mediumMs());
+
+            // The way back starts at the usual speed and has its own
+            const auto setTarget = [bar](double speed) {
+                return QMetaObject::invokeMethod(bar, "setTarget", Q_ARG(QVariant, speed));
+            };
+            QVERIFY(setTarget(4.));
+            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), 4., TestTimeout::mediumMs());
+            vehicle->setFlightMode(vehicle->rtlFlightMode());
+            QTRY_COMPARE_WITH_TIMEOUT(vehicle->flightMode(), vehicle->rtlFlightMode(), TestTimeout::mediumMs());
+            QTRY_VERIFY(qIsNaN(bar->property("target").toDouble()));
+            QVERIFY(bar->isVisible());
+            QVERIFY(setTarget(2.));
+            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), 2., TestTimeout::mediumMs());
+            vehicle->setFlightMode(vehicle->missionFlightMode());
+            QTRY_COMPARE_WITH_TIMEOUT(bar->property("target").toDouble(), 4., TestTimeout::mediumMs());
+            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), 4., TestTimeout::mediumMs());
         });
 }
 
