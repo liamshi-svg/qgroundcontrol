@@ -61,10 +61,13 @@ public:
 
     QString dataSource() const;
 
-    /// The folder shared with the airspace updater, read after the extra directory.
+    /// The folder shared with the separate airspace updater
     static QString dataFolder();
 
-    /// A folder the user can reach (on Android, a folder in the save path), read before the others.
+    /// The folder that AirspaceUpdater installs into
+    static QString updateFolder();
+
+    /// A folder the user can reach (on Android, a folder in the save path)
     QString extraDirectory() const { return _extraDirectory; }
 
     void setExtraDirectory(const QString& directory);
@@ -80,7 +83,7 @@ public:
     /// Speaks when the vehicle enters or leaves a red or yellow zone.
     void setVoiceAlerts(bool voiceAlerts);
 
-    /// Reads the data again, after it was added or updated.
+    /// Reads the newest data again, after it was added or updated.
     Q_INVOKABLE void reload();
 
     Q_INVOKABLE void resetVehicle(bool connected);

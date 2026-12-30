@@ -144,6 +144,25 @@ void AirspaceCoreTest::_testSharedFolderAndExtraDirectory()
     QCOMPARE(QDir(monitor.dataSource()).canonicalPath(), QDir(extra.path()).canonicalPath());
 }
 
+void AirspaceCoreTest::_testNewestDataIsUsed()
+{
+    QTemporaryDir extra;
+    QVERIFY(extra.isValid());
+    QVERIFY(QDir().mkpath(AirspaceMonitor::dataFolder()));
+    QVERIFY(writeDataset(AirspaceMonitor::dataFolder(), false, QStringLiteral("2026-12-20")));
+
+    AirspaceMonitor monitor;
+    monitor.setExtraDirectory(extra.path());
+    // Older data, and data dated by a clock that was years ahead
+    for (const QString& date : {QStringLiteral("2026-11-12"), QStringLiteral("2099-01-01")}) {
+        QVERIFY(writeDataset(extra.path(), false, date));
+        QSignalSpy loaded(&monitor, &AirspaceMonitor::catalogChanged);
+        monitor.reload();
+        QVERIFY(loaded.wait(kTimeoutMs));
+        QCOMPARE(monitor.datasetDate(), QStringLiteral("2026-12-20"));
+    }
+}
+
 void AirspaceCoreTest::_testReloadPicksUpNewData()
 {
     AirspaceMonitor monitor;
@@ -362,7 +381,6 @@ void AirspaceCoreTest::_testFingerprintRoundTrip()
     const Fingerprint fingerprint{{4956, 1776662307000, 224276361}, {128, 1717319707000, 149952}};
     const QJsonObject written = buildManifest(QStringLiteral("2026-12-20T10:00:00+08:00"), 4956, 128, 0, fingerprint);
 
-    QCOMPARE(written.value(QStringLiteral("legal_conditions_evaluated")).toBool(true), false);
     QCOMPARE(written.value(QStringLiteral("retrieved_at")).toString(), QStringLiteral("2026-12-20T10:00:00+08:00"));
     const auto read = Fingerprint::fromJson(written.value(QStringLiteral("fingerprint")).toObject());
     QVERIFY(read.has_value());

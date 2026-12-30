@@ -29797,7 +29797,54 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
 </context>
 <context>
+    <name>AirspaceUpdater</name>
+    <message>
+        <source>Downloading airspace data: %1%</source>
+        <translation>正在下載空域圖資：%1%</translation>
+    </message>
+    <message>
+        <source>Checking for new airspace data</source>
+        <translation>正在檢查空域圖資是否有更新</translation>
+    </message>
+    <message>
+        <source>The airspace data is up to date (checked at %1)</source>
+        <translation>空域圖資已是最新（%1 檢查）</translation>
+    </message>
+    <message>
+        <source>The airspace data was updated: %1 red and %2 yellow zones</source>
+        <translation>空域圖資已更新：紅區 %1 個、黃區 %2 個</translation>
+    </message>
+    <message>
+        <source>The airspace update waits until the vehicle is disarmed</source>
+        <translation>飛機上鎖後才會更新空域圖資</translation>
+    </message>
+    <message>
+        <source>Could not reach the airspace server. The present data stays in use.</source>
+        <translation>連不上空域圖資伺服器，繼續使用目前的圖資。</translation>
+    </message>
+    <message>
+        <source>Could not save the new airspace data. The present data stays in use.</source>
+        <translation>無法儲存新的空域圖資，繼續使用目前的圖資。</translation>
+    </message>
+    <message>
+        <source>The airspace server sent unusable data. The present data stays in use.</source>
+        <translation>空域圖資伺服器送來的資料無法使用，繼續使用目前的圖資。</translation>
+    </message>
+</context>
+<context>
     <name>CivilAirspaceSettings</name>
+    <message>
+        <source>Included with this app</source>
+        <translation>使用程式內附的圖資</translation>
+    </message>
+    <message>
+        <source>Update automatically (daily, not in flight)</source>
+        <translation>自動更新圖資（每天一次，飛行中不更新）</translation>
+    </message>
+    <message>
+        <source>Update Now</source>
+        <translation>立即更新</translation>
+    </message>
     <message>
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="18"/>
         <source>Civil Airspace</source>
@@ -29849,8 +29896,8 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
     <message>
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="57"/>
-        <source>The data comes from the public GIS of the Civil Aeronautics Administration, and its terms of use have not been evaluated. It is not part of this app: add or update it with the TTGCS airspace updater, then press Reload.</source>
-        <translation>資料來自交通部民用航空局的公開 GIS，尚未評估其使用條件。圖資不包含在本程式內，請用 TTGCS 空域圖資更新器加入或更新，再按「重新載入」。</translation>
+        <source>The data comes from the public GIS of the Civil Aeronautics Administration (Taiwan). This app brings a snapshot and can update it online. Zones can change at any time, so check the official information before each flight.</source>
+        <translation>資料來源：交通部民用航空局公開 GIS。本程式內附一份圖資，並可線上更新。空域隨時可能變更，每次飛行前請再確認官方公告。</translation>
     </message>
     <message>
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="64"/>

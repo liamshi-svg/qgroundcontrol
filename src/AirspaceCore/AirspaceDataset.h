@@ -8,6 +8,10 @@
 
 namespace AirspaceCore {
 
+/// The public GIS of the Civil Aeronautics Administration
+inline const QString kServiceUrl =
+    QStringLiteral("https://dronegis.caa.gov.tw/server/rest/services/Hosted/UAV_fs/FeatureServer");
+
 /// What the public GIS reports about one layer. The service has no "last changed" stamp for the whole layer,
 /// so a layer is compared by its number of zones, the newest edit time and the sum of the object IDs.
 struct LayerFingerprint

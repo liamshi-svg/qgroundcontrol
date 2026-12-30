@@ -8,6 +8,8 @@ qt_add_qml_module(
     SOURCES
         AirspaceMonitor.cc
         AirspaceMonitor.h
+        AirspaceUpdater.cc
+        AirspaceUpdater.h
         DeviceBattery.cc
         DeviceBattery.h
     QML_FILES
@@ -44,6 +46,8 @@ qt_add_qml_module(
         VideoStreamIndicator.qml
 )
 
+target_include_directories(ToolbarModule PRIVATE ${CMAKE_SOURCE_DIR}/src/Utilities)
+
 target_link_libraries(
     ToolbarModule
     PRIVATE
@@ -52,6 +56,16 @@ target_link_libraries(
         Qt6::Concurrent
         Qt6::Positioning
         Qt6::Gui
+)
+
+qt_add_resources(
+    ${CMAKE_PROJECT_NAME} toolbar_airspace_data
+    PREFIX "/airspace"
+    BASE "${CMAKE_SOURCE_DIR}/resources/airspace"
+    FILES
+        "${CMAKE_SOURCE_DIR}/resources/airspace/red.geojson"
+        "${CMAKE_SOURCE_DIR}/resources/airspace/source-manifest.json"
+        "${CMAKE_SOURCE_DIR}/resources/airspace/yellow.geojson"
 )
 
 qt_add_resources(

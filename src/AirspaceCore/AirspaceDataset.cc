@@ -144,9 +144,7 @@ QJsonObject buildManifest(const QString& retrievedAt, int redCount, int yellowCo
 {
     return {{QStringLiteral("retrieved_at"), retrievedAt},
             {QStringLiteral("publisher"), QStringLiteral("交通部民用航空局公開 GIS")},
-            {QStringLiteral("source"),
-             QStringLiteral("https://dronegis.caa.gov.tw/server/rest/services/Hosted/UAV_fs/FeatureServer")},
-            {QStringLiteral("legal_conditions_evaluated"), false},
+            {QStringLiteral("source"), kServiceUrl},
             {QStringLiteral("dropped_invalid_features"), droppedCount},
             {QStringLiteral("fingerprint"), fingerprint.toJson()},
             {QStringLiteral("red"), QJsonObject{{QStringLiteral("loaded_count"), redCount}}},

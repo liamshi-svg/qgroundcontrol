@@ -19,6 +19,7 @@ ApplicationWindow {
     visible:    true
     property bool accessLoginVisible: false
     readonly property alias civilAirspaceMonitor: civilAirspace
+    readonly property alias civilAirspaceUpdater: airspaceUpdater
     readonly property bool civilAirspaceEnabled: AccessController.airspaceOptions.enabled
 
     AirspaceMonitor {
@@ -26,6 +27,18 @@ ApplicationWindow {
         voiceAlerts: AccessController.airspaceOptions.voice
         extraDirectory: QGroundControl.settingsManager.appSettings.savePath.rawValue + "/Airspace"
     }
+
+    AirspaceUpdater {
+        id: airspaceUpdater
+
+        readonly property var _vehicle: QGroundControl.multiVehicleManager.activeVehicle
+
+        automatic: mainWindow.civilAirspaceEnabled && AccessController.airspaceOptions.autoUpdate
+        paused: _vehicle ? _vehicle.armed : false
+        currentFolder: civilAirspace.dataSource
+        onUpdated: civilAirspace.reload()
+    }
+
     // The special casing for android prevents white bars from showing up on the edges of the screen with newer android versions
     flags:      Qt.Window | (ScreenTools.isAndroid ? Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : 0)
 

@@ -5,6 +5,7 @@
 
 #include <QtConcurrent/QtConcurrentRun>
 #include <QtCore/QCoreApplication>
+#include <QtCore/QDateTime>
 #include <QtCore/QDir>
 #include <QtCore/QFile>
 #include <QtCore/QFutureWatcher>
@@ -12,11 +13,13 @@
 #include <QtCore/QJsonDocument>
 #include <QtCore/QJsonObject>
 #include <QtCore/QLoggingCategory>
+#include <QtCore/QStandardPaths>
 #include <QtCore/QtMath>
 #include <QtGui/QPolygonF>
 
 #include "AirspaceCatalog.h"
 #include "AirspaceDataset.h"
+#include "AppMessages.h"
 #include "AudioOutput.h"
 
 using Catalog = AirspaceCore::Catalog;
@@ -44,6 +47,23 @@ const Catalog::Polygon* polygonForKey(const QList<Catalog::Zone>& zones, const Q
         return nullptr;
     }
     return &zones[zone].polygons[polygon];
+}
+
+/// Newest data first, so that data added by hand once does not hide what a newer app or an update brings
+QStringList newestDataFirst(QStringList folders)
+{
+    const auto retrieved = [](const QString& folder) {
+        const auto time = QDateTime::fromString(AirspaceCore::readInstalled(folder).retrievedAt, Qt::ISODate);
+        // A date to come stems from a wrong clock, and would keep out all later data
+        return time.isValid() && time <= QDateTime::currentDateTime().addDays(1) ? time.toSecsSinceEpoch() : 0;
+    };
+    QHash<QString, qint64> times;
+    for (const QString& folder : std::as_const(folders)) {
+        times.insert(folder, retrieved(folder));
+    }
+    std::stable_sort(folders.begin(), folders.end(),
+                     [&times](const QString& a, const QString& b) { return times.value(a) > times.value(b); });
+    return folders;
 }
 
 constexpr double kLookaheadSeconds = 15.;
@@ -136,6 +156,11 @@ QString AirspaceMonitor::dataFolder()
     return AirspaceCore::sharedDataDirectory(QCoreApplication::organizationName());
 }
 
+QString AirspaceMonitor::updateFolder()
+{
+    return QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(QStringLiteral("airspace"));
+}
+
 void AirspaceMonitor::setExtraDirectory(const QString& directory)
 {
     if (_extraDirectory == directory) {
@@ -168,11 +193,12 @@ void AirspaceMonitor::reload()
     if (!_extraDirectory.isEmpty()) {
         paths.append(_extraDirectory);
     }
+    paths.append(updateFolder());
     paths.append(dataFolder());
     paths.append(deployedBin.filePath(QStringLiteral("../airspace")));
-#ifdef Q_OS_ANDROID
-    paths.append(QStringLiteral("assets:/airspace"));
-#endif
+    if (!QGC::runningUnitTests()) {
+        paths.append(QStringLiteral(":/airspace"));
+    }
     const quint64 serial = ++_loadSerial;
     auto* watcher = new QFutureWatcher<std::shared_ptr<const Catalog>>(this);
     connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, serial]() {
@@ -187,7 +213,7 @@ void AirspaceMonitor::reload()
         emit catalogChanged();
         _applyPosition();
     });
-    watcher->setFuture(QtConcurrent::run([paths]() { return Catalog::load(paths); }));
+    watcher->setFuture(QtConcurrent::run([paths]() { return Catalog::load(newestDataFirst(paths)); }));
 }
 
 QString AirspaceMonitor::dataSource() const

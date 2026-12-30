@@ -13,6 +13,7 @@ SettingsPage {
 
     readonly property var _options: AccessController.airspaceOptions
     readonly property var _monitor: mainWindow.civilAirspaceMonitor
+    readonly property var _updater: mainWindow.civilAirspaceUpdater
 
     QGCGroupBox {
         Layout.fillWidth: true
@@ -83,7 +84,7 @@ SettingsPage {
     QGCGroupBox {
         Layout.fillWidth: true
         heading: qsTr("Airspace Data")
-        headingDescription: qsTr("The data comes from the public GIS of the Civil Aeronautics Administration, and its terms of use have not been evaluated. It is not part of this app: add or update it with the TTGCS airspace updater, then press Reload.")
+        headingDescription: qsTr("The data comes from the public GIS of the Civil Aeronautics Administration (Taiwan). This app brings a snapshot and can update it online. Zones can change at any time, so check the official information before each flight.")
 
         QGCLabel {
             objectName: "civilAirspace_dataStatus"
@@ -97,7 +98,34 @@ SettingsPage {
             Layout.fillWidth: true
             visible: root._monitor.dataAvailable
             wrapMode: Text.WrapAnywhere
-            text: qsTr("Loaded from: %1").arg(root._monitor.dataSource)
+            text: root._monitor.dataSource.startsWith(":/") ? qsTr("Included with this app")
+                                                             : qsTr("Loaded from: %1").arg(root._monitor.dataSource)
+        }
+
+        QGCCheckBoxSlider {
+            objectName: "civilAirspace_autoUpdate"
+            Layout.fillWidth: true
+            text: qsTr("Update automatically (daily, not in flight)")
+            checked: root._options.autoUpdate
+            onClicked: {
+                AccessController.setAirspaceOption("autoUpdate", checked)
+                checked = Qt.binding(() => root._options.autoUpdate)
+            }
+        }
+
+        QGCLabel {
+            objectName: "civilAirspace_updateStatus"
+            Layout.fillWidth: true
+            visible: text !== ""
+            wrapMode: Text.Wrap
+            text: root._updater.status
+        }
+
+        QGCButton {
+            objectName: "civilAirspace_update"
+            text: qsTr("Update Now")
+            enabled: !root._updater.busy && !root._updater.paused
+            onClicked: root._updater.check()
         }
 
         QGCLabel {

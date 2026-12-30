@@ -12,6 +12,7 @@ private slots:
 
     void _testNoDataMeansUnavailable();
     void _testSharedFolderAndExtraDirectory();
+    void _testNewestDataIsUsed();
     void _testReloadPicksUpNewData();
     void _testMapShapesByKey();
     void _testZoneAnnouncements();

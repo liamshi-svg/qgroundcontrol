@@ -79,7 +79,7 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
         args: ['--maxkb=2000']
-        exclude: ^(resources/icons/|resources/audio/)
+        exclude: ^(resources/airspace/|resources/icons/|resources/audio/)
       - id: check-case-conflict
       - id: check-shebang-scripts-are-executable
       - id: check-executables-have-shebangs
