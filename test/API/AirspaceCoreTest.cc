@@ -313,11 +313,11 @@ void AirspaceCoreTest::_testStopBeforeRedZone()
     monitor.resetVehicle(true);
     monitor._approachOverTimer.setInterval(50);
 
-    // At 10 m/s it takes 50 m
+    // At 10 m/s it takes 60 m
     monitor.acceptPosition(QGeoCoordinate(24.399, 120.5), 10, 0);
     QCOMPARE(monitor.approachZone(), AirspaceMonitor::Red);
     QCOMPARE(spy.count(), 0);
-    monitor.acceptPosition(QGeoCoordinate(24.39965, 120.5), 10, 0);
+    monitor.acceptPosition(QGeoCoordinate(24.3995, 120.5), 10, 0);
     QCOMPARE(spy.count(), 1);
     monitor.acceptPosition(QGeoCoordinate(24.3997, 120.5), 9, 0);
     QCOMPARE(spy.count(), 1);
@@ -325,16 +325,23 @@ void AirspaceCoreTest::_testStopBeforeRedZone()
     // Going on after the stop is a new approach
     monitor.acceptPosition(QGeoCoordinate(24.3998, 120.5), 0, 0);
     QTRY_VERIFY_WITH_TIMEOUT(!monitor._stopRequested, kTimeoutMs);
-    monitor.acceptPosition(QGeoCoordinate(24.3998, 120.5), 3, 0);
+    monitor.acceptPosition(QGeoCoordinate(24.3997, 120.5), 3, 0);
     QCOMPARE(spy.count(), 1);
-    monitor.acceptPosition(QGeoCoordinate(24.3999, 120.5), 3, 0);
+    monitor.acceptPosition(QGeoCoordinate(24.3998, 120.5), 3, 0);
     QCOMPARE(spy.count(), 2);
+
+    // The margin holds for a slow vehicle too
+    monitor.resetVehicle(true);
+    monitor.acceptPosition(QGeoCoordinate(24.3997, 120.5), 1, 0);
+    QCOMPARE(spy.count(), 2);
+    monitor.acceptPosition(QGeoCoordinate(24.39982, 120.5), 1, 0);
+    QCOMPARE(spy.count(), 3);
 
     // Neither along the boundary nor out of the zone
     monitor.resetVehicle(true);
     monitor.acceptPosition(QGeoCoordinate(24.3999, 120.5), 0, 10);
     monitor.acceptPosition(kInRed, 10, 0);
-    QCOMPARE(spy.count(), 2);
+    QCOMPARE(spy.count(), 3);
 }
 
 void AirspaceCoreTest::_testYellowReasons()

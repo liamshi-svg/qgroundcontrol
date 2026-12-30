@@ -76,7 +76,7 @@ double stoppingDistance(double speed)
 {
     constexpr double delay = 1.5;
     constexpr double deceleration = 2.;
-    constexpr double margin = 10.;
+    constexpr double margin = 20.;
     return (speed * delay) + (speed * speed / (2. * deceleration)) + margin;
 }
 
@@ -451,12 +451,15 @@ void AirspaceMonitor::_updateApproach(State zone)
     const double speed = std::hypot(_velocity.x(), _velocity.y());
     ZoneAhead ahead;
     State aheadZone = Clear;
+    double lookaheadSeconds = kLookaheadSeconds;
     if (zone != Red && speed >= kMinimumApproachSpeed) {
+        // A slow vehicle covers less than its stopping distance in the usual time
+        lookaheadSeconds = std::max(kLookaheadSeconds, stoppingDistance(speed) / speed);
         constexpr double metersPerDegree = 111320.;
         const QPointF from(_position.longitude(), _position.latitude());
         const double longitudeScale = std::max(0.01, std::cos(qDegreesToRadians(from.y())));
         const QPointF to = from + QPointF(_velocity.x() / longitudeScale, _velocity.y()) *
-                                      (kLookaheadSeconds / metersPerDegree);
+                                      (lookaheadSeconds / metersPerDegree);
         ahead = firstZoneOnWay(_catalog->red, from, to);
         if (ahead.zone) {
             aheadZone = Red;
@@ -473,7 +476,7 @@ void AirspaceMonitor::_updateApproach(State zone)
         return;
     }
 
-    const double seconds = ahead.share * kLookaheadSeconds;
+    const double seconds = ahead.share * lookaheadSeconds;
     _setApproach(aheadZone, qCeil(seconds), ahead.zone->detail);
     if (aheadZone >= _announcedApproach) {
         _approachOverTimer.stop();
