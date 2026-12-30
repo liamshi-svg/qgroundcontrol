@@ -774,7 +774,8 @@ public slots:
 signals:
     void coordinateChanged              (QGeoCoordinate coordinate);
     void mavlinkMessageReceived         (const mavlink_message_t& message);
-    void globalPositionSampleReceived(const QGeoCoordinate& coordinate);
+    /// Velocities in m/s
+    void globalPositionSampleReceived(const QGeoCoordinate& coordinate, qreal velocityNorth, qreal velocityEast);
     void homePositionChanged            (const QGeoCoordinate& homePosition);
     void armedPositionChanged();
     void armedChanged                   (bool armed);

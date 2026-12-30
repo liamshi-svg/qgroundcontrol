@@ -12,6 +12,7 @@
 #include <QtCore/QJsonDocument>
 #include <QtCore/QJsonObject>
 #include <QtCore/QLoggingCategory>
+#include <QtCore/QtMath>
 #include <QtGui/QPolygonF>
 
 #include "AirspaceCatalog.h"
@@ -45,6 +46,59 @@ const Catalog::Polygon* polygonForKey(const QList<Catalog::Zone>& zones, const Q
     return &zones[zone].polygons[polygon];
 }
 
+constexpr double kLookaheadSeconds = 15.;
+constexpr double kMinimumApproachSpeed = 0.5;
+/// What an approach takes to be over, so that a wavering course does not repeat its alerts
+constexpr int kApproachOverMSecs = 10000;
+
+/// Distance in m to begin to stop at: the delay of the link, gentle braking and a margin for the position error
+double stoppingDistance(double speed)
+{
+    constexpr double delay = 1.5;
+    constexpr double deceleration = 2.;
+    constexpr double margin = 10.;
+    return (speed * delay) + (speed * speed / (2. * deceleration)) + margin;
+}
+
+struct ZoneAhead
+{
+    const Catalog::Zone* zone = nullptr;
+    double share = 2.;  ///< Of the way, 0 to 1
+};
+
+/// @return Zone that the way from one point to the other enters first
+ZoneAhead firstZoneOnWay(const QList<Catalog::Zone>& zones, const QPointF& from, const QPointF& to)
+{
+    ZoneAhead first;
+    const QPointF way = to - from;
+    // A rectangle without a width intersects nothing
+    const QRectF area = QRectF(from, to).normalized().adjusted(-1e-9, -1e-9, 1e-9, 1e-9);
+    const auto cross = [](const QPointF& a, const QPointF& b) { return (a.x() * b.y()) - (a.y() * b.x()); };
+    for (const Catalog::Zone& zone : zones) {
+        for (const Catalog::Polygon& polygon : zone.polygons) {
+            if (!polygon.bounds.intersects(area)) {
+                continue;
+            }
+            for (const QPolygonF& ring : polygon.rings) {
+                for (qsizetype i = 1; i < ring.size(); ++i) {
+                    const QPointF edge = ring[i] - ring[i - 1];
+                    const double divisor = cross(way, edge);
+                    if (divisor == 0.) {
+                        continue;
+                    }
+                    const QPointF start = ring[i - 1] - from;
+                    const double share = cross(start, edge) / divisor;
+                    const double alongEdge = cross(start, way) / divisor;
+                    if (share >= 0. && share <= 1. && alongEdge >= 0. && alongEdge <= 1. && share < first.share) {
+                        first = {&zone, share};
+                    }
+                }
+            }
+        }
+    }
+    return first;
+}
+
 }  // namespace
 
 AirspaceMonitor::AirspaceMonitor(QObject* parent)
@@ -55,6 +109,7 @@ AirspaceMonitor::AirspaceMonitor(QObject* parent)
     connect(&_positionTimeout, &QTimer::timeout, this, [this]() {
         _position = {};
         _leaveTimer.stop();
+        _setApproach(Clear);
         if (_connected && _catalog) {
             _setResult(Stale);
         }
@@ -64,6 +119,13 @@ AirspaceMonitor::AirspaceMonitor(QObject* parent)
     _leaveTimer.setSingleShot(true);
     _leaveTimer.setInterval(10000);
     connect(&_leaveTimer, &QTimer::timeout, this, [this]() { _announceZone(_pendingZone); });
+
+    _approachOverTimer.setSingleShot(true);
+    _approachOverTimer.setInterval(kApproachOverMSecs);
+    connect(&_approachOverTimer, &QTimer::timeout, this, [this]() {
+        _announcedApproach = Clear;
+        _stopRequested = false;
+    });
 
     // Properties set from QML arrive before this runs, so the data is read once.
     QMetaObject::invokeMethod(this, &AirspaceMonitor::reload, Qt::QueuedConnection);
@@ -121,6 +183,7 @@ void AirspaceMonitor::reload()
         _catalog = watcher->result();
         _loadFinished = true;
         _redHits.clear();
+        _yellowHits.clear();
         emit catalogChanged();
         _applyPosition();
     });
@@ -247,21 +310,29 @@ void AirspaceMonitor::resetVehicle(bool connected)
     _positionTimeout.stop();
     _position = {};
     _redHits.clear();
+    _yellowHits.clear();
     _leaveTimer.stop();
     _announcedZone = Clear;
+    _approachOverTimer.stop();
+    _announcedApproach = Clear;
+    _stopRequested = false;
+    _setApproach(Clear);
     _applyPosition();
 }
 
-void AirspaceMonitor::acceptPosition(const QGeoCoordinate& coordinate)
+void AirspaceMonitor::acceptPosition(const QGeoCoordinate& coordinate, qreal velocityNorth, qreal velocityEast)
 {
     if (!_connected || !coordinate.isValid()) {
         return;
     }
     _positionTimeout.start();
-    if (coordinate.latitude() == _position.latitude() && coordinate.longitude() == _position.longitude()) {
+    const QPointF velocity(velocityEast, velocityNorth);
+    if (coordinate.latitude() == _position.latitude() && coordinate.longitude() == _position.longitude() &&
+        velocity == _velocity) {
         return;
     }
     _position = coordinate;
+    _velocity = velocity;
     _applyPosition();
 }
 
@@ -293,13 +364,24 @@ void AirspaceMonitor::_applyPosition()
             newReasons.append(zone->detail);
         }
     }
+    QSet<QString> yellowIds;
+    QStringList newYellowReasons;
     for (const auto* zone : yellow) {
+        yellowIds.insert(zone->id);
         details.append(zone->detail);
+        if (!_yellowHits.contains(zone->id)) {
+            newYellowReasons.append(zone->detail);
+        }
     }
     _redHits = std::move(ids);
+    _yellowHits = std::move(yellowIds);
     const State zone = !red.isEmpty() ? Red : (!yellow.isEmpty() ? Yellow : Clear);
     _setResult(zone, std::move(details));
     _updateAnnouncedZone(zone);
+    _updateApproach(zone);
+    if (!newYellowReasons.isEmpty()) {
+        emit yellowAlert(newYellowReasons);
+    }
     if (!newReasons.isEmpty()) {
         emit redAlert(newReasons);
     }
@@ -335,6 +417,74 @@ void AirspaceMonitor::_announceZone(State zone)
                                         : tr("The vehicle has left the restricted zone");
     }
     _announcedZone = zone;
+    _say(message);
+}
+
+void AirspaceMonitor::_updateApproach(State zone)
+{
+    const double speed = std::hypot(_velocity.x(), _velocity.y());
+    ZoneAhead ahead;
+    State aheadZone = Clear;
+    if (zone != Red && speed >= kMinimumApproachSpeed) {
+        constexpr double metersPerDegree = 111320.;
+        const QPointF from(_position.longitude(), _position.latitude());
+        const double longitudeScale = std::max(0.01, std::cos(qDegreesToRadians(from.y())));
+        const QPointF to = from + QPointF(_velocity.x() / longitudeScale, _velocity.y()) *
+                                      (kLookaheadSeconds / metersPerDegree);
+        ahead = firstZoneOnWay(_catalog->red, from, to);
+        if (ahead.zone) {
+            aheadZone = Red;
+        } else if (zone == Clear) {
+            ahead = firstZoneOnWay(_catalog->yellow, from, to);
+            aheadZone = ahead.zone ? Yellow : Clear;
+        }
+    }
+    if (aheadZone == Clear) {
+        _setApproach(Clear);
+        if (!_approachOverTimer.isActive() && _announcedApproach != Clear) {
+            _approachOverTimer.start();
+        }
+        return;
+    }
+
+    const double seconds = ahead.share * kLookaheadSeconds;
+    _setApproach(aheadZone, qCeil(seconds), ahead.zone->detail);
+    if (aheadZone >= _announcedApproach) {
+        _approachOverTimer.stop();
+    } else if (!_approachOverTimer.isActive()) {
+        _approachOverTimer.start();
+    }
+    if (aheadZone > _announcedApproach) {
+        _announcedApproach = aheadZone;
+        if (_voiceAlerts) {
+            _say(aheadZone == Red ? tr("Warning, no-fly zone ahead") : tr("Caution, restricted zone ahead"));
+        }
+    }
+    if (aheadZone == Red && !_stopRequested && seconds * speed <= stoppingDistance(speed)) {
+        _stopRequested = true;
+        emit stopNeeded();
+    }
+}
+
+void AirspaceMonitor::_setApproach(State zone, int seconds, const QString& detail)
+{
+    if (_approachZone != zone || _approachSeconds != seconds || _approachDetail != detail) {
+        _approachZone = zone;
+        _approachSeconds = seconds;
+        _approachDetail = detail;
+        emit approachChanged();
+    }
+}
+
+void AirspaceMonitor::announceStop()
+{
+    if (_voiceAlerts) {
+        _say(tr("The vehicle was stopped before a no-fly zone"));
+    }
+}
+
+void AirspaceMonitor::_say(const QString& message)
+{
     AudioOutput::instance()->say(message);
     emit zoneAnnounced(message);
 }

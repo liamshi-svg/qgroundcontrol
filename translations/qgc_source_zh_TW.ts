@@ -29729,6 +29729,10 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <source>OK acknowledges this notice only.</source>
         <translation>按下「確定」表示已閱讀這則警示。</translation>
     </message>
+    <message>
+        <source>Airspace alerts off</source>
+        <translation>空域警示已關閉</translation>
+    </message>
 </context>
 <context>
     <name>AirspaceMonitor</name>
@@ -29751,6 +29755,45 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <source>The vehicle has left the restricted zone</source>
         <translation>飛機已離開限航區</translation>
+    </message>
+    <message>
+        <source>Warning, no-fly zone ahead</source>
+        <translation>警告，前方接近禁航區</translation>
+    </message>
+    <message>
+        <source>Caution, restricted zone ahead</source>
+        <translation>注意，前方接近限航區</translation>
+    </message>
+    <message>
+        <source>The vehicle was stopped before a no-fly zone</source>
+        <translation>前方是禁航區，飛機已自動停住</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewAirspaceBanner</name>
+    <message>
+        <source>No-fly zone in about %1 s: %2</source>
+        <translation>約 %1 秒後進入禁航區：%2</translation>
+    </message>
+    <message>
+        <source>Restricted zone in about %1 s: %2</source>
+        <translation>約 %1 秒後進入限航區：%2</translation>
+    </message>
+    <message>
+        <source>Restricted zone: %1</source>
+        <translation>限航區：%1</translation>
+    </message>
+    <message>
+        <source>Stopped before a no-fly zone</source>
+        <translation>前方是禁航區，已自動停住</translation>
+    </message>
+    <message>
+        <source>No airspace data is loaded: no-fly and restricted zones are not shown and there are no alerts</source>
+        <translation>沒有載入空域圖資：不會顯示禁航區和限航區，也不會警示</translation>
+    </message>
+    <message>
+        <source>Airspace alerts are turned off: there are no alerts for no-fly and restricted zones</source>
+        <translation>空域警示已關閉：接近或進入禁航區和限航區都不會警示</translation>
     </message>
 </context>
 <context>
@@ -29838,6 +29881,14 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="83"/>
         <source>Reload</source>
         <translation>重新載入</translation>
+    </message>
+    <message>
+        <source>Stop the vehicle before a red zone (Hold)</source>
+        <translation>接近禁航區（紅區）時自動停住（Hold）</translation>
+    </message>
+    <message>
+        <source>Switches to Hold when the vehicle flies towards a red zone. Not for fixed wings, nor while returning or landing. It needs the link to this station, and moving the sticks can take over again. Turn it off for flights with a permit.</source>
+        <translation>飛機飛向禁航區時，自動切換到 Hold 停住。定翼機、返航和降落時不會動作。需要與地面站保持連線，而且撥動搖桿可以重新接手。已取得許可的飛行請關閉。</translation>
     </message>
 </context>
 <context>

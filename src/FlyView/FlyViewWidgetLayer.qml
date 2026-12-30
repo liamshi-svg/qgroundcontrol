@@ -335,7 +335,20 @@ Item {
         restoreMode:    Binding.RestoreNone
     }
 
+    FlyViewAirspaceBanner {
+        readonly property real _left: pipViewRect.width > 0 && pipViewRect.y < _root.height * 0.3 ? pipViewRect.x + pipViewRect.width + _toolsMargin : 0
+        readonly property real _right: Math.max(_left, Math.min(_root.width * 0.8, _occluders.topRight.x - _toolsMargin))
+
+        maximumWidth: Math.min(ScreenTools.defaultFontPixelWidth * 64, _right - _left)
+        x: Math.max(_left, Math.min((_root.width - width) / 2, _right - width))
+        y: obstacleEventBanner.visible ? obstacleEventBanner.y + obstacleEventBanner.height + _toolsMargin
+                                       : obstacleNearBanner.visible ? obstacleNearBanner.height + _toolsMargin : 0
+        z: QGroundControl.zOrderTopMost
+        vehicle: _activeVehicle
+    }
+
     ObstacleEventBanner {
+        id: obstacleEventBanner
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max(parent.height * 0.15, obstacleNearBanner.visible ? obstacleNearBanner.height + _toolsMargin : 0)
         z: QGroundControl.zOrderTopMost

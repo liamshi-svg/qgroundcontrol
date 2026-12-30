@@ -60,6 +60,24 @@ SettingsPage {
                 checked = Qt.binding(() => root._options.voice)
             }
         }
+
+        QGCCheckBoxSlider {
+            objectName: "civilAirspace_stop"
+            Layout.fillWidth: true
+            text: qsTr("Stop the vehicle before a red zone (Hold)")
+            checked: root._options.stop
+            onClicked: {
+                AccessController.setAirspaceOption("stop", checked)
+                checked = Qt.binding(() => root._options.stop)
+            }
+        }
+
+        QGCLabel {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            font.pointSize: ScreenTools.smallFontPointSize
+            text: qsTr("Switches to Hold when the vehicle flies towards a red zone. Not for fixed wings, nor while returning or landing. It needs the link to this station, and moving the sticks can take over again. Turn it off for flights with a permit.")
+        }
     }
 
     QGCGroupBox {

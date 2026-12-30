@@ -247,6 +247,90 @@ void AirspaceCoreTest::_testZoneAnnouncementsAtBoundary()
     QCOMPARE(spy.count(), 2);
 }
 
+void AirspaceCoreTest::_testApproach()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    monitor.setVoiceAlerts(true);
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    QSignalSpy spy(&monitor, &AirspaceMonitor::zoneAnnounced);
+    monitor.resetVehicle(true);
+
+    // About 111 m south of the yellow zone
+    const QGeoCoordinate southOfYellow(23.999, 120.5);
+    monitor.acceptPosition(southOfYellow, -10, 0);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Clear);
+    monitor.acceptPosition(southOfYellow, 5, 0);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Clear);
+    monitor.acceptPosition(southOfYellow, 10, 0);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Yellow);
+    QCOMPARE(monitor.approachSeconds(), 12);
+    QVERIFY(monitor.approachDetail().contains(QStringLiteral("yellow-1")));
+    QCOMPARE(spy.count(), 1);
+    QVERIFY(spy.last().first().toString().contains(QStringLiteral("restricted zone ahead")));
+
+    // A wavering course does not repeat it
+    monitor.acceptPosition(southOfYellow, 0, 10);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Clear);
+    monitor.acceptPosition(southOfYellow, 10, 0);
+    QCOMPARE(spy.count(), 1);
+
+    // About 102 m west of the red zone, inside the yellow one
+    monitor.acceptPosition(QGeoCoordinate(24.5, 120.399), 0, 10);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Red);
+    QCOMPARE(monitor.approachSeconds(), 11);
+    QCOMPARE(spy.count(), 3);
+
+    monitor.acceptPosition(kInRed, 0, 10);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Clear);
+}
+
+void AirspaceCoreTest::_testStopBeforeRedZone()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    QSignalSpy spy(&monitor, &AirspaceMonitor::stopNeeded);
+    monitor.resetVehicle(true);
+    monitor._approachOverTimer.setInterval(50);
+
+    // At 10 m/s it takes 50 m
+    monitor.acceptPosition(QGeoCoordinate(24.399, 120.5), 10, 0);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Red);
+    QCOMPARE(spy.count(), 0);
+    monitor.acceptPosition(QGeoCoordinate(24.39965, 120.5), 10, 0);
+    QCOMPARE(spy.count(), 1);
+    monitor.acceptPosition(QGeoCoordinate(24.3997, 120.5), 9, 0);
+    QCOMPARE(spy.count(), 1);
+
+    // Going on after the stop is a new approach
+    monitor.acceptPosition(QGeoCoordinate(24.3998, 120.5), 0, 0);
+    QTRY_VERIFY_WITH_TIMEOUT(!monitor._stopRequested, kTimeoutMs);
+    monitor.acceptPosition(QGeoCoordinate(24.3998, 120.5), 3, 0);
+    QCOMPARE(spy.count(), 1);
+    monitor.acceptPosition(QGeoCoordinate(24.3999, 120.5), 3, 0);
+    QCOMPARE(spy.count(), 2);
+
+    // Neither along the boundary nor out of the zone
+    monitor.resetVehicle(true);
+    monitor.acceptPosition(QGeoCoordinate(24.3999, 120.5), 0, 10);
+    monitor.acceptPosition(kInRed, 10, 0);
+    QCOMPARE(spy.count(), 2);
+}
+
+void AirspaceCoreTest::_testYellowReasons()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    QSignalSpy spy(&monitor, &AirspaceMonitor::yellowAlert);
+    monitor.resetVehicle(true);
+    monitor.acceptPosition(kInYellow);
+    monitor.acceptPosition(QGeoCoordinate(24.21, 120.21));
+    QCOMPARE(spy.count(), 1);
+    QCOMPARE(spy.first().first().toStringList().size(), 1);
+}
+
 void AirspaceCoreTest::_testBuildCollection()
 {
     const QJsonArray square{QJsonArray{QJsonArray{120, 24}, QJsonArray{121, 24}, QJsonArray{121, 25},

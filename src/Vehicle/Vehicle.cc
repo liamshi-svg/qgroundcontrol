@@ -892,7 +892,7 @@ void Vehicle::_handleGlobalPositionInt(mavlink_message_t& message)
     _globalPositionIntMessageAvailable = true;
     QGeoCoordinate newPosition(globalPositionInt.lat  / (double)1E7, globalPositionInt.lon / (double)1E7, globalPositionInt.alt  / 1000.0);
     if (newPosition.isValid()) {
-        emit globalPositionSampleReceived(newPosition);
+        emit globalPositionSampleReceived(newPosition, globalPositionInt.vx / 100.0, globalPositionInt.vy / 100.0);
     }
     if (newPosition != _coordinate) {
         _coordinate = newPosition;

@@ -16,6 +16,9 @@ private slots:
     void _testMapShapesByKey();
     void _testZoneAnnouncements();
     void _testZoneAnnouncementsAtBoundary();
+    void _testApproach();
+    void _testStopBeforeRedZone();
+    void _testYellowReasons();
     void _testBuildCollection();
     void _testFingerprintRoundTrip();
     void _testStatisticsAnswer();

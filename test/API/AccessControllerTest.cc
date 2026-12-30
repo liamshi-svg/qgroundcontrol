@@ -197,6 +197,8 @@ void AccessControllerTest::_testAirspaceOptions()
     QVERIFY(controller.airspaceOptions().value(enabled).toBool());
     QCOMPARE(controller.airspaceOptions().value(redPercent).toInt(), 35);
     QVERIFY(controller.airspaceOptions().value(voice).toBool());
+    // Acts on the flight, so it has to be asked for
+    QVERIFY(!controller.airspaceOptions().value(QStringLiteral("stop")).toBool());
     QVERIFY(!controller.setAirspaceOption(enabled, false));
     QVERIFY(!controller.canAccess(settingsPage));
 

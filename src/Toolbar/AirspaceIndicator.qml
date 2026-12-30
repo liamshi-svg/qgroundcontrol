@@ -11,13 +11,18 @@ Item {
     id: root
 
     readonly property var monitor: mainWindow.civilAirspaceMonitor
-    readonly property bool showIndicator: mainWindow.civilAirspaceEnabled && monitor.dataAvailable
+    readonly property bool showIndicator: true
+    readonly property bool _working: mainWindow.civilAirspaceEnabled && monitor.dataAvailable
+    readonly property bool _missing: !mainWindow.civilAirspaceEnabled || monitor.state === AirspaceMonitor.MissingData
     readonly property bool _alertsEnabled: AccessController.airspaceOptions.alerts
     readonly property var _vehicle: QGroundControl.multiVehicleManager.activeVehicle
-    readonly property bool _connected: showIndicator && _vehicle !== null && _vehicle !== undefined
+    readonly property bool _connected: _working && _vehicle !== null && _vehicle !== undefined
                                        && !_vehicle.vehicleLinkManager.communicationLost
     readonly property var _palette: QGroundControl.globalPalette
     readonly property string _status: {
+        if (!mainWindow.civilAirspaceEnabled) {
+            return qsTr("Airspace alerts off")
+        }
         switch (monitor.state) {
         case AirspaceMonitor.Loading: return qsTr("Loading airspace data")
         case AirspaceMonitor.MissingData: return qsTr("Airspace data unavailable")
@@ -37,8 +42,8 @@ Item {
         warning.close()
     }
     on_ConnectedChanged: monitor.resetVehicle(root._connected)
-    onShowIndicatorChanged: {
-        if (!showIndicator) {
+    on_WorkingChanged: {
+        if (!_working) {
             warning.close()
             detailsDialog.close()
         }
@@ -55,7 +60,7 @@ Item {
     Connections {
         target: root.monitor
         function onRedAlert(reasons) {
-            if (!root.showIndicator || !root._alertsEnabled) {
+            if (!root._working || !root._alertsEnabled) {
                 return
             }
             if (warning.visible) {
@@ -70,9 +75,9 @@ Item {
 
     Connections {
         target: root._vehicle
-        function onGlobalPositionSampleReceived(coordinate) {
+        function onGlobalPositionSampleReceived(coordinate, velocityNorth, velocityEast) {
             if (root._connected) {
-                monitor.acceptPosition(coordinate)
+                monitor.acceptPosition(coordinate, velocityNorth, velocityEast)
             }
         }
     }
@@ -81,7 +86,8 @@ Item {
         id: indicator
         anchors.verticalCenter: parent.verticalCenter
         text: root._status
-        color: monitor.state === AirspaceMonitor.Red ? root._palette.errorIndicator
+        color: root._missing ? root._palette.colorOrange
+             : monitor.state === AirspaceMonitor.Red ? root._palette.errorIndicator
              : monitor.state === AirspaceMonitor.Yellow ? root._palette.colorYellow
              : monitor.state === AirspaceMonitor.Clear ? root._palette.successIndicator
              : root._palette.colorGrey

@@ -1,14 +1,18 @@
 #include "FlyViewVideoFirstUITest.h"
 
+#include <QtCore/QDir>
 #include <QtCore/QElapsedTimer>
+#include <QtCore/QFile>
 #include <QtCore/QRegularExpression>
 #include <QtCore/QScopeGuard>
 #include <QtCore/QSettings>
+#include <QtCore/QTemporaryDir>
 #include <QtCore/QVariantAnimation>
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QQuickWindow>
 #include <QtTest/QTest>
 
+#include "AccessController.h"
 #include "AppSettings.h"
 #include "Fact.h"
 #include "FlyViewSettings.h"
@@ -321,6 +325,92 @@ void FlyViewVideoFirstUITest::_testMissionModeAsksAboutOldProgress()
             QVERIFY(!asks());
             _reportCurrentMissionItem(vehicle, 2);
             QVERIFY(asks());
+        });
+}
+
+void FlyViewVideoFirstUITest::_testAirspaceBannerAndStop()
+{
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    const auto write = [&folder](const QString& name, const QString& content) {
+        QFile file(QDir(folder.path()).filePath(name));
+        return file.open(QIODevice::WriteOnly) && (file.write(content.toUtf8()) > 0);
+    };
+    const auto zone = [](const QString& id, double south, double west, double north, double east) {
+        return QStringLiteral(R"({"type":"FeatureCollection","features":[{"type":"Feature","id":"%1","properties":)"
+                              R"({"name":"%1","description":"Below 120 m only"},"geometry":{"type":"Polygon",)"
+                              R"("coordinates":[[[%3,%2],[%5,%2],[%5,%4],[%3,%4],[%3,%2]]]}}]})")
+            .arg(id)
+            .arg(south, 0, 'f', 7)
+            .arg(west, 0, 'f', 7)
+            .arg(north, 0, 'f', 7)
+            .arg(east, 0, 'f', 7);
+    };
+    AccessController* const access = AccessController::instance();
+    const QString stop = QStringLiteral("stop");
+    const auto restoreStop = qScopeGuard([access, stop] { (void) access->setAirspaceOption(stop, 0); });
+
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLink(); },
+        [&](QPointer<MockLink> mockLink, Vehicle* vehicle) {
+            QTRY_VERIFY_WITH_TIMEOUT(vehicle->coordinate().isValid(), TestTimeout::mediumMs());
+            const QGeoCoordinate home = vehicle->coordinate();
+            // The vehicle is in the yellow zone, about 33 m south of the red one
+            QVERIFY(write(QStringLiteral("yellow.geojson"),
+                          zone(QStringLiteral("Yellow test zone"), home.latitude() - 0.01, home.longitude() - 0.01,
+                               home.latitude() + 0.01, home.longitude() + 0.01)));
+            QVERIFY(write(QStringLiteral("red.geojson"),
+                          zone(QStringLiteral("Red test zone"), home.latitude() + 0.0003, home.longitude() - 0.001,
+                               home.latitude() + 0.002, home.longitude() + 0.001)));
+            QVERIFY(write(QStringLiteral("source-manifest.json"),
+                          QStringLiteral(R"({"retrieved_at":"2026-12-30","red":{"loaded_count":1},)"
+                                         R"("yellow":{"loaded_count":1}})")));
+            auto* const monitor = _window->property("civilAirspaceMonitor").value<QObject*>();
+            QVERIFY(monitor);
+            QVERIFY(monitor->setProperty("extraDirectory", folder.path()));
+
+            QQuickItem* const banner = findItem(_rootItem, QStringLiteral("flyViewAirspaceBanner"));
+            QVERIFY(banner);
+            const auto tells = [banner](const QString& part) {
+                return banner->isVisible() && banner->property("text").toString().contains(part);
+            };
+            QTRY_VERIFY_WITH_TIMEOUT(tells(QStringLiteral("Below 120 m only")), TestTimeout::longMs());
+
+            // The airborne transition creates QGCPressure, which warns on hosts without a pressure backend
+            ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                             QRegularExpression(QStringLiteral("Failed to connect to pressure backend")));
+            ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                             QRegularExpression(QStringLiteral("Error Initializing Pressure Sensor")));
+            vehicle->sendMavCommand(vehicle->defaultComponentId(), MAV_CMD_NAV_TAKEOFF, false /* showError */, 0.0f,
+                                    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 10.0f /* altitude */);
+            QVERIFY_TRUE_WAIT(vehicle->underway(), TestTimeout::longMs());
+
+            const auto flyNorth = [monitor, vehicle, home] {
+                (void) QMetaObject::invokeMethod(monitor, "resetVehicle", Q_ARG(bool, true));
+                emit vehicle->globalPositionSampleReceived(home, 10., 0.);
+            };
+            flyNorth();
+            QVERIFY(tells(QStringLiteral("No-fly zone in about")));
+
+            QVERIFY(access->setAirspaceOption(stop, 1));
+            vehicle->setFlightMode(vehicle->rtlFlightMode());
+            QTRY_COMPARE_WITH_TIMEOUT(vehicle->flightMode(), vehicle->rtlFlightMode(), TestTimeout::mediumMs());
+            flyNorth();
+            QVERIFY(!tells(QStringLiteral("Stopped")));
+
+            vehicle->setFlightMode(vehicle->missionFlightMode());
+            QTRY_COMPARE_WITH_TIMEOUT(vehicle->flightMode(), vehicle->missionFlightMode(), TestTimeout::mediumMs());
+            QCOMPARE(mockLink->receivedMavCommandCount(MAV_CMD_DO_REPOSITION), 0);
+            flyNorth();
+            QVERIFY(tells(QStringLiteral("Stopped")));
+            QTRY_COMPARE_WITH_TIMEOUT(mockLink->receivedMavCommandCount(MAV_CMD_DO_REPOSITION), 1,
+                                      TestTimeout::mediumMs());
+
+            // Without data nothing would warn, so it has to be told
+            QVERIFY(access->setAirspaceOption(QStringLiteral("enabled"), 0));
+            const auto restoreEnabled =
+                qScopeGuard([access] { (void) access->setAirspaceOption(QStringLiteral("enabled"), 1); });
+            QTRY_VERIFY_WITH_TIMEOUT(tells(QStringLiteral("turned off")), TestTimeout::longMs());
         });
 }
 
