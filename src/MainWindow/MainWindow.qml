@@ -579,6 +579,7 @@ ApplicationWindow {
             anchors.right:  parent.right
             anchors.top:    toolDrawerToolbar.bottom
             anchors.bottom: parent.bottom
+            visible:        status === Loader.Ready
 
             // The settings page to show once the settings have loaded. They load asynchronously because the virtual
             // sticks are sent from this thread, also in flight.

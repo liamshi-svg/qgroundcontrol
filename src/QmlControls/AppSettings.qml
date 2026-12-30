@@ -424,5 +424,6 @@ Rectangle {
         anchors.top:            parent.top
         anchors.bottom:         parent.bottom
         asynchronous:           true
+        visible:                status === Loader.Ready
     }
 }
