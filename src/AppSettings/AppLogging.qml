@@ -140,7 +140,13 @@ Item {
             onWidthChanged: {
                 _cachedWidth = width;
                 // The table can't be laid out again while it is still being created asynchronously
-                if (_loadCompleted) {
+                if (visible) {
+                    _layoutTimer.restart();
+                }
+            }
+
+            onVisibleChanged: {
+                if (visible) {
                     _layoutTimer.restart();
                 }
             }
@@ -152,7 +158,6 @@ Item {
             Component.onCompleted: {
                 _cachedWidth = width;
                 _loadCompleted = true;
-                _layoutTimer.restart();
             }
 
             Timer {
