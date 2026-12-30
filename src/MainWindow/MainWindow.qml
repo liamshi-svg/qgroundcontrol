@@ -213,7 +213,9 @@ ApplicationWindow {
         toolDrawer.visible = false
     }
 
-    function showTool(toolTitle, toolSource, toolIcon) {
+    function showTool(toolTitle, toolSource, toolIcon, asynchronous = false) {
+        toolDrawerLoader.settingsPage = ""
+        toolDrawerLoader.asynchronous = asynchronous
         toolDrawer.backIcon     = flyView.visible ? "/qmlimages/PaperPlane.svg" : "/qmlimages/Plan.svg"
         toolDrawer.toolTitle    = toolTitle
         toolDrawer.toolSource   = toolSource
@@ -259,9 +261,14 @@ ApplicationWindow {
                                              : AccessController.canAccessAny("settings."))) {
             return
         }
-        showTool(qsTr("Application Settings"), "qrc:/qml/QGroundControl/Controls/AppSettings.qml", "/res/QGCLogoWhite")
-        if (settingsPage !== "") {
-            toolDrawerLoader.item.showSettingsPage(settingsPage)
+        showTool(qsTr("Application Settings"), "qrc:/qml/QGroundControl/Controls/AppSettings.qml", "/res/QGCLogoWhite",
+                 true /* asynchronous */)
+        if (toolDrawerLoader.status === Loader.Ready) {
+            if (settingsPage !== "") {
+                toolDrawerLoader.item.showSettingsPage(settingsPage)
+            }
+        } else {
+            toolDrawerLoader.settingsPage = settingsPage
         }
     }
 
@@ -572,6 +579,17 @@ ApplicationWindow {
             anchors.right:  parent.right
             anchors.top:    toolDrawerToolbar.bottom
             anchors.bottom: parent.bottom
+
+            // The settings page to show once the settings have loaded. They load asynchronously because the virtual
+            // sticks are sent from this thread, also in flight.
+            property string settingsPage: ""
+
+            onLoaded: {
+                if (settingsPage !== "") {
+                    item.showSettingsPage(settingsPage)
+                    settingsPage = ""
+                }
+            }
         }
     }
 
