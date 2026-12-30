@@ -23,6 +23,16 @@ Item {
     property var    occluders:              _occluders
     property var    mapControl
     property var    viewer3DCameraController
+    property bool   videoFirst:             false   ///< Values at the bottom center and buttons at the thumbs
+    property real   fullWidth:              width   ///< Also while a value slider takes some of it
+    property bool   videoIsMain:            false
+    property bool   clean:                  false   ///< Only what the pilot has to see over the video
+
+    readonly property alias confirmSlot:    confirmPanel.slot
+    readonly property bool  sticksShown:    virtualJoystickMultiTouch.visible
+
+    // 9 mm, what a thumb hits reliably, unless that takes too much of a small window
+    readonly property real _touchSize:      Math.max(ScreenTools.minTouchPixels, Math.min(9 * ScreenTools.realPixelDensity, height * 0.15))
 
     property var    _activeVehicle:         QGroundControl.multiVehicleManager.activeVehicle
     property var    _planMasterController:  globals.planMasterControllerFlyView
@@ -47,9 +57,19 @@ Item {
             if (panel.visible) {
                 return Qt.rect(panel.x, panel.y, _root.width - panel.x, Math.max(panel.height, column.height))
             }
+            const gripper = gripperPanel
+            if (gripper.visible) {
+                return Qt.rect(gripper.x, column.y, column.x + column.width - gripper.x, Math.max(gripper.height, column.height))
+            }
             return Qt.rect(column.x, column.y, column.width, column.height)
         }
         bottomRight: {
+            if (_root.videoFirst) {
+                const actionsAtBottom = flightActions.visible && !_root.sticksShown
+                const top = actionsAtBottom ? Math.min(flightCluster.y, flightActions.y) : flightCluster.y
+                const right = actionsAtBottom ? _root.width : flightCluster.x + flightCluster.width
+                return Qt.rect(flightCluster.x, top, right - flightCluster.x, _root.height - top)
+            }
             const row = bottomRightRowLayout
             const radar = obstacleRadar
             if (!row.visible && !radar.visible) {
@@ -73,23 +93,28 @@ Item {
     FlyViewTopRightPanel {
         id:                     topRightPanel
         anchors.top:            parent.top
-        anchors.right:          topRightColumnLayout.left
-        anchors.rightMargin:    topRightColumnLayout.width > 0 ? _toolsMargin : 0
+        anchors.topMargin:      topRightColumnLayout.anchors.topMargin
+        anchors.right:          gripperPanel.left
+        anchors.rightMargin:    gripperPanel.width + topRightColumnLayout.width > 0 ? _toolsMargin : 0
         // Ends above the sticks, which only make way for the camera panel
-        maximumHeight:          (virtualJoystickMultiTouch.visible ? virtualJoystickMultiTouch.y : bottomRightRowLayout.y) - _toolsMargin
+        maximumHeight:          (virtualJoystickMultiTouch.visible ? virtualJoystickMultiTouch.y : videoFirst ? flightActions.y : bottomRightRowLayout.y) - _toolsMargin - anchors.topMargin
     }
 
     FlyViewTopRightColumnLayout {
         id:                 topRightColumnLayout
+        showCamera:         !videoFirst || (cameraColumn.visible && cameraColumn.expanded)
         objectName:         "flyViewTopRightColumnLayout"
         anchors.top:        parent.top
+        anchors.topMargin:  videoFirst && sticksShown ? flightActions.height + _toolsMargin : 0
         anchors.right:      parent.right
+        anchors.rightMargin: videoFirst && cameraColumn.visible ? cameraColumn.width + _toolsMargin : 0
         spacing:            _layoutSpacing
     }
 
     FlyViewBottomRightRowLayout {
         id:                 bottomRightRowLayout
         objectName:         "flyViewBottomRightRowLayout"
+        visible:            !videoFirst
         anchors.bottom:     parent.bottom
         anchors.right:      parent.right
         spacing:            _layoutSpacing
@@ -103,6 +128,88 @@ Item {
         x: Math.min((parent.width - width) / 2, bottomRightRowLayout.x - width - _toolsMargin)
         z: QGroundControl.zOrderWidgets
         vehicle: _activeVehicle
+        shown: !videoFirst
+    }
+
+    FlyViewFlightCluster {
+        id: flightCluster
+
+        readonly property bool _pipAtBottom: pipViewRect.width > 0 && !sticksShown
+        readonly property real _left: {
+            if (sticksShown) {
+                return virtualJoystickMultiTouch.x + virtualJoystickMultiTouch.height + _toolsMargin
+            }
+            return _pipAtBottom ? pipViewRect.x + pipViewRect.width + _toolsMargin : 0
+        }
+        readonly property real _right: {
+            if (sticksShown) {
+                return virtualJoystickMultiTouch.x + virtualJoystickMultiTouch.width - virtualJoystickMultiTouch.height - _toolsMargin
+            }
+            return flightActions.visible ? flightActions.x - _toolsMargin : _root.width
+        }
+        readonly property real _fit: Math.min(1, (_right - _left) / fullWidth)
+
+        anchors.bottom: parent.bottom
+        x: Math.max(_left, Math.min((_root.width - width) / 2, _right - width))
+        z: QGroundControl.zOrderWidgets
+        fit: Math.max(0.6, _fit)
+        vehicle: _activeVehicle
+        visible: videoFirst
+    }
+
+    FlyViewFlightActions {
+        id: flightActions
+        anchors.right: parent.right
+        y: sticksShown ? 0 : parent.height - height
+        z: QGroundControl.zOrderWidgets
+        guidedController: _guidedController
+        buttonSize: _touchSize
+        shown: videoFirst
+    }
+
+    FlyViewCameraColumn {
+        id: cameraColumn
+        anchors.right: parent.right
+        y: sticksShown ? flightActions.height + _toolsMargin : 0
+        z: QGroundControl.zOrderWidgets
+        buttonSize: _touchSize
+        maximumHeight: (sticksShown ? virtualJoystickMultiTouch.y : flightActions.y) - y - _toolsMargin
+        cameraControls: videoIsMain
+        visible: videoFirst && !clean && available
+    }
+
+    FlyViewGripperPanel {
+        id: gripperPanel
+        anchors.top: topRightColumnLayout.top
+        anchors.right: topRightColumnLayout.left
+        anchors.rightMargin: visible && topRightColumnLayout.width > 0 ? _toolsMargin : 0
+        z: QGroundControl.zOrderWidgets
+        buttonSize: _touchSize
+        visible: cameraColumn.visible && cameraColumn.expanded && cameraColumn.hasGripper
+        onActionSent: cameraColumn.expanded = false
+    }
+
+    ObstacleNearBanner {
+        id: obstacleNearBanner
+
+        /// Other banners start below
+        readonly property real bottomEdge: y + (visible ? height + _toolsMargin : 0)
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: airspaceLookup.bannerTop
+        z: QGroundControl.zOrderTopMost
+        vehicle: _activeVehicle
+        shown: videoFirst
+    }
+
+    FlyViewConfirmPanel {
+        id: confirmPanel
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: flightCluster.top
+        anchors.bottomMargin: _toolsMargin
+        z: QGroundControl.zOrderTopMost
+        guidedController: _guidedController
+        buttonSize: _touchSize
     }
 
     FlyViewMissionCompleteDialog {
@@ -122,14 +229,14 @@ Item {
     Loader {
         id:                         virtualJoystickMultiTouch
         z:                          QGroundControl.zOrderTopMost + 1
-        anchors.right:              parent.right
-        anchors.rightMargin:        _rightMargin
-        height:                     Math.min(parent.height * 0.25, ScreenTools.defaultFontPixelWidth * 16)
+        // A change of the width centers the sticks, also one that is held
+        width:                      videoFirst ? fullWidth : parent.width - anchors.leftMargin - _rightMargin
+        height:                     Math.min(parent.height * (videoFirst ? 0.34 : 0.25), ScreenTools.defaultFontPixelWidth * 16)
         visible:                    _virtualJoystickEnabled && !QGroundControl.videoManager.fullScreen && !(_activeVehicle ? _activeVehicle.usingHighLatencyLink : false)
         anchors.bottom:             parent.bottom
-        anchors.bottomMargin:       bottomLoaderMargin
+        anchors.bottomMargin:       videoFirst ? 0 : bottomLoaderMargin
         anchors.left:               parent.left
-        anchors.leftMargin:         ( y > toolStrip.y + toolStrip.height ? toolStrip.width / 2 : toolStrip.width * 1.05 + toolStrip.x)
+        anchors.leftMargin:         videoFirst ? 0 : ( y > toolStrip.y + toolStrip.height ? toolStrip.width / 2 : toolStrip.width * 1.05 + toolStrip.x)
         source:                     "qrc:/qml/QGroundControl/FlyView/VirtualJoystick.qml"
         active:                     _virtualJoystickEnabled && !(_activeVehicle ? _activeVehicle.usingHighLatencyLink : false)
 
@@ -144,6 +251,9 @@ Item {
         // Beside the camera panel if that reaches down to the sticks, but within the right half of the view
         property real _rightMargin:         0
         property real _clearRightMargin: {
+            if (videoFirst) {
+                return 0
+            }
             const panel = topRightColumnLayout
             if (!panel.visible || panel.width <= 0 || y > panel.y + panel.height) {
                 return toolStrip.width / 2
@@ -152,7 +262,7 @@ Item {
                             Math.min(_root.width - panel.x + _toolsMargin, _root.width / 2 - height - anchors.leftMargin))
         }
 
-        property real rootWidth:            _root.width
+        property real rootWidth:            videoFirst ? fullWidth : _root.width
         property var  itemX:                virtualJoystickMultiTouch.x   // real X on screen
 
         onRootWidthChanged: virtualJoystickMultiTouch.status == Loader.Ready && visible ? virtualJoystickMultiTouch.item.uiTotalWidth = rootWidth : undefined
@@ -185,16 +295,27 @@ Item {
         anchors.top:            parent.top
         z:                      QGroundControl.zOrderWidgets
         maxHeight:              pipViewRect.y - y - _toolsMargin
-        visible:                !QGroundControl.videoManager.fullScreen
+        visible:                !videoFirst && !QGroundControl.videoManager.fullScreen
     }
 
     // Right of the tool strip and above the PiP view and the stick pad, whatever their size on this screen
     GimbalPitchButtons {
         id:     gimbalPitchButtons
-        x:      toolStrip.visible ? toolStrip.x + toolStrip.width + _toolsMargin : _toolsMargin
+        x: {
+            if (videoFirst) {
+                const besidePip = sticksShown && pipViewRect.width > 0 ? pipViewRect.x + pipViewRect.width + _toolsMargin : 0
+                return Math.max(besidePip, _besideSpeedBar)
+            }
+            return Math.max(toolStrip.visible ? toolStrip.x + toolStrip.width + _toolsMargin : _toolsMargin, _besideSpeedBar)
+        }
+        readonly property real _besideSpeedBar: cruiseSpeedBar.visible && cruiseSpeedBar.atEdge
+                                                ? cruiseSpeedBar._edgeX + cruiseSpeedBar.width + _toolsMargin : 0
+
+        minimumButtonSize: videoFirst ? _touchSize : 0
+        wanted: videoFirst || QGroundControl.settingsManager.gimbalControllerSettings.showPitchButtons.rawValue
         z:      QGroundControl.zOrderWidgets
         // The drop panel of the tool strip opens at the same place, and a click beside it only closes it
-        placed: !!mapControl && mapControl.pipState.state !== mapControl.pipState.fullState && !toolStrip.dropPanelVisible
+        placed: !!mapControl && mapControl.pipState.state !== mapControl.pipState.fullState && !toolStrip.dropPanelVisible && !clean
 
         function _topOfOccluder(rect) {
             return rect.width > 0 && rect.x < x + width && rect.x + rect.width > x ? rect.y : _root.height
@@ -224,9 +345,115 @@ Item {
         restoreMode:    Binding.RestoreNone
     }
 
+    FlyViewCruiseSpeedBar {
+        id: cruiseSpeedBar
+
+        readonly property real _edgeX: videoFirst ? 0 : toolStrip.visible ? toolStrip.x + toolStrip.width + _toolsMargin : _toolsMargin
+        /// Between the PiP view and the stick at the edge, unless that is too low on a small screen
+        readonly property bool atEdge: _bottomAt(_edgeX) - _topAt(_edgeX) - _toolsMargin >= minimumHeight
+        readonly property real _top: atEdge ? _topAt(_edgeX) : 0
+        readonly property real _freeHeight: _bottomAt(x) - _top - _toolsMargin
+        readonly property real _wantHeight: Math.min(fullHeight, _freeHeight)
+        readonly property real _wantY: _top + Math.max(0, (_freeHeight - _wantHeight) / 2)
+        readonly property bool _pipOnTop: pipViewRect.width > 0 && pipViewRect.y < _root.height * 0.3
+
+        function _topAt(left) {
+            return _pipOnTop && pipViewRect.x < left + width ? pipViewRect.y + pipViewRect.height + _toolsMargin : _toolsMargin
+        }
+
+        function _bottomAt(left) {
+            const cluster = flightCluster.visible ? Qt.rect(flightCluster.x, flightCluster.y, flightCluster.width, flightCluster.height)
+                                                  : Qt.rect(0, 0, 0, 0)
+            let bottom = _root.height
+            for (const rect of [_pipOnTop ? Qt.rect(0, 0, 0, 0) : pipViewRect, _occluders.virtualJoystickLeft, cluster]) {
+                if (rect.width > 0 && rect.x < left + width && rect.x + rect.width > left) {
+                    bottom = Math.min(bottom, rect.y)
+                }
+            }
+            return bottom
+        }
+
+        x: {
+            if (atEdge) {
+                return _edgeX
+            }
+            return gimbalPitchButtons.visible ? gimbalPitchButtons.x + gimbalPitchButtons.width + _toolsMargin
+                                              : gimbalPitchButtons.x
+        }
+        z: QGroundControl.zOrderWidgets
+        vehicle: _activeVehicle
+        missionController: _missionController
+        buttonSize: _touchSize
+        placed: !!mapControl && !toolStrip.dropPanelVisible && !clean
+    }
+
+    // Stays put under the finger, as the gimbal buttons do
+    Binding {
+        target:         cruiseSpeedBar
+        property:       "y"
+        value:          cruiseSpeedBar._wantY
+        when:           !cruiseSpeedBar.dragging
+        restoreMode:    Binding.RestoreNone
+    }
+
+    Binding {
+        target:         cruiseSpeedBar
+        property:       "height"
+        value:          cruiseSpeedBar._wantHeight
+        when:           !cruiseSpeedBar.dragging
+        restoreMode:    Binding.RestoreNone
+    }
+
+    FlyViewAirspaceLookup {
+        id: airspaceLookup
+
+        /// Banners start below
+        readonly property real bannerTop: visible ? height + _toolsMargin : 0
+        readonly property real _left: {
+            let left = 0
+            if (pipViewRect.width > 0 && pipViewRect.y < height) {
+                left = pipViewRect.x + pipViewRect.width + _toolsMargin
+            }
+            if (gimbalPitchButtons.visible && gimbalPitchButtons.y < height) {
+                left = Math.max(left, gimbalPitchButtons.x + gimbalPitchButtons.width + _toolsMargin)
+            }
+            if (videoFirst) {
+                return left
+            }
+            return Math.max(left, mapScaleRow.x + (mapScaleRow.coversMap ? mapScaleRow.width + _toolsMargin : 0))
+        }
+        readonly property real _right: (videoFirst && mapScaleRow.coversMap ? mapScaleRow.x : _occluders.topRight.x)
+                                       - _toolsMargin
+
+        x: Math.max(_left, Math.min((_root.width - width) / 2, _right - width))
+        z: QGroundControl.zOrderWidgets
+        mapControl: _root.mapControl
+        vehicle: _activeVehicle
+        shown: !clean && QGCViewer3DManager.displayMode !== QGCViewer3DManager.View3D
+    }
+
+    Binding {
+        target: mapControl
+        property: "lookupPicking"
+        value: airspaceLookup.picking
+    }
+
+    FlyViewAirspaceBanner {
+        readonly property real _left: pipViewRect.width > 0 && pipViewRect.y < _root.height * 0.3 ? pipViewRect.x + pipViewRect.width + _toolsMargin : 0
+        readonly property real _right: Math.max(_left, Math.min(_root.width * 0.8, _occluders.topRight.x - _toolsMargin))
+
+        maximumWidth: Math.min(ScreenTools.defaultFontPixelWidth * 64, _right - _left)
+        x: Math.max(_left, Math.min((_root.width - width) / 2, _right - width))
+        y: obstacleEventBanner.visible ? obstacleEventBanner.y + obstacleEventBanner.height + _toolsMargin
+                                       : obstacleNearBanner.bottomEdge
+        z: QGroundControl.zOrderTopMost
+        vehicle: _activeVehicle
+    }
+
     ObstacleEventBanner {
+        id: obstacleEventBanner
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.15
+        y: Math.max(parent.height * 0.15, obstacleNearBanner.bottomEdge)
         z: QGroundControl.zOrderTopMost
         vehicle: _activeVehicle
     }
@@ -238,10 +465,22 @@ Item {
 
     Row {
         id:                 mapScaleRow
-        anchors.left:       toolStrip.right
-        anchors.leftMargin: _toolsMargin
-        anchors.top:        parent.top
+        // Left of what else is in the corner, as the terrain progress for a while after connecting
+        x:                  videoFirst ? _cornerLeft - (_cornerLeft < _root.width ? _toolsMargin : 0) - width
+                                       : toolStrip.x + toolStrip.width + _toolsMargin
+        y:                  videoFirst ? topRightColumnLayout.y : 0
+        layoutDirection:    videoFirst ? Qt.RightToLeft : Qt.LeftToRight
         spacing:            _toolsMargin
+
+        readonly property real _cornerLeft: {
+            if (topRightPanel.visible) {
+                return topRightPanel.x
+            }
+            if (gripperPanel.visible) {
+                return gripperPanel.x
+            }
+            return topRightColumnLayout.width > 0 || !cameraColumn.visible ? topRightColumnLayout.x : cameraColumn.x
+        }
 
         // MapScale auto-hides by fading opacity, not visibility
         property bool coversMap: geoMapControls.visible || (mapScale.visible && mapScale.opacity > 0)
@@ -249,6 +488,7 @@ Item {
         // Google Earth-style camera controls, GeoMap engine only
         GeoMapControls {
             id:      geoMapControls
+            minimumButtonSize: videoFirst ? _touchSize : 0
             geoMap:  mapControl && mapControl.geoMap ? mapControl.geoMap : null
             visible: !!geoMap && !ScreenTools.isTinyScreen && QGCViewer3DManager.displayMode !== QGCViewer3DManager.View3D && mapControl.pipState.state === mapControl.pipState.fullState
         }

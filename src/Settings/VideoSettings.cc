@@ -9,6 +9,12 @@
 
 namespace {
 
+// Emitted by the generated VideoSettings.qml from a JSON QML expression, so keep it
+// visible to the regular source translation extractor.
+[[maybe_unused]] constexpr const char* kVideoSettingsTranslationStrings[] = {
+    QT_TRANSLATE_NOOP("VideoSettings", "MAVLink camera stream is automatically configured"),
+};
+
 bool hasPipelineSettings()
 {
     return VideoBackend::instance().capabilities().pipelineSettings;

@@ -76,17 +76,18 @@ void SettingsPageWidthUITest::_testPageFitsHerelinkWidth()
     // contentWidth is capped by construction, so also check no child is wider than the layout
     QQuickItem* const layout = findItem(_rootItem, QStringLiteral("settingsPageLayout"));
     QVERIFY2(layout, "settingsPageLayout not found");
-    const qreal rightEdge = flickable->mapToScene(QPointF(flickable->width(), 0)).x();
+    const auto rightEdge = [flickable] { return flickable->mapToScene(QPointF(flickable->width(), 0)).x(); };
     for (const QQuickItem* child : layout->childItems()) {
         if (!child->isVisible()) {
             continue;
         }
-        const qreal childRight = child->mapToScene(QPointF(child->width(), 0)).x();
-        QVERIFY2(
-            childRight <= rightEdge + kWidthTolerancePx,
+        const auto childRight = [child] { return child->mapToScene(QPointF(child->width(), 0)).x(); };
+        // The page is laid out over several frames
+        QTRY_VERIFY2(
+            childRight() <= rightEdge() + kWidthTolerancePx,
             qPrintable(QStringLiteral("%1 extends %2 px past the page")
                            .arg(child->objectName().isEmpty() ? QStringLiteral("<unnamed child>") : child->objectName())
-                           .arg(childRight - rightEdge)));
+                           .arg(childRight() - rightEdge())));
     }
 
     stopUI();

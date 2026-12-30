@@ -72,7 +72,9 @@ Patch imagery is the same provider tiles QGC uses everywhere else (Google Satell
 OpenStreetMap, ...). `TileImageSource` exists because QGC's normal tile fetching is
 buried inside a QtLocation plugin that can only feed a QtLocation `Map`; GeoMap
 needs raw `QImage`s to upload as Quick 3D textures. It reuses the shared pieces
-(cache database, provider/URL registry) with the same cache-first policy.
+(cache database, provider/URL registry) with the same cache-first policy. Where Bing
+answers that it has no imagery at a zoom level, the matching piece of the nearest lower
+zoom tile is delivered instead.
 
 While a patch's own image is loading, `SurfacePatchModel` composites a stand-in from
 whatever is available — the patch's four child tiles when present (sharper), else a
@@ -162,6 +164,8 @@ with the 2D content during mode transitions. Built on it:
   (`SurfaceModel::renderedTriangles`, `DrapedPolygon`), so both follow the ground and hills hide them.
   With `closed: false` it draws an open path the same way (corridor centerlines and boundaries,
   see `GeoMapPolyline.qml`).
+- **`GeoMapShaderWarmUp.qml`** — draws the materials of the 3D markers once at startup, so that the first switch to 3D
+  does not wait for their shaders. A new `delegate3D` material that 2D mode does not draw belongs in it.
 
 Vehicle-related items apply a **home terrain bias** — the difference between the
 elevation dataset's height at the home position and the vehicle's reported home

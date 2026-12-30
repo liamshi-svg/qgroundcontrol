@@ -124,6 +124,10 @@ AccessController::AccessController(QObject* parent)
     _airspaceOptions = {
         {QStringLiteral("enabled"), savedAirspace.value(QStringLiteral("enabled"), true).toBool()},
         {QStringLiteral("alerts"), savedAirspace.value(QStringLiteral("alerts"), true).toBool()},
+        {QStringLiteral("voice"), savedAirspace.value(QStringLiteral("voice"), true).toBool()},
+        {QStringLiteral("stop"), savedAirspace.value(QStringLiteral("stop"), false).toBool()},
+        {QStringLiteral("lookup"), savedAirspace.value(QStringLiteral("lookup"), false).toBool()},
+        {QStringLiteral("autoUpdate"), savedAirspace.value(QStringLiteral("autoUpdate"), true).toBool()},
         {QStringLiteral("map"), savedAirspace.value(QStringLiteral("map"), true).toBool()},
         {QStringLiteral("redPercent"),
          std::clamp(savedAirspace.value(QStringLiteral("redPercent"), 35).toInt(), 10, 90)},

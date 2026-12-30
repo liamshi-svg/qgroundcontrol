@@ -57,6 +57,8 @@ target_sources(
         ${CMAKE_CURRENT_SOURCE_DIR}/FlyViewROIUITest.h
         ${CMAKE_CURRENT_SOURCE_DIR}/FlyViewToolStripUITest.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/FlyViewToolStripUITest.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/FlyViewVideoFirstUITest.cc
+        ${CMAKE_CURRENT_SOURCE_DIR}/FlyViewVideoFirstUITest.h
         ${CMAKE_CURRENT_SOURCE_DIR}/FlyViewGeoUITest.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/FlyViewGeoUITest.h
         ${CMAKE_CURRENT_SOURCE_DIR}/FlyViewOccluderUITest.cc
@@ -137,6 +139,7 @@ add_qgc_test(FlyViewProximityRadarUITest LABELS Integration NoSanitizer TIMEOUT 
 add_qgc_test(FlyViewROIUITest LABELS Integration NoSanitizer TIMEOUT 120 ${_viewer3d_env_mod})
 add_qgc_test(FlyViewROIAPMUITest LABELS Integration NoSanitizer TIMEOUT 120 ${_viewer3d_env_mod})
 add_qgc_test(FlyViewToolStripUITest LABELS Integration NoSanitizer TIMEOUT 120 ${_viewer3d_env_mod})
+add_qgc_test(FlyViewVideoFirstUITest LABELS Integration NoSanitizer TIMEOUT 180 ${_viewer3d_env_mod})
 # Runs rows on the GeoMap Plan map, so it needs the same RHI environment
 add_qgc_test(PlanViewUITest LABELS Integration NoSanitizer TIMEOUT 180 ${_viewer3d_env_mod})
 # StockUI: asserts stock UI elements that custom builds intentionally replace/omit

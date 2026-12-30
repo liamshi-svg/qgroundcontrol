@@ -208,6 +208,14 @@ void AudioOutput::_finishInit()
     qCDebug(AudioOutputLog) << "AudioOutput initialized with volume:" << _volumeSetting() << "%";
 }
 
+void AudioOutput::setLanguage(const QLocale& language)
+{
+    _language = language;
+    if (_initialized) {
+        _applyEngineSettings();
+    }
+}
+
 double AudioOutput::_volumeSetting() const
 {
     return std::clamp(_volumeFact->rawValue().toDouble(), 0.0, 100.0);
@@ -224,18 +232,31 @@ void AudioOutput::_applyEngineSettings()
         return;
     }
 
-    const QLocale defaultLocale("en_US");
-    if (_engine->availableLocales().contains(defaultLocale)) {
-        _engine->setLocale(defaultLocale);
-    }
+    _engine->setLocale(_speechLocale(_language, _engine->availableLocales(), _engine->locale()));
 
     // Pin an explicit voice so output doesn't depend on the engine's per-OS default.
     const QList<QVoice> voices = _engine->availableVoices();
     if (!voices.isEmpty()) {
-        _engine->setVoice(voices.constFirst());
+        // Google's engine names its voices "...-local" and "...-network"; the latter need the internet.
+        const auto offline = std::ranges::find_if(
+            voices, [](const QVoice& voice) { return voice.name().endsWith(QLatin1String("-local")); });
+        _engine->setVoice((offline != voices.cend()) ? *offline : voices.constFirst());
+        qCDebug(AudioOutputLog) << "Voice:" << _engine->voice().name() << "locale:" << _engine->locale().name();
     }
 
     _speakCapable = _engine->engineCapabilities().testFlag(QTextToSpeech::Capability::Speak);
+}
+
+QLocale AudioOutput::_speechLocale(const QLocale& appLocale, const QList<QLocale>& available, const QLocale& fallback)
+{
+    for (const QLocale& locale : available) {
+        if ((locale.language() == appLocale.language()) && (locale.territory() == appLocale.territory())) {
+            return locale;
+        }
+    }
+
+    const QLocale english(QLocale::English, QLocale::UnitedStates);
+    return available.contains(english) ? english : fallback;
 }
 
 void AudioOutput::_setVolume()
@@ -327,6 +348,12 @@ void AudioOutput::testAudioOutput()
 
 QString AudioOutput::_fixTextMessageForAudio(const QString &string)
 {
+    // The replacements are English words, which a Chinese voice would read in the middle of a Chinese sentence.
+    static const QRegularExpression hanRegex(QStringLiteral("\\p{Han}"));
+    if (string.contains(hanRegex)) {
+        return string;
+    }
+
     QString result = string;
     // Before abbreviations: spelled acronyms end in '.', which would hide the word a hyphen is attached to.
     result = _replaceNegativeSigns(result);

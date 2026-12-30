@@ -19,15 +19,24 @@ qt_add_qml_module(
         FlyViewAdditionalActionsList.qml
         FlyViewAdditionalActionsPanel.qml
         FlyViewAdditionalCustomActionsList.qml
+        FlyViewAirspaceBanner.qml
+        FlyViewAirspaceLookup.qml
         FlyViewBottomRightRowLayout.qml
+        FlyViewCameraColumn.qml
+        FlyViewConfirmPanel.qml
+        FlyViewCruiseSpeedBar.qml
         FlyViewCustomLayer.qml
+        FlyViewFlightActions.qml
+        FlyViewFlightCluster.qml
         FlyViewGeoMap.qml
         FlyViewGeoMapAdapter.qml
         FlyViewGeoMapChrome.qml
         FlyViewInstrumentPanel.qml
         FlyViewGripperButton.qml
         FlyViewGripperDropPanel.qml
+        FlyViewGripperPanel.qml
         FlyViewMapClickDropPanel.qml
+        FlyViewMenu.qml
         FlyViewMissionCompleteDialog.qml
         FlyViewOccluders.qml
         FlyViewOccluderViewer.qml
@@ -52,6 +61,7 @@ qt_add_qml_module(
         ObstacleDistanceOverlayMap.qml
         ObstacleDistanceOverlayVideo.qml
         ObstacleEventBanner.qml
+        ObstacleNearBanner.qml
         ObstacleRadar.qml
         ObstacleVideoHints.qml
         OnScreenGimbalController.qml

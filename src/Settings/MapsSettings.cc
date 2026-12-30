@@ -2,6 +2,15 @@
 
 #include <QtCore/QSettings>
 
+namespace {
+// These strings are emitted by the generated MapsSettings.qml from a JSON QML
+// expression, so keep them visible to the regular source translation extractor.
+[[maybe_unused]] constexpr const char* kMapsSettingsTranslationStrings[] = {
+    QT_TRANSLATE_NOOP("MapsSettings", "Allows access to additional providers"),
+    QT_TRANSLATE_NOOP("MapsSettings", "URL with {x} {y} {z} or {zoom} substitutions"),
+};
+}  // namespace
+
 DECLARE_SETTINGGROUP(Maps, "Maps")
 {
     // Move deprecated keys to new location

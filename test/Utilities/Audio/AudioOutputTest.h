@@ -10,4 +10,7 @@ private slots:
     void _testSpokenReplacements();
     void _abbreviationsReplacedAtTokenBoundaries_data();
     void _abbreviationsReplacedAtTokenBoundaries();
+    void _chineseTextIsNotRewritten();
+    void _speechLocaleFollowsAppLanguage_data();
+    void _speechLocaleFollowsAppLanguage();
 };

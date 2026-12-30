@@ -248,6 +248,16 @@
             "default": true,
             "label": "Show obstacles at the edges of the video",
             "keywords": "obstacle,proximity,radar,avoidance,video"
+        },
+        {
+            "name": "flyViewStyle",
+            "shortDesc": "Layout of the Fly View. Video first keeps the buttons at the thumbs, also on small screens.",
+            "type": "uint32",
+            "enumStrings": "Video first,Classic",
+            "enumValues": "0,1",
+            "default": 0,
+            "label": "Fly View layout",
+            "keywords": "layout,style,classic,interface"
         }
     ]
 }

@@ -1,10 +1,13 @@
 #pragma once
 
+#include <array>
+#include <atomic>
 #include <functional>
 #include <memory>
 
 #include <QtCore/QElapsedTimer>
 #include <QtCore/QFile>
+#include <QtCore/QHash>
 #include <QtCore/QObject>
 #include <QtCore/QPointer>
 #include <QtCore/QSharedPointer>
@@ -13,9 +16,6 @@
 #include <QtCore/QVariantList>
 #include <QtPositioning/QGeoCoordinate>
 #include <QtQmlIntegration/QtQmlIntegration>
-
-#include <array>
-#include <atomic>
 
 #include "QGCMAVLink.h"
 #include "VehicleFactGroup.h"
@@ -111,6 +111,7 @@ class Vehicle : public VehicleFactGroup, public VehicleTypes
     friend class SendMavCommandWithSignallingTest;  // Unit test
     friend class SendMavCommandWithHandlerTest;     // Unit test
     friend class RequestMessageTest;                // Unit test
+    friend class VehicleSpokenMessageTest;          // Unit test
     friend class RetryableRequestMessageStateTest;  // Unit test
 #endif
     friend class GimbalController;                  // Allow GimbalController to call _addFactGroup
@@ -176,6 +177,7 @@ public:
     Q_PROPERTY(int                  sensorsHealthBits           READ sensorsHealthBits                                              NOTIFY sensorsHealthBitsChanged)
     Q_PROPERTY(int                  sensorsUnhealthyBits        READ sensorsUnhealthyBits                                           NOTIFY sensorsUnhealthyBitsChanged) ///< Combination of enabled and health
     Q_PROPERTY(QString              missionFlightMode           READ missionFlightMode                                              CONSTANT)
+    Q_PROPERTY(QString offboardFlightMode READ offboardFlightMode CONSTANT)
     Q_PROPERTY(QString              pauseFlightMode             READ pauseFlightMode                                                CONSTANT)
     Q_PROPERTY(QString              rtlFlightMode               READ rtlFlightMode                                                  CONSTANT)
     Q_PROPERTY(QString              smartRTLFlightMode          READ smartRTLFlightMode                                             CONSTANT)
@@ -291,6 +293,9 @@ public:
 
     /// @return Maximum horizontal speed multirotor.
     Q_INVOKABLE double maximumHorizontalSpeedMultirotorMetersSecond();
+
+    /// @return Horizontal speed a multirotor flies in a mission that does not set one.
+    Q_INVOKABLE double missionSpeedMultirotorMetersSecond();
 
     /// @return Maximum equivalent airspeed.
     Q_INVOKABLE double maximumEquivalentAirspeed();
@@ -535,6 +540,7 @@ public:
     int             sensorsHealthBits           () const { return static_cast<int>(_onboardControlSensorsHealth); }
     int             sensorsUnhealthyBits        () const { return static_cast<int>(_onboardControlSensorsUnhealthy); }
     QString         missionFlightMode           () const;
+    QString offboardFlightMode() const;
     QString         pauseFlightMode             () const;
     QString         rtlFlightMode               () const;
     QString         smartRTLFlightMode          () const;
@@ -772,11 +778,13 @@ public slots:
 signals:
     void coordinateChanged              (QGeoCoordinate coordinate);
     void mavlinkMessageReceived         (const mavlink_message_t& message);
-    void globalPositionSampleReceived(const QGeoCoordinate& coordinate);
+    /// Velocities in m/s
+    void globalPositionSampleReceived(const QGeoCoordinate& coordinate, qreal velocityNorth, qreal velocityEast);
     void homePositionChanged            (const QGeoCoordinate& homePosition);
     void armedPositionChanged();
     void armedChanged                   (bool armed);
     void flightModeChanged              (const QString& flightMode);
+    void flightModeRequested();  ///< A flight mode change is about to be sent to the vehicle
     /// The custom mode used for health and arming check mode groups changed. Unlike flightModeChanged this also fires
     /// when only CURRENT_MODE's intended mode changes.
     void effectiveCustomModeChanged();
@@ -918,6 +926,10 @@ private:
     void _geoFenceManagerError          (int errorCode, const QString& errorMsg);
     void _rallyPointManagerError        (int errorCode, const QString& errorMsg);
     void _say                           (const QString& text);
+    /// Returns false for a repeat, which may differ in its measured values: of any message while disarmed, and of a
+    /// message less than critical shortly after it was spoken in flight.
+    bool _shouldSpeakMessage(const QString& text, MAV_SEVERITY severity);
+    void _announceFlightMode();
     QString _vehicleIdSpeech            ();
     void _handleMavlinkLoggingData      (mavlink_message_t& message);
     void _handleMavlinkLoggingDataAcked (mavlink_message_t& message);
@@ -1019,6 +1031,7 @@ private:
     uint32_t _custom_mode_user_intention = 0;  ///< custom_mode_user_intention from CURRENT_MODE
     bool _has_custom_mode_user_intention = false;
     QString _lastAnnouncedFlightMode;
+    QTimer _flightModeSpeechTimer;
 
     /// Used to store a message being sent by sendMessageMultiple
     typedef struct {
@@ -1079,6 +1092,7 @@ private:
     float       _loadProgress           = 0.0f;
 
     QMap<QString, QTime> _noisySpokenPrearmMap; ///< Used to prevent PreArm messages from being spoken too often
+    QHash<QString, QElapsedTimer> _spokenMessages;  ///< Cleared whenever the armed state changes
 
     // Orbit status values
     bool            _orbitActive = false;

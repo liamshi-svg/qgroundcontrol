@@ -114,6 +114,7 @@ qt_add_qml_module(
         GeoMapRallyPoint.qml
         GeoMapSegmentArrow.qml
         GeoMapSegmentLengthLabel.qml
+        GeoMapShaderWarmUp.qml
         GeoMapSplitHandle.qml
         GeoMapStructureScanVisual.qml
         GeoMapTransectStyleVisuals.qml

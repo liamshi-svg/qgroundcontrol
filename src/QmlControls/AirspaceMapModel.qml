@@ -9,10 +9,11 @@ Item {
     required property real zoomLevel
     required property var coordinateAt
     property var projection
-    readonly property var polygons: _result.polygons ?? []
-    readonly property var yellowLines: _result.yellowLines ?? []
-    readonly property bool limited: _result.limited ?? false
-    property var _result: ({})
+    readonly property ListModel polygons: ListModel { }     ///< "key" of each polygon, for monitor.mapPolygon()
+    readonly property ListModel yellowLines: ListModel { }  ///< "key" of each line, for monitor.mapYellowLine()
+    readonly property bool limited: _limited
+    property bool _limited: false
+    property var _changes: []
     property var _coverage: null
     property real _coverageZoom: 0
 
@@ -43,11 +44,54 @@ Item {
         return bounds.south < bounds.north && bounds.west < bounds.east ? bounds : null
     }
 
+    function _clear() {
+        refresh.stop()
+        apply.stop()
+        _changes = []
+        polygons.clear()
+        yellowLines.clear()
+        _limited = false
+        _coverage = null
+    }
+
+    // Shapes that stay are left alone: a shape is costly to make, as a map drapes it over the terrain
+    function _changesFor(model, keys) {
+        const missing = new Set(keys)
+        const changes = []
+        for (let i = 0; i < model.count; ++i) {
+            const key = model.get(i).key
+            if (!missing.delete(key)) {
+                changes.push({ model: model, key: key, add: false })
+            }
+        }
+        missing.forEach((key) => changes.push({ model: model, key: key, add: true }))
+        return changes
+    }
+
+    // A few at a time: all at once would block the application, and with it the virtual joystick, for seconds
+    function _applyChanges() {
+        const deadline = Date.now() + 5
+        while (_changes.length > 0 && Date.now() < deadline) {
+            const change = _changes.shift()
+            if (change.add) {
+                change.model.append({ key: change.key })
+                continue
+            }
+            for (let i = 0; i < change.model.count; ++i) {
+                if (change.model.get(i).key === change.key) {
+                    change.model.remove(i)
+                    break
+                }
+            }
+        }
+        if (_changes.length === 0) {
+            apply.stop()
+        }
+    }
+
     function _schedule() {
         if (!visible) {
-            refresh.stop()
-            _result = ({})
-            _coverage = null
+            _clear()
             return
         }
         if (!refresh.running) {
@@ -71,7 +115,9 @@ Item {
                            west: bounds.west - longitudeMargin, east: bounds.east + longitudeMargin }
         const result = monitor.mapPolygons(expanded.south, expanded.west, expanded.north, expanded.east)
         if (result.polygons !== undefined) {
-            _result = result
+            _limited = result.limited
+            _changes = _changesFor(polygons, result.polygons).concat(_changesFor(yellowLines, result.yellowLines))
+            apply.start()
             _coverage = expanded
             _coverageZoom = zoomLevel
         }
@@ -90,10 +136,17 @@ Item {
         onTriggered: root._update()
     }
 
+    Timer {
+        id: apply
+        interval: 16
+        repeat: true
+        onTriggered: root._applyChanges()
+    }
+
     Connections {
         target: root.monitor
         function onCatalogChanged() {
-            root._coverage = null
+            root._clear()
             root._schedule()
         }
     }

@@ -1,6 +1,7 @@
 #include "LogEntry.h"
 
 #include <QtCore/QByteArray>
+#include <QtCore/QCoreApplication>
 #include <QtCore/QHash>
 #include <QtCore/QVariant>
 
@@ -114,16 +115,15 @@ QVariant LogEntry::columnHeaderData(int section)
 {
     switch (static_cast<Column>(section)) {
         case TimestampColumn:
-            return QStringLiteral("Time");
+            return QCoreApplication::translate("LogEntry", "Time");
         case CategoryColumn:
-            return QStringLiteral("Category");
+            return QCoreApplication::translate("LogEntry", "Category");
         case MessageColumn:
-            return QStringLiteral("Message");
+            return QCoreApplication::translate("LogEntry", "Message");
         case SourceColumn:
-            return QStringLiteral("Source");
+            return QCoreApplication::translate("LogEntry", "Source");
         case ColumnCount:
             break;
     }
     return {};
 }
-

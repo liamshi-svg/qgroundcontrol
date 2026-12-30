@@ -4,10 +4,13 @@
 #include <cmath>
 #include <cstring>
 #include <functional>
+#include <memory>
+#include <vector>
 
 #include <QtCore/QCoreApplication>
 #include <QtCore/QList>
 #include <QtCore/QPointF>
+#include <QtCore/QTimer>
 #include <QtPositioning/QGeoCoordinate>
 #include <QtTest/QSignalSpy>
 
@@ -457,6 +460,78 @@ void DrapedPolygonTest::_outlineFollowsTheTerrainBeyondTheSurface()
     QCOMPARE_GT(altitudeBeyond(), 400.0);
     // The area on the surface is kept
     QVERIFY(geometry.vertexData().constData() == built.constData());
+}
+
+void DrapedPolygonTest::_areaWithoutItsOutline()
+{
+    const QGeoCoordinate center(47.3977419, 8.5455938);
+    GeoMapCamera camera;
+    camera.setViewportSize(QSizeF(800, 600));
+    camera.lookAt(center, 0, 45, 2000);
+    GeoScene scene;
+    scene.setCamera(&camera);
+    scene.setTerrainScale(1.0);
+    SurfacePatchModel model;
+    model.setScene(&scene);
+    model.drainUpdates();
+
+    DrapedPolygonGeometry geometry;
+    geometry.setScene(&scene);
+    geometry.setSurfaceModel(&model);
+    geometry.setOutlined(false);
+    geometry.setCoordinates({QVariant::fromValue(center.atDistanceAndAzimuth(100, 0)),
+                             QVariant::fromValue(center.atDistanceAndAzimuth(100, 120)),
+                             QVariant::fromValue(center.atDistanceAndAzimuth(100, 240))});
+    QCoreApplication::processEvents();
+    const QByteArray area = geometry.vertexData();
+    QVERIFY(!area.isEmpty());
+    QVERIFY(geometry.anchorCoordinate().isValid());
+    QVERIFY(geometry.outline().isEmpty());
+
+    geometry.setOutlined(true);
+    QCoreApplication::processEvents();
+    QCOMPARE(geometry.vertexData(), area);
+    QVERIFY(!geometry.outline().isEmpty());
+}
+
+void DrapedPolygonTest::_manyPolygonsLetOtherWorkRun()
+{
+    const QGeoCoordinate center(47.3977419, 8.5455938);
+    GeoMapCamera camera;
+    camera.setViewportSize(QSizeF(800, 600));
+    camera.lookAt(center, 0, 45, 2000);
+    GeoScene scene;
+    scene.setCamera(&camera);
+    scene.setTerrainScale(1.0);
+    SurfacePatchModel model;
+    model.setScene(&scene);
+    model.drainUpdates();
+
+    // Detailed enough that all of them take far longer than one turn
+    QVariantList circle;
+    for (int i = 0; i < 500; i++) {
+        circle.append(QVariant::fromValue(center.atDistanceAndAzimuth(500, i * 360.0 / 500)));
+    }
+    std::vector<std::unique_ptr<DrapedPolygonGeometry>> geometries;
+    for (int i = 0; i < 200; i++) {
+        auto geometry = std::make_unique<DrapedPolygonGeometry>();
+        geometry->setScene(&scene);
+        geometry->setSurfaceModel(&model);
+        geometry->setCoordinates(circle);
+        geometries.push_back(std::move(geometry));
+    }
+    const auto builtCount = [&geometries] {
+        return std::count_if(geometries.cbegin(), geometries.cend(),
+                             [](const auto& geometry) { return !geometry->vertexData().isEmpty(); });
+    };
+
+    qsizetype builtWhenOtherWorkRan = -1;
+    QTimer::singleShot(0, this, [&] { builtWhenOtherWorkRan = builtCount(); });
+    // One that goes away while it waits
+    geometries.pop_back();
+    QTRY_COMPARE_WITH_TIMEOUT(builtCount(), 199, TestTimeout::longMs());
+    QCOMPARE_GT(builtWhenOtherWorkRan, -1);
+    QCOMPARE_LT(builtWhenOtherWorkRan, 199);
 }
 
 UT_REGISTER_TEST_LIGHTWEIGHT(DrapedPolygonTest, TestLabel::Unit)

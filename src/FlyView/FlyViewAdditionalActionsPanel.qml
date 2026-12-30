@@ -17,6 +17,7 @@ ColumnLayout {
         model: additionalActions.model
 
         QGCButton {
+            objectName:         "flyViewAction_" + modelData.action
             Layout.fillWidth:   true
             text:               modelData.title
             visible:            modelData.visible

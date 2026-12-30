@@ -23,6 +23,9 @@
 *.zip           binary
 *.keystore      binary
 
+# Downloaded data in lines of several megabytes
+resources/airspace/*.geojson text eol=lf -diff
+
 # Receiver recordings and fuzz seeds must preserve their original wire bytes.
 test/GPS/Core/Protocols/**/*.bin  binary
 test/GPS/Core/Protocols/**/*.gps  binary

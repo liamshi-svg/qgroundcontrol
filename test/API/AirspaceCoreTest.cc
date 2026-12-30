@@ -8,6 +8,7 @@
 #include <QtCore/QRegularExpression>
 #include <QtCore/QStandardPaths>
 #include <QtCore/QTemporaryDir>
+#include <QtTest/QSignalSpy>
 
 #include "AirspaceCatalog.h"
 #include "AirspaceDataset.h"
@@ -58,6 +59,21 @@ bool writeDataset(const QString& folder, bool syncNames, const QString& date, in
                polygonLayer(QStringLiteral("yellow-1"))) &&
            writeFile(dir.filePath(syncNames ? QStringLiteral("manifest.json") : QStringLiteral("source-manifest.json")),
                      manifest(date, redCount));
+}
+
+const QGeoCoordinate kOutside(26, 122);
+const QGeoCoordinate kInYellow(24.2, 120.2);
+const QGeoCoordinate kInRed(24.5, 120.5);
+
+/// Installs a small red zone inside the yellow zone.
+bool writeNestedZones()
+{
+    const QString folder = AirspaceMonitor::dataFolder();
+    return QDir().mkpath(folder) && writeDataset(folder, false, QStringLiteral("2026-11-12")) &&
+           writeFile(QDir(folder).filePath(QStringLiteral("red.geojson")),
+                     QStringLiteral(R"({"type":"FeatureCollection","features":[{"type":"Feature","id":"red-1",)"
+                                    R"("properties":{"name":"Red"},"geometry":{"type":"Polygon","coordinates":)"
+                                    R"([[[120.4,24.4],[120.6,24.4],[120.6,24.6],[120.4,24.6],[120.4,24.4]]]}}]})"));
 }
 
 void removeSharedFolders()
@@ -128,6 +144,25 @@ void AirspaceCoreTest::_testSharedFolderAndExtraDirectory()
     QCOMPARE(QDir(monitor.dataSource()).canonicalPath(), QDir(extra.path()).canonicalPath());
 }
 
+void AirspaceCoreTest::_testNewestDataIsUsed()
+{
+    QTemporaryDir extra;
+    QVERIFY(extra.isValid());
+    QVERIFY(QDir().mkpath(AirspaceMonitor::dataFolder()));
+    QVERIFY(writeDataset(AirspaceMonitor::dataFolder(), false, QStringLiteral("2026-12-20")));
+
+    AirspaceMonitor monitor;
+    monitor.setExtraDirectory(extra.path());
+    // Older data, and data dated by a clock that was years ahead
+    for (const QString& date : {QStringLiteral("2026-11-12"), QStringLiteral("2099-01-01")}) {
+        QVERIFY(writeDataset(extra.path(), false, date));
+        QSignalSpy loaded(&monitor, &AirspaceMonitor::catalogChanged);
+        monitor.reload();
+        QVERIFY(loaded.wait(kTimeoutMs));
+        QCOMPARE(monitor.datasetDate(), QStringLiteral("2026-12-20"));
+    }
+}
+
 void AirspaceCoreTest::_testReloadPicksUpNewData()
 {
     AirspaceMonitor monitor;
@@ -139,6 +174,214 @@ void AirspaceCoreTest::_testReloadPicksUpNewData()
     monitor.reload();
     QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
     QCOMPARE(monitor.datasetDate(), QStringLiteral("2026-12-01"));
+}
+
+void AirspaceCoreTest::_testMapShapesByKey()
+{
+    QVERIFY(QDir().mkpath(AirspaceMonitor::dataFolder()));
+    QVERIFY(writeDataset(AirspaceMonitor::dataFolder(), false, QStringLiteral("2026-11-12")));
+    AirspaceMonitor monitor;
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+
+    const QVariantMap shapes = monitor.mapPolygons(23, 119, 26, 122);
+    QCOMPARE(shapes.value(QStringLiteral("limited")).toBool(), false);
+    const QStringList polygons = shapes.value(QStringLiteral("polygons")).toStringList();
+    const QStringList yellowLines = shapes.value(QStringLiteral("yellowLines")).toStringList();
+    QCOMPARE(polygons.size(), 1);
+    QCOMPARE(yellowLines.size(), 1);
+
+    // A moved view gives the same shapes the same keys
+    QCOMPARE(monitor.mapPolygons(23.5, 119.5, 26, 122), shapes);
+    QVERIFY(monitor.mapPolygons(10, 100, 11, 101).value(QStringLiteral("polygons")).toList().isEmpty());
+
+    // The map closes the ring of a polygon itself, but not the path of a line
+    const QVariantMap polygon = monitor.mapPolygon(polygons.first());
+    QCOMPARE(polygon.value(QStringLiteral("outer")).toList().size(), 4);
+    QVERIFY(polygon.value(QStringLiteral("holes")).toList().isEmpty());
+    const QVariantList line = monitor.mapYellowLine(yellowLines.first());
+    QCOMPARE(line.size(), 5);
+    QCOMPARE(line.first().value<QGeoCoordinate>(), QGeoCoordinate(24, 120));
+
+    for (const QString& key : {QString(), QStringLiteral("9/0/0"), QStringLiteral("0/0/9"), QStringLiteral("-1/0/0")}) {
+        QVERIFY(monitor.mapPolygon(key).isEmpty());
+        QVERIFY(monitor.mapYellowLine(key).isEmpty());
+    }
+}
+
+void AirspaceCoreTest::_testLookup()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    const auto state = [&monitor](const QGeoCoordinate& coordinate) {
+        return monitor.lookup(coordinate).value(QStringLiteral("state")).toInt();
+    };
+    QCOMPARE(state(kInRed), static_cast<int>(AirspaceMonitor::Loading));
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    monitor.resetVehicle(true);
+    monitor.acceptPosition(kOutside);
+    QSignalSpy redSpy(&monitor, &AirspaceMonitor::redAlert);
+    QSignalSpy yellowSpy(&monitor, &AirspaceMonitor::yellowAlert);
+
+    QCOMPARE(state(kInRed), static_cast<int>(AirspaceMonitor::Red));
+    QCOMPARE(state(kInYellow), static_cast<int>(AirspaceMonitor::Yellow));
+    QCOMPARE(state(kOutside), static_cast<int>(AirspaceMonitor::Clear));
+    const QStringList details = monitor.lookup(kInRed).value(QStringLiteral("details")).toStringList();
+    QCOMPARE(details, QStringList({QStringLiteral("Red"), QStringLiteral("Zone yellow-1")}));
+    QVERIFY(monitor.lookup(kOutside).value(QStringLiteral("details")).toStringList().isEmpty());
+
+    // The vehicle is still outside
+    QCOMPARE(monitor.state(), AirspaceMonitor::Clear);
+    QCOMPARE(redSpy.count(), 0);
+    QCOMPARE(yellowSpy.count(), 0);
+}
+
+void AirspaceCoreTest::_testZoneAnnouncements()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    monitor.setVoiceAlerts(true);
+    monitor._leaveTimer.setInterval(50);
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    QSignalSpy spy(&monitor, &AirspaceMonitor::zoneAnnounced);
+    monitor.resetVehicle(true);
+
+    monitor.acceptPosition(kOutside);
+    QCOMPARE(spy.count(), 0);
+    monitor.acceptPosition(kInYellow);
+    QCOMPARE(spy.count(), 1);
+    QVERIFY(spy.last().first().toString().contains(QStringLiteral("entered a restricted zone")));
+    monitor.acceptPosition(kInRed);
+    QCOMPARE(spy.count(), 2);
+    QVERIFY(spy.last().first().toString().contains(QStringLiteral("entered a no-fly zone")));
+
+    monitor.acceptPosition(kInYellow);
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 3, kTimeoutMs);
+    QVERIFY(spy.last().first().toString().contains(QStringLiteral("is in a restricted zone")));
+    monitor.acceptPosition(kOutside);
+    QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 4, kTimeoutMs);
+    QVERIFY(spy.last().first().toString().contains(QStringLiteral("left the restricted zone")));
+
+    monitor.setVoiceAlerts(false);
+    monitor.acceptPosition(kInRed);
+    QCOMPARE(monitor.state(), AirspaceMonitor::Red);
+    QCOMPARE(spy.count(), 4);
+    monitor.setVoiceAlerts(true);
+    QCOMPARE(spy.count(), 5);
+}
+
+void AirspaceCoreTest::_testZoneAnnouncementsAtBoundary()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    monitor.setVoiceAlerts(true);
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    QSignalSpy spy(&monitor, &AirspaceMonitor::zoneAnnounced);
+    monitor.resetVehicle(true);
+
+    for (int i = 0; i < 5; ++i) {
+        monitor.acceptPosition(kInRed);
+        monitor.acceptPosition(kInYellow);
+        QVERIFY(monitor._leaveTimer.isActive());
+    }
+    monitor.acceptPosition(kInRed);
+    QVERIFY(!monitor._leaveTimer.isActive());
+    QCOMPARE(spy.count(), 1);
+
+    monitor.resetVehicle(false);
+    monitor.resetVehicle(true);
+    monitor.acceptPosition(kInRed);
+    QCOMPARE(spy.count(), 2);
+}
+
+void AirspaceCoreTest::_testApproach()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    monitor.setVoiceAlerts(true);
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    QSignalSpy spy(&monitor, &AirspaceMonitor::zoneAnnounced);
+    monitor.resetVehicle(true);
+
+    // About 111 m south of the yellow zone
+    const QGeoCoordinate southOfYellow(23.999, 120.5);
+    monitor.acceptPosition(southOfYellow, -10, 0);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Clear);
+    monitor.acceptPosition(southOfYellow, 5, 0);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Clear);
+    monitor.acceptPosition(southOfYellow, 10, 0);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Yellow);
+    QCOMPARE(monitor.approachSeconds(), 12);
+    QVERIFY(monitor.approachDetail().contains(QStringLiteral("yellow-1")));
+    QCOMPARE(spy.count(), 1);
+    QVERIFY(spy.last().first().toString().contains(QStringLiteral("restricted zone ahead")));
+
+    // A wavering course does not repeat it
+    monitor.acceptPosition(southOfYellow, 0, 10);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Clear);
+    monitor.acceptPosition(southOfYellow, 10, 0);
+    QCOMPARE(spy.count(), 1);
+
+    // About 102 m west of the red zone, inside the yellow one
+    monitor.acceptPosition(QGeoCoordinate(24.5, 120.399), 0, 10);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Red);
+    QCOMPARE(monitor.approachSeconds(), 11);
+    QCOMPARE(spy.count(), 3);
+
+    monitor.acceptPosition(kInRed, 0, 10);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Clear);
+}
+
+void AirspaceCoreTest::_testStopBeforeRedZone()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    QSignalSpy spy(&monitor, &AirspaceMonitor::stopNeeded);
+    monitor.resetVehicle(true);
+    monitor._approachOverTimer.setInterval(50);
+
+    // At 10 m/s it takes 60 m
+    monitor.acceptPosition(QGeoCoordinate(24.399, 120.5), 10, 0);
+    QCOMPARE(monitor.approachZone(), AirspaceMonitor::Red);
+    QCOMPARE(spy.count(), 0);
+    monitor.acceptPosition(QGeoCoordinate(24.3995, 120.5), 10, 0);
+    QCOMPARE(spy.count(), 1);
+    monitor.acceptPosition(QGeoCoordinate(24.3997, 120.5), 9, 0);
+    QCOMPARE(spy.count(), 1);
+
+    // Going on after the stop is a new approach
+    monitor.acceptPosition(QGeoCoordinate(24.3998, 120.5), 0, 0);
+    QTRY_VERIFY_WITH_TIMEOUT(!monitor._stopRequested, kTimeoutMs);
+    monitor.acceptPosition(QGeoCoordinate(24.3997, 120.5), 3, 0);
+    QCOMPARE(spy.count(), 1);
+    monitor.acceptPosition(QGeoCoordinate(24.3998, 120.5), 3, 0);
+    QCOMPARE(spy.count(), 2);
+
+    // The margin holds for a slow vehicle too
+    monitor.resetVehicle(true);
+    monitor.acceptPosition(QGeoCoordinate(24.3997, 120.5), 1, 0);
+    QCOMPARE(spy.count(), 2);
+    monitor.acceptPosition(QGeoCoordinate(24.39982, 120.5), 1, 0);
+    QCOMPARE(spy.count(), 3);
+
+    // Neither along the boundary nor out of the zone
+    monitor.resetVehicle(true);
+    monitor.acceptPosition(QGeoCoordinate(24.3999, 120.5), 0, 10);
+    monitor.acceptPosition(kInRed, 10, 0);
+    QCOMPARE(spy.count(), 3);
+}
+
+void AirspaceCoreTest::_testYellowReasons()
+{
+    QVERIFY(writeNestedZones());
+    AirspaceMonitor monitor;
+    QTRY_VERIFY_WITH_TIMEOUT(monitor.dataAvailable(), kTimeoutMs);
+    QSignalSpy spy(&monitor, &AirspaceMonitor::yellowAlert);
+    monitor.resetVehicle(true);
+    monitor.acceptPosition(kInYellow);
+    monitor.acceptPosition(QGeoCoordinate(24.21, 120.21));
+    QCOMPARE(spy.count(), 1);
+    QCOMPARE(spy.first().first().toStringList().size(), 1);
 }
 
 void AirspaceCoreTest::_testBuildCollection()
@@ -172,7 +415,6 @@ void AirspaceCoreTest::_testFingerprintRoundTrip()
     const Fingerprint fingerprint{{4956, 1776662307000, 224276361}, {128, 1717319707000, 149952}};
     const QJsonObject written = buildManifest(QStringLiteral("2026-12-20T10:00:00+08:00"), 4956, 128, 0, fingerprint);
 
-    QCOMPARE(written.value(QStringLiteral("legal_conditions_evaluated")).toBool(true), false);
     QCOMPARE(written.value(QStringLiteral("retrieved_at")).toString(), QStringLiteral("2026-12-20T10:00:00+08:00"));
     const auto read = Fingerprint::fromJson(written.value(QStringLiteral("fingerprint")).toObject());
     QVERIFY(read.has_value());

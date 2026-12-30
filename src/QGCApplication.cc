@@ -351,6 +351,8 @@ void QGCApplication::_initForNormalAppBoot()
 
     (void) _initQmlRootWindow();
 
+    AudioOutput::instance()->setLanguage(_locale);
+    (void) connect(this, &QGCApplication::languageChanged, AudioOutput::instance(), &AudioOutput::setLanguage);
     AudioOutput::instance()->init(SettingsManager::instance()->appSettings()->audioVolume(),
                                   SettingsManager::instance()->appSettings()->audioMuted());
     FollowMe::instance()->init();

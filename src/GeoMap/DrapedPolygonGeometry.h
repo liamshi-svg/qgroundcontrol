@@ -14,6 +14,7 @@
 #include "DrapedPolygon.h"
 #include "TileMath.h"
 
+class DrapedRebuildQueue;
 class GeoScene;
 class SurfacePatchModel;
 
@@ -35,6 +36,7 @@ class DrapedPolygonGeometry : public QQuick3DGeometry
     Q_PROPERTY(SurfacePatchModel* surfaceModel READ surfaceModel WRITE setSurfaceModel NOTIFY surfaceModelChanged)
     Q_PROPERTY(QVariantList coordinates READ coordinates WRITE setCoordinates NOTIFY coordinatesChanged)
     Q_PROPERTY(bool filled READ filled WRITE setFilled NOTIFY filledChanged)
+    Q_PROPERTY(bool outlined READ outlined WRITE setOutlined NOTIFY outlinedChanged)
     Q_PROPERTY(bool closed READ closed WRITE setClosed NOTIFY closedChanged)
     Q_PROPERTY(QVariantList holes READ holes WRITE setHoles NOTIFY holesChanged)
     Q_PROPERTY(QGeoCoordinate anchorCoordinate READ anchorCoordinate NOTIFY anchorCoordinateChanged)
@@ -62,6 +64,11 @@ public:
 
     void setFilled(bool filled);
 
+    /// False builds the area only, for a polygon that draws no outline
+    bool outlined() const { return _outlined; }
+
+    void setOutlined(bool outlined);
+
     /// False makes coordinates an open path: its line ends at the last vertex instead of closing on the first
     bool closed() const { return _closed; }
 
@@ -86,15 +93,15 @@ signals:
     void surfaceModelChanged();
     void coordinatesChanged();
     void filledChanged();
+    void outlinedChanged();
     void closedChanged();
     void holesChanged();
     void anchorCoordinateChanged();
     void outlineChanged();
 
-private slots:
-    void _rebuild();
-
 private:
+    friend class DrapedRebuildQueue;
+
     /// The polygon on one surface patch
     struct Piece
     {
@@ -105,8 +112,9 @@ private:
         QList<DrapedPolygon::Crossing> crossings;
     };
 
-    /// One rebuild per event-loop turn: terrain tiles arrive in bursts. surfaceOnly is a rebuild for a change of the
-    /// surface, which keeps the pieces of the patches that did not change.
+    void _rebuild();
+    /// Queued with those of all other polygons, and once however often it is asked for: terrain tiles arrive in bursts.
+    /// surfaceOnly is a rebuild for a change of the surface, which keeps the pieces of the patches that did not change.
     void _scheduleRebuild(bool surfaceOnly = false);
     /// Cuts the patches that changed; false when the surface under the polygon is as it was
     bool _updatePieces();
@@ -122,6 +130,7 @@ private:
     QVariantList _coordinates;
     QList<QPointF> _ring;  ///< valid vertices in world meters
     bool _filled = true;
+    bool _outlined = true;
     bool _closed = true;
     QVariantList _holes;
     QList<QList<QPointF>> _holeRings;  ///< their valid vertices in world meters

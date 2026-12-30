@@ -1,7 +1,11 @@
 #include "DrapedPolygonGeometry.h"
 
 #include <QtCore/QByteArray>
+#include <QtCore/QCoreApplication>
+#include <QtCore/QElapsedTimer>
+#include <QtCore/QPointer>
 #include <QtCore/QRectF>
+#include <QtCore/QTimer>
 
 #include "DrapedPolygon.h"
 #include "GeoScene.h"
@@ -28,6 +32,60 @@ QList<QPointF> worldRing(const QVariantList& coordinates)
     return ring;
 }
 }  // namespace
+
+/// Rebuilds the polygons in short turns. A terrain tile makes every polygon on the map check its surface: a hundred of
+/// them at once would block the application, and with it the virtual joystick, for longer than the vehicle waits.
+class DrapedRebuildQueue : public QObject
+{
+public:
+    static DrapedRebuildQueue* instance()
+    {
+        static QPointer<DrapedRebuildQueue> queue;
+        if (!queue) {
+            queue = new DrapedRebuildQueue(QCoreApplication::instance());
+        }
+        return queue;
+    }
+
+    /// Polygons that changed themselves go before those whose surface did
+    void add(DrapedPolygonGeometry* geometry, bool surfaceOnly)
+    {
+        (surfaceOnly ? _surfaceChanged : _inputsChanged).append(geometry);
+        if (!_turnPending) {
+            _turnPending = true;
+            QMetaObject::invokeMethod(this, [this] { _turn(); }, Qt::QueuedConnection);
+        }
+    }
+
+private:
+    static constexpr int kTurnMsecs = 8;
+
+    explicit DrapedRebuildQueue(QObject* parent)
+        : QObject(parent)
+    {}
+
+    void _turn()
+    {
+        QElapsedTimer elapsed;
+        elapsed.start();
+        while ((!_inputsChanged.isEmpty() || !_surfaceChanged.isEmpty()) && (elapsed.elapsed() < kTurnMsecs)) {
+            const QPointer<DrapedPolygonGeometry> geometry =
+                _inputsChanged.isEmpty() ? _surfaceChanged.takeFirst() : _inputsChanged.takeFirst();
+            if (geometry && geometry->_rebuildPending) {
+                geometry->_rebuild();
+            }
+        }
+        _turnPending = !_inputsChanged.isEmpty() || !_surfaceChanged.isEmpty();
+        if (_turnPending) {
+            // As long for everything else
+            QTimer::singleShot(kTurnMsecs, this, [this] { _turn(); });
+        }
+    }
+
+    QList<QPointer<DrapedPolygonGeometry>> _inputsChanged;
+    QList<QPointer<DrapedPolygonGeometry>> _surfaceChanged;
+    bool _turnPending = false;
+};
 
 DrapedPolygonGeometry::DrapedPolygonGeometry(QQuick3DObject* parent)
     : QQuick3DGeometry(parent)
@@ -101,6 +159,16 @@ void DrapedPolygonGeometry::setFilled(bool filled)
     _scheduleRebuild();
 }
 
+void DrapedPolygonGeometry::setOutlined(bool outlined)
+{
+    if (outlined == _outlined) {
+        return;
+    }
+    _outlined = outlined;
+    emit outlinedChanged();
+    _scheduleRebuild();
+}
+
 void DrapedPolygonGeometry::setClosed(bool closed)
 {
     if (closed == _closed) {
@@ -127,14 +195,12 @@ void DrapedPolygonGeometry::setHoles(const QVariantList& holes)
 
 void DrapedPolygonGeometry::_scheduleRebuild(bool surfaceOnly)
 {
-    if (!surfaceOnly) {
-        _inputsChanged = true;
-    }
-    if (_rebuildPending) {
+    if (_rebuildPending && (surfaceOnly || _inputsChanged)) {
         return;
     }
+    _inputsChanged = _inputsChanged || !surfaceOnly;
     _rebuildPending = true;
-    QMetaObject::invokeMethod(this, &DrapedPolygonGeometry::_rebuild, Qt::QueuedConnection);
+    DrapedRebuildQueue::instance()->add(this, surfaceOnly);
 }
 
 bool DrapedPolygonGeometry::_updatePieces()
@@ -189,7 +255,7 @@ void DrapedPolygonGeometry::_updateOutline(bool hasPolygon)
 {
     QVariantList outline;
     _beyondSurface.clear();
-    if (hasPolygon) {
+    if (hasPolygon && _outlined) {
         QList<QList<DrapedPolygon::Crossing>> crossings;
         crossings.reserve(_pieces.size());
         for (const Piece& piece : std::as_const(_pieces)) {

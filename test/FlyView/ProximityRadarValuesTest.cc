@@ -1,5 +1,10 @@
 #include "ProximityRadarValuesTest.h"
 
+#include <algorithm>
+#include <array>
+
+#include <QtCore/QScopeGuard>
+#include <QtQml/QJSValue>
 #include <QtQml/QQmlComponent>
 #include <QtQml/QQmlEngine>
 #include <QtTest/QSignalSpy>
@@ -158,6 +163,48 @@ void ProximityRadarValuesTest::_testLevels()
     report(1, 1200);
     report(7, 1200);
     QVERIFY(values->property("nearestText").toString().startsWith(QLatin1Char('>')));
+
+    // Nor is the end of a range shorter than the distance to warn at
+    Fact* const caution = SettingsManager::instance()->flyViewSettings()->obstacleCautionDistance();
+    const auto restoreCaution = qScopeGuard([caution, saved = caution->rawValue()] { caution->setRawValue(saved); });
+    caution->setRawValue(20);
+    QCOMPARE(levels().at(0), int(Free));
+
+    // Only the part a camera covers counts as free
+    std::array<uint16_t, MAVLINK_MSG_OBSTACLE_DISTANCE_FIELD_DISTANCES_LEN> ring;
+    ring.fill(UINT16_MAX);
+    std::fill_n(ring.begin(), 9, uint16_t{1201});
+    mavlink_message_t ringMessage{};
+    (void) mavlink_msg_obstacle_distance_pack(1, MAV_COMP_ID_OBSTACLE_AVOIDANCE, &ringMessage, 0,
+                                              MAV_DISTANCE_SENSOR_UNKNOWN, ring.data(), 5, 40, 1200, 0.F, 0.F,
+                                              MAV_FRAME_BODY_FRD);
+    VehicleDistanceSensorFactGroup camera;
+    camera.handleMessage(nullptr, ringMessage);
+    values->setProperty("sensors", QVariant::fromValue(&camera));
+    QCOMPARE(levels(), (QList<int>{Free, Free, Unknown, Unknown, Unknown, Unknown, Unknown, Unknown}));
+
+    // Everything drawn from the distances is made again with each change, so all sectors of a message change at once
+    const QSignalSpy distancesSpy(values.data(), SIGNAL(distancesChanged()));
+    QVERIFY(distancesSpy.isValid());
+    std::array<uint16_t, MAVLINK_MSG_OBSTACLE_DISTANCE_FIELD_DISTANCES_LEN> around;
+    around.fill(500);
+    mavlink_message_t aroundMessage{};
+    (void) mavlink_msg_obstacle_distance_pack(1, MAV_COMP_ID_OBSTACLE_AVOIDANCE, &aroundMessage, 0,
+                                              MAV_DISTANCE_SENSOR_UNKNOWN, around.data(), 5, 40, 1200, 0.F, 0.F,
+                                              MAV_FRAME_BODY_FRD);
+    camera.handleMessage(nullptr, aroundMessage);
+    QCOMPARE(levels(), QList<int>(8, Caution));
+    QCOMPARE(distancesSpy.count(), 1);
+    camera.handleMessage(nullptr, ringMessage);
+    QVariant seen;
+    QVERIFY(QMetaObject::invokeMethod(values.data(), "seenPart", Q_RETURN_ARG(QVariant, seen),
+                                      Q_ARG(QVariant, QVariant(1))));
+    if (seen.canConvert<QJSValue>()) {
+        seen = seen.value<QJSValue>().toVariant();
+    }
+    QCOMPARE(seen.toMap().value(QStringLiteral("from")).toDouble(), 22.5);
+    QCOMPARE(seen.toMap().value(QStringLiteral("to")).toDouble(), 42.5);
+    values->setProperty("sensors", QVariant::fromValue(&group));
 
     QTRY_VERIFY_WITH_TIMEOUT(values->property("stale").toBool(), TestTimeout::mediumMs());
     QCOMPARE(levels(), QList<int>(8, Unknown));

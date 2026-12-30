@@ -2,7 +2,7 @@
 
 #include "BaseClasses/VehicleTestManualConnect.h"
 
-/// Tests DISTANCE_SENSOR handling in VehicleDistanceSensorFactGroup using the
+/// Tests DISTANCE_SENSOR and OBSTACLE_DISTANCE handling in VehicleDistanceSensorFactGroup using the
 /// MockLink simulated proximity sensor ring (MockConfiguration::OptionEnableProximity).
 class VehicleDistanceSensorFactGroupTest : public VehicleTestManualConnect
 {
@@ -14,6 +14,10 @@ private slots:
     void _testNoProximityWithoutOption();
     void _testDownwardSensorStaysOut();
     void _testOutdatedValuesAreCleared();
+    void _testObstacleRing();
+    void _testObstacleRingFromNorth();
+    void _testObstacleRingWithoutData();
+    void _testNearerOfBothMessagesCounts();
 
 private:
     void _startVehicle(MockConfiguration::Options options);

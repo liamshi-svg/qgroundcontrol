@@ -8,6 +8,8 @@ Item {
     anchors.fill: parent
 
     required property bool cameraTrackingEnabled
+    /// Whether a click on the video moves the gimbal
+    readonly property bool usesClicks: _shouldProcessClicks && !_gimbalControllerSettings.clickAndDrag.rawValue
 
     property var _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
     property var _gimbalController: _activeVehicle ? _activeVehicle.gimbalController : undefined

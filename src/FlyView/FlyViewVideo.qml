@@ -15,6 +15,10 @@ Item {
     property Item pipState: videoPipState
     /// The manager whose video the view shows.
     property VideoManager videoManager: QGroundControl.videoManager
+    /// Whether a click on the video does nothing else, neither moving the gimbal nor tracking.
+    readonly property bool clicksFree: !onScreenGimbalController.usesClicks && !onScreenGimbalController.cameraTrackingEnabled
+
+    signal freeClicked()
 
     PipState {
         id:         videoPipState
@@ -43,6 +47,9 @@ Item {
         onClicked: (x, y) => {
             onScreenGimbalController.mouseClicked(x, y)
             cameraTrackingController.mouseClicked(x, y)
+            if (root.clicksFree && !globals.indicatorDrawerJustClosed) {
+                root.freeClicked()
+            }
         }
         onDragStarted: (x, y) => {
             onScreenGimbalController.mouseDragStart(x, y)

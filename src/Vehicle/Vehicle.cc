@@ -84,6 +84,7 @@
 #endif
 
 #include <QtCore/QDateTime>
+#include <QtCore/QRegularExpression>
 #include <QtCore/QSettings>
 
 QGC_LOGGING_CATEGORY(VehicleLog, "Vehicle.Vehicle")
@@ -124,6 +125,11 @@ Vehicle::Vehicle(LinkInterface* link, quint32 vehicleId, int defaultComponentId,
 
     connect(this, &Vehicle::flightModeChanged,          this, &Vehicle::_handleFlightModeChanged);
     connect(this, &Vehicle::armedChanged,               this, &Vehicle::_announceArmedChanged);
+
+    // Modes that the vehicle only passes through, such as Hold on the way to another one, are not worth a word.
+    _flightModeSpeechTimer.setSingleShot(true);
+    _flightModeSpeechTimer.setInterval(3000);
+    connect(&_flightModeSpeechTimer, &QTimer::timeout, this, &Vehicle::_announceFlightMode);
     connect(this, &Vehicle::airborneChanged, this, [this](bool airborne) {
         if (airborne) {
             setInitialGCSPressure(QGCSensors::QGCPressure::instance()->pressure());
@@ -601,6 +607,7 @@ void Vehicle::_mavlinkMessageReceived(LinkInterface* link, mavlink_message_t mes
     }
 
     this->handleMessage(this, message);
+    _objectAvoidance->handleMessage(message);
 
     switch (message.msgid) {
     case MAVLINK_MSG_ID_HOME_POSITION:
@@ -892,7 +899,7 @@ void Vehicle::_handleGlobalPositionInt(mavlink_message_t& message)
     _globalPositionIntMessageAvailable = true;
     QGeoCoordinate newPosition(globalPositionInt.lat  / (double)1E7, globalPositionInt.lon / (double)1E7, globalPositionInt.alt  / 1000.0);
     if (newPosition.isValid()) {
-        emit globalPositionSampleReceived(newPosition);
+        emit globalPositionSampleReceived(newPosition, globalPositionInt.vx / 100.0, globalPositionInt.vy / 100.0);
     }
     if (newPosition != _coordinate) {
         _coordinate = newPosition;
@@ -1250,6 +1257,7 @@ void Vehicle::_updateArmed(bool armed)
 {
     if (_armed != armed) {
         _armed = armed;
+        _spokenMessages.clear();
         emit armedChanged(_armed);
         // We are transitioning to the armed state, begin tracking trajectory points for the map
         if (_armed) {
@@ -1510,6 +1518,8 @@ bool Vehicle::setFlightModeCustom(const QString& flightMode, uint8_t* base_mode,
 
 void Vehicle::setFlightMode(const QString& flightMode)
 {
+    emit flightModeRequested();
+
     uint8_t     base_mode;
     uint32_t    custom_mode;
 
@@ -1818,17 +1828,26 @@ QString Vehicle::_vehicleIdSpeech()
 
 void Vehicle::_handleFlightModeChanged(const QString& flightMode)
 {
-    if (flightMode != _lastAnnouncedFlightMode) {
-        _lastAnnouncedFlightMode = flightMode;
-        _say(tr("%1 %2 flight mode").arg(_vehicleIdSpeech()).arg(flightMode));
-    }
+    Q_UNUSED(flightMode)
+    _flightModeSpeechTimer.start();
     emit guidedModeChanged(_firmwarePlugin->isGuidedMode(this));
+}
+
+void Vehicle::_announceFlightMode()
+{
+    const QString mode = this->flightMode();
+    if (!_armed || mode == _lastAnnouncedFlightMode) {
+        return;
+    }
+    _lastAnnouncedFlightMode = mode;
+    _say(tr("%1 %2 flight mode").arg(_vehicleIdSpeech()).arg(mode));
 }
 
 void Vehicle::_announceArmedChanged(bool armed)
 {
     _say(QString("%1 %2").arg(_vehicleIdSpeech()).arg(armed ? tr("armed") : tr("disarmed")));
     if(armed) {
+        _lastAnnouncedFlightMode = flightMode();
         //-- Keep track of armed coordinates
         _armedPosition = _coordinate;
         emit armedPositionChanged();
@@ -1903,6 +1922,10 @@ double Vehicle::maximumHorizontalSpeedMultirotorMetersSecond()
     return _firmwarePlugin->maximumHorizontalSpeedMultirotorMetersSecond(this);
 }
 
+double Vehicle::missionSpeedMultirotorMetersSecond()
+{
+    return _firmwarePlugin->missionSpeedMultirotorMetersSecond(this);
+}
 
 double Vehicle::maximumEquivalentAirspeed()
 {
@@ -2612,6 +2635,11 @@ void Vehicle::setFirmwarePluginInstanceData(FirmwarePluginInstanceData* firmware
 QString Vehicle::missionFlightMode() const
 {
     return _firmwarePlugin->missionFlightMode();
+}
+
+QString Vehicle::offboardFlightMode() const
+{
+    return _firmwarePlugin->offboardFlightMode();
 }
 
 QString Vehicle::pauseFlightMode() const
@@ -3537,17 +3565,37 @@ void Vehicle::_textMessageReceived(MAV_COMPONENT componentid, MAV_SEVERITY sever
     if (text.startsWith("#")) {
         (void) text.remove(0, 1);
         readAloud = true;
-    } else if (severity <= MAV_SEVERITY::MAV_SEVERITY_NOTICE) {
+    } else if (severity <= MAV_SEVERITY::MAV_SEVERITY_WARNING) {
         readAloud = true;
     }
 
-    if (readAloud && !skipSpoken) {
+    if (readAloud && !skipSpoken && _shouldSpeakMessage(text, severity)) {
         _say(text);
     }
 
     emit textMessageReceived(id(), componentid, severity, text, description);
 
     m_statusTextHandler->handleHTMLEscapedTextMessage(componentid, severity, text.toHtmlEscaped(), description);
+}
+
+bool Vehicle::_shouldSpeakMessage(const QString& text, MAV_SEVERITY severity)
+{
+    if (_armed && severity <= MAV_SEVERITY_CRITICAL) {
+        return true;
+    }
+    // Only numbers with a unit are measured values. Others tell apart motors, batteries and the like.
+    static const QRegularExpression measuredValue(
+        QStringLiteral(R"(-?\d+(?:\.\d+)?\s?(?:(?:mm|cm|km|m|ms|s|mV|V|mAh|deg)\b|%))"));
+    QString key = text;
+    (void) key.replace(measuredValue, QStringLiteral("#"));
+
+    constexpr qint64 repeatIntervalMSecs = 30000;
+    const auto spoken = _spokenMessages.constFind(key);
+    if (spoken != _spokenMessages.constEnd() && (!_armed || !spoken->hasExpired(repeatIntervalMSecs))) {
+        return false;
+    }
+    _spokenMessages[key].start();
+    return true;
 }
 
 void Vehicle::_errorMessageReceived(QString message)

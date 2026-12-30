@@ -139,7 +139,16 @@ Item {
 
             onWidthChanged: {
                 _cachedWidth = width;
-                _layoutTimer.restart();
+                // The table can't be laid out again while it is still being created asynchronously
+                if (visible) {
+                    _layoutTimer.restart();
+                }
+            }
+
+            onVisibleChanged: {
+                if (visible) {
+                    _layoutTimer.restart();
+                }
             }
 
             onContentYChanged: _updateAtBottom()

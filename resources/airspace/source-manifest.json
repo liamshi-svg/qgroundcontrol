@@ -1,0 +1,24 @@
+{
+    "dropped_invalid_features": 0,
+    "fingerprint": {
+        "red": {
+            "count": 5006,
+            "id_sum": 227852815,
+            "last_edited": 1776662307000
+        },
+        "yellow": {
+            "count": 128,
+            "id_sum": 150708,
+            "last_edited": 1717319707000
+        }
+    },
+    "publisher": "交通部民用航空局公開 GIS",
+    "red": {
+        "loaded_count": 5006
+    },
+    "retrieved_at": "2026-12-30T12:10:02+08:00",
+    "source": "https://dronegis.caa.gov.tw/server/rest/services/Hosted/UAV_fs/FeatureServer",
+    "yellow": {
+        "loaded_count": 128
+    }
+}

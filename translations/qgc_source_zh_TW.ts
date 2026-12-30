@@ -6487,7 +6487,7 @@ Click Ok to start the auto-tuning process.
     <message>
         <location filename="../src/AutoPilotPlugins/Common/ESP8266Component.qml" line="437"/>
         <source>This will restart the WiFi Bridge so the settings you&apos;ve changed can take effect. Note that you may have to change your computer WiFi settings and QGroundControl link settings to match these changes. Are you sure you want to restart it?</source>
-        <translation>這將重啟WiFi橋，以使你更改的設定生效。請注意，你有可能需要去更改你計算機的WiFi設定和QGroundControl的連線設定去適配這些變更。你確定要重啟嗎？</translation>
+        <translation>這將重啟WiFi橋，以使你更改的設定生效。請注意，你有可能需要去更改你計算機的WiFi設定和TTGroundControl的連線設定去適配這些變更。你確定要重啟嗎？</translation>
     </message>
     <message>
         <location filename="../src/AutoPilotPlugins/Common/ESP8266Component.qml" line="452"/>
@@ -9189,7 +9189,7 @@ VTOL</translation>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="305"/>
         <source>For this connection only, allow QGroundControl to write requested base role or base-setting changes to receiver flash and restart it. Changes may remain saved even if reconnecting fails. No factory reset is performed. Permission is cleared after each attempt and is never used by automatic connections. To use the receiver as a rover again, restore its role with Quectel QGNSS or $PQTMCFGRCVRMODE,W,1 followed by $PQTMSAVEPAR.</source>
-        <translation>僅限本次連線，允許 QGroundControl 將要求的基地台角色或設定變更寫入接收器快閃記憶體並重新啟動。即使重新連線失敗，變更仍可能已儲存；此操作不會恢復原廠設定。每次嘗試後都會清除授權，自動連線不會使用此授權。若要再次將接收器作為流動站使用，請透過 Quectel QGNSS 還原角色，或依序傳送 $PQTMCFGRCVRMODE,W,1 與 $PQTMSAVEPAR。</translation>
+        <translation>僅限本次連線，允許 TTGroundControl 將要求的基地台角色或設定變更寫入接收器快閃記憶體並重新啟動。即使重新連線失敗，變更仍可能已儲存；此操作不會恢復原廠設定。每次嘗試後都會清除授權，自動連線不會使用此授權。若要再次將接收器作為流動站使用，請透過 Quectel QGNSS 還原角色，或依序傳送 $PQTMCFGRCVRMODE,W,1 與 $PQTMSAVEPAR。</translation>
     </message>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="185"/>
@@ -9219,12 +9219,12 @@ VTOL</translation>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="96"/>
         <source>QGroundControl never configures this receiver. Its NMEA, u-blox UBX or Septentrio SBF position output provides the ground station position. Configure the receiver&apos;s output externally and select its existing baud rate. No survey-in status is inferred.</source>
-        <translation>QGroundControl 不會修改此接收器的設定。接收器輸出的 NMEA、u-blox UBX 或 Septentrio SBF 定位資料可提供地面站位置。請在外部設定接收器輸出，並選擇目前使用的鮑率；系統不會推測測量狀態。</translation>
+        <translation>TTGroundControl 不會修改此接收器的設定。接收器輸出的 NMEA、u-blox UBX 或 Septentrio SBF 定位資料可提供地面站位置。請在外部設定接收器輸出，並選擇目前使用的鮑率；系統不會推測測量狀態。</translation>
     </message>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="144"/>
         <source>Connect to a receiver&apos;s TCP port or a serial-to-TCP bridge. A bridge must already run the receiver link at 115200 baud; QGroundControl cannot change a bridge&apos;s rate.</source>
-        <translation>連接至接收器的 TCP 埠或序列埠轉 TCP 橋接器。橋接器必須已設定為以 115200 鮑率連接接收器；QGroundControl 無法變更橋接器的鮑率。</translation>
+        <translation>連接至接收器的 TCP 埠或序列埠轉 TCP 橋接器。橋接器必須已設定為以 115200 鮑率連接接收器；TTGroundControl 無法變更橋接器的鮑率。</translation>
     </message>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="128"/>
@@ -9234,7 +9234,7 @@ VTOL</translation>
     <message>
         <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="95"/>
         <source>QGroundControl configures a supported receiver as an RTK base station and forwards its RTCM corrections to vehicles.</source>
-        <translation>QGroundControl 會將支援的接收器設定為 RTK 基地台，並將 RTCM 差分改正資料轉送給載具。</translation>
+        <translation>TTGroundControl 會將支援的接收器設定為 RTK 基地台，並將 RTCM 差分改正資料轉送給載具。</translation>
     </message>
 </context>
 <context>
@@ -10370,6 +10370,26 @@ VTOL</translation>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="62"/>
         <source>Continue the mission from the current waypoint</source>
         <translation>從目前航點繼續任務</translation>
+    </message>
+    <message>
+        <source>Start from the beginning</source>
+        <translation>從頭開始</translation>
+    </message>
+    <message>
+        <source>The mission was not started: the vehicle did not go back to the first item.</source>
+        <translation>任務沒有開始：飛機沒有回到第 1 項。</translation>
+    </message>
+    <message>
+        <source>The mission is at item %1 of %2, Return: the vehicle may return immediately</source>
+        <translation>任務停在第 %1 項（共 %2 項）「返航」：飛機可能會直接返航</translation>
+    </message>
+    <message>
+        <source>The mission is at item %1 of %2, Land: the vehicle may land immediately</source>
+        <translation>任務停在第 %1 項（共 %2 項）「降落」：飛機可能會直接降落</translation>
+    </message>
+    <message>
+        <source>The mission starts at item %1 of %2, not at the beginning</source>
+        <translation>任務會從第 %1 項（共 %2 項）開始，不是從頭開始</translation>
     </message>
     <message>
         <location filename="../src/FlyView/GuidedActionsController.qml" line="64"/>
@@ -13921,16 +13941,52 @@ VTOL</translation>
     </message>
 </context>
 <context>
+    <name>LogEntry</name>
+    <message>
+        <location filename="../src/LogManager/LogEntry.cc" line="118"/>
+        <source>Time</source>
+        <translation>時間</translation>
+    </message>
+    <message>
+        <location filename="../src/LogManager/LogEntry.cc" line="120"/>
+        <source>Category</source>
+        <translation>類別</translation>
+    </message>
+    <message>
+        <location filename="../src/LogManager/LogEntry.cc" line="122"/>
+        <source>Message</source>
+        <translation>訊息</translation>
+    </message>
+    <message>
+        <location filename="../src/LogManager/LogEntry.cc" line="124"/>
+        <source>Source</source>
+        <translation>來源</translation>
+    </message>
+</context>
+<context>
+    <name>MapsSettings</name>
+    <message>
+        <location filename="../src/Settings/MapsSettings.cc" line="9"/>
+        <source>Allows access to additional providers</source>
+        <translation>可存取其他地圖來源</translation>
+    </message>
+    <message>
+        <location filename="../src/Settings/MapsSettings.cc" line="10"/>
+        <source>URL with {x} {y} {z} or {zoom} substitutions</source>
+        <translation>網址可使用 {x} {y} {z} 或 {zoom} 作為代換欄位</translation>
+    </message>
+</context>
+<context>
     <name>MapScale</name>
     <message>
         <location filename="../src/FlightMap/MapScale.qml" line="29"/>
         <source> km</source>
-        <translation> 千米</translation>
+        <translation> 公里</translation>
     </message>
     <message>
         <location filename="../src/FlightMap/MapScale.qml" line="31"/>
         <source> m</source>
-        <translation> 米</translation>
+        <translation> 公尺</translation>
     </message>
     <message>
         <location filename="../src/FlightMap/MapScale.qml" line="42"/>
@@ -17951,7 +18007,7 @@ Is this really what you want?</source>
     <message>
         <location filename="../src/FirmwarePlugin/PX4/PX4FirmwarePlugin.cc" line="758"/>
         <source>QGroundControl supports PX4 Pro firmware Version %1.%2.%3 and above. You are using a version prior to that which will lead to unpredictable results. Please upgrade your firmware.</source>
-        <translation>QGroundControl 支援 PX4 Pro 韌體 %1.%2.%3 及以上版本。您正使用之前的版本，這將導致不可預知的結果。請升級韌體。</translation>
+        <translation>TTGroundControl 支援 PX4 Pro 韌體 %1.%2.%3 及以上版本。您正使用之前的版本，這將導致不可預知的結果。請升級韌體。</translation>
     </message>
 </context>
 <context>
@@ -22331,12 +22387,12 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/FlyView/PreFlightSoundCheck.qml" line="8"/>
         <source>QGC audio output enabled. System audio output enabled, too?</source>
-        <translation>QGC 音訊輸出已啟用。系統音訊輸出也確認啟用了嗎？</translation>
+        <translation>TTGroundControl 音訊輸出已啟用。系統音訊輸出也確認啟用了嗎？</translation>
     </message>
     <message>
         <location filename="../src/FlyView/PreFlightSoundCheck.qml" line="9"/>
         <source>QGC audio output is disabled. Please enable it under application settings-&gt;general to hear audio warnings!</source>
-        <translation>QGC 音訊輸出被停用。請在「應用程式設定 → 一般」下啟用它以聽到音訊警告！</translation>
+        <translation>TTGroundControl 音訊輸出被停用。請在「應用程式設定 → 一般」下啟用它以聽到音訊警告！</translation>
     </message>
 </context>
 <context>
@@ -22480,7 +22536,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
         <location filename="../src/QtLocationPlugin/QGCCachedTileSet.cpp" line="101"/>
         <source>The download of &quot;%1&quot; did not start: QGroundControl could not check the version of its terrain data, which needs an internet connection. Resume the download once connected.</source>
-        <translation>「%1」未開始下載：QGroundControl 無法檢查地形資料的版本，這需要網際網路連線。連線後請繼續下載。</translation>
+        <translation>「%1」未開始下載：TTGroundControl 無法檢查地形資料的版本，這需要網際網路連線。連線後請繼續下載。</translation>
     </message>
     <message>
         <location filename="../src/QtLocationPlugin/QGCCachedTileSet.cpp" line="104"/>
@@ -22742,7 +22798,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
         <source>QGroundControl now takes terrain elevation from its own terrain tiles. These offline elevation tile sets hold data of the earlier source, which is no longer used, and were removed: %1.
 
 Create them again to have terrain elevation without an internet connection.</source>
-        <translation>QGroundControl 現在改用自己的地形圖磚取得地形高程。以下離線高程圖磚組含有先前來源的資料，該來源已不再使用，因此已移除：%1。
+        <translation>TTGroundControl 現在改用自己的地形圖磚取得地形高程。以下離線高程圖磚組含有先前來源的資料，該來源已不再使用，因此已移除：%1。
 
 如需在沒有網際網路連線時使用地形高程，請重新建立。</translation>
     </message>
@@ -22767,7 +22823,7 @@ Create them again to have terrain elevation without an internet connection.</sou
     <message>
         <location filename="../src/QtLocationPlugin/QGCMapEngineManager.cc" line="515"/>
         <source>QGroundControl could not confirm that their terrain is of the current data version, so it could hold errors that have since been corrected. Download the terrain of those areas again.</source>
-        <translation>QGroundControl 無法確認這些地形是否為目前的資料版本，其中可能含有之後已修正的錯誤。請重新下載這些區域的地形。</translation>
+        <translation>TTGroundControl 無法確認這些地形是否為目前的資料版本，其中可能含有之後已修正的錯誤。請重新下載這些區域的地形。</translation>
     </message>
     <message>
         <location filename="../src/QtLocationPlugin/QGCMapEngineManager.cc" line="517"/>
@@ -26809,7 +26865,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
         <location filename="../src/Terrain/TerrainDataMonitor.cc" line="129"/>
         <source>An error in QGroundControl&apos;s terrain elevation data was corrected in version %1.</source>
-        <translation>QGroundControl 的地形高程資料錯誤已在 %1 版修正。</translation>
+        <translation>TTGroundControl 的地形高程資料錯誤已在 %1 版修正。</translation>
     </message>
     <message>
         <location filename="../src/Terrain/TerrainDataMonitor.cc" line="131"/>
@@ -28522,6 +28578,11 @@ If a vehicle still has this key configured, you will no longer be able to commun
 <context>
     <name>VideoSettings</name>
     <message>
+        <location filename="../src/Settings/VideoSettings.cc" line="15"/>
+        <source>MAVLink camera stream is automatically configured</source>
+        <translation>MAVLink 相機的影像串流已自動設定</translation>
+    </message>
+    <message>
         <location filename="../src/Settings/VideoSettings.h" line="130"/>
         <source>Video Stream Disabled</source>
         <translation>影像串流已停用</translation>
@@ -29668,9 +29729,193 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <source>OK acknowledges this notice only.</source>
         <translation>按下「確定」表示已閱讀這則警示。</translation>
     </message>
+    <message>
+        <source>Airspace alerts off</source>
+        <translation>空域警示已關閉</translation>
+    </message>
+</context>
+<context>
+    <name>AirspaceMonitor</name>
+    <message>
+        <source>Warning, the vehicle has entered a no-fly zone</source>
+        <translation>警告，飛機已進入禁航區</translation>
+    </message>
+    <message>
+        <source>The vehicle has left the no-fly zone and is in a restricted zone</source>
+        <translation>飛機已離開禁航區，目前在限航區</translation>
+    </message>
+    <message>
+        <source>Caution, the vehicle has entered a restricted zone</source>
+        <translation>注意，飛機已進入限航區</translation>
+    </message>
+    <message>
+        <source>The vehicle has left the no-fly zone</source>
+        <translation>飛機已離開禁航區</translation>
+    </message>
+    <message>
+        <source>The vehicle has left the restricted zone</source>
+        <translation>飛機已離開限航區</translation>
+    </message>
+    <message>
+        <source>Warning, no-fly zone ahead</source>
+        <translation>警告，前方接近禁航區</translation>
+    </message>
+    <message>
+        <source>Caution, restricted zone ahead</source>
+        <translation>注意，前方接近限航區</translation>
+    </message>
+    <message>
+        <source>The vehicle was stopped before a no-fly zone</source>
+        <translation>前方是禁航區，飛機已自動停住</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewAirspaceLookup</name>
+    <message>
+        <source>Enter latitude and longitude in degrees, such as 25.0330 and 121.5654</source>
+        <translation>請輸入緯度和經度，例如 25.0330 和 121.5654</translation>
+    </message>
+    <message>
+        <source>In a red zone (no-fly)</source>
+        <translation>在紅區（禁航區）內</translation>
+    </message>
+    <message>
+        <source>In a yellow zone (restricted)</source>
+        <translation>在黃區（限航區）內</translation>
+    </message>
+    <message>
+        <source>In no red or yellow zone of the loaded data</source>
+        <translation>不在已載入圖資的紅區或黃區內</translation>
+    </message>
+    <message>
+        <source>The airspace data is still loading, try again</source>
+        <translation>空域圖資還在載入，請稍後再查</translation>
+    </message>
+    <message>
+        <source>No airspace data is loaded: zones cannot be checked</source>
+        <translation>沒有載入空域圖資，無法查詢</translation>
+    </message>
+    <message>
+        <source>Red airspace zone</source>
+        <translation>民航空域紅區警示</translation>
+    </message>
+    <message>
+        <source>Yellow airspace zone</source>
+        <translation>民航空域黃區警示</translation>
+    </message>
+    <message>
+        <source>Position: %1, %2</source>
+        <translation>座標：%1, %2</translation>
+    </message>
+    <message>
+        <source>Data date: %1</source>
+        <translation>圖資日期：%1</translation>
+    </message>
+    <message>
+        <source>Check airspace</source>
+        <translation>查詢空域</translation>
+    </message>
+    <message>
+        <source>Latitude</source>
+        <translation>緯度</translation>
+    </message>
+    <message>
+        <source>Longitude</source>
+        <translation>經度</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>查詢</translation>
+    </message>
+    <message>
+        <source>Type a position or tap the map</source>
+        <translation>輸入座標或點地圖</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>確定</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewAirspaceBanner</name>
+    <message>
+        <source>No-fly zone in about %1 s: %2</source>
+        <translation>約 %1 秒後進入禁航區：%2</translation>
+    </message>
+    <message>
+        <source>Restricted zone in about %1 s: %2</source>
+        <translation>約 %1 秒後進入限航區：%2</translation>
+    </message>
+    <message>
+        <source>Restricted zone: %1</source>
+        <translation>限航區：%1</translation>
+    </message>
+    <message>
+        <source>Stopped before a no-fly zone</source>
+        <translation>前方是禁航區，已自動停住</translation>
+    </message>
+    <message>
+        <source>No airspace data is loaded: no-fly and restricted zones are not shown and there are no alerts</source>
+        <translation>沒有載入空域圖資：不會顯示禁航區和限航區，也不會警示</translation>
+    </message>
+    <message>
+        <source>Airspace alerts are turned off: there are no alerts for no-fly and restricted zones</source>
+        <translation>空域警示已關閉：接近或進入禁航區和限航區都不會警示</translation>
+    </message>
+</context>
+<context>
+    <name>AirspaceUpdater</name>
+    <message>
+        <source>Downloading airspace data: %1%</source>
+        <translation>正在下載空域圖資：%1%</translation>
+    </message>
+    <message>
+        <source>Checking for new airspace data</source>
+        <translation>正在檢查空域圖資是否有更新</translation>
+    </message>
+    <message>
+        <source>The airspace data is up to date (checked at %1)</source>
+        <translation>空域圖資已是最新（%1 檢查）</translation>
+    </message>
+    <message>
+        <source>The airspace data was updated: %1 red and %2 yellow zones</source>
+        <translation>空域圖資已更新：紅區 %1 個、黃區 %2 個</translation>
+    </message>
+    <message>
+        <source>The airspace update waits until the vehicle is disarmed</source>
+        <translation>飛機上鎖後才會更新空域圖資</translation>
+    </message>
+    <message>
+        <source>Could not reach the airspace server. The present data stays in use.</source>
+        <translation>連不上空域圖資伺服器，繼續使用目前的圖資。</translation>
+    </message>
+    <message>
+        <source>Could not save the new airspace data. The present data stays in use.</source>
+        <translation>無法儲存新的空域圖資，繼續使用目前的圖資。</translation>
+    </message>
+    <message>
+        <source>The airspace server sent unusable data. The present data stays in use.</source>
+        <translation>空域圖資伺服器送來的資料無法使用，繼續使用目前的圖資。</translation>
+    </message>
 </context>
 <context>
     <name>CivilAirspaceSettings</name>
+    <message>
+        <source>Check positions on the main screen (type or tap the map)</source>
+        <translation>在主畫面查詢座標是否為禁航區（可輸入或點地圖）</translation>
+    </message>
+    <message>
+        <source>Included with this app</source>
+        <translation>使用程式內附的圖資</translation>
+    </message>
+    <message>
+        <source>Update automatically (daily, not in flight)</source>
+        <translation>自動更新圖資（每天一次，飛行中不更新）</translation>
+    </message>
+    <message>
+        <source>Update Now</source>
+        <translation>立即更新</translation>
+    </message>
     <message>
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="18"/>
         <source>Civil Airspace</source>
@@ -29697,6 +29942,10 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <translation>彈出紅區警示</translation>
     </message>
     <message>
+        <source>Speak when entering or leaving a red or yellow zone</source>
+        <translation>進出禁航區（紅區）或限航區（黃區）時語音提醒</translation>
+    </message>
+    <message>
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="55"/>
         <source>Map Appearance</source>
         <translation>地圖外觀</translation>
@@ -29718,8 +29967,8 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
     <message>
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="57"/>
-        <source>The data comes from the public GIS of the Civil Aeronautics Administration, and its terms of use have not been evaluated. It is not part of this app: add or update it with the TTGCS airspace updater, then press Reload.</source>
-        <translation>資料來自交通部民用航空局的公開 GIS，尚未評估其使用條件。圖資不包含在本程式內，請用 TTGCS 空域圖資更新器加入或更新，再按「重新載入」。</translation>
+        <source>The data comes from the public GIS of the Civil Aeronautics Administration (Taiwan). This app brings a snapshot and can update it online. Zones can change at any time, so check the official information before each flight.</source>
+        <translation>資料來源：交通部民用航空局公開 GIS。本程式內附一份圖資，並可線上更新。空域隨時可能變更，每次飛行前請再確認官方公告。</translation>
     </message>
     <message>
         <location filename="../src/AppSettings/CivilAirspaceSettings.qml" line="64"/>
@@ -29751,6 +30000,14 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <source>Reload</source>
         <translation>重新載入</translation>
     </message>
+    <message>
+        <source>Stop the vehicle before a red zone (Hold)</source>
+        <translation>接近禁航區（紅區）時自動停住（Hold）</translation>
+    </message>
+    <message>
+        <source>Switches to Hold when the vehicle flies towards a red zone. Not for fixed wings, nor while returning or landing. It needs the link to this station, and moving the sticks can take over again. Turn it off for flights with a permit.</source>
+        <translation>飛機飛向禁航區時，自動切換到 Hold 停住。定翼機、返航和降落時不會動作。需要與地面站保持連線，而且撥動搖桿可以重新接手。已取得許可的飛行請關閉。</translation>
+    </message>
 </context>
 <context>
     <name>GeoMapAirspaceLayer</name>
@@ -29759,6 +30016,131 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <location filename="../src/FlightMap/FlightMap.qml" line="70"/>
         <source>Some civil airspace boundaries are hidden at this scale. Zoom in to see details.</source>
         <translation>目前比例尺只顯示部分空域範圍。放大地圖可查看詳細範圍。</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewCameraColumn</name>
+    <message>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation>拍照</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>收起</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>更多</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewCruiseSpeedBar</name>
+    <message>
+        <source>Max %1</source>
+        <translation>最高 %1</translation>
+    </message>
+    <message>
+        <source>Landing</source>
+        <translation>降落中</translation>
+    </message>
+    <message>
+        <source>Avoidance on</source>
+        <translation>避障開啟</translation>
+    </message>
+    <message>
+        <source>Avoidance limit</source>
+        <translation>避障限速</translation>
+    </message>
+    <message>
+        <source>Usual speed</source>
+        <translation>原速</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewConfirmPanel</name>
+    <message>
+        <source>Hold the button for 1 second to confirm</source>
+        <translation>按住按鈕 1 秒確認</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewFlightCluster</name>
+    <message>
+        <source>Distance</source>
+        <translation>距離</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>速度</translation>
+    </message>
+    <message>
+        <source>N</source>
+        <translation>N</translation>
+    </message>
+    <message>
+        <source>Altitude</source>
+        <translation>高度</translation>
+    </message>
+    <message>
+        <source>Climb</source>
+        <translation>升降</translation>
+    </message>
+</context>
+<context>
+    <name>FlyViewMenu</name>
+    <message>
+        <source>Close 3D View</source>
+        <translation>關閉 3D 檢視</translation>
+    </message>
+    <message>
+        <source>3D View</source>
+        <translation>3D 檢視</translation>
+    </message>
+</context>
+<context>
+    <name>ObstacleNearBanner</name>
+    <message>
+        <source>Obstacle ahead %1</source>
+        <translation>前方障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle ahead right %1</source>
+        <translation>右前方障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle right %1</source>
+        <translation>右側障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle behind right %1</source>
+        <translation>右後方障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle behind %1</source>
+        <translation>後方障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle behind left %1</source>
+        <translation>左後方障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle left %1</source>
+        <translation>左側障礙 %1</translation>
+    </message>
+    <message>
+        <source>Obstacle ahead left %1</source>
+        <translation>左前方障礙 %1</translation>
+    </message>
+</context>
+<context>
+    <name>GuidedActionConfirm</name>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
 </context>
 </TS>

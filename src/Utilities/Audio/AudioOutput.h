@@ -3,6 +3,8 @@
 #include <chrono>
 
 #include <QtCore/QHash>
+#include <QtCore/QList>
+#include <QtCore/QLocale>
 #include <QtCore/QObject>
 #include <QtCore/QSet>
 #include <QtCore/QString>
@@ -42,6 +44,9 @@ public:
     /// Initialize the Singleton
     void init(Fact *volumeFact, Fact *mutedFact);
 
+    /// Sets the app language, which selects the voice.
+    void setLanguage(const QLocale& language);
+
     /// Reads the specified text with optional text modifications.
     ///     @param text The text to be read.
     ///     @param textMods The text modifications to apply.
@@ -56,6 +61,7 @@ private:
     bool _initialized = false;
     bool _engineSwitched = false;
     bool _speakCapable = false;
+    QLocale _language{QLocale::English, QLocale::UnitedStates};
     Fact *_volumeFact = nullptr;
     Fact *_mutedFact = nullptr;
     double _lastVolume = -1.0;
@@ -71,6 +77,10 @@ private:
 
     /// Applies engine-dependent settings (locale, cached capabilities) for the current engine.
     void _applyEngineSettings();
+
+    /// Returns the voice locale for the app language and territory, or US English. Another territory is
+    /// not used: a Taiwanese user must not get a voice from China or Hong Kong.
+    static QLocale _speechLocale(const QLocale& appLocale, const QList<QLocale>& available, const QLocale& fallback);
 
     /// Finalizes initialization once the engine is Ready: applies settings, wires Facts, sets volume.
     void _finishInit();

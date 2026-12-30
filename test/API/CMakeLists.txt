@@ -9,6 +9,8 @@ target_sources(
         AccessControllerTest.h
         AirspaceCoreTest.cc
         AirspaceCoreTest.h
+        AirspaceUpdaterTest.cc
+        AirspaceUpdaterTest.h
         DeviceBatteryTest.cc
         DeviceBatteryTest.h
 )
@@ -23,4 +25,5 @@ target_link_libraries(QGCUnitTests PRIVATE AirspaceCore)
 
 add_qgc_test(AccessControllerTest LABELS Unit)
 add_qgc_test(AirspaceCoreTest LABELS Unit)
+add_qgc_test(AirspaceUpdaterTest LABELS Unit)
 add_qgc_test(DeviceBatteryTest LABELS Unit)

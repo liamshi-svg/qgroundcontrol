@@ -1,8 +1,9 @@
 #pragma once
 
 #include <QtCore/QObject>
-#include <QtCore/QVector>
 #include <QtCore/QPointF>
+#include <QtCore/QTimer>
+#include <QtCore/QVector>
 #include <QtQmlIntegration/QtQmlIntegration>
 
 #include "MAVLinkMessageType.h"
@@ -26,6 +27,10 @@ public:
     Q_PROPERTY(int              maxDistance READ maxDistance    NOTIFY objectAvoidanceChanged)
     Q_PROPERTY(qreal            angleOffset READ angleOffset    NOTIFY objectAvoidanceChanged)
     Q_PROPERTY(int              gridSize    READ gridSize       NOTIFY objectAvoidanceChanged)
+    /// A companion computer reports that it steers around obstacles
+    Q_PROPERTY(bool plannerActive READ plannerActive NOTIFY plannerActiveChanged)
+    /// Highest horizontal speed (m/s) the companion computer allows, NaN without a limit
+    Q_PROPERTY(qreal speedLimit READ speedLimit NOTIFY speedLimitChanged)
 
     //-- Start collision avoidance. Argument is minimum distance the vehicle should keep to all obstacles
     Q_INVOKABLE void    start   (int minDistance);
@@ -44,12 +49,22 @@ public:
     qreal           angleOffset () const{ return _angleOffset; }
     int             gridSize    () { return _objGrid.count(); }
 
+    bool plannerActive() const { return _plannerActive; }
+
+    qreal speedLimit() const { return _speedLimit; }
+
     void            update      (mavlink_obstacle_distance_t* message);
+    void handleMessage(const mavlink_message_t& message);
 
 signals:
     void            objectAvoidanceChanged  ();
+    void plannerActiveChanged();
+    void speedLimitChanged();
 
 private:
+    void _setPlannerActive(bool active);
+    void _setSpeedLimit(qreal limit);
+
     QList<int>      _distances;
     QVector<QPointF>_objGrid;
     QVector<qreal>  _objDistance;
@@ -58,6 +73,11 @@ private:
     int             _maxDistance    = 0;
     qreal           _angleOffset    = 0;
     Vehicle*        _vehicle        = nullptr;
+    bool _plannerActive = false;
+    qreal _speedLimit = qQNaN();
+    QTimer _plannerTimeout;
+    QTimer _speedLimitTimeout;
 
     static constexpr const char* kColPrevParam = "CP_DIST";
+    static constexpr int kPlannerTimeoutMSecs = 3000;  ///< Both messages come once a second
 };

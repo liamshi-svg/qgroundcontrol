@@ -19,12 +19,26 @@ ApplicationWindow {
     visible:    true
     property bool accessLoginVisible: false
     readonly property alias civilAirspaceMonitor: civilAirspace
+    readonly property alias civilAirspaceUpdater: airspaceUpdater
     readonly property bool civilAirspaceEnabled: AccessController.airspaceOptions.enabled
 
     AirspaceMonitor {
         id: civilAirspace
+        voiceAlerts: AccessController.airspaceOptions.voice
         extraDirectory: QGroundControl.settingsManager.appSettings.savePath.rawValue + "/Airspace"
     }
+
+    AirspaceUpdater {
+        id: airspaceUpdater
+
+        readonly property var _vehicle: QGroundControl.multiVehicleManager.activeVehicle
+
+        automatic: mainWindow.civilAirspaceEnabled && AccessController.airspaceOptions.autoUpdate
+        paused: _vehicle ? _vehicle.armed : false
+        currentFolder: civilAirspace.dataSource
+        onUpdated: civilAirspace.reload()
+    }
+
     // The special casing for android prevents white bars from showing up on the edges of the screen with newer android versions
     flags:      Qt.Window | (ScreenTools.isAndroid ? Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : 0)
 
@@ -199,7 +213,9 @@ ApplicationWindow {
         toolDrawer.visible = false
     }
 
-    function showTool(toolTitle, toolSource, toolIcon) {
+    function showTool(toolTitle, toolSource, toolIcon, asynchronous = false) {
+        toolDrawerLoader.settingsPage = ""
+        toolDrawerLoader.asynchronous = asynchronous
         toolDrawer.backIcon     = flyView.visible ? "/qmlimages/PaperPlane.svg" : "/qmlimages/Plan.svg"
         toolDrawer.toolTitle    = toolTitle
         toolDrawer.toolSource   = toolSource
@@ -245,9 +261,14 @@ ApplicationWindow {
                                              : AccessController.canAccessAny("settings."))) {
             return
         }
-        showTool(qsTr("Application Settings"), "qrc:/qml/QGroundControl/Controls/AppSettings.qml", "/res/QGCLogoWhite")
-        if (settingsPage !== "") {
-            toolDrawerLoader.item.showSettingsPage(settingsPage)
+        showTool(qsTr("Application Settings"), "qrc:/qml/QGroundControl/Controls/AppSettings.qml", "/res/QGCLogoWhite",
+                 true /* asynchronous */)
+        if (toolDrawerLoader.status === Loader.Ready) {
+            if (settingsPage !== "") {
+                toolDrawerLoader.item.showSettingsPage(settingsPage)
+            }
+        } else {
+            toolDrawerLoader.settingsPage = settingsPage
         }
     }
 
@@ -558,6 +579,18 @@ ApplicationWindow {
             anchors.right:  parent.right
             anchors.top:    toolDrawerToolbar.bottom
             anchors.bottom: parent.bottom
+            visible:        status === Loader.Ready
+
+            // The settings page to show once the settings have loaded. They load asynchronously because the virtual
+            // sticks are sent from this thread, also in flight.
+            property string settingsPage: ""
+
+            onLoaded: {
+                if (settingsPage !== "") {
+                    item.showSettingsPage(settingsPage)
+                    settingsPage = ""
+                }
+            }
         }
     }
 

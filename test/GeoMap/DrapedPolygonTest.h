@@ -17,4 +17,6 @@ private slots:
     void _geometryDrapesOverTheRenderedSurface();
     void _geometryRebuildsOnlyWhenItsSurfaceChanges();
     void _outlineFollowsTheTerrainBeyondTheSurface();
+    void _areaWithoutItsOutline();
+    void _manyPolygonsLetOtherWorkRun();
 };
