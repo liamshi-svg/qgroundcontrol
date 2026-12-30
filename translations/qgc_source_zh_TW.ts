@@ -29973,6 +29973,10 @@ If a vehicle still has this key configured, you will no longer be able to commun
         <translation>最高 %1</translation>
     </message>
     <message>
+        <source>Landing</source>
+        <translation>降落中</translation>
+    </message>
+    <message>
         <source>Avoidance on</source>
         <translation>避障開啟</translation>
     </message>

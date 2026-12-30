@@ -480,6 +480,10 @@ void FlyViewVideoFirstUITest::_testCruiseSpeedBar()
                 QVERIFY2(other, qPrintable(name));
                 QTRY_VERIFY2(!rectOf(other).adjusted(1, 1, -1, -1).intersects(rectOf(bar)), qPrintable(name));
             }
+            // At the edge of the screen, where a small one has the room for it
+            if (size.height() >= 800) {
+                QTRY_VERIFY(bar->x() < 1.);
+            }
             const QQuickItem* const handle = findVisibleItem(_rootItem, QStringLiteral("cruiseSpeedHandle"));
             QVERIFY(handle);
             QTRY_VERIFY2(handle->parentItem()->height() > handle->height() * 2,

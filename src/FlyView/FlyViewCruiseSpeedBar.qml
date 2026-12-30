@@ -14,7 +14,8 @@ Rectangle {
     property bool placed: true
 
     readonly property bool dragging: dragArea.pressed
-    readonly property real fullHeight: header.height + restoreButton.height + buttonSize * 3 + _margin * 4
+    readonly property real fullHeight: Math.max(minimumHeight, buttonSize * 3.5)
+    readonly property real minimumHeight: values.height + _margin * 2
 
     /// Highest speed (m/s) the pilot can set now: that of the flight controller, or less while avoidance limits it
     readonly property real limit: _avoidanceLimits ? Math.min(_vehicleLimit, _avoidanceLimit) : _vehicleLimit
@@ -41,6 +42,8 @@ Rectangle {
     /// Avoidance takes a mission or a return over in the mode for companion computers
     readonly property bool _avoidanceFlies: _avoidanceLimits && vehicle.offboardFlightMode !== ""
                                             && vehicle.flightMode === vehicle.offboardFlightMode
+    /// Only goes down there, which the horizontal speed does not change
+    readonly property bool _landing: _returning && vehicle.distanceToHome.rawValue < 5
     readonly property int _missionIndex: missionController.currentMissionIndex
 
     /// Stays set while avoidance flies the return
@@ -117,7 +120,7 @@ Rectangle {
     }
 
     objectName: "flyViewCruiseSpeedBar"
-    width: Math.max(buttonSize, header.implicitWidth, restoreButton.implicitWidth) + _margin * 2
+    width: track.width + values.width + _margin * 3
     radius: ScreenTools.defaultBorderRadius * 2
     color: Qt.alpha(qgcPal.window, 0.88)
     visible: placed && _multirotorUnderway && limit > 0
@@ -131,9 +134,10 @@ Rectangle {
     }
     on_MultirotorUnderwayChanged: _resume()
     on_FlightModeChanged: {
-        if (_inReturnMode) {
+        // The bindings on the mode may not be up to date yet
+        if (_flightMode !== "" && (_flightMode === vehicle.rtlFlightMode || _flightMode === vehicle.smartRTLFlightMode)) {
             _returning = true
-        } else if (!_avoidanceFlies) {
+        } else if (!_avoidanceLimits || _flightMode !== vehicle.offboardFlightMode) {
             _returning = false
         }
     }
@@ -193,54 +197,17 @@ Rectangle {
         }
     }
 
-    Column {
-        id: header
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: root._margin
-
-        QGCLabel {
-            objectName: "cruiseSpeedValue"
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root._text(root._speed)
-            color: isNaN(root.target) && !root.dragging ? qgcPal.textPrimary : qgcPal.colorGreen
-            font.pointSize: ScreenTools.largeFontPointSize
-            font.bold: true
-        }
-
-        QGCLabel {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root._units.appSettingsSpeedUnitsString
-            font.pointSize: ScreenTools.smallFontPointSize
-        }
-
-        QGCLabel {
-            objectName: "cruiseSpeedLimit"
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: qsTr("Max %1").arg(root._text(root.limit))
-            font.pointSize: ScreenTools.smallFontPointSize
-        }
-
-        QGCLabel {
-            objectName: "cruiseSpeedAvoidance"
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: root._avoidanceLimits
-            text: root.vehicle && root.vehicle.objectAvoidance.plannerActive ? qsTr("Avoidance on") : qsTr("Avoidance limit")
-            color: qgcPal.colorOrange
-            font.pointSize: ScreenTools.smallFontPointSize
-        }
-    }
-
     Item {
         id: track
 
         readonly property real _travel: height - handle.height
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: header.bottom
-        anchors.topMargin: root._margin
-        anchors.bottom: restoreButton.top
-        anchors.bottomMargin: root._margin
+        x: root._margin
+        y: root._margin
+        height: parent.height - root._margin * 2
         width: root.buttonSize
+        enabled: !root._landing
+        opacity: enabled ? 1 : 0.35
 
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -300,17 +267,63 @@ Rectangle {
         }
     }
 
-    QGCButton {
-        id: restoreButton
-        objectName: "cruiseSpeedRestore"
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root._margin
-        width: parent.width - root._margin * 2
-        height: Math.max(implicitHeight, root.buttonSize * 0.7)
-        text: qsTr("Usual speed")
-        enabled: !isNaN(root.target)
-        onClicked: root.restoreUsualSpeed()
+    Column {
+        id: values
+        anchors.left: track.right
+        anchors.leftMargin: root._margin
+        anchors.verticalCenter: parent.verticalCenter
+        width: Math.max(speedLabel.implicitWidth, unitLabel.implicitWidth, limitLabel.implicitWidth,
+                        avoidanceLabel.implicitWidth, restoreButton.implicitWidth)
+
+        QGCLabel {
+            id: speedLabel
+            objectName: "cruiseSpeedValue"
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root._text(root._speed)
+            color: isNaN(root.target) && !root.dragging ? qgcPal.textPrimary : qgcPal.colorGreen
+            font.pointSize: ScreenTools.largeFontPointSize
+            font.bold: true
+        }
+
+        QGCLabel {
+            id: unitLabel
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root._units.appSettingsSpeedUnitsString
+            font.pointSize: ScreenTools.smallFontPointSize
+        }
+
+        QGCLabel {
+            id: limitLabel
+            objectName: "cruiseSpeedLimit"
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root._landing ? qsTr("Landing") : qsTr("Max %1").arg(root._text(root.limit))
+            font.pointSize: ScreenTools.smallFontPointSize
+        }
+
+        QGCLabel {
+            id: avoidanceLabel
+            objectName: "cruiseSpeedAvoidance"
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: root._avoidanceLimits
+            text: root.vehicle && root.vehicle.objectAvoidance.plannerActive ? qsTr("Avoidance on") : qsTr("Avoidance limit")
+            color: qgcPal.colorOrange
+            font.pointSize: ScreenTools.smallFontPointSize
+        }
+
+        Item {
+            width: parent.width
+            height: root._margin
+        }
+
+        QGCButton {
+            id: restoreButton
+            objectName: "cruiseSpeedRestore"
+            width: parent.width
+            height: Math.max(implicitHeight, root.buttonSize * 0.7)
+            text: qsTr("Usual speed")
+            enabled: !isNaN(root.target) && !root._landing
+            onClicked: root.restoreUsualSpeed()
+        }
     }
 
     Connections {

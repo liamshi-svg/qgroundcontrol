@@ -297,10 +297,14 @@ Item {
         id:     gimbalPitchButtons
         x: {
             if (videoFirst) {
-                return sticksShown && pipViewRect.width > 0 ? pipViewRect.x + pipViewRect.width + _toolsMargin : 0
+                const besidePip = sticksShown && pipViewRect.width > 0 ? pipViewRect.x + pipViewRect.width + _toolsMargin : 0
+                return Math.max(besidePip, _besideSpeedBar)
             }
-            return toolStrip.visible ? toolStrip.x + toolStrip.width + _toolsMargin : _toolsMargin
+            return Math.max(toolStrip.visible ? toolStrip.x + toolStrip.width + _toolsMargin : _toolsMargin, _besideSpeedBar)
         }
+        readonly property real _besideSpeedBar: cruiseSpeedBar.visible && cruiseSpeedBar.atEdge
+                                                ? cruiseSpeedBar._edgeX + cruiseSpeedBar.width + _toolsMargin : 0
+
         minimumButtonSize: videoFirst ? _touchSize : 0
         wanted: videoFirst || QGroundControl.settingsManager.gimbalControllerSettings.showPitchButtons.rawValue
         z:      QGroundControl.zOrderWidgets
@@ -338,19 +342,38 @@ Item {
     FlyViewCruiseSpeedBar {
         id: cruiseSpeedBar
 
-        function _topOf(rect) {
-            return rect.width > 0 && rect.x < x + width && rect.x + rect.width > x ? rect.y : _root.height
+        readonly property real _edgeX: videoFirst ? 0 : toolStrip.visible ? toolStrip.x + toolStrip.width + _toolsMargin : _toolsMargin
+        /// Between the PiP view and the stick at the edge, unless that is too low on a small screen
+        readonly property bool atEdge: _bottomAt(_edgeX) - _topAt(_edgeX) - _toolsMargin >= minimumHeight
+        readonly property real _top: atEdge ? _topAt(_edgeX) : 0
+        readonly property real _freeHeight: _bottomAt(x) - _top - _toolsMargin
+        readonly property real _wantHeight: Math.min(fullHeight, _freeHeight)
+        readonly property real _wantY: _top + Math.max(0, (_freeHeight - _wantHeight) / 2)
+        readonly property bool _pipOnTop: pipViewRect.width > 0 && pipViewRect.y < _root.height * 0.3
+
+        function _topAt(left) {
+            return _pipOnTop && pipViewRect.x < left + width ? pipViewRect.y + pipViewRect.height + _toolsMargin : _toolsMargin
         }
 
-        readonly property rect _clusterRect: flightCluster.visible ? Qt.rect(flightCluster.x, flightCluster.y, flightCluster.width, flightCluster.height)
-                                                                   : Qt.rect(0, 0, 0, 0)
-        readonly property real _freeHeight: Math.min(_topOf(_occluders.pipView), _topOf(_occluders.virtualJoystickLeft),
-                                                     _topOf(_clusterRect)) - _toolsMargin * 2
-        readonly property real _wantHeight: Math.min(fullHeight, _freeHeight)
-        readonly property real _wantY: _toolsMargin + Math.max(0, (_freeHeight - _wantHeight) / 2)
+        function _bottomAt(left) {
+            const cluster = flightCluster.visible ? Qt.rect(flightCluster.x, flightCluster.y, flightCluster.width, flightCluster.height)
+                                                  : Qt.rect(0, 0, 0, 0)
+            let bottom = _root.height
+            for (const rect of [_pipOnTop ? Qt.rect(0, 0, 0, 0) : pipViewRect, _occluders.virtualJoystickLeft, cluster]) {
+                if (rect.width > 0 && rect.x < left + width && rect.x + rect.width > left) {
+                    bottom = Math.min(bottom, rect.y)
+                }
+            }
+            return bottom
+        }
 
-        x: gimbalPitchButtons.visible ? gimbalPitchButtons.x + gimbalPitchButtons.width + _toolsMargin
-                                      : gimbalPitchButtons.x
+        x: {
+            if (atEdge) {
+                return _edgeX
+            }
+            return gimbalPitchButtons.visible ? gimbalPitchButtons.x + gimbalPitchButtons.width + _toolsMargin
+                                              : gimbalPitchButtons.x
+        }
         z: QGroundControl.zOrderWidgets
         vehicle: _activeVehicle
         missionController: _missionController
