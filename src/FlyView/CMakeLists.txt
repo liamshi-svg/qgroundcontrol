@@ -23,6 +23,7 @@ qt_add_qml_module(
         FlyViewBottomRightRowLayout.qml
         FlyViewCameraColumn.qml
         FlyViewConfirmPanel.qml
+        FlyViewCruiseSpeedBar.qml
         FlyViewCustomLayer.qml
         FlyViewFlightActions.qml
         FlyViewFlightCluster.qml

@@ -400,6 +400,20 @@ double PX4FirmwarePlugin::maximumHorizontalSpeedMultirotorMetersSecond(Vehicle* 
     return FirmwarePlugin::maximumHorizontalSpeedMultirotorMetersSecond(vehicle);
 }
 
+double PX4FirmwarePlugin::missionSpeedMultirotorMetersSecond(Vehicle* vehicle) const
+{
+    const QString speedParam = QStringLiteral("MPC_XY_CRUISE");
+
+    if (vehicle->parameterManager()->parameterExists(ParameterManager::defaultComponentId, speedParam)) {
+        return vehicle->parameterManager()
+            ->getParameter(ParameterManager::defaultComponentId, speedParam)
+            ->rawValue()
+            .toDouble();
+    }
+
+    return FirmwarePlugin::missionSpeedMultirotorMetersSecond(vehicle);
+}
+
 double PX4FirmwarePlugin::maximumEquivalentAirspeed(Vehicle* vehicle) const
 {
     QString airspeedMax("FW_AIRSPD_MAX");
@@ -642,6 +656,11 @@ QString PX4FirmwarePlugin::pauseFlightMode() const
 QString PX4FirmwarePlugin::missionFlightMode() const
 {
     return _modeEnumToString.value(PX4CustomMode::AUTO_MISSION);
+}
+
+QString PX4FirmwarePlugin::offboardFlightMode() const
+{
+    return _modeEnumToString.value(PX4CustomMode::OFFBOARD);
 }
 
 QString PX4FirmwarePlugin::rtlFlightMode() const

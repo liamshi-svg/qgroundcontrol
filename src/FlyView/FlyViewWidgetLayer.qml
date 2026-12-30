@@ -335,6 +335,46 @@ Item {
         restoreMode:    Binding.RestoreNone
     }
 
+    FlyViewCruiseSpeedBar {
+        id: cruiseSpeedBar
+
+        function _topOf(rect) {
+            return rect.width > 0 && rect.x < x + width && rect.x + rect.width > x ? rect.y : _root.height
+        }
+
+        readonly property rect _clusterRect: flightCluster.visible ? Qt.rect(flightCluster.x, flightCluster.y, flightCluster.width, flightCluster.height)
+                                                                   : Qt.rect(0, 0, 0, 0)
+        readonly property real _freeHeight: Math.min(_topOf(_occluders.pipView), _topOf(_occluders.virtualJoystickLeft),
+                                                     _topOf(_clusterRect)) - _toolsMargin * 2
+        readonly property real _wantHeight: Math.min(fullHeight, _freeHeight)
+        readonly property real _wantY: _toolsMargin + Math.max(0, (_freeHeight - _wantHeight) / 2)
+
+        x: gimbalPitchButtons.visible ? gimbalPitchButtons.x + gimbalPitchButtons.width + _toolsMargin
+                                      : gimbalPitchButtons.x
+        z: QGroundControl.zOrderWidgets
+        vehicle: _activeVehicle
+        missionController: _missionController
+        buttonSize: _touchSize
+        placed: gimbalPitchButtons.placed
+    }
+
+    // Stays put under the finger, as the gimbal buttons do
+    Binding {
+        target:         cruiseSpeedBar
+        property:       "y"
+        value:          cruiseSpeedBar._wantY
+        when:           !cruiseSpeedBar.dragging
+        restoreMode:    Binding.RestoreNone
+    }
+
+    Binding {
+        target:         cruiseSpeedBar
+        property:       "height"
+        value:          cruiseSpeedBar._wantHeight
+        when:           !cruiseSpeedBar.dragging
+        restoreMode:    Binding.RestoreNone
+    }
+
     FlyViewAirspaceBanner {
         readonly property real _left: pipViewRect.width > 0 && pipViewRect.y < _root.height * 0.3 ? pipViewRect.x + pipViewRect.width + _toolsMargin : 0
         readonly property real _right: Math.max(_left, Math.min(_root.width * 0.8, _occluders.topRight.x - _toolsMargin))

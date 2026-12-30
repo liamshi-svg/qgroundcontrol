@@ -151,6 +151,9 @@ public:
     /// Returns the flight mode for running missions
     virtual QString missionFlightMode() const { return QString(); }
 
+    /// Returns the flight mode in which a companion computer steers the vehicle
+    virtual QString offboardFlightMode() const { return QString(); }
+
     /// Returns the flight mode for RTL
     virtual QString rtlFlightMode() const { return QString(); }
 
@@ -216,6 +219,12 @@ public:
 
     /// @return The maximum horizontal groundspeed for a multirotor.
     virtual double maximumHorizontalSpeedMultirotorMetersSecond(Vehicle* /*vehicle*/) const { return NAN; }
+
+    /// @return The horizontal speed a multirotor flies in a mission that does not set one.
+    virtual double missionSpeedMultirotorMetersSecond(Vehicle* vehicle) const
+    {
+        return maximumHorizontalSpeedMultirotorMetersSecond(vehicle);
+    }
 
     /// @return The maximum equivalent airspeed setpoint.
     virtual double maximumEquivalentAirspeed(Vehicle* /*vehicle*/) const { return NAN; }

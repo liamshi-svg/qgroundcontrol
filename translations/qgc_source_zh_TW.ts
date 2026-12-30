@@ -29967,6 +29967,25 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
 </context>
 <context>
+    <name>FlyViewCruiseSpeedBar</name>
+    <message>
+        <source>Max %1</source>
+        <translation>最高 %1</translation>
+    </message>
+    <message>
+        <source>Avoidance on</source>
+        <translation>避障開啟</translation>
+    </message>
+    <message>
+        <source>Avoidance limit</source>
+        <translation>避障限速</translation>
+    </message>
+    <message>
+        <source>Plan speed</source>
+        <translation>原速</translation>
+    </message>
+</context>
+<context>
     <name>FlyViewConfirmPanel</name>
     <message>
         <source>Hold the button for 1 second to confirm</source>

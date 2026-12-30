@@ -1,0 +1,295 @@
+import QtQuick
+
+import QGroundControl
+import QGroundControl.Controls
+
+/// Sets the speed of a running mission, as the cruise control of a car does.
+Rectangle {
+    id: root
+
+    required property var vehicle
+    required property var missionController
+    required property real buttonSize
+    /// The owner clears this while something else needs the place
+    property bool placed: true
+
+    readonly property bool dragging: dragArea.pressed
+    readonly property real fullHeight: header.height + restoreButton.height + buttonSize * 3 + _margin * 4
+
+    /// Highest speed (m/s) the pilot can set now: that of the flight controller, or less while avoidance limits it
+    readonly property real limit: _avoidanceLimits ? Math.min(_vehicleLimit, _avoidanceLimit) : _vehicleLimit
+    /// Speed (m/s) the pilot has set for this flight, NaN for the one of the plan
+    property real target: NaN
+
+    readonly property real _step: 0.5
+    readonly property real _defaultSpeedCommand: -2   // MAV_CMD_DO_CHANGE_SPEED: return to default vehicle speed
+    readonly property real _minimum: Math.min(1, limit)
+    readonly property real _margin: ScreenTools.defaultFontPixelHeight / 3
+    readonly property var _units: QGroundControl.unitsConversion
+
+    readonly property real _avoidanceLimit: vehicle ? vehicle.objectAvoidance.speedLimit : NaN
+    readonly property bool _avoidanceLimits: !isNaN(_avoidanceLimit)
+    readonly property bool _armed: !!vehicle && vehicle.armed
+    readonly property bool _multirotorInMission: _armed && vehicle.airborne && !vehicle.inFwdFlight
+                                                 && vehicle.haveMRSpeedLimits && vehicle.supports.guidedMode
+                                                 && (vehicle.flightMode === vehicle.missionFlightMode || _avoidanceFlies)
+    /// Avoidance takes a mission over in the mode for companion computers
+    readonly property bool _avoidanceFlies: _avoidanceLimits && vehicle.offboardFlightMode !== ""
+                                            && vehicle.flightMode === vehicle.offboardFlightMode
+    readonly property int _missionIndex: missionController.currentMissionIndex
+
+    property real _vehicleLimit: NaN
+    property real _planSpeed: NaN
+    property real _dragSpeed: NaN
+    property real _unsent: NaN
+    property bool _awaitingAnswer: false
+    readonly property real _speed: {
+        if (dragging && !isNaN(_dragSpeed)) {
+            return _dragSpeed
+        }
+        return Math.min(isNaN(target) ? _planSpeed : target, limit)
+    }
+    readonly property real _position: limit > _minimum ? Math.max(0, Math.min(1, (_speed - _minimum) / (limit - _minimum))) : 0
+
+    function _text(metersPerSecond) {
+        return isNaN(metersPerSecond) ? "–" : _units.metersSecondToAppSettingsSpeedUnits(metersPerSecond).toFixed(1)
+    }
+
+    function _send(metersPerSecond) {
+        _unsent = metersPerSecond
+        sendTimer.restart()
+    }
+
+    function setTarget(metersPerSecond) {
+        target = Math.max(_minimum, Math.min(limit, metersPerSecond))
+        _send(target)
+    }
+
+    function restorePlanSpeed() {
+        target = NaN
+        // PX4 takes up "default speed" only at the next waypoint, a speed at once. Avoidance knows only the former.
+        _send(_avoidanceLimits ? _defaultSpeedCommand : _planSpeed)
+    }
+
+    function _refreshSpeeds() {
+        if (!vehicle || !vehicle.haveMRSpeedLimits) {
+            return
+        }
+        _vehicleLimit = vehicle.maximumHorizontalSpeedMultirotorMetersSecond()
+        let speed = vehicle.missionSpeedMultirotorMetersSecond()
+        const items = missionController.visualItems
+        for (let i = 0; items && i < items.count; i++) {
+            const item = items.get(i)
+            if (item.sequenceNumber > _missionIndex) {
+                break
+            }
+            if (!isNaN(item.specifiedFlightSpeed)) {
+                speed = item.specifiedFlightSpeed
+            }
+        }
+        _planSpeed = speed
+    }
+
+    objectName: "flyViewCruiseSpeedBar"
+    width: Math.max(buttonSize, header.implicitWidth, restoreButton.implicitWidth) + _margin * 2
+    radius: ScreenTools.defaultBorderRadius * 2
+    color: Qt.alpha(qgcPal.window, 0.88)
+    visible: placed && _multirotorInMission && limit > 0
+
+    onVehicleChanged: {
+        sendTimer.stop()
+        _awaitingAnswer = false
+        target = NaN
+        _refreshSpeeds()
+    }
+    on_MultirotorInMissionChanged: {
+        _refreshSpeeds()
+        // The flight controller forgets the speed when a mission is started again
+        if (_multirotorInMission && !isNaN(target)) {
+            _send(target)
+        }
+    }
+    on_MissionIndexChanged: {
+        _refreshSpeeds()
+        // A speed in the plan replaces that of the pilot on the way
+        if (_multirotorInMission && !isNaN(target)) {
+            _send(target)
+        }
+    }
+    on_ArmedChanged: {
+        if (!_armed && !isNaN(target)) {
+            target = NaN
+            if (vehicle) {
+                _send(_defaultSpeedCommand)
+            }
+        }
+    }
+    // Without this the vehicle would speed up on its own once avoidance ends
+    onLimitChanged: {
+        if (_multirotorInMission && target > limit) {
+            setTarget(limit)
+        }
+    }
+
+    QGCPalette {
+        id: qgcPal
+        colorGroupEnabled: true
+    }
+
+    DeadMouseArea {
+        anchors.fill: parent
+    }
+
+    Timer {
+        id: sendTimer
+        interval: 200
+        // The next command fails while the vehicle has not answered the last one
+        repeat: true
+        onTriggered: {
+            if (root._awaitingAnswer) {
+                return
+            }
+            stop()
+            if (root.vehicle) {
+                root._awaitingAnswer = true
+                root.vehicle.guidedModeChangeGroundSpeedMetersSecond(root._unsent)
+            }
+        }
+    }
+
+    Column {
+        id: header
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root._margin
+
+        QGCLabel {
+            objectName: "cruiseSpeedValue"
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root._text(root._speed)
+            color: isNaN(root.target) && !root.dragging ? qgcPal.text : qgcPal.colorGreen
+            font.pointSize: ScreenTools.largeFontPointSize
+            font.bold: true
+        }
+
+        QGCLabel {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root._units.appSettingsSpeedUnitsString
+            font.pointSize: ScreenTools.smallFontPointSize
+        }
+
+        QGCLabel {
+            objectName: "cruiseSpeedLimit"
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: qsTr("Max %1").arg(root._text(root.limit))
+            font.pointSize: ScreenTools.smallFontPointSize
+        }
+
+        QGCLabel {
+            objectName: "cruiseSpeedAvoidance"
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: root._avoidanceLimits
+            text: root.vehicle && root.vehicle.objectAvoidance.plannerActive ? qsTr("Avoidance on") : qsTr("Avoidance limit")
+            color: qgcPal.colorOrange
+            font.pointSize: ScreenTools.smallFontPointSize
+        }
+    }
+
+    Item {
+        id: track
+
+        readonly property real _travel: height - handle.height
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: header.bottom
+        anchors.topMargin: root._margin
+        anchors.bottom: restoreButton.top
+        anchors.bottomMargin: root._margin
+        width: root.buttonSize
+
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: ScreenTools.defaultFontPixelWidth
+            height: parent.height
+            radius: width / 2
+            color: qgcPal.button
+
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: parent.height - handle.y - handle.height / 2
+                radius: width / 2
+                color: qgcPal.colorGreen
+            }
+        }
+
+        Rectangle {
+            id: handle
+            objectName: "cruiseSpeedHandle"
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: track._travel * (1 - root._position)
+            width: root.buttonSize * 0.8
+            height: root.buttonSize * 0.5
+            radius: height / 2
+            color: root.dragging ? qgcPal.buttonHighlight : qgcPal.text
+        }
+
+        // Moves the speed by the way of the finger, so that a mere touch changes nothing
+        MouseArea {
+            id: dragArea
+
+            property real _startY: 0
+            property real _startSpeed: 0
+
+            anchors.fill: parent
+            preventStealing: true
+            onPressed: (mouse) => {
+                _startY = mouse.y
+                _startSpeed = root._speed
+                root._dragSpeed = NaN
+            }
+            onPositionChanged: (mouse) => {
+                if (track._travel <= 0 || (isNaN(root._dragSpeed) && Math.abs(mouse.y - _startY) < drag.threshold)) {
+                    return
+                }
+                const speed = _startSpeed + (_startY - mouse.y) / track._travel * (root.limit - root._minimum)
+                root._dragSpeed = Math.max(root._minimum, Math.min(root.limit, Math.round(speed / root._step) * root._step))
+            }
+            onReleased: {
+                if (!isNaN(root._dragSpeed)) {
+                    root.setTarget(root._dragSpeed)
+                }
+                root._dragSpeed = NaN
+            }
+            onCanceled: root._dragSpeed = NaN
+        }
+    }
+
+    QGCButton {
+        id: restoreButton
+        objectName: "cruiseSpeedRestore"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: root._margin
+        width: parent.width - root._margin * 2
+        height: Math.max(implicitHeight, root.buttonSize * 0.7)
+        text: qsTr("Plan speed")
+        enabled: !isNaN(root.target)
+        onClicked: root.restorePlanSpeed()
+    }
+
+    Connections {
+        target: root.vehicle
+
+        function onMavCommandResult(vehicleId, targetComponent, command, ackResult, failureCode) {
+            if (command !== MAVLinkEnums.MAV_CMD_DO_CHANGE_SPEED) {
+                return
+            }
+            root._awaitingAnswer = false
+            if (ackResult !== MAVLinkEnums.MAV_RESULT_ACCEPTED && !sendTimer.running) {
+                root.target = NaN
+            }
+        }
+    }
+
+    Component.onCompleted: _refreshSpeeds()
+}

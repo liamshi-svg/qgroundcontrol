@@ -414,6 +414,132 @@ void FlyViewVideoFirstUITest::_testAirspaceBannerAndStop()
         });
 }
 
+void FlyViewVideoFirstUITest::_testCruiseSpeedBar_data()
+{
+    QTest::addColumn<QSize>("size");
+    QTest::addColumn<bool>("sticks");
+
+    QTest::addRow("5.5 inch, sticks") << QSize(863, 485) << true;
+    QTest::addRow("8.7 inch") << QSize(1340, 800) << false;
+    QTest::addRow("8.7 inch, sticks") << QSize(1340, 800) << true;
+}
+
+void FlyViewVideoFirstUITest::_testCruiseSpeedBar()
+{
+    QFETCH(QSize, size);
+    QFETCH(bool, sticks);
+
+    Fact* const virtualJoystick = SettingsManager::instance()->appSettings()->virtualJoystick();
+    const auto restoreSticks =
+        qScopeGuard([virtualJoystick, saved = virtualJoystick->rawValue()] { virtualJoystick->setRawValue(saved); });
+    virtualJoystick->setRawValue(sticks);
+
+    runWithMockLink(
+        [] { return MockLink::startPX4MockLinkWithMission(MockConfiguration::OptionEnableGimbal); },
+        [this, size, sticks](QPointer<MockLink> mockLink, Vehicle* vehicle) {
+            _window->resize(size);
+            QTRY_COMPARE(_window->size(), size);
+            _showVideoAsMain();
+            if (QTest::currentTestFailed()) {
+                return;
+            }
+            QQuickItem* const bar = findItem(_rootItem, QStringLiteral("flyViewCruiseSpeedBar"));
+            QVERIFY(bar);
+            QVERIFY(!bar->isVisible());
+            QTRY_VERIFY_WITH_TIMEOUT(vehicle->haveMRSpeedLimits(), TestTimeout::longMs());
+
+            // The airborne transition creates QGCPressure, which warns on hosts without a pressure backend
+            ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                             QRegularExpression(QStringLiteral("Failed to connect to pressure backend")));
+            ignoreLogMessage("Utilities.QGCSensors", QtWarningMsg,
+                             QRegularExpression(QStringLiteral("Error Initializing Pressure Sensor")));
+            vehicle->sendMavCommand(vehicle->defaultComponentId(), MAV_CMD_NAV_TAKEOFF, false /* showError */, 0.0f,
+                                    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 10.0f /* altitude */);
+            QVERIFY_TRUE_WAIT(vehicle->airborne(), TestTimeout::longMs());
+            vehicle->setFlightMode(vehicle->missionFlightMode());
+            QTRY_VERIFY_WITH_TIMEOUT(bar->isVisible(), TestTimeout::mediumMs());
+
+            const auto limit = [bar] { return bar->property("limit").toDouble(); };
+            const double vehicleLimit = vehicle->maximumHorizontalSpeedMultirotorMetersSecond();
+            QCOMPARE(limit(), vehicleLimit);
+            QVERIFY(vehicleLimit > 3.);
+
+            const auto rectOf = [](const QQuickItem* item) {
+                return item->mapRectToScene(QRectF(QPointF(), item->size()));
+            };
+            QStringList others{QStringLiteral("flyViewFlightCluster"), QStringLiteral("flyViewPrimaryAction"),
+                               QStringLiteral("flyViewPipView"), QStringLiteral("gimbalPitchUpButton"),
+                               QStringLiteral("gimbalPitchDownButton")};
+            if (sticks) {
+                others << QStringLiteral("virtualJoystickLeftStick") << QStringLiteral("virtualJoystickRightStick");
+            }
+            for (const QString& name : std::as_const(others)) {
+                const QQuickItem* const other = findVisibleItem(_rootItem, name, TestTimeout::mediumMs());
+                QVERIFY2(other, qPrintable(name));
+                QTRY_VERIFY2(!rectOf(other).adjusted(1, 1, -1, -1).intersects(rectOf(bar)), qPrintable(name));
+            }
+            const QQuickItem* const handle = findVisibleItem(_rootItem, QStringLiteral("cruiseSpeedHandle"));
+            QVERIFY(handle);
+            QTRY_VERIFY2(handle->parentItem()->height() > handle->height() * 2,
+                         qPrintable(QStringLiteral("track %1, handle %2")
+                                        .arg(handle->parentItem()->height())
+                                        .arg(handle->height())));
+
+            const auto sentSpeed = [mockLink] {
+                mavlink_message_t message{};
+                if (!mockLink->lastReceivedMavlinkMessage(MAVLINK_MSG_ID_COMMAND_LONG, message) ||
+                    mavlink_msg_command_long_get_command(&message) != MAV_CMD_DO_CHANGE_SPEED) {
+                    return qQNaN();
+                }
+                return static_cast<double>(mavlink_msg_command_long_get_param2(&message));
+            };
+
+            // A mere touch changes nothing, dragging to the end asks for the highest speed
+            const QPoint grip = rectOf(handle).center().toPoint();
+            QTest::mouseClick(_window, Qt::LeftButton, Qt::NoModifier, grip);
+            QVERIFY(qIsNaN(bar->property("target").toDouble()));
+            QTest::mousePress(_window, Qt::LeftButton, Qt::NoModifier, grip);
+            QTest::mouseMove(_window, grip - QPoint(0, 30));
+            QTest::mouseMove(_window, QPoint(grip.x(), 1));
+            QTest::mouseRelease(_window, Qt::LeftButton, Qt::NoModifier, QPoint(grip.x(), 1));
+            QCOMPARE(bar->property("target").toDouble(), vehicleLimit);
+            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), vehicleLimit, TestTimeout::mediumMs());
+
+            // Avoidance allows less, and takes the mission over in its own mode
+            const auto sendFromAvoidance = [mockLink, vehicle] {
+                mavlink_message_t message{};
+                (void) mavlink_msg_heartbeat_pack(static_cast<uint8_t>(vehicle->id()), MAV_COMP_ID_OBSTACLE_AVOIDANCE,
+                                                  &message, MAV_TYPE_ONBOARD_CONTROLLER, MAV_AUTOPILOT_INVALID, 0, 0,
+                                                  MAV_STATE_ACTIVE);
+                mockLink->respondWithMavlinkMessage(message);
+                (void) mavlink_msg_velocity_limits_pack(static_cast<uint8_t>(vehicle->id()),
+                                                        MAV_COMP_ID_OBSTACLE_AVOIDANCE, &message, 3.f, qQNaN(),
+                                                        qQNaN());
+                mockLink->respondWithMavlinkMessage(message);
+            };
+            sendFromAvoidance();
+            QTRY_COMPARE_WITH_TIMEOUT(limit(), 3., TestTimeout::mediumMs());
+            QVERIFY(findVisibleItem(_rootItem, QStringLiteral("cruiseSpeedAvoidance"), TestTimeout::shortMs()));
+            QCOMPARE(bar->property("target").toDouble(), 3.);
+            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), 3., TestTimeout::mediumMs());
+            sendFromAvoidance();
+            vehicle->setFlightMode(vehicle->offboardFlightMode());
+            QTRY_COMPARE_WITH_TIMEOUT(vehicle->flightMode(), vehicle->offboardFlightMode(), TestTimeout::mediumMs());
+            QVERIFY(bar->isVisible());
+
+            // Without avoidance the higher limit is back, but not the higher speed
+            vehicle->setFlightMode(vehicle->missionFlightMode());
+            QTRY_COMPARE_WITH_TIMEOUT(limit(), vehicleLimit, TestTimeout::longMs());
+            QTRY_VERIFY_WITH_TIMEOUT(bar->isVisible(), TestTimeout::mediumMs());
+            QCOMPARE(bar->property("target").toDouble(), 3.);
+
+            QVERIFY(clickButton(QStringLiteral("cruiseSpeedRestore")));
+            QVERIFY(qIsNaN(bar->property("target").toDouble()));
+            QTRY_COMPARE_WITH_TIMEOUT(sentSpeed(), vehicle->missionSpeedMultirotorMetersSecond(),
+                                      TestTimeout::mediumMs());
+        });
+}
+
 void FlyViewVideoFirstUITest::_testGripperIsBehindMore()
 {
     runWithMockLink([] { return MockLink::startPX4MockLink(); },

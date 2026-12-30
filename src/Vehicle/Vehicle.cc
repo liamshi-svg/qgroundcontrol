@@ -607,6 +607,7 @@ void Vehicle::_mavlinkMessageReceived(LinkInterface* link, mavlink_message_t mes
     }
 
     this->handleMessage(this, message);
+    _objectAvoidance->handleMessage(message);
 
     switch (message.msgid) {
     case MAVLINK_MSG_ID_HOME_POSITION:
@@ -1921,6 +1922,11 @@ double Vehicle::maximumHorizontalSpeedMultirotorMetersSecond()
     return _firmwarePlugin->maximumHorizontalSpeedMultirotorMetersSecond(this);
 }
 
+double Vehicle::missionSpeedMultirotorMetersSecond()
+{
+    return _firmwarePlugin->missionSpeedMultirotorMetersSecond(this);
+}
+
 
 double Vehicle::maximumEquivalentAirspeed()
 {
@@ -2630,6 +2636,11 @@ void Vehicle::setFirmwarePluginInstanceData(FirmwarePluginInstanceData* firmware
 QString Vehicle::missionFlightMode() const
 {
     return _firmwarePlugin->missionFlightMode();
+}
+
+QString Vehicle::offboardFlightMode() const
+{
+    return _firmwarePlugin->offboardFlightMode();
 }
 
 QString Vehicle::pauseFlightMode() const

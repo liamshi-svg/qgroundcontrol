@@ -21,6 +21,8 @@ private slots:
     void _testMissionLeftAtReturnCanStartOver();
     void _testMissionModeAsksAboutOldProgress();
     void _testAirspaceBannerAndStop();
+    void _testCruiseSpeedBar_data();
+    void _testCruiseSpeedBar();
     void _testGripperIsBehindMore();
     void _testNearestObstacleInCompass_data();
     void _testNearestObstacleInCompass();
