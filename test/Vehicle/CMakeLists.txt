@@ -40,6 +40,8 @@ target_sources(
         MultiVehicleManagerTest.h
         PX4CalibrationStatusTextTest.cc
         PX4CalibrationStatusTextTest.h
+        VehicleSpokenMessageTest.cc
+        VehicleSpokenMessageTest.h
         PX4ExternalFlightModesTest.cc
         PX4ExternalFlightModesTest.h
         PX4HasGripperTest.cc
@@ -124,6 +126,7 @@ add_qgc_test(MavCommandQueueReentrancyTest LABELS Integration Vehicle)
 add_qgc_test(MessageIntervalManagerTest LABELS Integration Vehicle)
 add_qgc_test(MultiVehicleManagerTest LABELS Integration Vehicle)
 add_qgc_test(PX4CalibrationStatusTextTest LABELS Integration Vehicle)
+add_qgc_test(VehicleSpokenMessageTest LABELS Integration Vehicle)
 add_qgc_test(PX4ExternalFlightModesTest LABELS Unit Vehicle)
 add_qgc_test(PX4HasGripperTest LABELS Integration Vehicle)
 add_qgc_test(PX4RepositionTest LABELS Integration Vehicle)

@@ -7,6 +7,7 @@
 #include <QtCore/QFile>
 #include <QtCore/QObject>
 #include <QtCore/QPointer>
+#include <QtCore/QSet>
 #include <QtCore/QSharedPointer>
 #include <QtCore/QTime>
 #include <QtCore/QTimer>
@@ -111,6 +112,7 @@ class Vehicle : public VehicleFactGroup, public VehicleTypes
     friend class SendMavCommandWithSignallingTest;  // Unit test
     friend class SendMavCommandWithHandlerTest;     // Unit test
     friend class RequestMessageTest;                // Unit test
+    friend class VehicleSpokenMessageTest;          // Unit test
     friend class RetryableRequestMessageStateTest;  // Unit test
 #endif
     friend class GimbalController;                  // Allow GimbalController to call _addFactGroup
@@ -919,6 +921,8 @@ private:
     void _geoFenceManagerError          (int errorCode, const QString& errorMsg);
     void _rallyPointManagerError        (int errorCode, const QString& errorMsg);
     void _say                           (const QString& text);
+    /// Returns false for a message already spoken since the vehicle was disarmed. In flight every repeat is spoken.
+    bool _shouldSpeakMessage            (const QString& text);
     QString _vehicleIdSpeech            ();
     void _handleMavlinkLoggingData      (mavlink_message_t& message);
     void _handleMavlinkLoggingDataAcked (mavlink_message_t& message);
@@ -1080,6 +1084,7 @@ private:
     float       _loadProgress           = 0.0f;
 
     QMap<QString, QTime> _noisySpokenPrearmMap; ///< Used to prevent PreArm messages from being spoken too often
+    QSet<QString> _messagesSpokenWhileDisarmed; ///< Cleared whenever the armed state changes
 
     // Orbit status values
     bool            _orbitActive = false;

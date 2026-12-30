@@ -1250,6 +1250,7 @@ void Vehicle::_updateArmed(bool armed)
 {
     if (_armed != armed) {
         _armed = armed;
+        _messagesSpokenWhileDisarmed.clear();
         emit armedChanged(_armed);
         // We are transitioning to the armed state, begin tracking trajectory points for the map
         if (_armed) {
@@ -3543,13 +3544,25 @@ void Vehicle::_textMessageReceived(MAV_COMPONENT componentid, MAV_SEVERITY sever
         readAloud = true;
     }
 
-    if (readAloud && !skipSpoken) {
+    if (readAloud && !skipSpoken && _shouldSpeakMessage(text)) {
         _say(text);
     }
 
     emit textMessageReceived(id(), componentid, severity, text, description);
 
     m_statusTextHandler->handleHTMLEscapedTextMessage(componentid, severity, text.toHtmlEscaped(), description);
+}
+
+bool Vehicle::_shouldSpeakMessage(const QString& text)
+{
+    if (_armed) {
+        return true;
+    }
+    if (_messagesSpokenWhileDisarmed.contains(text)) {
+        return false;
+    }
+    (void) _messagesSpokenWhileDisarmed.insert(text);
+    return true;
 }
 
 void Vehicle::_errorMessageReceived(QString message)
